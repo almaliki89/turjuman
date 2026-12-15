@@ -7,8 +7,8 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js",
-    "lint": "node --check server.js"
+    "build": "node --check server.js && node --check platform.js && node --check shell.js && node --check dashboard.js && node --check home.js && node --check book.js && node --check render-unit.js && node --check progress.js && node --check glossary.js && node --check notebook.js && node --check app.js",
+    "lint": "node --check server.js && node --check platform.js && node --check shell.js && node --check dashboard.js && node --check home.js && node --check book.js && node --check render-unit.js && node --check progress.js && node --check glossary.js && node --check notebook.js && node --check app.js"
   },
   "dependencies": {
     "express": "^4.21.2"

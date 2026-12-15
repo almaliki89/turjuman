@@ -3,70 +3,104 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تُرْجُمان — قاموسي</title>
+<title>تُرْجُمان — الذاكرة المصطلحية</title>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme');if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.motion==='reduced')document.documentElement.setAttribute('data-motion','reduced');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){}})();</script>
+<link rel="stylesheet" href="atelier.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="library.css">
 <link rel="stylesheet" href="platform.css">
 </head>
 <body>
+<div class="at-shell" id="atelierShell">
+  <div class="at-workspace">
+    <main class="wrap wrap-wide">
+      <section class="page-hero">
+        <p class="eyebrow">الذاكرة المصطلحية</p>
+        <h1>قاموسك الشخصي: ذاكرة قراراتك لا قوائم جاهزة</h1>
+        <p class="lede" id="termIntro">كل مصطلح تقرّره في درس أو تضيفه هنا يُحفظ مع مصدره وتعليله وحالة إتقانه.</p>
+      </section>
 
-<header class="topbar">
-  <div class="wrap wrap-wide topbar-inner">
-    <a class="brand" href="index.html">
-      <span class="brand-mark" aria-hidden="true">ت</span>
-      <span class="brand-name">تُرْجُمان</span>
-      <span class="brand-tag">من اللفظ إلى المعنى</span>
-    </a>
-    <nav class="topnav" aria-label="أقسام المنصة">
-      <a href="index.html">لوحتي</a>
-      <a href="library.html">المكتبة</a>
-      <a href="progress.html">تقدّمي</a>
-      <a href="glossary.html" class="on" aria-current="page">قاموسي</a>
-      <a href="notebook.html">أخطائي</a>
-    </nav>
+      <form class="term-form" id="termForm">
+        <label>
+          <span>المصطلح الإنجليزي</span>
+          <input id="termEn" dir="ltr" required placeholder="consideration">
+        </label>
+        <label>
+          <span>المقابل العربي</span>
+          <input id="termAr" required placeholder="مقابل / عِوَض">
+        </label>
+        <label class="term-note">
+          <span>السياق أو سبب الاختيار (اختياري)</span>
+          <input id="termNote" placeholder="سياق المصطلح أو الملاحظة المنهجية">
+        </label>
+        <label>
+          <span>المجال</span>
+          <select id="termCatInput">
+            <option value="">إضافة شخصية</option>
+            <option value="ترجمة">ترجمة</option>
+            <option value="ترجمة أدبية">ترجمة أدبية</option>
+            <option value="ترجمة قانونية">ترجمة قانونية</option>
+            <option value="ترجمة إعلامية">ترجمة إعلامية</option>
+            <option value="لسانيات">لسانيات</option>
+            <option value="قواعد">قواعد</option>
+            <option value="بلاغة">بلاغة</option>
+          </select>
+        </label>
+        <button class="btn" type="submit">أضف إلى القاموس</button>
+      </form>
+      <p class="form-msg" id="formMsg" role="status"></p>
+
+      <section class="recall-box" id="recallBox" hidden aria-label="تمرين الاستدعاء النشط">
+        <div class="recall-top">
+          <div>
+            <strong style="font-size:15.5px;color:var(--ink);">تمرين الاستدعاء النشط</strong>
+            <span class="draft-status" id="recallMeta" style="margin-inline-start:10px;"></span>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="recallCloseBtn" type="button">إنهاء المراجعة</button>
+        </div>
+        <div id="recallCardHost" class="recall-card"></div>
+      </section>
+
+      <div class="lib-tools">
+        <div class="lib-tools-row">
+          <label class="search">
+            <span>ابحث في مصطلحاتك</span>
+            <input id="termSearch" type="search" placeholder="ابحث بالعربية أو الإنجليزية أو في الملاحظات…">
+          </label>
+          <label class="search" style="flex: 0 1 200px;">
+            <span>صفِّ حسب المرجع</span>
+            <select id="termBookFilter"></select>
+          </label>
+          <label class="search" style="flex: 0 1 170px;">
+            <span>صفِّ حسب المجال</span>
+            <select id="termCatFilter"></select>
+          </label>
+          <div class="nb-actions-group">
+            <button class="btn" id="recallStartBtn" type="button">تمرين الاستدعاء النشط</button>
+            <button class="btn btn-ghost" id="exportBtn" type="button">تصدير CSV</button>
+          </div>
+        </div>
+        <div class="chips" id="termStatusTabs" role="group" aria-label="تصفية بحالة المراجعة">
+          <button class="chip is-on" type="button" data-st="all">الكل</button>
+          <button class="chip" type="button" data-st="new">جديد</button>
+          <button class="chip" type="button" data-st="learning">قيد التثبيت</button>
+          <button class="chip" type="button" data-st="mastered">متقَن</button>
+        </div>
+      </div>
+
+      <div class="term-list" id="termList"></div>
+      <p class="empty" id="termEmpty" hidden>لا مصطلحات مطابقة هنا. أضف من قسم «قابل» أو «بوصلة القرار الترجمي» داخل أي درس، أو من النموذج أعلاه.</p>
+
+      <footer class="foot">
+        <p>الذاكرة المصطلحية محفوظة في متصفحك، وتُصدَّر كملف CSV بترميز UTF-8 يفتح مباشرةً في Excel أو Sheets.</p>
+      </footer>
+    </main>
   </div>
-</header>
-
-<main class="wrap wrap-wide">
-  <section class="page-hero">
-    <p class="eyebrow">قاموسي</p>
-    <h1>قاموسك الشخصي: مصطلحاتك أنت، لا قائمة جاهزة</h1>
-    <p class="lede" id="termIntro">كل مصطلح تقرّره في درس يُحفظ هنا مع مصدره، ليبقى قرارك ثابتاً في النصوص القادمة.</p>
-  </section>
-
-  <form class="term-form" id="termForm">
-    <label>
-      <span>المصطلح الإنجليزي</span>
-      <input id="termEn" dir="ltr" required placeholder="consideration">
-    </label>
-    <label>
-      <span>المقابل العربي</span>
-      <input id="termAr" required placeholder="مقابل/عِوَض">
-    </label>
-    <label class="term-note">
-      <span>ملاحظة (اختياري)</span>
-      <input id="termNote" placeholder="سياق المصطلح أو سبب اختيارك">
-    </label>
-    <button class="btn" type="submit">أضف إلى القاموس</button>
-  </form>
-  <p class="form-msg" id="formMsg" role="status"></p>
-
-  <div class="lib-tools term-tools">
-    <label class="search">
-      <span>ابحث في مصطلحاتك</span>
-      <input id="termSearch" type="search" placeholder="عربي أو إنجليزي…">
-    </label>
-    <button class="btn btn-ghost" id="exportBtn" type="button">تصدير CSV</button>
-  </div>
-
-  <div class="term-list" id="termList"></div>
-  <p class="empty" id="termEmpty" hidden>لا مصطلح بعد. أضف من قسم «قابل» داخل أي درس، أو من النموذج أعلاه.</p>
-
-  <footer class="foot"><p>القاموس محفوظ في متصفحك فقط، ويُصدَّر كملف CSV يفتح في Excel أو Sheets.</p></footer>
-</main>
+</div>
 
 <script src="data/manifest.js"></script>
 <script src="platform.js"></script>
+<script src="shell.js"></script>
 <script src="glossary.js"></script>
 </body>
 </html>

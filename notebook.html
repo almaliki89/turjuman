@@ -3,55 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تُرْجُمان — دفتر الأخطاء</title>
+<title>تُرْجُمان — مختبر الأخطاء</title>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme');if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.motion==='reduced')document.documentElement.setAttribute('data-motion','reduced');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){}})();</script>
+<link rel="stylesheet" href="atelier.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="library.css">
 <link rel="stylesheet" href="platform.css">
 </head>
 <body>
+<div class="at-shell" id="atelierShell">
+  <div class="at-workspace">
+    <main class="wrap wrap-wide">
+      <section class="page-hero">
+        <p class="eyebrow">مختبر الأخطاء الترجمية</p>
+        <h1>دفتر الأخطاء: تحليل الأنماط واستيعاب القاعدة</h1>
+        <p class="lede" id="nbIntro">كل خيار خاطئ في أي اختبار يُسجَّل هنا تلقائياً مع تعليله ومصدره، ويُصنَّف وفق الشواهد اللغوية المتاحة.</p>
+      </section>
 
-<header class="topbar">
-  <div class="wrap wrap-wide topbar-inner">
-    <a class="brand" href="index.html">
-      <span class="brand-mark" aria-hidden="true">ت</span>
-      <span class="brand-name">تُرْجُمان</span>
-      <span class="brand-tag">من اللفظ إلى المعنى</span>
-    </a>
-    <nav class="topnav" aria-label="أقسام المنصة">
-      <a href="index.html">لوحتي</a>
-      <a href="library.html">المكتبة</a>
-      <a href="progress.html">تقدّمي</a>
-      <a href="glossary.html">قاموسي</a>
-      <a href="notebook.html" class="on" aria-current="page">أخطائي</a>
-    </nav>
+      <div class="lib-tools">
+        <div class="lib-tools-row">
+          <label class="search" style="flex: 1 1 190px;">
+            <span>ابحث في الأخطاء</span>
+            <input id="nbSearch" type="search" placeholder="ابحث في السؤال أو الإجابة أو التعليل…">
+          </label>
+          <label class="search" style="flex: 0 1 185px;">
+            <span>صفِّ حسب الكتاب</span>
+            <select id="nbBook"></select>
+          </label>
+          <div class="nb-actions-group">
+            <button class="btn btn-ghost" id="nbSelfTestBtn" type="button" aria-pressed="false">وضع المراجعة: إخفاء الصواب</button>
+            <button class="btn btn-ghost" id="nbExport" type="button">تصدير CSV</button>
+            <button class="btn btn-danger" id="nbClear" type="button">مسح الدفتر كله</button>
+          </div>
+        </div>
+        <div class="chips" id="nbCatChips" aria-label="تصفية بنوع الخطأ"></div>
+      </div>
+
+      <div class="nb-summary-strip" id="nbSummaryStrip"></div>
+      <p class="form-msg" id="nbMsg" role="status"></p>
+      <div id="nbList" class="nb-list"></div>
+      <p class="empty" id="nbEmpty" hidden>لا أخطاء مطابقة هنا. جرّب اختبار أي وحدة؛ أي خطأ يُسجَّل تلقائياً هنا مع تعليله.</p>
+
+      <footer class="foot">
+        <p>لا يُفرض تصنيف تلقائي إلا عند وجود شاهد لغوي أو منهجي واضح، ويمكنك تعديل تصنيف أي خطأ أو توثيق استيعابه يدوياً.</p>
+      </footer>
+    </main>
   </div>
-</header>
-
-<main class="wrap wrap-wide">
-  <section class="page-hero">
-    <p class="eyebrow">دفتر الأخطاء</p>
-    <h1>دفتر أخطائك — أخطاؤك كلها في صفحة واحدة</h1>
-    <p class="lede" id="nbIntro">كل خيار خاطئ في أي اختبار يُسجَّل هنا مع سببه ومصدره، من كل الكتب.</p>
-  </section>
-
-  <div class="lib-tools nb-tools">
-    <label class="search">
-      <span>صفِّ حسب الكتاب</span>
-      <select id="nbBook"></select>
-    </label>
-    <button class="btn btn-ghost" id="nbExport" type="button">تصدير CSV</button>
-    <button class="btn btn-ghost" id="nbClear" type="button">مسح الدفتر كله</button>
-  </div>
-
-  <div id="nbList" class="nb-list"></div>
-  <p class="form-msg" id="nbMsg" role="status"></p>
-  <p class="empty" id="nbEmpty" hidden>دفترك فارغ. جرّب اختبار أي وحدة؛ الخطأ يُسجَّل تلقائياً هنا.</p>
-
-  <footer class="foot"><p>راجع هذا الدفتر قبل الجلسة القادمة: الخطأ المتكرر يعني قاعدة لم تُثبَّت بعد.</p></footer>
-</main>
+</div>
 
 <script src="data/manifest.js"></script>
 <script src="platform.js"></script>
+<script src="shell.js"></script>
 <script src="notebook.js"></script>
 </body>
 </html>

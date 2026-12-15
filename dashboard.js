@@ -1,84 +1,245 @@
 const { arNum, esc } = PF;
 
 const S = PF.stats();
-
-document.getElementById('greet').textContent = PF.name()
-  ? `أهلاً بك، ${PF.name()}`
-  : 'مساحتك للتدريب على الترجمة';
-document.getElementById('streakNum').textContent = arNum(S.streak);
-
-/* بطاقة المتابعة */
-const cont = document.getElementById('continueCard');
 const next = PF.nextUnit();
 
+document.getElementById('greet').textContent = PF.name()
+  ? `أهلاً بك في مرسمك، ${PF.name()}`
+  : 'مركز قيادة المترجم';
+
+document.getElementById('dashContext').textContent = next
+  ? `سياقك الحالي: ${next.bookTitle} · ${next.chapter} — «المعنى لا يُنقل، بل يُكتشف.»`
+  : 'أتممت وحدات المنهج كلها — «المعنى لا يُنقل، بل يُكتشف.»';
+
+document.getElementById('streakNum').textContent = arNum(S.streak);
+document.getElementById('streakSub').textContent = S.streak > 0
+  ? `سلسلة نشطة${S.bestStreak > S.streak ? ' · الأعلى ' + arNum(S.bestStreak) : ''}`
+  : 'افتح درساً اليوم';
+
+/* ١. بطاقة المتابعة الغامرة */
+const cont = document.getElementById('continueCard');
 if (!next) {
   cont.className = 'continue-card is-done';
-  cont.innerHTML = `<div>
-      <p class="cont-eyebrow">أنهيت كل الوحدات</p>
-      <h2>مكتبتك كلها مغلقة — راجع أخطاءك أو أعد وحدة صعبة</h2>
+  cont.innerHTML = `<div class="cont-main">
+      <p class="cont-eyebrow">أتممت وحدات المكتبة كلها</p>
+      <h2>أغلقت كل المسارات — راجع أخطاءك أو أعد درساً متقدماً</h2>
+      <p class="cont-meta">${arNum(S.completed)} وحدة مكتملة بدقة ${arNum(S.accuracy)}٪</p>
     </div>
-    <a class="btn" href="notebook.html">افتح دفتر الأخطاء</a>`;
+    <div class="cont-foot">
+      <span class="cont-method">مختبر الأخطاء والذاكرة المصطلحية</span>
+      <a class="btn" href="notebook.html">افتح مختبر الأخطاء ←</a>
+    </div>`;
 } else {
   const st = PF.unitState(next.id);
   const pct = PF.unitPct(next.id);
+  const method = (window.BOOK_METHODS || {})[next.bookId];
   cont.innerHTML = `<div class="cont-main">
-      <p class="cont-eyebrow">${st.key === 'new' ? 'ابدأ الآن' : 'تابع من حيث توقفت'}</p>
+      <p class="cont-eyebrow">${st.key === 'new' ? 'الخطوة المقترحة الآن' : 'تابع من حيث توقفت'}</p>
       <h2>${esc(next.title)}</h2>
       <p class="cont-meta">${esc(next.bookTitle)} · ${esc(next.chapter)} · الوحدة ${arNum(next.num)}</p>
       <div class="bar"><span style="width:${pct}%"></span></div>
-      <p class="cont-pct">${pct ? arNum(pct) + '٪ من الدرس' : 'لم تبدأ بعد'}</p>
+      <p class="cont-pct">${pct ? arNum(pct) + '٪ من الدرس مقروء' : 'وحدة جديدة بانتظارك'}</p>
     </div>
-    <a class="btn" href="unit.html?u=${next.id}">${st.key === 'new' ? 'ابدأ الدرس' : 'أكمل الدرس'} ←</a>`;
+    <div class="cont-foot">
+      <span class="cont-method">${method && method.tag ? 'منهج المرجع: ' + esc(method.tag) : esc(next.domain)}</span>
+      <a class="btn" href="unit.html?u=${esc(next.id)}">${st.key === 'new' ? 'ابدأ الدرس' : 'أكمل الدرس'} ←</a>
+    </div>`;
 }
 
-/* الإحصاءات */
+/* ٢. تحدي اليوم الترجمي — يستقي جملة حقيقية من وحدة اليوم دون اختلاق */
+function loadDailyChallenge() {
+  const host = document.getElementById('dailyChallengeCard');
+  const meta = PF.dailyChallengeMeta();
+  if (!meta) return;
+  const uMeta = PF.unitById(meta.unitId);
+  if (!uMeta) return;
+
+  const s = document.createElement('script');
+  s.src = `data/units/${meta.unitId}.js`;
+  s.onload = () => {
+    const unitData = window.UNIT_DATA;
+    const item = unitData && unitData.compare && unitData.compare.items && unitData.compare.items[0];
+    if (!item) {
+      host.innerHTML = `<div class="daily-head">
+          <span class="daily-kicker">تحدّي اليوم الترجمي</span>
+          <span class="daily-source">${esc(uMeta.bookTitle)}</span>
+        </div>
+        <p style="margin:0;font-size:15px;">تدرّب اليوم على وحدة «${esc(uMeta.title)}».</p>
+        <div class="daily-actions">
+          <a class="btn btn-sm" href="unit.html?u=${esc(uMeta.id)}">افتح التمرين ←</a>
+        </div>`;
+      return;
+    }
+
+    host.innerHTML = `
+      <div class="daily-head">
+        <span class="daily-kicker">تحدّي اليوم الترجمي</span>
+        <span class="daily-source">${esc(uMeta.bookTitle)}</span>
+      </div>
+      <p class="daily-en" dir="ltr">${esc(item.en)}</p>
+      <textarea class="daily-input" id="dailyDraft" placeholder="اكتب ترجمتك المقترحة قبل الكشف…"></textarea>
+      <div id="dailyAnswerBox" class="daily-answer" hidden>
+        <strong>المعالجة التواصلية: ${esc(item.comm)}</strong>
+        <span>${esc(item.why)}</span>
+      </div>
+      <div class="daily-actions">
+        <button class="btn btn-sm" id="dailyRevealBtn" type="button">كشف التحليل والمقارنة</button>
+        <a class="btn btn-ghost btn-sm" href="unit.html?u=${esc(uMeta.id)}">الدرس الكامل ←</a>
+      </div>`;
+
+    const revealBtn = document.getElementById('dailyRevealBtn');
+    const ansBox = document.getElementById('dailyAnswerBox');
+    if (meta.done) {
+      revealBtn.textContent = '✓ أُنجز تحدي اليوم';
+    }
+    revealBtn.addEventListener('click', () => {
+      const open = ansBox.hidden;
+      ansBox.hidden = !open;
+      if (open) {
+        PF.markDailyDone(uMeta.id);
+        revealBtn.textContent = '✓ تم التسجيل — إخفاء';
+      } else {
+        revealBtn.textContent = 'كشف التحليل والمقارنة';
+      }
+    });
+  };
+  document.body.appendChild(s);
+}
+loadDailyChallenge();
+
+/* ٣. الإحصاءات */
 document.getElementById('statGrid').innerHTML = [
-  { n: arNum(S.started), l: 'وحدة بدأتها', note: `من ${arNum(S.units)}` },
-  { n: arNum(S.completed), l: 'وحدة أنهيتها', note: S.units ? arNum(Math.round((S.completed / S.units) * 100)) + '٪ من المكتبة' : '' },
-  { n: S.answered ? arNum(S.accuracy) + '٪' : '—', l: 'دقة الاختبارات', note: S.answered ? `${arNum(S.correct)} من ${arNum(S.answered)} إجابة` : 'لم تجب بعد' },
-  { n: arNum(PF.glossary().length), l: 'مصطلح في قاموسك', note: 'يُضاف من قسم «قابل»' }
+  { n: arNum(S.started), l: 'وحدة بدأتها', note: `من أصل ${arNum(S.units)} وحدة` },
+  { n: arNum(S.completed), l: 'وحدة أنهيتها', note: S.units ? arNum(Math.round((S.completed / S.units) * 100)) + '٪ من المنهج' : '' },
+  { n: S.answered ? arNum(S.accuracy) + '٪' : '—', l: 'دقة الاختبارات', note: S.answered ? `${arNum(S.correct)} من ${arNum(S.answered)} إجابة` : 'لم تجب عن اختبار بعد' },
+  { n: arNum(PF.glossary().length), l: 'مصطلح في ذاكرتك', note: `${arNum(PF.notebookAll().length)} خطأ للمراجعة` }
 ].map((s) => `<article class="stat">
     <b>${s.n}</b>
     <span>${s.l}</span>
     <small>${s.note}</small>
   </article>`).join('');
 
-/* الأدوات */
-const tools = [
-  { href: 'library.html', t: 'المكتبة', d: `${arNum(S.books)} كتاباً · ${arNum(S.units)} وحدة`, k: 'اقرأ واختر' },
-  { href: 'progress.html', t: 'تقدّمي', d: `${arNum(S.completed)} وحدة مكتملة`, k: 'خطتك القادمة' },
-  { href: 'glossary.html', t: 'قاموسي', d: `${arNum(PF.glossary().length)} مصطلحاً`, k: 'ابنِ معجمك' },
-  { href: 'notebook.html', t: 'دفتر الأخطاء', d: `${arNum(PF.notebookAll().length)} خطأ مسجّل`, k: 'راجع قبل الاختبار' }
-];
-document.getElementById('toolGrid').innerHTML = tools.map((t) => `
-  <a class="tool-card" href="${t.href}">
-    <span class="tool-k">${t.k}</span>
-    <b>${t.t}</b>
-    <span class="tool-d">${t.d}</span>
-    <span class="tool-arrow" aria-hidden="true">←</span>
-  </a>`).join('');
+/* ٤. مؤشرات الأداء الخمسة (المقاس فعلياً مقابل أهداف المسار) */
+const dims = PF.performanceDimensions();
+document.getElementById('perfPanel').innerHTML = dims.map((d) => {
+  let valHtml = '';
+  let pct = 0;
+  if (d.measured) {
+    valHtml = `<span class="perf-val">مقاس: ${arNum(d.accuracy)}٪ (${arNum(d.completedUnits)}/${arNum(d.totalUnits)} وحدة)</span>`;
+    pct = d.accuracy;
+  } else if (d.savedTerms > 0) {
+    valHtml = `<span class="perf-val">${arNum(d.savedTerms)} مصطلحاً مثبتاً · لم يُختبر بعد</span>`;
+    pct = Math.min(100, d.savedTerms * 10);
+  } else {
+    valHtml = `<span class="perf-val is-unmeasured">هدف مسار قادم (لم يُقس بعد)</span>`;
+    pct = 0;
+  }
+  return `
+    <div class="perf-item">
+      <div class="perf-top">
+        <span class="perf-name">${esc(d.label)} <small dir="ltr">${esc(d.en)}</small></span>
+        ${valHtml}
+      </div>
+      <div class="bar bar-sm"><span style="width:${pct}%"></span></div>
+      <span class="perf-goal">${esc(d.goal)}</span>
+    </div>`;
+}).join('');
 
-/* آخر الأخطاء */
+/* ٥. رؤى التعلّم وخريطة الأسابيع الثمانية (٥٦ يوماً حقيقياً) */
+const insights = PF.learningInsights();
+document.getElementById('insightsList').innerHTML = insights.map((inItem) => `
+  <div class="insight-row">
+    <strong>${esc(inItem.label)}</strong>
+    <p>${esc(inItem.text)}</p>
+  </div>`).join('');
+
+const heatDays = PF.activityDays(56);
+const weeks = [];
+for (let i = 0; i < heatDays.length; i += 7) {
+  weeks.push(heatDays.slice(i, i + 7));
+}
+const activeHeatCount = heatDays.filter((d) => d.active).length;
+
+document.getElementById('heatmapBox').innerHTML = `
+  <div class="heatmap-head">
+    <strong>خريطة التعلّم (آخر ٨ أسابيع)</strong>
+    <span>${activeHeatCount ? arNum(activeHeatCount) + ' يوماً نشطاً' : 'سجلّ حقيقي فارغ حالياً'}</span>
+  </div>
+  <div class="heatmap-weeks" role="grid" aria-label="خريطة نشاط ٨ أسابيع">
+    ${weeks.map((wk) => `
+      <div class="heatmap-col">
+        ${wk.map((d) => `<span class="heatmap-cell lvl-${d.level}" title="${esc(d.label)}${d.visits ? ' · فتح ' + arNum(d.visits) : ''}${d.quizzes ? ' · اختبار ' + arNum(d.quizzes) : ''}${d.decisions ? ' · قرار ' + arNum(d.decisions) : ''}"></span>`).join('')}
+      </div>`).join('')}
+  </div>
+  <div class="heatmap-legend">
+    <span>قبل ٨ أسابيع ← اليوم</span>
+    <span class="heatmap-scale">أقل
+      <i class="heatmap-cell"></i>
+      <i class="heatmap-cell lvl-1"></i>
+      <i class="heatmap-cell lvl-2"></i>
+      <i class="heatmap-cell lvl-3"></i>
+      أكثر
+    </span>
+  </div>`;
+
+/* ٦. آخر الأخطاء + آخر قرارات البوصلة */
 const notes = PF.notebookAll().slice(0, 3);
 document.getElementById('recentNotes').innerHTML = notes.length
   ? notes.map((n) => {
       const u = PF.unitById(n.unitId);
       return `<a class="recent-note" href="unit.html?u=${esc(n.unitId)}">
         <b>${esc(n.q || 'سؤال')}</b>
-        <span>اخترت: ${esc(n.chosen)} — الصواب: ${esc(n.right)}</span>
+        <div class="recent-note-diff">
+          <span class="tag-wrong">اخترت: ${esc(n.chosen)}</span>
+          <span aria-hidden="true">·</span>
+          <span class="tag-right">الصواب: ${esc(n.right)}</span>
+        </div>
         <small>${u ? esc(u.bookTitle) + ' · ' + esc(u.title) : esc(n.unitId)}</small>
       </a>`;
     }).join('')
-  : `<p class="empty">دفترك فارغ. أخطاء الاختبار تُسجَّل تلقائياً هنا لتراجعها قبل الجلسة القادمة.</p>`;
+  : `<p class="empty">دفتر أخطائك فارغ حالياً. كل خطأ تختاره في اختبارات الوحدات يُسجَّل هنا تلقائياً مع تعليله.</p>`;
 
-/* من مكتبتك */
-const books = (window.BOOKS || []).map((b) => ({ b, s: PF.bookStats(b.id) }))
-  .sort((x, y) => (y.s.done - x.s.done) || (x.b.id > y.b.id ? 1 : -1))
-  .slice(0, 4);
+const decs = PF.decisions().slice(0, 2);
+document.getElementById('recentDecisions').innerHTML = decs.length
+  ? `<h3>آخر قراراتك الموثّقة</h3>` + decs.map((d) => {
+      const u = d.unitId ? PF.unitById(d.unitId) : null;
+      return `<a class="dec-mini" href="unit.html?u=${esc(d.unitId)}">
+        <strong dir="ltr">${esc(d.source)}</strong>
+        <span>القرار: ${esc(d.chosen)}</span>
+        <small>${u ? esc(u.bookTitle) + ' · ' + esc(u.title) : ''}${d.strategy ? ' · ' + esc(d.strategy) : ''}</small>
+      </a>`;
+    }).join('')
+  : '';
+
+/* ٧. آخر المصطلحات + أدوات سريعة */
+const terms = PF.glossary().slice(0, 4);
+document.getElementById('recentGlossary').innerHTML = terms.length
+  ? terms.map((t) => `
+    <div class="recent-term-row">
+      <span class="en-term" dir="ltr">${esc(t.en)}</span>
+      <span class="ar-term">${esc(t.ar)}</span>
+    </div>`).join('')
+  : `<p class="empty">لم تحفظ مصطلحات بعد. اضغط «＋ إلى قاموسي» في قسم المقارنة أو البوصلة بأي درس لحفظ اختياراتك.</p>`;
+
+const tools = [
+  { href: 'library.html', t: 'المكتبة', d: `${arNum(S.books)} مرجعاً · ${arNum(S.units)} وحدة`, k: 'تصفّح الكتب' },
+  { href: 'progress.html', t: 'مرصد التقدّم', d: `${arNum(S.completed)} وحدة منجزة`, k: 'تحليل ونُسخ' },
+  { href: 'glossary.html', t: 'الذاكرة المصطلحية', d: `${arNum(PF.glossary().length)} مصطلحاً`, k: 'استدعاء ومراجعة' },
+  { href: 'notebook.html', t: 'مختبر الأخطاء', d: `${arNum(PF.notebookAll().length)} خطأ للمراجعة`, k: 'تصنيف وتحليل' }
+];
+document.getElementById('toolGrid').innerHTML = tools.map((t) => `
+  <a class="tool-card" href="${t.href}">
+    <span class="tool-k">${t.k}</span>
+    <b>${t.t}</b>
+    <span class="tool-d">${t.d}</span>
+  </a>`).join('');
+
+/* ٨. من مكتبتك */
+const books = PF.recentBooks(4);
 document.getElementById('miniBooks').innerHTML = books.map(({ b, s }) => `
-  <a class="mini-book" href="book.html?b=${b.id}">
+  <a class="mini-book" href="book.html?b=${esc(b.id)}">
     <span class="mini-domain">${esc(b.domain)}</span>
     <b>${esc(b.title)}</b>
     <div class="bar bar-sm"><span style="width:${s.pct}%"></span></div>
-    <small>${arNum(s.done)}/${arNum(s.total)} وحدة</small>
+    <small>${arNum(s.done)} من ${arNum(s.total)} وحدة${s.pct ? ' · ' + arNum(s.pct) + '٪' : ''}</small>
   </a>`).join('');

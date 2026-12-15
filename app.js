@@ -39,16 +39,18 @@ function renderExamples() {
         <p class="ex-en" dir="ltr">${ex.en}</p>
         <div class="ex-row">
           <div class="ex-item ${same ? 'ex-good' : 'ex-bad'}">
-            <span>${same ? 'الحرفية هنا صحيحة' : badLabel}</span>
-            ${ex.literal}
+            <span>${same ? 'الحرفية هنا صحيحة ✓' : '✕ ' + badLabel}</span>
+            <span class="ex-txt">${ex.literal}</span>
           </div>
           <div class="ex-item ex-good">
-            <span>${same ? 'المعنى نفسه' : goodLabel}</span>
-            ${ex.comm}
+            <span>${same ? '✓ المعنى نفسه' : '✓ ' + goodLabel}</span>
+            <span class="ex-txt">${ex.comm}</span>
           </div>
         </div>
         <p class="ex-why">${ex.why}</p>
-        <button class="ex-toggle" type="button" data-ex="${i}" aria-expanded="false">لماذا؟</button>
+        <div class="ex-actions">
+          <button class="ex-toggle" type="button" data-ex="${i}" aria-expanded="false">لماذا؟</button>
+        </div>
       </article>`;
   }).join('');
 

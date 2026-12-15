@@ -1,71 +1,141 @@
-const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
-const arNum = (n) => String(n).replace(/\d/g, (d) => AR_DIGITS[d]);
+const { arNum, esc } = PF;
+
+const DOMAIN_TONES = {
+  'ترجمة': 'tone-teal',
+  'ترجمة أدبية': 'tone-copper',
+  'ترجمة إعلامية': 'tone-slate',
+  'ترجمة قانونية': 'tone-ink',
+  'منهجية بحث': 'tone-slate',
+  'نظرية': 'tone-plum',
+  'لسانيات': 'tone-olive',
+  'صوتيات': 'tone-slate',
+  'نطق': 'tone-teal',
+  'قواعد': 'tone-ink',
+  'نحو تقابلي': 'tone-olive',
+  'بلاغة': 'tone-copper',
+  'نص أدبي': 'tone-plum'
+};
 
 function renderMethod(book) {
   const m = (window.BOOK_METHODS || {})[book.id];
   if (!m) return '';
   return `<section class="method-panel">
-    <p class="method-eyebrow">منهج الكتاب</p>
-    <p class="method-approach">${m.approach}</p>
-    <ol class="method-list">${m.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
-    ${m.focus ? `<p class="method-focus">${m.focus}</p>` : ''}
+    <p class="method-eyebrow">منهج الكتاب${m.tag ? ' · ' + esc(m.tag) : ''}</p>
+    <p class="method-approach">${esc(m.approach)}</p>
+    <ol class="method-list">${m.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+    ${m.focus ? `<p class="method-focus">${esc(m.focus)}</p>` : ''}
   </section>`;
 }
 
 const bookId = new URLSearchParams(location.search).get('b');
-const book = window.BOOKS.find((b) => b.id === bookId);
+const book = (window.BOOKS || []).find((b) => b.id === bookId);
 
 if (!book) {
   document.getElementById('bookHero').innerHTML =
-    '<h1>الكتاب غير موجود</h1><p class="lede">ارجع إلى المكتبة واختر كتاباً.</p>';
+    '<h1>الكتاب غير موجود</h1><p class="lede">ارجع إلى المكتبة واختر مرجعاً.</p>';
 } else {
   const ready = book.parts.reduce((n, p) => n + p.units.filter((u) => typeof u === 'object').length, 0);
+  const planned = book.parts.reduce((n, p) => n + p.units.filter((u) => typeof u === 'string').length, 0);
   const st = PF.bookStats(book.id);
   const done = PF.results();
   const flat = book.parts.reduce((a, p) => a.concat(p.units.filter((u) => typeof u === 'object')), []);
   const nextU = flat.find((u) => !done[u.id]);
+  const tone = DOMAIN_TONES[book.domain] || 'tone-ink';
 
   document.title = `تُرجُمان — ${book.title}`;
+  const crumbSub = document.getElementById('crumbSub');
+  if (crumbSub) crumbSub.textContent = book.title;
+
+  const metaItems = [];
+  if (book.author) metaItems.push(book.author + (book.year ? ' · ' + book.year : ''));
+  else if (book.year) metaItems.push(book.year);
+  metaItems.push(`${arNum(ready)} وحدة تفاعلية جاهزة`);
+  if (planned) metaItems.push(`${arNum(planned)} قيد الإعداد`);
+
+function coverMotif(domain) {
+  switch (domain) {
+    case 'ترجمة قانونية':
+      return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="24" y1="6" x2="24" y2="42"/><line x1="10" y1="14" x2="38" y2="14"/><path d="M10 14l-5 12h10l-5-12z"/><path d="M38 14l-5 12h10l-5-12z"/><line x1="15" y1="42" x2="33" y2="42"/></svg>';
+    case 'ترجمة أدبية':
+    case 'نص أدبي':
+    case 'بلاغة':
+      return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M38 8C26 8 16 18 12 36l8-6c8-2 16-10 18-22z"/><line x1="12" y1="36" x2="8" y2="42"/><line x1="18" y1="24" x2="28" y2="18"/></svg>';
+    case 'ترجمة إعلامية':
+      return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="10" width="36" height="28" rx="2"/><line x1="12" y1="18" x2="36" y2="18"/><line x1="12" y1="25" x2="24" y2="25"/><line x1="12" y1="31" x2="30" y2="31"/></svg>';
+    case 'صوتيات':
+    case 'نطق':
+      return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 24h5l4-10 5 20 5-26 5 28 4-14 4 4h8"/></svg>';
+    case 'قواعد':
+    case 'نحو تقابلي':
+    case 'لسانيات':
+      return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="24" cy="10" r="4"/><circle cx="12" cy="34" r="4"/><circle cx="36" cy="34" r="4"/><path d="M22 14L14 30M26 14l8 16M16 34h16"/></svg>';
+    case 'منهجية بحث':
+      return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="24" cy="24" r="16"/><polygon points="30,18 26,26 18,30 22,22"/></svg>';
+    case 'نظرية':
+      return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="19" cy="24" r="11"/><circle cx="29" cy="24" r="11"/></svg>';
+    default:
+      return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="8" y="8" width="14" height="32" rx="1"/><rect x="26" y="8" width="14" height="32" rx="1"/><path d="M22 24h4"/></svg>';
+  }
+}
+
   document.getElementById('bookHero').innerHTML = `
-    <p class="eyebrow">${book.domain}</p>
-    <h1>${book.title}</h1>
-    <p class="book-en-hero" dir="ltr">${book.en}</p>
-    <p class="lede">${book.blurb}</p>
-    <ul class="meta">
-      <li>${book.author || 'مؤلف غير محدد'}${book.year ? ' · ' + book.year : ''}</li>
-      <li>${arNum(ready)} وحدة جاهزة</li>
-    </ul>
-    ${ready ? `<div class="book-progress-hero">
-      <div class="bar"><span style="width:${st.pct}%"></span></div>
-      <p><b>${arNum(st.done)}/${arNum(st.total)}</b> وحدة أنهيتها${st.pct ? ' · ' + arNum(st.pct) + '٪' : ''}</p>
-      ${nextU ? `<a class="btn" href="unit.html?u=${nextU.id}">${st.done ? 'تابع' : 'ابدأ'}: ${nextU.title} ←</a>` : '<p class="done-note">أنهيت وحدات هذا الكتاب كلها.</p>'}
-    </div>` : ''}
+    <div class="book-hero-grid">
+      <div class="book-cover book-cover-lg ${tone}" aria-hidden="true">
+        <span class="book-cover-motif">${coverMotif(book.domain)}</span>
+        <span class="book-cover-code">${esc(book.id)}</span>
+        <div>
+          <div class="book-cover-title">${esc(book.title)}</div>
+          <div class="book-cover-rule"></div>
+          <div class="book-cover-en">${esc(book.en || '')}</div>
+        </div>
+      </div>
+      <div>
+        <p class="eyebrow">${esc(book.domain)}</p>
+        <h1>${esc(book.title)}</h1>
+        <p class="book-en-hero" dir="ltr">${esc(book.en || '')}</p>
+        <p class="lede">${esc(book.blurb)}</p>
+        <ul class="meta">${metaItems.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
+        ${ready ? `<div class="book-progress-hero">
+          <div class="book-progress-top">
+            <p><strong>${arNum(st.done)}/${arNum(st.total)}</strong> وحدة أنهيتها${st.pct ? ' · ' + arNum(st.pct) + '٪' : ''}</p>
+            ${nextU ? `<a class="btn btn-sm" href="unit.html?u=${esc(nextU.id)}">${st.done ? 'تابع' : 'ابدأ'}: ${esc(nextU.title)} ←</a>` : '<span class="done-note">أنهيت وحدات هذا الكتاب كلها ✓</span>'}
+          </div>
+          <div class="bar"><span style="width:${st.pct}%"></span></div>
+        </div>` : ''}
+      </div>
+    </div>
     ${renderMethod(book)}`;
 
-  document.getElementById('bookParts').innerHTML = book.parts.map((part, pi) => {
+  const chapterNav = book.parts.length > 1
+    ? `<nav class="chapter-nav" aria-label="فصول الكتاب">
+        ${book.parts.map((part, pi) => `<a class="chapter-link" href="#part-${pi}"><b>٠${arNum(pi + 1)}</b><span>${esc(part.title)}</span></a>`).join('')}
+      </nav>`
+    : '';
+
+  document.getElementById('bookParts').innerHTML = chapterNav + book.parts.map((part, pi) => {
     const start = book.parts.slice(0, pi).reduce((n, p) => n + p.units.length, 0);
     const list = part.units.length
       ? part.units.map((u, i) => {
           if (typeof u === 'string') {
             return `<div class="unit-row is-planned">
               <span class="unit-no">${arNum(start + i + 1)}</span>
-              <span class="unit-title">${u}</span>
+              <span class="unit-title">${esc(u)}</span>
               <span class="unit-go">قريباً</span>
             </div>`;
           }
           const state = PF.unitState(u.id);
-          return `<a class="unit-row ${state.key === 'done' ? 'is-done' : state.key === 'started' ? 'is-started' : ''}" href="unit.html?u=${u.id}">
+          return `<a class="unit-row ${state.key === 'done' ? 'is-done' : state.key === 'started' ? 'is-started' : ''}" href="unit.html?u=${esc(u.id)}">
               <span class="unit-no">${arNum(start + i + 1)}</span>
-              <span class="unit-title">${u.title}</span>
-              ${state.label ? `<span class="unit-state">${state.label}</span>` : ''}
+              <span class="unit-title">${esc(u.title)}</span>
+              ${state.label ? `<span class="unit-state">${esc(state.label)}</span>` : ''}
               <span class="unit-go">${state.key === 'done' ? 'راجع' : 'افتح'} ←</span>
             </a>`;
         }).join('')
       : '<p class="unit-empty">لم تُخطَّط وحدات هذا الفصل بعد.</p>';
 
     return `
-      <section class="block">
-        <h2><span class="num">${arNum(pi + 1)}</span>${part.title}</h2>
+      <section class="block" id="part-${pi}">
+        <h2><span class="num">${arNum(pi + 1)}</span>${esc(part.title)}</h2>
         <div class="unit-list">${list}</div>
       </section>`;
   }).join('');

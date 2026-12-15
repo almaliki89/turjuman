@@ -1,0 +1,527 @@
+/* الغلاف المشترك للمنصة: الشريط الجانبي، الرأس السياقي، لوحة الأوامر (Ctrl+K)، مركز التخصيص، والتنقل المحمول */
+(function () {
+  const { arNum, esc } = PF;
+
+  const ICONS = {
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>',
+    library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h6"/></svg>',
+    progress: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg>',
+    glossary: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 6h18"/><path d="M6 12c2.5 0 4.5-2 4.5-6"/><path d="M13.5 6c0 4 2 6 4.5 6"/><path d="M6 18h6"/><path d="M14 18h4"/></svg>',
+    notebook: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9.5 14.5 5-5"/><path d="m9.5 9.5 5 5"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    collapse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/><path d="m10 9 2 3-2 3"/></svg>',
+    arrowLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>',
+    compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.5" fill="var(--surface)"/><circle cx="15" cy="17" r="2.5" fill="var(--surface)"/></svg>',
+    focus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>'
+  };
+
+  function currentPage() {
+    const file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    if (file === '' || file === 'index.html') return 'home';
+    if (file === 'library.html' || file === 'book.html' || file === 'unit.html' || file === 'unit-02.html') return 'library';
+    if (file === 'progress.html') return 'progress';
+    if (file === 'glossary.html') return 'glossary';
+    if (file === 'notebook.html') return 'notebook';
+    return 'home';
+  }
+
+  function pageCrumb(active) {
+    const file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    if (file === 'library.html') return { label: 'المكتبة', sub: '٢٣ مرجعاً في الترجمة واللغة' };
+    if (file === 'book.html') return { label: 'المكتبة', href: 'library.html', sub: 'صفحة المرجع' };
+    if (file === 'unit.html' || file === 'unit-02.html') return { label: 'المكتبة', href: 'library.html', sub: 'مرسم الدرس' };
+    if (active === 'progress') return { label: 'مرصد التقدّم', sub: 'تحليل المسار والدقة' };
+    if (active === 'glossary') return { label: 'الذاكرة المصطلحية', sub: 'قاموسي الشخصي' };
+    if (active === 'notebook') return { label: 'مختبر الأخطاء', sub: 'دفتر المراجعة' };
+    return { label: 'لوحتي', sub: 'مركز قيادة المترجم' };
+  }
+
+  function setFocusMode(enabled) {
+    document.documentElement.classList.toggle('focus-mode', !!enabled);
+    window.dispatchEvent(new CustomEvent('turjuman:focus', { detail: !!enabled }));
+  }
+
+  /* ---------- لوحة الأوامر الشاملة (Ctrl+K / Cmd+K) ---------- */
+  let cmdBackdrop = null;
+  let cmdItems = [];
+  let cmdSelected = 0;
+
+  function buildCmdIndex(q) {
+    const query = (q || '').trim().toLowerCase();
+    const out = [];
+
+    const actions = [
+      { id: 'act-home', group: 'التنقل السريع', title: 'لوحتي — مركز قيادة المترجم', sub: 'العودة إلى الرئيسية', type: 'صفحة', run: () => { location.href = 'index.html'; } },
+      { id: 'act-lib', group: 'التنقل السريع', title: 'المكتبة الأكاديمية (٢٣ مرجعاً)', sub: 'تصفّح المراجع والأقسام', type: 'صفحة', run: () => { location.href = 'library.html'; } },
+      { id: 'act-prog', group: 'التنقل السريع', title: 'مرصد التقدّم والنسخ الاحتياطي', sub: 'الإحصاءات، السجل، والتفضيلات', type: 'صفحة', run: () => { location.href = 'progress.html'; } },
+      { id: 'act-glos', group: 'التنقل السريع', title: 'الذاكرة المصطلحية (قاموسي)', sub: 'مراجعة المصطلحات والاستدعاء النشط', type: 'صفحة', run: () => { location.href = 'glossary.html'; } },
+      { id: 'act-nb', group: 'التنقل السريع', title: 'مختبر الأخطاء الترجمية', sub: 'تصنيف الأخطاء ومراجعتها', type: 'صفحة', run: () => { location.href = 'notebook.html'; } },
+      { id: 'act-prefs', group: 'إجراءات المرسم', title: 'تخصيص المرسم (الخط، العرض، السمة)', sub: 'فتح مركز التخصيص', type: 'إعداد', run: () => { closeCmdPalette(); openPrefsModal(); } },
+      { id: 'act-theme', group: 'إجراءات المرسم', title: 'تبديل المظهر النهاري / الليلي', sub: 'تغيير سمة القراءة فوراً', type: 'إجراء', run: () => { PF.toggleTheme(); syncThemeBtn(); closeCmdPalette(); } }
+    ];
+
+    if (/unit(-02)?\.html$/i.test(location.pathname)) {
+      actions.unshift({
+        id: 'act-focus',
+        group: 'إجراءات المرسم',
+        title: document.documentElement.classList.contains('focus-mode') ? 'إنهاء وضع التركيز' : 'تفعيل وضع التركيز للقراءة والترجمة',
+        sub: 'إخفاء الشريط الجانبي للتفرغ للنص',
+        type: 'وضع',
+        run: () => {
+          setFocusMode(!document.documentElement.classList.contains('focus-mode'));
+          closeCmdPalette();
+        }
+      });
+    }
+
+    const match = (hay) => !query || hay.toLowerCase().includes(query);
+
+    actions.filter((a) => match(a.title + ' ' + a.sub)).slice(0, query ? 4 : 6).forEach((a) => out.push(a));
+
+    (window.BOOKS || []).forEach((b) => {
+      if (match(`${b.title} ${b.en} ${b.author} ${b.domain}`)) {
+        out.push({
+          id: 'book-' + b.id,
+          group: 'المراجع والكتب',
+          title: b.title,
+          sub: `${b.domain || 'مرجع'}${b.author ? ' · ' + b.author : ''}`,
+          type: 'مرجع',
+          run: () => { location.href = `book.html?b=${encodeURIComponent(b.id)}`; }
+        });
+      }
+    });
+
+    const unitLimit = query ? 12 : 4;
+    let addedUnits = 0;
+    PF.allUnits().forEach((u) => {
+      if (addedUnits >= unitLimit) return;
+      if (match(`${u.title} ${u.bookTitle} ${u.chapter} ${u.domain}`)) {
+        addedUnits += 1;
+        out.push({
+          id: 'unit-' + u.id,
+          group: 'الدروس والوحدات',
+          title: u.title,
+          sub: `${u.bookTitle} · ${u.chapter}`,
+          type: 'وحدة',
+          run: () => { location.href = `unit.html?u=${encodeURIComponent(u.id)}`; }
+        });
+      }
+    });
+
+    if (query) {
+      PF.glossary().filter((t) => match(`${t.en} ${t.ar} ${t.note || ''}`)).slice(0, 6).forEach((t) => {
+        out.push({
+          id: 'term-' + t.at,
+          group: 'الذاكرة المصطلحية',
+          title: `${t.en} ← ${t.ar}`,
+          sub: t.note || 'مصطلح محفوظ',
+          type: 'مصطلح',
+          run: () => { location.href = 'glossary.html'; }
+        });
+      });
+
+      PF.notebookAll().filter((n) => match(`${n.q} ${n.chosen} ${n.right} ${n.why || ''}`)).slice(0, 5).forEach((n) => {
+        out.push({
+          id: 'err-' + n.at,
+          group: 'مختبر الأخطاء',
+          title: n.q || 'خطأ مسجّل',
+          sub: `الصواب: ${n.right}`,
+          type: 'خطأ',
+          run: () => { location.href = 'notebook.html'; }
+        });
+      });
+    }
+
+    return out;
+  }
+
+  function renderCmdList(q) {
+    const list = cmdBackdrop.querySelector('#atCmdList');
+    cmdItems = buildCmdIndex(q);
+    cmdSelected = 0;
+    if (!cmdItems.length) {
+      list.innerHTML = '<div class="empty" style="margin:8px;">لا توجد نتائج مطابقة في الكتب أو الدروس أو قاموسك.</div>';
+      return;
+    }
+
+    let lastGroup = '';
+    list.innerHTML = cmdItems.map((it, i) => {
+      const hdr = it.group !== lastGroup ? `<div class="at-cmd-group">${esc(it.group)}</div>` : '';
+      lastGroup = it.group;
+      return `${hdr}<button class="at-cmd-item${i === 0 ? ' is-selected' : ''}" type="button" data-cmd-idx="${i}">
+        <span class="at-cmd-item-main">
+          <span class="at-cmd-item-title">${esc(it.title)}</span>
+          <span class="at-cmd-item-sub">${esc(it.sub)}</span>
+        </span>
+        <span class="at-cmd-type">${esc(it.type)}</span>
+      </button>`;
+    }).join('');
+  }
+
+  function updateCmdSelection(nextIdx) {
+    if (!cmdItems.length) return;
+    cmdSelected = (nextIdx + cmdItems.length) % cmdItems.length;
+    const btns = cmdBackdrop.querySelectorAll('.at-cmd-item');
+    btns.forEach((b, idx) => {
+      const on = idx === cmdSelected;
+      b.classList.toggle('is-selected', on);
+      if (on) b.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  function openCmdPalette() {
+    ensureModals();
+    cmdBackdrop.hidden = false;
+    const input = cmdBackdrop.querySelector('#atCmdInput');
+    input.value = '';
+    renderCmdList('');
+    setTimeout(() => input.focus(), 10);
+  }
+
+  function closeCmdPalette() {
+    if (cmdBackdrop) cmdBackdrop.hidden = true;
+  }
+
+  /* ---------- مركز التخصيص الموحد ---------- */
+  let prefsBackdrop = null;
+
+  function renderPrefsBody() {
+    if (!prefsBackdrop) return;
+    const p = PF.prefs();
+    const groups = [
+      {
+        key: 'themeMode',
+        label: 'مظهر المرسم',
+        hint: 'رقّ نهاري أو دراسة ليلية',
+        opts: [
+          { val: 'light', text: 'نهاري' },
+          { val: 'dark', text: 'ليلي' },
+          { val: 'system', text: 'تلقائي (النظام)' }
+        ]
+      },
+      {
+        key: 'fontSize',
+        label: 'حجم خط القراءة',
+        hint: 'ينطبق على الدروس والنصوص',
+        opts: [
+          { val: 'sm', text: 'مضغوط' },
+          { val: 'md', text: 'قياسي' },
+          { val: 'lg', text: 'مريح' },
+          { val: 'xl', text: 'كبير' }
+        ]
+      },
+      {
+        key: 'readingWidth',
+        label: 'عرض عمود القراءة',
+        hint: 'التوازن البصري للأسطر',
+        opts: [
+          { val: 'narrow', text: 'أكاديمي ضيق' },
+          { val: 'standard', text: 'قياسي' },
+          { val: 'wide', text: 'واسع' }
+        ]
+      },
+      {
+        key: 'density',
+        label: 'كثافة الواجهة',
+        hint: 'تباعد البطاقات واللوحات',
+        opts: [
+          { val: 'airy', text: 'رحب' },
+          { val: 'balanced', text: 'متوازن' },
+          { val: 'compact', text: 'مكثّف' }
+        ]
+      },
+      {
+        key: 'motion',
+        label: 'تفضيل الحركة',
+        hint: 'هدوء الانتقالات',
+        opts: [
+          { val: 'system', text: 'طبيعي' },
+          { val: 'reduced', text: 'تقليل الحركة' }
+        ]
+      }
+    ];
+
+    prefsBackdrop.querySelector('#atPrefsBody').innerHTML = groups.map((g) => `
+      <div class="at-pref-row">
+        <div class="at-pref-label">
+          <span>${esc(g.label)}</span>
+          <small>${esc(g.hint)}</small>
+        </div>
+        <div class="at-seg" role="group" aria-label="${esc(g.label)}">
+          ${g.opts.map((o) => `
+            <button class="at-seg-btn${p[g.key] === o.val ? ' is-on' : ''}" type="button" data-pref-key="${g.key}" data-pref-val="${o.val}">
+              ${esc(o.text)}
+            </button>`).join('')}
+        </div>
+      </div>`).join('') + `
+      <div class="at-pref-row">
+        <div class="at-pref-label">
+          <span>الشريط الجانبي على سطح المكتب</span>
+          <small>توسيع أو طيّ القائمة</small>
+        </div>
+        <div class="at-seg" role="group" aria-label="حالة الشريط الجانبي">
+          <button class="at-seg-btn${!PF.isSidebarCollapsed() ? ' is-on' : ''}" type="button" data-sidebar-val="0">مفتوح</button>
+          <button class="at-seg-btn${PF.isSidebarCollapsed() ? ' is-on' : ''}" type="button" data-sidebar-val="1">مطوي</button>
+        </div>
+      </div>`;
+  }
+
+  function openPrefsModal() {
+    ensureModals();
+    renderPrefsBody();
+    prefsBackdrop.hidden = false;
+  }
+
+  function closePrefsModal() {
+    if (prefsBackdrop) prefsBackdrop.hidden = true;
+  }
+
+  function ensureModals() {
+    if (!cmdBackdrop) {
+      cmdBackdrop = document.createElement('div');
+      cmdBackdrop.className = 'at-modal-backdrop';
+      cmdBackdrop.hidden = true;
+      cmdBackdrop.innerHTML = `
+        <div class="at-modal" role="dialog" aria-modal="true" aria-label="لوحة البحث والأوامر السريعة">
+          <div class="at-cmd-head">
+            ${ICONS.search}
+            <input class="at-cmd-input" id="atCmdInput" type="search" placeholder="ابحث عن كتاب، درس، مصطلح، خطأ، أو أمر…">
+            <button class="at-cmd-close" type="button" id="atCmdClose">Esc</button>
+          </div>
+          <div class="at-cmd-list" id="atCmdList"></div>
+          <div class="at-cmd-foot">
+            <span>الأسهم للتنقل · Enter للفتح · Esc للإغلاق</span>
+            <span>بحث فوري في بياناتك</span>
+          </div>
+        </div>`;
+      document.body.appendChild(cmdBackdrop);
+
+      const input = cmdBackdrop.querySelector('#atCmdInput');
+      input.addEventListener('input', () => renderCmdList(input.value));
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); updateCmdSelection(cmdSelected + 1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); updateCmdSelection(cmdSelected - 1); }
+        else if (e.key === 'Enter' && cmdItems[cmdSelected]) {
+          e.preventDefault();
+          cmdItems[cmdSelected].run();
+        }
+      });
+
+      cmdBackdrop.querySelector('#atCmdList').addEventListener('click', (e) => {
+        const btn = e.target.closest('.at-cmd-item');
+        if (!btn) return;
+        const item = cmdItems[Number(btn.dataset.cmdIdx)];
+        if (item) item.run();
+      });
+
+      cmdBackdrop.querySelector('#atCmdClose').addEventListener('click', closeCmdPalette);
+      cmdBackdrop.addEventListener('click', (e) => { if (e.target === cmdBackdrop) closeCmdPalette(); });
+    }
+
+    if (!prefsBackdrop) {
+      prefsBackdrop = document.createElement('div');
+      prefsBackdrop.className = 'at-modal-backdrop';
+      prefsBackdrop.hidden = true;
+      prefsBackdrop.innerHTML = `
+        <div class="at-modal" role="dialog" aria-modal="true" aria-label="مركز التخصيص والمظهر">
+          <div class="at-prefs-head">
+            <h2>مركز التخصيص والقراءة</h2>
+            <button class="at-cmd-close" type="button" id="atPrefsClose">إغلاق</button>
+          </div>
+          <div class="at-prefs-body" id="atPrefsBody"></div>
+        </div>`;
+      document.body.appendChild(prefsBackdrop);
+
+      prefsBackdrop.querySelector('#atPrefsClose').addEventListener('click', closePrefsModal);
+      prefsBackdrop.addEventListener('click', (e) => { if (e.target === prefsBackdrop) closePrefsModal(); });
+      prefsBackdrop.querySelector('#atPrefsBody').addEventListener('click', (e) => {
+        const prefBtn = e.target.closest('[data-pref-key]');
+        if (prefBtn) {
+          PF.setPrefs({ [prefBtn.dataset.prefKey]: prefBtn.dataset.prefVal });
+          syncThemeBtn();
+          renderPrefsBody();
+          return;
+        }
+        const sideBtn = e.target.closest('[data-sidebar-val]');
+        if (sideBtn) {
+          PF.setSidebarCollapsed(sideBtn.dataset.sidebarVal === '1');
+          renderPrefsBody();
+        }
+      });
+    }
+  }
+
+  function syncThemeBtn() {
+    const dark = PF.theme() === 'dark';
+    const ico = document.getElementById('themeIco');
+    const lbl = document.getElementById('themeLbl');
+    if (ico) ico.innerHTML = dark ? ICONS.sun : ICONS.moon;
+    if (lbl) lbl.textContent = dark ? 'نهاري' : 'ليلي';
+  }
+
+  function buildShell() {
+    const shell = document.getElementById('atelierShell');
+    if (!shell) return;
+
+    const active = currentPage();
+    const nbCount = PF.notebookAll().length;
+    const glCount = PF.glossary().length;
+    const userName = PF.name();
+    const nextU = PF.nextUnit();
+    const isUnitPage = /unit(-02)?\.html$/i.test(location.pathname);
+
+    const navItems = [
+      { key: 'home', href: 'index.html', label: 'لوحتي', short: 'لوحتي', icon: ICONS.home },
+      { key: 'library', href: 'library.html', label: 'المكتبة', short: 'المكتبة', icon: ICONS.library },
+      { key: 'progress', href: 'progress.html', label: 'تقدّمي', short: 'تقدّمي', icon: ICONS.progress },
+      { key: 'glossary', href: 'glossary.html', label: 'قاموسي', short: 'قاموسي', icon: ICONS.glossary, count: glCount },
+      { key: 'notebook', href: 'notebook.html', label: 'دفتر الأخطاء', short: 'الأخطاء', icon: ICONS.notebook, count: nbCount }
+    ];
+
+    const sidebar = document.createElement('aside');
+    sidebar.className = 'at-sidebar';
+    sidebar.setAttribute('aria-label', 'التنقل الرئيسي');
+    sidebar.innerHTML = `
+      <div class="at-side-top">
+        <a class="at-brand" href="index.html">
+          <span class="at-mark" aria-hidden="true">ت</span>
+          <span class="at-brand-copy">
+            <strong class="at-brand-name">تُرْجُمان</strong>
+            <span class="at-brand-sub">من اللفظ إلى المعنى</span>
+          </span>
+        </a>
+        <button class="at-collapse-btn" id="sidebarCollapseBtn" type="button" aria-label="طي أو توسيع القائمة الجانبية" title="طي أو توسيع القائمة">
+          ${ICONS.collapse}
+        </button>
+      </div>
+
+      <nav class="at-nav" aria-label="أقسام المنصة">
+        ${navItems.map((it) => `
+          <a class="at-nav-link${active === it.key ? ' is-active' : ''}" href="${it.href}"${active === it.key ? ' aria-current="page"' : ''} title="${esc(it.label)}">
+            <span class="at-nav-ico" aria-hidden="true">${it.icon}</span>
+            <span class="at-nav-label">${esc(it.label)}</span>
+            ${typeof it.count === 'number' && it.count > 0 ? `<span class="at-nav-count">${arNum(it.count)}</span>` : ''}
+          </a>`).join('')}
+      </nav>
+
+      <div class="at-side-foot">
+        <p class="at-philosophy">«المعنى لا يُنقل، بل يُكتشف.»</p>
+        <a class="at-profile-link" href="progress.html#nameForm">
+          <span class="at-avatar" aria-hidden="true">${userName ? esc(userName.charAt(0)) : 'م'}</span>
+          <span class="at-profile-meta">
+            <strong>${userName ? esc(userName) : 'مترجم متدرّب'}</strong>
+            <small>${userName ? 'تعديل الهوية والنسخ' : 'أضف اسمك'}</small>
+          </span>
+        </a>
+      </div>
+    `;
+
+    const crumb = pageCrumb(active);
+    const topbar = document.createElement('header');
+    topbar.className = 'at-topbar';
+    topbar.innerHTML = `
+      <div class="at-topbar-inner">
+        <div class="at-topbar-start">
+          <a class="at-mob-brand" href="index.html">
+            <span class="at-mark" aria-hidden="true">ت</span>
+            <span class="at-brand-name">تُرْجُمان</span>
+          </a>
+          <div class="at-crumb" id="shellCrumb">
+            ${crumb.href ? `<a href="${crumb.href}">${esc(crumb.label)}</a>` : `<span>${esc(crumb.label)}</span>`}
+            <span class="at-sep" aria-hidden="true">/</span>
+            <span id="crumbSub">${esc(crumb.sub)}</span>
+          </div>
+        </div>
+        <div class="at-topbar-end">
+          <button class="at-cmd-trigger" id="cmdOpenBtn" type="button" aria-label="فتح لوحة البحث والأوامر">
+            ${ICONS.search}
+            <span>بحث سريع</span>
+            <kbd class="at-kbd">Ctrl+K</kbd>
+          </button>
+          ${!isUnitPage && nextU ? `
+            <a class="at-quick-resume" href="unit.html?u=${esc(nextU.id)}">
+              <span>متابعة: ${esc(nextU.title)}</span>
+              <span class="at-ico-inline" aria-hidden="true">${ICONS.arrowLeft}</span>
+            </a>` : ''}
+          <button class="at-icon-btn" id="prefsOpenBtn" type="button" aria-label="مركز التخصيص والقراءة" title="تخصيص الخط والقراءة">
+            ${ICONS.sliders}
+          </button>
+          <button class="at-theme-btn" id="themeToggleBtn" type="button" aria-label="تبديل المظهر الفاتح والداكن">
+            <span class="at-theme-ico" id="themeIco" aria-hidden="true"></span>
+            <span class="at-theme-lbl" id="themeLbl"></span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    const focusBar = document.createElement('div');
+    focusBar.className = 'at-focus-bar';
+    focusBar.innerHTML = `
+      <span class="at-focus-title" id="focusBarTitle">وضع التركيز للقراءة والترجمة</span>
+      <div class="at-focus-actions">
+        <button class="btn btn-ghost btn-sm" id="focusPrefsBtn" type="button">تخصيص القراءة</button>
+        <button class="btn btn-sm" id="focusExitBtn" type="button">الخروج من التركيز (Esc)</button>
+      </div>
+    `;
+
+    const bottomNav = document.createElement('nav');
+    bottomNav.className = 'at-bottom-nav';
+    bottomNav.setAttribute('aria-label', 'التنقل السريع');
+    bottomNav.innerHTML = navItems.map((it) => `
+      <a class="at-bnav-link${active === it.key ? ' is-active' : ''}" href="${it.href}"${active === it.key ? ' aria-current="page"' : ''}>
+        <span class="at-bnav-ico" aria-hidden="true">${it.icon}</span>
+        <span class="at-bnav-lbl">${esc(it.short)}</span>
+      </a>`).join('');
+
+    const mainWrap = shell.querySelector('.at-workspace');
+    shell.insertBefore(sidebar, mainWrap);
+    mainWrap.insertBefore(topbar, mainWrap.firstChild);
+    mainWrap.insertBefore(focusBar, topbar.nextSibling);
+    shell.appendChild(bottomNav);
+
+    syncThemeBtn();
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      PF.toggleTheme();
+      syncThemeBtn();
+    });
+
+    document.getElementById('sidebarCollapseBtn').addEventListener('click', () => {
+      const next = !document.documentElement.classList.contains('sidebar-collapsed');
+      PF.setSidebarCollapsed(next);
+    });
+
+    document.getElementById('cmdOpenBtn').addEventListener('click', openCmdPalette);
+    document.getElementById('prefsOpenBtn').addEventListener('click', openPrefsModal);
+    document.getElementById('focusPrefsBtn').addEventListener('click', openPrefsModal);
+    document.getElementById('focusExitBtn').addEventListener('click', () => setFocusMode(false));
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (cmdBackdrop && !cmdBackdrop.hidden) closeCmdPalette();
+        else openCmdPalette();
+        return;
+      }
+      if (e.key === 'Escape') {
+        if (cmdBackdrop && !cmdBackdrop.hidden) closeCmdPalette();
+        else if (prefsBackdrop && !prefsBackdrop.hidden) closePrefsModal();
+        else if (document.documentElement.classList.contains('focus-mode')) setFocusMode(false);
+      }
+    });
+  }
+
+  window.ATELIER = {
+    ICONS,
+    buildShell,
+    openCmdPalette,
+    closeCmdPalette,
+    openPrefsModal,
+    closePrefsModal,
+    setFocusMode
+  };
+  buildShell();
+}());
