@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تُرْجُمان — لوحتي</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="library.css">
+<link rel="stylesheet" href="platform.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap wrap-wide topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">ت</span>
+      <span class="brand-name">تُرْجُمان</span>
+      <span class="brand-tag">من اللفظ إلى المعنى</span>
+    </a>
+    <nav class="topnav" aria-label="أقسام المنصة">
+      <a href="index.html" class="on" aria-current="page">لوحتي</a>
+      <a href="library.html">المكتبة</a>
+      <a href="progress.html">تقدّمي</a>
+      <a href="glossary.html">قاموسي</a>
+      <a href="notebook.html">أخطائي</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap wrap-wide">
+
+  <section class="dash-hero">
+    <div class="dash-hero-text">
+      <p class="eyebrow">منصة المترجم</p>
+      <h1 id="greet">مساحتك للتدريب على الترجمة</h1>
+      <p class="lede">اقرأ الفصل، قابل بين الترجمتين، اكتب، اختبر نفسك، ثم اجمع مصطلحاتك وأخطاءك في مكان واحد.</p>
+    </div>
+    <aside class="streak-card">
+      <span class="streak-num" id="streakNum">٠</span>
+      <span class="streak-label">يوم متواصل</span>
+    </aside>
+  </section>
+
+  <section id="continueCard" class="continue-card" aria-live="polite"></section>
+
+  <section class="stat-grid" id="statGrid" aria-label="إحصاءاتك"></section>
+
+  <h2 class="sec-title">أدواتك</h2>
+  <div class="tool-grid" id="toolGrid"></div>
+
+  <h2 class="sec-title">آخر ما سجّله دفترك</h2>
+  <div id="recentNotes" class="recent-notes"></div>
+
+  <h2 class="sec-title">من مكتبتك</h2>
+  <div id="miniBooks" class="mini-books"></div>
+
+  <footer class="foot">
+    <p>تُرْجُمان — من اللفظ إلى المعنى. منصة تدريب محلية: ٢٣ كتاباً في الترجمة واللغة، وكل وحدة درس تفاعلي كامل.</p>
+  </footer>
+</main>
+
+<script src="data/manifest.js"></script>
+<script src="platform.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

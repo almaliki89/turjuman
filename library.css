@@ -1,0 +1,108 @@
+/* ===== المكتبة ===== */
+.brand { text-decoration: none; }
+
+.book-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding-bottom: 10px;
+}
+
+.book-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .15s, transform .15s, box-shadow .15s;
+}
+.book-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-2); }
+.book-card.is-idle { opacity: .72; }
+.book-domain {
+  align-self: flex-start;
+  font-size: 12.5px;
+  letter-spacing: .5px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 6px;
+  padding: 2px 9px;
+  font-weight: 700;
+}
+.book-title { font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1.45; }
+.book-en {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 13.5px;
+  color: var(--muted);
+  direction: ltr;
+  text-align: left;
+}
+.book-meta { font-size: 13px; color: var(--muted); }
+.book-count {
+  align-self: flex-start;
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 3px 11px;
+}
+.book-count.is-idle { color: var(--muted); background: transparent; border: 1px solid var(--line); }
+.book-method {
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  padding: 2px 9px;
+}
+
+/* ===== صفحة الكتاب ===== */
+.book-en-hero {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  color: var(--muted);
+  margin: -4px 0 12px;
+  direction: ltr;
+  text-align: left;
+}
+
+.unit-list { display: grid; gap: 8px; }
+.unit-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color .15s, background .15s;
+}
+.unit-row:hover { border-color: var(--accent); background: #1c2937; }
+.unit-no {
+  width: 26px; height: 26px;
+  flex: 0 0 auto;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+.unit-title { flex: 1; font-size: 16px; font-weight: 600; }
+.unit-go { font-size: 12.5px; color: var(--accent); white-space: nowrap; }
+.unit-row.is-planned { opacity: .62; background: transparent; }
+.unit-row.is-planned .unit-go { color: var(--muted); }
+.unit-row.is-planned .unit-title { font-weight: 400; }
+.unit-empty { color: var(--muted); font-size: 15px; margin: 0; }
+
+@media (min-width: 640px) {
+  .book-grid { grid-template-columns: 1fr 1fr; }
+}
