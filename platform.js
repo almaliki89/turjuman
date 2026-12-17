@@ -1,7 +1,6 @@
 /* طبقة المنصة المشتركة: التخزين، الإحصاءات، القاموس، دفتر الأخطاء، السمة، التخصيص */
 (function () {
   const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
-  const arNum = (n) => String(n).replace(/\d/g, (d) => AR_DIGITS[d]);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
@@ -34,7 +33,7 @@
   const THEME_KEY = 'mutarjim.theme';
   const SIDEBAR_KEY = 'mutarjim.sidebarCollapsed';
 
-  /* مفاتيح V2 متوافقة مع النسخ الاحتياطي وقابلة للتوسعة */
+  /* مفاتيح V2 و V3 متوافقة مع النسخ الاحتياطي وقابلة للتوسعة */
   const PREFS_KEY = 'mutarjim.prefs.v2';
   const DECISIONS_KEY = 'mutarjim.decisions.v2';
   const GLOSSARY_REV_KEY = 'mutarjim.glossaryReview.v2';
@@ -42,8 +41,24 @@
   const ERR_META_KEY = 'mutarjim.errorMeta.v2';
   const DAILY_KEY = 'mutarjim.dailyChallenge.v2';
   const LIB_VIEW_KEY = 'mutarjim.libraryView.v2';
+  const BOOKMARKS_KEY = 'mutarjim.bookmarks.v3';
+  const ANNOTATIONS_KEY = 'mutarjim.annotations.v3';
+  const STUDIO_REV_KEY = 'mutarjim.studioRevisions.v3';
+  /* مفاتيح V4 للمختبر اللغوي ومحترف المترجم */
+  const COLLOCATIONS_KEY = 'mutarjim.collocations.v4';
+  const CORPUS_SAVED_KEY = 'mutarjim.corpusSaved.v4';
+  const SCENARIOS_KEY = 'mutarjim.scenarios.v4';
+  const PORTFOLIO_KEY = 'mutarjim.portfolio.v4';
+  const QA_KEY = 'mutarjim.qa.v4';
+  const RUBRICS_KEY = 'mutarjim.rubrics.v4';
   const STUDIO_PREFIX = 'mutarjim.studio.';
   const PRACTICE_PREFIX = 'mutarjim.practice.';
+
+  function arNum(n) {
+    const cfg = read(PREFS_KEY, null);
+    if (cfg && cfg.numerals === 'latin') return String(n);
+    return String(n).replace(/\d/g, (d) => AR_DIGITS[d]);
+  }
 
   function pad(n) { return String(n).padStart(2, '0'); }
 
@@ -708,7 +723,7 @@
     touchDay();
   }
 
-  /* مسودات مرسم الترجمة */
+  /* مسودات وتاريخ تطور مرسم الترجمة */
   function studioDraft(unitId) {
     return read(STUDIO_PREFIX + unitId, { translation: '', notes: '', activePara: 0, dir: 'rtl' });
   }
@@ -717,17 +732,277 @@
     write(STUDIO_PREFIX + unitId, { ...data, updatedAt: new Date().toISOString() });
   }
 
+  function studioRevisions(unitId, sentIdx) {
+    const all = read(STUDIO_REV_KEY, []);
+    return all.filter((rev) => {
+      if (unitId && rev.unitId !== unitId) return false;
+      if (typeof sentIdx === 'number' && rev.sentIdx !== sentIdx) return false;
+      return true;
+    });
+  }
+
+  function saveStudioRevision(rev) {
+    const all = read(STUDIO_REV_KEY, []);
+    const sameSent = all.filter((x) => x.unitId === rev.unitId && x.sentIdx === rev.sentIdx);
+    const versionNum = sameSent.length + 1;
+    const entry = {
+      id: 'rev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      unitId: rev.unitId || '',
+      sentIdx: typeof rev.sentIdx === 'number' ? rev.sentIdx : 0,
+      sourceEn: String(rev.sourceEn || '').trim(),
+      translation: String(rev.translation || '').trim(),
+      rationale: String(rev.rationale || '').trim(),
+      termsUsed: Array.isArray(rev.termsUsed) ? rev.termsUsed : [],
+      strategy: String(rev.strategy || '').trim(),
+      versionNum,
+      at: new Date().toISOString()
+    };
+    all.unshift(entry);
+    write(STUDIO_REV_KEY, all.slice(0, 260));
+    touchDay();
+    return { entry, versionNum };
+  }
+
+  function removeStudioRevision(id) {
+    write(STUDIO_REV_KEY, read(STUDIO_REV_KEY, []).filter((x) => x.id !== id));
+  }
+
+  /* محرك مقارنة الكلمات (LCS Diff) لتتبع تطور الترجمة */
+  function computeWordDiff(prevText, nextText) {
+    const a = String(prevText || '').trim().split(/\s+/).filter(Boolean);
+    const b = String(nextText || '').trim().split(/\s+/).filter(Boolean);
+    const m = a.length;
+    const n = b.length;
+    if (!m && !n) return [];
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = m - 1; i >= 0; i -= 1) {
+      for (let j = n - 1; j >= 0; j -= 1) {
+        if (a[i] === b[j]) dp[i][j] = dp[i + 1][j + 1] + 1;
+        else dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+    const tokens = [];
+    let i = 0;
+    let j = 0;
+    while (i < m && j < n) {
+      if (a[i] === b[j]) {
+        tokens.push({ type: 'same', text: a[i] });
+        i += 1;
+        j += 1;
+      } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+        tokens.push({ type: 'del', text: a[i] });
+        i += 1;
+      } else {
+        tokens.push({ type: 'add', text: b[j] });
+        j += 1;
+      }
+    }
+    while (i < m) { tokens.push({ type: 'del', text: a[i] }); i += 1; }
+    while (j < n) { tokens.push({ type: 'add', text: b[j] }); j += 1; }
+    return tokens;
+  }
+
+  /* غرفة القراءة: الإشارات المرجعية والحواشي والتظليل الشخصي */
+  function bookmarks(unitId) {
+    const all = read(BOOKMARKS_KEY, []);
+    return unitId ? all.filter((b) => b.unitId === unitId) : all;
+  }
+
+  function isBookmarked(unitId, sectionIdx) {
+    return bookmarks(unitId).some((b) => b.sectionIdx === sectionIdx);
+  }
+
+  function toggleBookmark(bm) {
+    const all = read(BOOKMARKS_KEY, []);
+    const idx = all.findIndex((b) => b.unitId === bm.unitId && b.sectionIdx === bm.sectionIdx);
+    if (idx > -1) {
+      all.splice(idx, 1);
+      write(BOOKMARKS_KEY, all);
+      return { saved: false };
+    }
+    all.unshift({
+      id: 'bm-' + Date.now(),
+      unitId: bm.unitId || '',
+      sectionIdx: typeof bm.sectionIdx === 'number' ? bm.sectionIdx : 0,
+      sectionTitle: String(bm.sectionTitle || '').trim(),
+      snippet: String(bm.snippet || '').trim(),
+      at: new Date().toISOString()
+    });
+    write(BOOKMARKS_KEY, all.slice(0, 180));
+    touchDay();
+    return { saved: true };
+  }
+
+  function annotations(unitId) {
+    const all = read(ANNOTATIONS_KEY, []);
+    return unitId ? all.filter((a) => a.unitId === unitId) : all;
+  }
+
+  function addAnnotation(ann) {
+    const all = read(ANNOTATIONS_KEY, []);
+    const entry = {
+      id: 'ann-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      unitId: ann.unitId || '',
+      sectionIdx: typeof ann.sectionIdx === 'number' ? ann.sectionIdx : 0,
+      sectionTitle: String(ann.sectionTitle || '').trim(),
+      quote: String(ann.quote || '').trim(),
+      note: String(ann.note || '').trim(),
+      tag: String(ann.tag || 'ملاحظة قراءة').trim(),
+      at: new Date().toISOString()
+    };
+    all.unshift(entry);
+    write(ANNOTATIONS_KEY, all.slice(0, 240));
+    touchDay();
+    return entry;
+  }
+
+  function removeAnnotation(id) {
+    write(ANNOTATIONS_KEY, read(ANNOTATIONS_KEY, []).filter((a) => a.id !== id));
+  }
+
+  /* كوكبة المعرفة: بناء شبكة العلاقات الحقيقية من الكتب والمناهج وبيانات المتعلّم */
+  function buildKnowledgeGraph() {
+    const books = window.BOOKS || [];
+    const methods = window.BOOK_METHODS || {};
+    const r = results();
+    const gList = glossary();
+    const dList = decisions();
+    const nbList = notebookAll();
+    const bmList = bookmarks();
+    const annList = annotations();
+    const revList = studioRevisions();
+
+    const CONCEPTS = [
+      { id: 'c-literal-comm', label: 'الحرفية والتواصلية', en: 'Literal & Communicative', rx: /(حرفية|تواصلية|دلالية|إعادة الصياغة|التكيّف|التكافؤ)/i },
+      { id: 'c-syntax-shifts', label: 'الانتقالات والنحو التقابلي', en: 'Shifts & Contrastive Syntax', rx: /(انتقالات|نحو|تقابلي|قواعد|الجملة|الزمن|المبني للمجهول|ضمائر|حذف|إضافة)/i },
+      { id: 'c-style-rhetoric', label: 'الأسلوب والصورة البلاغية', en: 'Stylistics & Rhetoric', rx: /(أسلوب|بلاغة|استعارة|تشبيه|كناية|مجاز|أدبية|إيقاع|سرد|شعر|حوار|راوي)/i },
+      { id: 'c-term-register', label: 'المصطلح والسجل المتخصص', en: 'Terminology & Register', rx: /(مصطلح|قانون|عقد|وثائق|إعلام|عنوان|خبر|سجل|تلازم|معجم|أصدقاء زائفون)/i },
+      { id: 'c-theory-research', label: 'النظرية ومنهج البحث', en: 'Theory & Research', rx: /(نظرية|سكوبوس|أمانة|توطين|تغريب|بحث|مدوّنات|تحليل الخطاب|الولاء)/i },
+      { id: 'c-phonetics-sound', label: 'الصوتيات والنبر والإيقاع', en: 'Phonetics & Prosody', rx: /(صوت|فونيم|مورفيم|نبر|تنغيم|نطق|مخرج|صامت|صوائت|نسخ صوتي)/i }
+    ];
+
+    const domains = Array.from(new Set(books.map((b) => b.domain).filter(Boolean)));
+    const edges = [];
+    const conceptBooks = new Map(CONCEPTS.map((c) => [c.id, []]));
+
+    const bookNodes = books.map((b) => {
+      const m = methods[b.id] || null;
+      const units = [];
+      b.parts.forEach((p) => {
+        p.units.forEach((u) => {
+          if (typeof u === 'object') units.push({ ...u, chapter: p.title });
+        });
+      });
+
+      const bookHay = [b.title, b.domain, b.blurb, m ? m.tag : '', m ? m.approach : '', m ? m.focus : ''].join(' ');
+      const st = bookStats(b.id);
+      const bookUnitIds = new Set(units.map((u) => u.id));
+
+      const termsCount = gList.filter((t) => t.bookId === b.id || bookUnitIds.has(t.unitId)).length;
+      const decsCount = dList.filter((d) => d.bookId === b.id || bookUnitIds.has(d.unitId)).length;
+      const errCount = nbList.filter((e) => bookUnitIds.has(e.unitId)).length;
+      const bmCount = bmList.filter((bm) => bookUnitIds.has(bm.unitId)).length;
+      const annCount = annList.filter((an) => bookUnitIds.has(an.unitId)).length;
+      const revCount = revList.filter((rv) => bookUnitIds.has(rv.unitId)).length;
+
+      edges.push({
+        from: 'dom:' + b.domain,
+        to: 'book:' + b.id,
+        kind: 'domain',
+        reason: `الميدان المعرفي: ${b.domain}`
+      });
+
+      CONCEPTS.forEach((c) => {
+        const matchedUnits = units.filter((u) => c.rx.test(`${u.title} ${u.chapter}`));
+        if (matchedUnits.length > 0 || c.rx.test(bookHay)) {
+          conceptBooks.get(c.id).push({
+            book: b,
+            matchedUnits: matchedUnits.slice(0, 6)
+          });
+          edges.push({
+            from: 'book:' + b.id,
+            to: 'concept:' + c.id,
+            kind: 'concept',
+            matchedUnits: matchedUnits.map((u) => u.id),
+            reason: matchedUnits.length
+              ? `يرد في ${arNum(matchedUnits.length)} من دروس الكتاب`
+              : `وارد في منهج «${b.title}»`
+          });
+        }
+      });
+
+      return {
+        nodeId: 'book:' + b.id,
+        type: 'book',
+        id: b.id,
+        title: b.title,
+        en: b.en || '',
+        author: b.author || '',
+        year: b.year || '',
+        domain: b.domain || '',
+        methodTag: m ? m.tag : '',
+        methodApproach: m ? m.approach : '',
+        units,
+        stats: st,
+        learner: { termsCount, decsCount, errCount, bmCount, annCount, revCount }
+      };
+    });
+
+    const domainNodes = domains.map((dom) => {
+      const members = bookNodes.filter((bn) => bn.domain === dom);
+      return {
+        nodeId: 'dom:' + dom,
+        type: 'domain',
+        id: dom,
+        title: dom,
+        bookCount: members.length,
+        unitCount: members.reduce((n, m) => n + m.units.length, 0),
+        doneCount: members.reduce((n, m) => n + m.stats.done, 0)
+      };
+    });
+
+    const conceptNodes = CONCEPTS.map((c) => {
+      const refs = conceptBooks.get(c.id) || [];
+      return {
+        nodeId: 'concept:' + c.id,
+        type: 'concept',
+        id: c.id,
+        title: c.label,
+        en: c.en,
+        refs
+      };
+    });
+
+    return {
+      domains: domainNodes,
+      books: bookNodes,
+      concepts: conceptNodes,
+      edges,
+      summary: {
+        books: books.length,
+        units: allUnits().length,
+        completed: Object.keys(r).length,
+        terms: gList.length,
+        decisions: dList.length,
+        annotations: annList.length + bmList.length
+      }
+    };
+  }
+
   /* الهوية */
   function name() { return read(NAME_KEY, ''); }
   function setName(n) {
     write(NAME_KEY, String(n || '').trim());
   }
 
-  /* التفضيلات الموحدة (السمة، الخط، عرض القراءة، الكثافة، الحركة) */
+  /* التفضيلات الموحدة ومختبر الطباعة العربية (السمة، الخط، السطر، العرض، الأرقام، العرض الثنائي، الكثافة، الحركة) */
   const DEFAULT_PREFS = {
-    themeMode: 'light', /* 'light' | 'dark' | 'system' */
-    fontSize: 'md',     /* 'sm' | 'md' | 'lg' | 'xl' */
+    themeMode: 'light',       /* 'light' | 'dark' | 'system' */
+    fontSize: 'md',           /* 'sm' | 'md' | 'lg' | 'xl' */
+    lineHeight: 'editorial',  /* 'tight' | 'editorial' | 'spacious' */
     readingWidth: 'standard', /* 'narrow' | 'standard' | 'wide' */
+    numerals: 'arabic',       /* 'arabic' | 'latin' */
+    bilingualLayout: 'stacked', /* 'stacked' | 'parallel' */
     density: 'balanced',      /* 'airy' | 'balanced' | 'compact' */
     motion: 'system'          /* 'system' | 'reduced' */
   };
@@ -758,7 +1033,10 @@
     else root.removeAttribute('data-theme');
 
     root.setAttribute('data-font', cfg.fontSize || 'md');
+    root.setAttribute('data-leading', cfg.lineHeight || 'editorial');
     root.setAttribute('data-width', cfg.readingWidth || 'standard');
+    root.setAttribute('data-numerals', cfg.numerals || 'arabic');
+    root.setAttribute('data-bilingual', cfg.bilingualLayout || 'stacked');
     root.setAttribute('data-density', cfg.density || 'balanced');
     if (cfg.motion === 'reduced') root.setAttribute('data-motion', 'reduced');
     else root.removeAttribute('data-motion');
@@ -801,11 +1079,18 @@
   }
 
   function libraryView() {
-    try { return localStorage.getItem(LIB_VIEW_KEY) === 'catalogue' ? 'catalogue' : 'editorial'; } catch (e) { return 'editorial'; }
+    try {
+      const val = localStorage.getItem(LIB_VIEW_KEY);
+      if (val === 'catalogue' || val === 'constellation') return val;
+      return 'editorial';
+    } catch (e) {
+      return 'editorial';
+    }
   }
 
   function setLibraryView(v) {
-    try { localStorage.setItem(LIB_VIEW_KEY, v === 'catalogue' ? 'catalogue' : 'editorial'); } catch (e) { /* تجاهل */ }
+    const safe = (v === 'catalogue' || v === 'constellation') ? v : 'editorial';
+    try { localStorage.setItem(LIB_VIEW_KEY, safe); } catch (e) { /* تجاهل */ }
   }
 
   /* استمع لتغيّر سمة النظام إذا اختار المستخدم «تلقائي» */
@@ -820,9 +1105,268 @@
   /* تطبيق التفضيلات فور التحميل */
   applyPrefs(prefs());
 
+  /* ---------- تخزين وتحليل V4 للمختبر اللغوي ومحترف المترجم ---------- */
+  function savedCollocations() {
+    return read(COLLOCATIONS_KEY, []);
+  }
+
+  function toggleSavedCollocation(item) {
+    const all = savedCollocations();
+    const id = item && item.id ? String(item.id) : (String(item.en || '').trim().toLowerCase() + '::' + String(item.ar || '').trim());
+    const idx = all.findIndex((x) => x.id === id);
+    if (idx > -1) {
+      all.splice(idx, 1);
+      write(COLLOCATIONS_KEY, all);
+      return { saved: false, items: all };
+    }
+    all.unshift({
+      id,
+      en: String(item.en || '').trim(),
+      ar: String(item.ar || '').trim(),
+      trap: String(item.trap || '').trim(),
+      kind: String(item.kind || '').trim(),
+      note: String(item.note || '').trim(),
+      unitId: String(item.unitId || '').trim(),
+      bookTitle: String(item.bookTitle || '').trim(),
+      at: new Date().toISOString()
+    });
+    write(COLLOCATIONS_KEY, all.slice(0, 200));
+    touchDay();
+    return { saved: true, items: all };
+  }
+
+  function savedCorpusExamples() {
+    return read(CORPUS_SAVED_KEY, []);
+  }
+
+  function toggleSavedCorpusExample(item) {
+    const all = savedCorpusExamples();
+    const id = String(item && item.id ? item.id : '');
+    if (!id) return { saved: false, items: all };
+    const idx = all.findIndex((x) => x.id === id);
+    if (idx > -1) {
+      all.splice(idx, 1);
+      write(CORPUS_SAVED_KEY, all);
+      return { saved: false, items: all };
+    }
+    all.unshift({
+      id,
+      u: item.u || '',
+      b: item.b || '',
+      d: item.d || '',
+      ut: item.ut || '',
+      bt: item.bt || '',
+      en: item.en || '',
+      lit: item.lit || '',
+      ar: item.ar || '',
+      why: item.why || '',
+      at: new Date().toISOString()
+    });
+    write(CORPUS_SAVED_KEY, all.slice(0, 220));
+    touchDay();
+    return { saved: true, items: all };
+  }
+
+  function scenarioRuns() {
+    return read(SCENARIOS_KEY, []);
+  }
+
+  function saveScenarioRun(run) {
+    const all = scenarioRuns();
+    const entry = {
+      id: run.id || ('scen-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+      scenarioId: run.scenarioId || '',
+      title: String(run.title || '').trim(),
+      domain: String(run.domain || '').trim(),
+      unitId: String(run.unitId || '').trim(),
+      sourceText: String(run.sourceText || '').trim(),
+      choices: Array.isArray(run.choices) ? run.choices : [],
+      optimalCount: Number(run.optimalCount) || 0,
+      totalStages: Number(run.totalStages) || 0,
+      finalDraft: String(run.finalDraft || '').trim(),
+      justification: String(run.justification || '').trim(),
+      at: new Date().toISOString()
+    };
+    all.unshift(entry);
+    write(SCENARIOS_KEY, all.slice(0, 80));
+    touchDay();
+    return entry;
+  }
+
+  function removeScenarioRun(id) {
+    write(SCENARIOS_KEY, scenarioRuns().filter((x) => x.id !== id));
+  }
+
+  function portfolioItems() {
+    return read(PORTFOLIO_KEY, []);
+  }
+
+  function savePortfolioItem(item) {
+    const all = portfolioItems();
+    const id = item.id || ('pf-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+    const idx = all.findIndex((x) => x.id === id);
+    const entry = {
+      id,
+      title: String(item.title || 'دراسة حالة ترجمية').trim(),
+      domain: String(item.domain || 'ترجمة').trim(),
+      unitId: String(item.unitId || '').trim(),
+      sourceText: String(item.sourceText || '').trim(),
+      drafts: Array.isArray(item.drafts) ? item.drafts : [],
+      finalText: String(item.finalText || '').trim(),
+      decisions: Array.isArray(item.decisions) ? item.decisions : [],
+      reflection: String(item.reflection || '').trim(),
+      createdAt: (idx > -1 && all[idx].createdAt) ? all[idx].createdAt : new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    if (idx > -1) all[idx] = entry;
+    else all.unshift(entry);
+    write(PORTFOLIO_KEY, all.slice(0, 120));
+    touchDay();
+    return entry;
+  }
+
+  function removePortfolioItem(id) {
+    write(PORTFOLIO_KEY, portfolioItems().filter((x) => x.id !== id));
+  }
+
+  function qaStates() {
+    return read(QA_KEY, {});
+  }
+
+  function saveQaState(entryId, stateObj) {
+    const all = qaStates();
+    all[entryId] = {
+      ...(all[entryId] || {}),
+      ...stateObj,
+      updatedAt: new Date().toISOString()
+    };
+    write(QA_KEY, all);
+    touchDay();
+    return all[entryId];
+  }
+
+  function qualityRubrics() {
+    return read(RUBRICS_KEY, []);
+  }
+
+  function saveQualityRubric(rubricObj) {
+    const all = qualityRubrics();
+    const id = rubricObj.id || ('rub-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+    const idx = all.findIndex((x) => x.id === id);
+    const entry = {
+      id,
+      workTitle: String(rubricObj.workTitle || 'تقييم عمل ترجمي').trim(),
+      unitId: String(rubricObj.unitId || '').trim(),
+      portfolioId: String(rubricObj.portfolioId || '').trim(),
+      sourceKind: String(rubricObj.sourceKind || 'تقييم معياري موثّق').trim(),
+      scores: rubricObj.scores && typeof rubricObj.scores === 'object' ? rubricObj.scores : {},
+      notes: String(rubricObj.notes || '').trim(),
+      at: new Date().toISOString()
+    };
+    if (idx > -1) all[idx] = entry;
+    else all.unshift(entry);
+    write(RUBRICS_KEY, all.slice(0, 100));
+    touchDay();
+    return entry;
+  }
+
+  function removeQualityRubric(id) {
+    write(RUBRICS_KEY, qualityRubrics().filter((x) => x.id !== id));
+  }
+
+  /* تحليل فروق نصية وبنيوية حتمي (يُميّز صراحةً عن الأخطاء الدلالية المحققة) */
+  function analyzeSemanticDiff(sourceEn, draftA, draftB) {
+    const a = String(draftA || '').trim();
+    const b = String(draftB || '').trim();
+    const tokens = computeWordDiff(a, b);
+    const added = tokens.filter((t) => t.type === 'add');
+    const removed = tokens.filter((t) => t.type === 'del');
+
+    /* تجميع الفروق المتجاورة لإبراز التعبيرات المعدّلة (delete + insert متتالية) */
+    const spans = [];
+    for (let i = 0; i < tokens.length; i += 1) {
+      const cur = tokens[i];
+      if (cur.type === 'del') {
+        const dels = [];
+        const adds = [];
+        while (i < tokens.length && tokens[i].type === 'del') { dels.push(tokens[i].text); i += 1; }
+        while (i < tokens.length && tokens[i].type === 'add') { adds.push(tokens[i].text); i += 1; }
+        i -= 1;
+        if (dels.length && adds.length) {
+          spans.push({ kind: 'modified', from: dels.join(' '), to: adds.join(' ') });
+        } else {
+          spans.push({ kind: 'removed', from: dels.join(' '), to: '' });
+        }
+      } else if (cur.type === 'add') {
+        const adds = [];
+        while (i < tokens.length && tokens[i].type === 'add') { adds.push(tokens[i].text); i += 1; }
+        i -= 1;
+        spans.push({ kind: 'added', from: '', to: adds.join(' ') });
+      }
+    }
+
+    const structural = [];
+    const meaningShifts = [];
+
+    const sentSplit = (txt) => txt.split(/[.!؟?؛]+/).map((s) => s.trim()).filter(Boolean);
+    const sentA = sentSplit(a).length;
+    const sentB = sentSplit(b).length;
+    if (a && b && sentA !== sentB) {
+      structural.push(`تغيّر عدد الجمل من ${arNum(sentA)} إلى ${arNum(sentB)} (إعادة تقسيم أو وصل تركيبي).`);
+    }
+
+    const startsPassiveA = /^(تمّ|تم|جرى|أُجري|يُعد|يُذكر|اعتُقل|قُدّم)/.test(a);
+    const startsPassiveB = /^(تمّ|تم|جرى|أُجري|يُعد|يُذكر|اعتُقل|قُدّم)/.test(b);
+    if (startsPassiveA !== startsPassiveB) {
+      structural.push(startsPassiveB
+        ? 'تحوّل المطلع نحو المبني للمجهول أو الصيغة الإجرائية («تمّ/جرى»).'
+        : 'خروج المطلع من صيغة المجهول/«تمّ» إلى فعل مبني للمعلوم أو صيغة مباشرة.');
+    }
+
+    const negRe = /(?:^|\s)(?:لا|لم|لن|ليس|ليست|غير|دون|بلا|قط|أبداً)(?=\s|$)/g;
+    const negA = (a.match(negRe) || []).length;
+    const negB = (b.match(negRe) || []).length;
+    if (negA !== negB) {
+      meaningShifts.push('رُصد اختلاف في أدوات النفي والاستثناء بين الصياغتين — راجع اتساق الإثبات والنفي مع الأصل.');
+    }
+
+    const modRe = /(?:يلتزم|يجب|ينبغي|يُحظر|يجوز|لا يجوز|قد|ربما|سوف|سيـ?)/g;
+    const modA = (a.match(modRe) || []).join('، ');
+    const modB = (b.match(modRe) || []).join('، ');
+    if (modA !== modB) {
+      meaningShifts.push(`تبدّلت صيغة الوجوب أو الاحتمال (${modA || 'دون أداة إلزام'} ← ${modB || 'دون أداة إلزام'})، ما قد يغيّر قوة الالتزام أو التوقّع.`);
+    }
+
+    const numsSrc = (String(sourceEn || '').match(/\d+(?:[.,]\d+)?/g) || []);
+    const arToLat = (s) => s.replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)));
+    const numsB = (arToLat(b).match(/\d+(?:[.,]\d+)?/g) || []);
+    if (numsSrc.length && numsSrc.some((n) => !numsB.includes(n))) {
+      meaningShifts.push('يحتوي النص المصدر على أرقام لا تظهر مطابقةً حرفياً في الصياغة الثانية — تحقّق من نقل الأعداد أو كتابتها بالحروف.');
+    }
+
+    if (a && b && Math.abs(b.length - a.length) / Math.max(1, a.length) >= 0.35) {
+      structural.push(b.length > a.length
+        ? 'توسّع حجم الصياغة بنسبة ملحوظة (قد يعكس إضافة توضيحية أو إطناباً).'
+        : 'انكماش حجم الصياغة بنسبة ملحوظة (قد يعكس إيجازاً أو حذفاً).'
+      );
+    }
+
+    return {
+      tokens,
+      spans,
+      addedCount: added.length,
+      removedCount: removed.length,
+      modifiedCount: spans.filter((s) => s.kind === 'modified').length,
+      structural,
+      meaningShifts
+    };
+  }
+
   const BACKUP_KEYS = [
     VISITS_KEY, QUIZ_KEY, PCT_KEY, DAYS_KEY, GLOSSARY_KEY, NAME_KEY,
-    PREFS_KEY, DECISIONS_KEY, GLOSSARY_REV_KEY, ERR_RESOLVED_KEY, ERR_META_KEY, DAILY_KEY
+    PREFS_KEY, DECISIONS_KEY, GLOSSARY_REV_KEY, ERR_RESOLVED_KEY, ERR_META_KEY,
+    DAILY_KEY, BOOKMARKS_KEY, ANNOTATIONS_KEY, STUDIO_REV_KEY,
+    COLLOCATIONS_KEY, CORPUS_SAVED_KEY, SCENARIOS_KEY, PORTFOLIO_KEY, QA_KEY, RUBRICS_KEY
   ];
 
   function exportBackup() {
@@ -867,7 +1411,16 @@
     ERROR_CATEGORIES, classifyError, setErrorCategory,
     decisions, saveDecision, removeDecision,
     dailyChallengeMeta, markDailyDone,
-    studioDraft, saveStudioDraft,
+    studioDraft, saveStudioDraft, studioRevisions, saveStudioRevision, removeStudioRevision, computeWordDiff,
+    bookmarks, isBookmarked, toggleBookmark, annotations, addAnnotation, removeAnnotation,
+    buildKnowledgeGraph,
+    savedCollocations, toggleSavedCollocation,
+    savedCorpusExamples, toggleSavedCorpusExample,
+    scenarioRuns, saveScenarioRun, removeScenarioRun,
+    portfolioItems, savePortfolioItem, removePortfolioItem,
+    qaStates, saveQaState,
+    qualityRubrics, saveQualityRubric, removeQualityRubric,
+    analyzeSemanticDiff,
     name, setName,
     prefs, setPrefs, applyPrefs, theme, setTheme, toggleTheme,
     isSidebarCollapsed, setSidebarCollapsed,

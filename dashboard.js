@@ -222,8 +222,8 @@ document.getElementById('recentGlossary').innerHTML = terms.length
   : `<p class="empty">لم تحفظ مصطلحات بعد. اضغط «＋ إلى قاموسي» في قسم المقارنة أو البوصلة بأي درس لحفظ اختياراتك.</p>`;
 
 const tools = [
-  { href: 'library.html', t: 'المكتبة', d: `${arNum(S.books)} مرجعاً · ${arNum(S.units)} وحدة`, k: 'تصفّح الكتب' },
-  { href: 'progress.html', t: 'مرصد التقدّم', d: `${arNum(S.completed)} وحدة منجزة`, k: 'تحليل ونُسخ' },
+  { href: 'lab.html', t: 'مختبر اللغة', d: 'تشريح الجملة، طيف المعنى، المدوّنة', k: 'استكشاف لغوي' },
+  { href: 'workbench.html', t: 'محترف المترجم', d: 'الفروق الدلالية، الجودة، ملف الأعمال', k: 'ورشة تطبيقية' },
   { href: 'glossary.html', t: 'الذاكرة المصطلحية', d: `${arNum(PF.glossary().length)} مصطلحاً`, k: 'استدعاء ومراجعة' },
   { href: 'notebook.html', t: 'مختبر الأخطاء', d: `${arNum(PF.notebookAll().length)} خطأ للمراجعة`, k: 'تصنيف وتحليل' }
 ];
@@ -235,11 +235,30 @@ document.getElementById('toolGrid').innerHTML = tools.map((t) => `
   </a>`).join('');
 
 /* ٨. من مكتبتك */
+const DASH_TONES = {
+  'ترجمة': 'tone-teal',
+  'ترجمة أدبية': 'tone-copper',
+  'ترجمة إعلامية': 'tone-slate',
+  'ترجمة قانونية': 'tone-ink',
+  'منهجية بحث': 'tone-slate',
+  'نظرية': 'tone-plum',
+  'لسانيات': 'tone-olive',
+  'صوتيات': 'tone-slate',
+  'نطق': 'tone-teal',
+  'قواعد': 'tone-ink',
+  'نحو تقابلي': 'tone-olive',
+  'بلاغة': 'tone-copper',
+  'نص أدبي': 'tone-plum'
+};
 const books = PF.recentBooks(4);
 document.getElementById('miniBooks').innerHTML = books.map(({ b, s }) => `
-  <a class="mini-book" href="book.html?b=${esc(b.id)}">
-    <span class="mini-domain">${esc(b.domain)}</span>
+  <a class="mini-book ${DASH_TONES[b.domain] || 'tone-ink'}" href="book.html?b=${esc(b.id)}">
+    <div class="mini-book-top">
+      <span class="mini-spine" aria-hidden="true"></span>
+      <span class="mini-domain">${esc(b.domain)}</span>
+    </div>
     <b>${esc(b.title)}</b>
+    ${b.en ? `<span class="mini-en" dir="ltr">${esc(b.en)}</span>` : ''}
     <div class="bar bar-sm"><span style="width:${s.pct}%"></span></div>
     <small>${arNum(s.done)} من ${arNum(s.total)} وحدة${s.pct ? ' · ' + arNum(s.pct) + '٪' : ''}</small>
   </a>`).join('');

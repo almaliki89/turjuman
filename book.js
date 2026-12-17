@@ -27,31 +27,6 @@ function renderMethod(book) {
   </section>`;
 }
 
-const bookId = new URLSearchParams(location.search).get('b');
-const book = (window.BOOKS || []).find((b) => b.id === bookId);
-
-if (!book) {
-  document.getElementById('bookHero').innerHTML =
-    '<h1>الكتاب غير موجود</h1><p class="lede">ارجع إلى المكتبة واختر مرجعاً.</p>';
-} else {
-  const ready = book.parts.reduce((n, p) => n + p.units.filter((u) => typeof u === 'object').length, 0);
-  const planned = book.parts.reduce((n, p) => n + p.units.filter((u) => typeof u === 'string').length, 0);
-  const st = PF.bookStats(book.id);
-  const done = PF.results();
-  const flat = book.parts.reduce((a, p) => a.concat(p.units.filter((u) => typeof u === 'object')), []);
-  const nextU = flat.find((u) => !done[u.id]);
-  const tone = DOMAIN_TONES[book.domain] || 'tone-ink';
-
-  document.title = `تُرجُمان — ${book.title}`;
-  const crumbSub = document.getElementById('crumbSub');
-  if (crumbSub) crumbSub.textContent = book.title;
-
-  const metaItems = [];
-  if (book.author) metaItems.push(book.author + (book.year ? ' · ' + book.year : ''));
-  else if (book.year) metaItems.push(book.year);
-  metaItems.push(`${arNum(ready)} وحدة تفاعلية جاهزة`);
-  if (planned) metaItems.push(`${arNum(planned)} قيد الإعداد`);
-
 function coverMotif(domain) {
   switch (domain) {
     case 'ترجمة قانونية':
@@ -78,11 +53,39 @@ function coverMotif(domain) {
   }
 }
 
+const bookId = new URLSearchParams(location.search).get('b');
+const book = (window.BOOKS || []).find((b) => b.id === bookId);
+
+function renderBookMain(book) {
+  const ready = book.parts.reduce((n, p) => n + p.units.filter((u) => typeof u === 'object').length, 0);
+  const planned = book.parts.reduce((n, p) => n + p.units.filter((u) => typeof u === 'string').length, 0);
+  const st = PF.bookStats(book.id);
+  const done = PF.results();
+  const flat = book.parts.reduce((a, p) => a.concat(p.units.filter((u) => typeof u === 'object')), []);
+  const nextU = flat.find((u) => !done[u.id]);
+  const tone = DOMAIN_TONES[book.domain] || 'tone-ink';
+
+  document.title = `تُرجُمان — ${book.title}`;
+  const crumbSub = document.getElementById('crumbSub');
+  if (crumbSub) crumbSub.textContent = book.title;
+
+  const metaItems = [];
+  if (book.author) metaItems.push(book.author + (book.year ? ' · ' + arNum(book.year) : ''));
+  else if (book.year) metaItems.push(arNum(book.year));
+  metaItems.push(`${arNum(ready)} وحدة تفاعلية جاهزة`);
+  if (planned) metaItems.push(`${arNum(planned)} قيد الإعداد`);
+
+  const folioIdx = (window.BOOKS || []).findIndex((b) => b.id === book.id);
+  const folioLabel = folioIdx > -1 ? `المرجع ${arNum(folioIdx + 1)} من ${arNum((window.BOOKS || []).length)}` : '';
+
   document.getElementById('bookHero').innerHTML = `
     <div class="book-hero-grid">
       <div class="book-cover book-cover-lg ${tone}" aria-hidden="true">
         <span class="book-cover-motif">${coverMotif(book.domain)}</span>
-        <span class="book-cover-code">${esc(book.id)}</span>
+        <div class="book-cover-top">
+          <span class="book-cover-code">${esc(book.id)}</span>
+          ${folioIdx > -1 ? `<span class="book-cover-folio">#${String(folioIdx + 1).padStart(2, '0')}</span>` : ''}
+        </div>
         <div>
           <div class="book-cover-title">${esc(book.title)}</div>
           <div class="book-cover-rule"></div>
@@ -90,7 +93,7 @@ function coverMotif(domain) {
         </div>
       </div>
       <div>
-        <p class="eyebrow">${esc(book.domain)}</p>
+        <p class="eyebrow">${esc(book.domain)}${folioLabel ? ' · ' + folioLabel : ''}</p>
         <h1>${esc(book.title)}</h1>
         <p class="book-en-hero" dir="ltr">${esc(book.en || '')}</p>
         <p class="lede">${esc(book.blurb)}</p>
@@ -139,7 +142,165 @@ function coverMotif(domain) {
         <div class="unit-list">${list}</div>
       </section>`;
   }).join('');
+}
+
+function renderResearchDesk(book, ready, planned) {
+  const host = document.getElementById('researchDesk');
+  if (!host) return;
+  const graph = PF.buildKnowledgeGraph();
+  const bookNodeId = 'book:' + book.id;
+  const bookNode = graph.books.find((b) => b.nodeId === bookNodeId);
+  const unitSet = new Set((bookNode ? bookNode.units : []).map((u) => u.id));
+  const m = (window.BOOK_METHODS || {})[book.id] || null;
+
+  const conceptEdges = graph.edges.filter((e) => e.kind === 'concept' && e.from === bookNodeId);
+  const concepts = conceptEdges.map((e) => {
+    const c = graph.concepts.find((x) => x.nodeId === e.to);
+    return c ? { concept: c, reason: e.reason } : null;
+  }).filter(Boolean);
+
+  const conceptIds = new Set(concepts.map((x) => x.concept.nodeId));
+  const relatedBooks = (window.BOOKS || [])
+    .filter((other) => other.id !== book.id)
+    .map((other) => {
+      const otherEdges = graph.edges.filter((e) => e.kind === 'concept' && e.from === 'book:' + other.id);
+      const sharedConcepts = otherEdges.filter((e) => conceptIds.has(e.to)).length;
+      const sameDomain = other.domain === book.domain ? 2 : 0;
+      return { other, score: sameDomain + sharedConcepts, sameDomain: other.domain === book.domain, sharedConcepts };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4);
+
+  const terms = PF.glossary().filter((t) => t.bookId === book.id || unitSet.has(t.unitId));
+  const decs = PF.decisions().filter((d) => d.bookId === book.id || unitSet.has(d.unitId));
+  const bms = PF.bookmarks().filter((bm) => unitSet.has(bm.unitId));
+  const anns = PF.annotations().filter((an) => unitSet.has(an.unitId));
+  const revs = PF.studioRevisions().filter((rv) => unitSet.has(rv.unitId));
+
+  host.innerHTML = `
+    <div class="rd-head">
+      <div>
+        <p class="eyebrow">مكتب المصدر والبحث</p>
+        <h2>بطاقة الإسناد الببليوغرافي والتقاطع المنهجي</h2>
+      </div>
+      <a class="btn btn-sm btn-ghost" href="library.html?view=constellation">استكشف في كوكبة المعرفة ←</a>
+    </div>
+
+    <div class="rd-meta-grid">
+      <div class="rd-meta-cell">
+        <span>المؤلف / المرجع</span>
+        <strong>${esc(book.author || 'مرجع جماعي / تحريري')}</strong>
+      </div>
+      <div class="rd-meta-cell">
+        <span>سنة النشر</span>
+        <strong class="tabular">${book.year ? arNum(book.year) : 'طبعة مرجعية'}</strong>
+      </div>
+      <div class="rd-meta-cell">
+        <span>الحقل المعرفي</span>
+        <strong>${esc(book.domain || 'ترجمة')}</strong>
+      </div>
+      <div class="rd-meta-cell">
+        <span>المنهج التربوي</span>
+        <strong>${esc((m && m.tag) || 'تطبيق تحليلي')}</strong>
+      </div>
+      <div class="rd-meta-cell rd-meta-wide">
+        <span>العنوان الأصلي للمرجع</span>
+        <strong dir="ltr" class="en-text">${esc(book.en || '—')}</strong>
+      </div>
+      <div class="rd-meta-cell">
+        <span>البنية والوحدات</span>
+        <strong class="tabular">${arNum(book.parts.length)} فصل · ${arNum(ready)} وحدة جاهزة${planned ? ` · ${arNum(planned)} قيد الإعداد` : ''}</strong>
+      </div>
+    </div>
+
+    <div class="rd-columns">
+      <article class="rd-panel">
+        <h3>المفاهيم المتقاطعة في هذا الكتاب</h3>
+        ${concepts.length ? `
+          <div class="rd-concept-list">
+            ${concepts.map(({ concept, reason }) => `
+              <a class="rd-concept-row" href="library.html?view=constellation&concept=${esc(concept.id)}">
+                <div>
+                  <strong>${esc(concept.title)}</strong>
+                  <small>${esc(reason)}</small>
+                </div>
+                <span class="en-text">${esc(concept.en)}</span>
+              </a>`).join('')}
+          </div>
+        ` : '<p class="rd-empty">لا توجد تقاطعات مفهومية مصنّفة بعد.</p>'}
+
+        ${relatedBooks.length ? `
+          <h3 class="rd-subhead">مراجع مكملة في المكتبة</h3>
+          <div class="rd-related-grid">
+            ${relatedBooks.map(({ other, sameDomain, sharedConcepts }) => `
+              <a class="rd-related-card" href="book.html?b=${esc(other.id)}#researchDesk">
+                <strong>${esc(other.title)}</strong>
+                <small>${esc(other.domain)}${sameDomain ? ' · الحقل نفسه' : ''}${sharedConcepts ? ` · ${arNum(sharedConcepts)} تقاطع مفهومي` : ''}</small>
+              </a>`).join('')}
+          </div>` : ''}
+      </article>
+
+      <article class="rd-panel">
+        <div class="rd-panel-head">
+          <h3>ملف بحثك الشخصي في هذا المرجع</h3>
+          <a href="glossary.html?tab=memory">ذاكرة الترجمة ←</a>
+        </div>
+        <div class="rd-dossier-stats">
+          <div><span>مصطلحات</span><b class="tabular">${arNum(terms.length)}</b></div>
+          <div><span>قرارات بوصلة</span><b class="tabular">${arNum(decs.length)}</b></div>
+          <div><span>حواشٍ وعلامات</span><b class="tabular">${arNum(anns.length + bms.length)}</b></div>
+          <div><span>مسودات مراجعة</span><b class="tabular">${arNum(revs.length)}</b></div>
+        </div>
+        ${(terms.length || decs.length || anns.length || bms.length) ? `
+          <div class="rd-dossier-list">
+            ${terms.slice(0, 3).map((t) => `
+              <div class="rd-dossier-item">
+                <span class="rd-item-kind">مصطلح</span>
+                <p><b dir="ltr" class="en-text">${esc(t.en)}</b> ← ${esc(t.ar)}</p>
+              </div>`).join('')}
+            ${decs.slice(0, 2).map((d) => `
+              <div class="rd-dossier-item">
+                <span class="rd-item-kind">قرار ترجمي</span>
+                <p>${esc(d.chosen)}${d.strategy ? ` <small>· ${esc(d.strategy)}</small>` : ''}</p>
+              </div>`).join('')}
+            ${anns.slice(0, 2).map((an) => {
+              const u = PF.unitById(an.unitId);
+              return `
+                <a class="rd-dossier-item rd-dossier-link" href="unit.html?u=${esc(an.unitId)}">
+                  <span class="rd-item-kind">${esc(an.tag || 'حاشية')} · ${esc(u ? u.title : an.sectionTitle)}</span>
+                  <p>${esc(an.note || an.quote)}</p>
+                </a>`;
+            }).join('')}
+            ${bms.slice(0, 2).map((bm) => {
+              const u = PF.unitById(bm.unitId);
+              return `
+                <a class="rd-dossier-item rd-dossier-link" href="unit.html?u=${esc(bm.unitId)}">
+                  <span class="rd-item-kind">علامة قراءة</span>
+                  <p>${esc(bm.sectionTitle)}${u ? ` · ${esc(u.title)}` : ''}</p>
+                </a>`;
+            }).join('')}
+          </div>
+        ` : '<p class="rd-empty">كل مصطلح تقرّره، أو حاشية تدوّنها، أو علامة قراءة تحفظها داخل وحدات هذا الكتاب ستتجمّع هنا تلقائياً في ملف بحثك.</p>'}
+      </article>
+    </div>`;
+}
+
+if (!book) {
+  document.getElementById('bookHero').innerHTML =
+    '<h1>الكتاب غير موجود</h1><p class="lede">ارجع إلى المكتبة واختر مرجعاً.</p>';
+} else {
+  const readyCount = book.parts.reduce((n, p) => n + p.units.filter((u) => typeof u === 'object').length, 0);
+  const plannedCount = book.parts.reduce((n, p) => n + p.units.filter((u) => typeof u === 'string').length, 0);
+
+  const paintBook = () => {
+    renderBookMain(book);
+    renderResearchDesk(book, readyCount, plannedCount);
+  };
+  paintBook();
 
   document.getElementById('bookFoot').innerHTML =
-    `<p>${ready ? 'ابدأ بالوحدة الأولى ثم تابع بالترتيب؛ كل وحدة تفترض ما قبلها.' : 'هذا الكتاب في قائمة العمل: تُستخرج فصوله ثم تُكتب وحداته.'}</p>`;
+    `<p>${readyCount ? 'ابدأ بالوحدة الأولى ثم تابع بالترتيب؛ كل وحدة تفترض ما قبلها.' : 'هذا الكتاب في قائمة العمل: تُستخرج فصوله ثم تُكتب وحداته.'}</p>`;
+
+  window.addEventListener('turjuman:prefs', paintBook);
 }

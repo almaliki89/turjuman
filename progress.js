@@ -3,9 +3,14 @@ const { arNum, esc } = PF;
 const PREF_LABELS = {
   themeMode: { light: 'نهاري', dark: 'ليلي', system: 'تلقائي (النظام)' },
   fontSize: { sm: 'مضغوط', md: 'قياسي', lg: 'مريح', xl: 'كبير' },
+  lineHeight: { tight: 'متقارب', editorial: 'أكاديمي', spacious: 'رحب' },
   readingWidth: { narrow: 'أكاديمي ضيق', standard: 'قياسي', wide: 'واسع' },
+  numerals: { arabic: 'أرقام عربية (٠١٢)', latin: 'أرقام لاتينية (012)' },
+  bilingualLayout: { stacked: 'متتابع', parallel: 'متوازي' },
   density: { airy: 'رحب', balanced: 'متوازن', compact: 'مكثّف' }
 };
+
+let activeRadarKey = 'semantic';
 
 function paintProfile() {
   const n = PF.name();
@@ -20,13 +25,208 @@ function paintPrefsSummary() {
   grid.innerHTML = [
     { k: 'المظهر', v: PREF_LABELS.themeMode[p.themeMode] || 'نهاري' },
     { k: 'حجم الخط', v: PREF_LABELS.fontSize[p.fontSize] || 'قياسي' },
+    { k: 'تباعد الأسطر', v: PREF_LABELS.lineHeight[p.lineHeight] || 'أكاديمي' },
     { k: 'عرض القراءة', v: PREF_LABELS.readingWidth[p.readingWidth] || 'قياسي' },
-    { k: 'كثافة الواجهة', v: PREF_LABELS.density[p.density] || 'متوازن' }
+    { k: 'الأرقام', v: PREF_LABELS.numerals[p.numerals] || 'عربية' },
+    { k: 'العرض الثنائي', v: PREF_LABELS.bilingualLayout[p.bilingualLayout] || 'متتابع' }
   ].map((item) => `
     <div class="obs-pref-item">
       <span>${esc(item.k)}</span>
       <strong>${esc(item.v)}</strong>
     </div>`).join('');
+}
+
+function renderSkillRadar() {
+  const dims = PF.performanceDimensions();
+  const wrap = document.getElementById('obsRadarSvgWrap');
+  const inspector = document.getElementById('obsRadarInspector');
+  const statusEl = document.getElementById('obsRadarStatus');
+  if (!wrap || !inspector) return;
+
+  const measuredCount = dims.filter((d) => d.measured).length;
+  if (statusEl) {
+    statusEl.textContent = measuredCount
+      ? `${arNum(measuredCount)} من ${arNum(dims.length)} محاور مقاسة فعلياً`
+      : 'لا محاور مقاسة بعد — تظهر القيم عند حلّ الاختبارات';
+  }
+
+  if (!dims.some((d) => d.key === activeRadarKey)) activeRadarKey = dims[0].key;
+
+  const cx = 175;
+  const cy = 152;
+  const R = 94;
+  const N = dims.length;
+  const pointAt = (idx, ratio) => {
+    const angle = (-Math.PI / 2) + (idx * 2 * Math.PI / N);
+    return {
+      x: +(cx + Math.cos(angle) * R * ratio).toFixed(2),
+      y: +(cy + Math.sin(angle) * R * ratio).toFixed(2),
+      lx: +(cx + Math.cos(angle) * (R + 28)).toFixed(2),
+      ly: +(cy + Math.sin(angle) * (R + 24)).toFixed(2)
+    };
+  };
+
+  const rings = [0.25, 0.5, 0.75, 1].map((r) => {
+    const pts = dims.map((_, i) => {
+      const p = pointAt(i, r);
+      return `${p.x},${p.y}`;
+    }).join(' ');
+    return `<polygon class="obs-radar-ring" points="${pts}"></polygon>`;
+  }).join('');
+
+  const spokes = dims.map((_, i) => {
+    const p = pointAt(i, 1);
+    return `<line class="obs-radar-spoke" x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}"></line>`;
+  }).join('');
+
+  const polyPoints = dims.map((d, i) => {
+    const ratio = d.measured ? Math.max(0.12, (d.accuracy || 0) / 100) : 0.08;
+    const p = pointAt(i, ratio);
+    return `${p.x},${p.y}`;
+  }).join(' ');
+
+  const vertices = dims.map((d, i) => {
+    const ratio = d.measured ? Math.max(0.12, (d.accuracy || 0) / 100) : 0.08;
+    const p = pointAt(i, ratio);
+    const labelPt = pointAt(i, 1);
+    const isOn = d.key === activeRadarKey;
+    let anchor = 'middle';
+    if (labelPt.lx < cx - 22) anchor = 'end';
+    else if (labelPt.lx > cx + 22) anchor = 'start';
+    const valStr = d.measured ? arNum(d.accuracy) + '٪' : '—';
+    return `
+      <g class="obs-radar-node ${d.measured ? 'is-measured' : 'is-unmeasured'} ${isOn ? 'is-active' : ''}" data-dim="${esc(d.key)}" tabindex="0" role="button" aria-label="${esc(d.label)}: ${esc(valStr)}">
+        <circle cx="${p.x}" cy="${p.y}" r="${isOn ? 6.5 : 5}"></circle>
+        <text class="obs-radar-label" x="${labelPt.lx}" y="${labelPt.ly}" text-anchor="${anchor}">${esc(d.label)}</text>
+      </g>`;
+  }).join('');
+
+  wrap.innerHTML = `
+    <svg class="obs-radar-svg" viewBox="0 0 350 304" role="img" aria-label="مخطط المحاور الخمسة للأداء الترجمي">
+      ${rings}
+      ${spokes}
+      ${measuredCount ? `<polygon class="obs-radar-area" points="${polyPoints}"></polygon>` : ''}
+      ${vertices}
+    </svg>
+    <p class="obs-radar-caption">تمثّل العقد المملوءة المحاور المقاسة باختبارات مكتملة، بينما تبقى العقد المفرغة غير مقاسة حتى تُختبر وحداتها.</p>`;
+
+  const sel = dims.find((d) => d.key === activeRadarKey) || dims[0];
+  inspector.innerHTML = `
+    <div class="obs-axis-tabs" role="tablist" aria-label="محاور المهارة">
+      ${dims.map((d) => `
+        <button type="button" class="obs-axis-btn ${d.key === sel.key ? 'is-on' : ''}" data-dim="${esc(d.key)}">
+          <span>${esc(d.label)}</span>
+          <b class="tabular">${d.measured ? arNum(d.accuracy) + '٪' : '—'}</b>
+        </button>`).join('')}
+    </div>
+    <div class="obs-axis-detail">
+      <div class="obs-axis-head">
+        <div>
+          <h3>${esc(sel.label)}</h3>
+          <span class="en-text">${esc(sel.en)}</span>
+        </div>
+        <strong class="obs-axis-score tabular ${sel.measured ? '' : 'is-unmeasured'}">
+          ${sel.measured ? arNum(sel.accuracy) + '٪' : 'غير مقاس بعد'}
+        </strong>
+      </div>
+      <p class="obs-axis-goal">${esc(sel.goal)}</p>
+      <div class="obs-axis-metrics">
+        <div><span>الوحدات المنجزة</span><b class="tabular">${arNum(sel.completedUnits)} / ${arNum(sel.totalUnits)}</b></div>
+        <div><span>إجابات الاختبار</span><b class="tabular">${sel.answered ? `${arNum(sel.correct)} من ${arNum(sel.answered)}` : '٠ بعد'}</b></div>
+        ${sel.key === 'terminological' ? `<div><span>المصطلحات المحفوظة</span><b class="tabular">${arNum(sel.savedTerms)}</b></div>` : ''}
+      </div>
+    </div>`;
+
+  const bindSelect = (el) => {
+    const key = el.getAttribute('data-dim');
+    if (!key) return;
+    activeRadarKey = key;
+    renderSkillRadar();
+  };
+  wrap.querySelectorAll('[data-dim]').forEach((el) => {
+    el.addEventListener('click', () => bindSelect(el));
+    el.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        bindSelect(el);
+      }
+    });
+  });
+  inspector.querySelectorAll('[data-dim]').forEach((el) => {
+    el.addEventListener('click', () => bindSelect(el));
+  });
+}
+
+function renderAcqAndMistakes() {
+  const host = document.getElementById('obsAcquisitionWrap');
+  if (!host) return;
+  const terms = PF.glossary();
+  const statusCounts = { new: 0, learning: 0, mastered: 0 };
+  const domainMap = new Map();
+  terms.forEach((t) => {
+    const st = PF.getTermStatus(t);
+    statusCounts[st] = (statusCounts[st] || 0) + 1;
+    const cat = t.category || 'عام';
+    domainMap.set(cat, (domainMap.get(cat) || 0) + 1);
+  });
+  const totalTerms = terms.length;
+  const pct = (n) => (totalTerms ? Math.round((n / totalTerms) * 100) : 0);
+  const topCats = Array.from(domainMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4);
+
+  const errs = PF.notebookAll();
+  const resolvedMap = PF.resolvedErrors();
+  const catBuckets = PF.ERROR_CATEGORIES.map((c) => ({ ...c, total: 0, resolved: 0 }));
+  const bucketByKey = new Map(catBuckets.map((b) => [b.key, b]));
+  errs.forEach((e) => {
+    const cat = PF.classifyError(e);
+    const b = bucketByKey.get(cat.key) || bucketByKey.get('unclassified');
+    if (b) {
+      b.total += 1;
+      if (resolvedMap[PF.errorEntryId(e)]) b.resolved += 1;
+    }
+  });
+  const activeBuckets = catBuckets.filter((b) => b.total > 0).sort((a, b) => b.total - a.total);
+  const maxErr = activeBuckets.length ? Math.max(...activeBuckets.map((b) => b.total)) : 1;
+
+  host.innerHTML = `
+    <div class="obs-acq-block">
+      <div class="obs-acq-head">
+        <h3>اكتساب المصطلحات</h3>
+        <a href="glossary.html">${totalTerms ? `${arNum(totalTerms)} مصطلح محفوظ ←` : 'افتح القاموس ←'}</a>
+      </div>
+      ${totalTerms ? `
+        <div class="obs-stacked-bar" aria-label="توزيع إتقان المصطلحات">
+          ${statusCounts.mastered ? `<span class="seg-mastered" style="width:${pct(statusCounts.mastered)}%" title="متقَن: ${arNum(statusCounts.mastered)}"></span>` : ''}
+          ${statusCounts.learning ? `<span class="seg-learning" style="width:${pct(statusCounts.learning)}%" title="قيد التثبيت: ${arNum(statusCounts.learning)}"></span>` : ''}
+          ${statusCounts.new ? `<span class="seg-new" style="width:${pct(statusCounts.new)}%" title="جديد: ${arNum(statusCounts.new)}"></span>` : ''}
+        </div>
+        <div class="obs-acq-legend">
+          <span><i class="dot-mastered"></i> متقَن: <b class="tabular">${arNum(statusCounts.mastered)}</b></span>
+          <span><i class="dot-learning"></i> قيد التثبيت: <b class="tabular">${arNum(statusCounts.learning)}</b></span>
+          <span><i class="dot-new"></i> جديد: <b class="tabular">${arNum(statusCounts.new)}</b></span>
+        </div>
+        ${topCats.length ? `<p class="obs-acq-cats">أبرز المجالات: ${topCats.map(([c, n]) => `${esc(c)} (${arNum(n)})`).join(' · ')}</p>` : ''}
+      ` : '<p class="obs-acq-empty">لم تضف مصطلحات بعد؛ كل مصطلح تحفظه من أي درس سيظهر توزيعه وإتقانه هنا.</p>'}
+    </div>
+
+    <div class="obs-acq-block">
+      <div class="obs-acq-head">
+        <h3>تصنيف الأخطاء المتكررة</h3>
+        <a href="notebook.html">${errs.length ? `${arNum(errs.length)} خطأ مسجّل ←` : 'مختبر الأخطاء ←'}</a>
+      </div>
+      ${activeBuckets.length ? `
+        <div class="obs-err-bars">
+          ${activeBuckets.map((b) => `
+            <div class="obs-err-row">
+              <div class="obs-err-meta">
+                <span>${esc(b.label)}</span>
+                <small class="tabular">${arNum(b.total)}${b.resolved ? ` (${arNum(b.resolved)} مستوعَب)` : ''}</small>
+              </div>
+              <div class="bar bar-sm"><span style="width:${Math.round((b.total / maxErr) * 100)}%"></span></div>
+            </div>`).join('')}
+        </div>
+      ` : '<p class="obs-acq-empty">لا توجد أخطاء مسجّلة حتى الآن؛ عند الإجابة في أي اختبار تُصنّف الأخطاء وفق شواهدها هنا.</p>'}
+    </div>`;
 }
 
 function paintObservatory() {
@@ -38,6 +238,9 @@ function paintObservatory() {
   const errs = PF.notebookAll();
   const resolvedMap = PF.resolvedErrors();
   const resolvedCount = errs.filter((e) => resolvedMap[PF.errorEntryId(e)]).length;
+  const bms = PF.bookmarks();
+  const anns = PF.annotations();
+  const revs = PF.studioRevisions();
 
   document.getElementById('profStats').innerHTML = [
     { n: arNum(S.completed), l: 'وحدة منجزة', note: `من أصل ${arNum(S.units)} وحدة` },
@@ -49,19 +252,27 @@ function paintObservatory() {
   document.getElementById('obsWorkspaceStrip').innerHTML = `
     <a class="obs-ws-card" href="glossary.html">
       <span>الذاكرة المصطلحية</span>
-      <b>${arNum(terms.length)} مصطلح</b>
+      <b class="tabular">${arNum(terms.length)} مصطلح</b>
       <small>${terms.length ? `${arNum(masteredTerms)} متقَن · افتح المراجعة ←` : 'أضف أول مصطلح ←'}</small>
     </a>
     <a class="obs-ws-card" href="notebook.html">
       <span>مختبر الأخطاء الترجمية</span>
-      <b>${arNum(errs.length)} خطأ مسجّل</b>
+      <b class="tabular">${arNum(errs.length)} خطأ مسجّل</b>
       <small>${errs.length ? `${arNum(resolvedCount)} مستوعَب · راجع المختبر ←` : 'لا توجد أخطاء مسجّلة'}</small>
     </a>
-    <a class="obs-ws-card" href="library.html">
+    <a class="obs-ws-card" href="library.html?view=constellation">
       <span>قرارات بوصلة الترجمة</span>
-      <b>${arNum(decs.length)} قرار محفوظ</b>
-      <small>${decs.length ? `آخرها في ${esc(decs[0].strategy || 'درس تطبيقي')} ←` : 'احفظ قرارك من أي درس ←'}</small>
+      <b class="tabular">${arNum(decs.length)} قرار محفوظ</b>
+      <small>${decs.length ? `آخرها في ${esc(decs[0].strategy || 'درس تطبيقي')} ←` : 'استكشف كوكبة المعرفة ←'}</small>
+    </a>
+    <a class="obs-ws-card" href="glossary.html?tab=memory">
+      <span>القراءة وتطور المسودات</span>
+      <b class="tabular">${arNum(revs.length)} مسودة · ${arNum(anns.length + bms.length)} هامش</b>
+      <small>${revs.length || anns.length || bms.length ? `${arNum(bms.length)} علامة · ${arNum(anns.length)} حاشية ←` : 'تتشكّل أثناء القراءة والترجمة ←'}</small>
     </a>`;
+
+  renderSkillRadar();
+  renderAcqAndMistakes();
 
   /* سجل ٣٠ يوماً */
   const days = PF.activityDays(30);
@@ -140,7 +351,10 @@ document.getElementById('openPrefsFromObs').addEventListener('click', () => {
   }
 });
 
-window.addEventListener('turjuman:prefs', paintPrefsSummary);
+window.addEventListener('turjuman:prefs', () => {
+  paintPrefsSummary();
+  paintObservatory();
+});
 
 document.getElementById('nameForm').addEventListener('submit', (e) => {
   e.preventDefault();

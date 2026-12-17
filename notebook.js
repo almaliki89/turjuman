@@ -50,8 +50,15 @@ function paint() {
 
   renderCatChips(all);
 
+  const catCounts = {};
+  all.forEach((e) => {
+    const k = PF.classifyError(e).label;
+    catCounts[k] = (catCounts[k] || 0) + 1;
+  });
+  const topCat = Object.entries(catCounts).sort((a, b) => b[1] - a[1])[0];
+
   summaryStrip.innerHTML = all.length
-    ? `<span>الإجمالي: <strong>${arNum(all.length)}</strong> · قيد المراجعة: <strong>${arNum(all.length - resolvedTotal)}</strong> · تم الاستيعاب: <strong>${arNum(resolvedTotal)}</strong></span>
+    ? `<span>الإجمالي: <strong>${arNum(all.length)}</strong> · قيد المراجعة: <strong>${arNum(all.length - resolvedTotal)}</strong> · تم الاستيعاب: <strong>${arNum(resolvedTotal)}</strong>${topCat ? ` · الغالب: <strong>${esc(topCat[0])}</strong>` : ''}</span>
        <span>يُحتفظ بالسجلات الأصلية كاملة حتى بعد تأكيد الاستيعاب</span>`
     : '';
 
@@ -216,9 +223,25 @@ document.getElementById('nbExport').addEventListener('click', () => {
   document.getElementById('nbMsg').textContent = 'صُدِّر الدفتر كملف CSV.';
 });
 
-document.getElementById('nbClear').addEventListener('click', () => {
-  if (!window.confirm('حذف كل أخطاء الدفتر؟ لا يمكن التراجع.')) return;
-  let keys = [];
+let clearArmed = false;
+let clearTimer = null;
+document.getElementById('nbClear').addEventListener('click', (e) => {
+  const btn = e.currentTarget;
+  if (!entries().length) return;
+  if (!clearArmed) {
+    clearArmed = true;
+    btn.textContent = 'اضغط مجدداً للتأكيد';
+    clearTimeout(clearTimer);
+    clearTimer = setTimeout(() => {
+      clearArmed = false;
+      btn.textContent = 'مسح الدفتر كله';
+    }, 4000);
+    return;
+  }
+  clearArmed = false;
+  clearTimeout(clearTimer);
+  btn.textContent = 'مسح الدفتر كله';
+  const keys = [];
   for (let i = 0; i < localStorage.length; i += 1) {
     const k = localStorage.key(i);
     if (k && k.startsWith('mutarjim.notebook.')) keys.push(k);
@@ -226,6 +249,7 @@ document.getElementById('nbClear').addEventListener('click', () => {
   keys.forEach((k) => localStorage.removeItem(k));
   fillFilter();
   paint();
+  document.getElementById('nbMsg').textContent = 'مُسح دفتر الأخطاء.';
 });
 
 fillFilter();

@@ -1,6 +1,6 @@
-const AR = ['١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '١٠', '١١', '١٢', '١٣', '١٤', '١٥', '١٦', '١٧', '١٨', '١٩', '٢٠'];
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
-const arNum = (n) => String(n).replace(/\d/g, (d) => AR_DIGITS[d]);
+const arNum = (n) => (window.PF ? PF.arNum(n) : String(n).replace(/\d/g, (d) => AR_DIGITS[d]));
+const AR = Array.from({ length: 20 }, (_, i) => arNum(i + 1));
 const unitId = new URLSearchParams(location.search).get('u');
 const stage = document.getElementById('stage');
 
@@ -36,9 +36,17 @@ const PRACTICE_KEY = () => 'mutarjim.practice.' + UNIT.id;
 function section(n, title, inner) {
   const name = label(n, title);
   const sub = name !== title ? `<small>${title}</small>` : '';
-  return `<section class="sub" data-track>
-    <h3>${name}${sub}</h3>
+  const bmOn = window.PF && UNIT ? PF.isBookmarked(UNIT.id, n) : false;
+  return `<section class="sub" id="sec-${n}" data-sec-idx="${n}" data-sec-title="${window.PF ? PF.esc(name) : name}" data-track>
+    <div class="sub-head">
+      <h3>${name}${sub}</h3>
+      <div class="sub-tools">
+        <button class="sub-tool-btn sec-bm-btn${bmOn ? ' is-on' : ''}" type="button" data-bm-sec="${n}" aria-pressed="${bmOn}">${bmOn ? '✓ علامة محفوظة' : 'حفظ علامة'}</button>
+        <button class="sub-tool-btn sec-ann-btn" type="button" data-ann-sec="${n}">＋ حاشية</button>
+      </div>
+    </div>
     ${inner}
+    <div class="sec-margin-host" data-sec-notes="${n}"></div>
   </section>`;
 }
 
@@ -594,10 +602,14 @@ function studioWorkspaceShell(book) {
           <h4>مرسم الترجمة التطبيقي</h4>
           <span class="duel-sub">BILINGUAL TRANSLATION STUDIO</span>
         </div>
-        <span class="draft-status" id="studioSaveStatus">${esc(book.title || '')} · ${esc(UNIT.skill)}</span>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span class="tr-pair-tag" dir="ltr">EN → AR</span>
+          <span class="draft-status" id="studioSaveStatus">${esc(book.title || '')} · ${esc(UNIT.skill)}</span>
+        </div>
       </div>
       <div class="tr-studio-grid" id="trStudioGrid"></div>
       <div class="tr-compare-strip" id="trCompareStrip"></div>
+      <div class="tr-evolution-box" id="trEvolutionBox"></div>
     </section>`;
 }
 
@@ -637,6 +649,7 @@ function wireTranslationStudio(book) {
   let userDir = draft.dir === 'ltr' ? 'ltr' : 'rtl';
   let translationVal = draft.translation || '';
   let notesVal = draft.notes || '';
+  let rationaleVal = '';
 
   const m = METHOD();
   const insightsData = {
@@ -667,22 +680,22 @@ function wireTranslationStudio(book) {
   function paintCompare() {
     const s = sentences[activeSent];
     document.getElementById('trCompareStrip').innerHTML = `
-      <strong style="font-size:13px;color:var(--ink);">مقارنة المعالجات للنص المحدّد (دون تقييم آلي مصطنع)</strong>
+      <strong style="font-size:13px;color:var(--ink);">مقارنة المعالجات للنص المحدّد (المرجع التعليمي مقابل محاولة المتدرّب)</strong>
       <div class="tr-compare-cols">
         <div class="tr-cmp-cell">
           <strong>النص المصدر</strong>
           <p dir="ltr" style="font-family:var(--font-latin);">${esc(s.en)}</p>
         </div>
         <div class="tr-cmp-cell">
-          <strong>الترجمة الحرفية / الأولى</strong>
+          <strong>الترجمة الحرفية / الأولى (مرجع الدرس)</strong>
           <p>${esc(s.literal)}</p>
         </div>
         <div class="tr-cmp-cell">
-          <strong>المعالجة التواصلية</strong>
+          <strong>المعالجة التواصلية (مرجع الدرس)</strong>
           <p>${esc(s.comm)}</p>
         </div>
         <div class="tr-cmp-cell">
-          <strong>ترجمتك الحالية في المرسم</strong>
+          <strong>مسودتك الحالية في المرسم (غير معتمدة مهنياً)</strong>
           <p dir="${userDir}">${translationVal.trim() ? esc(translationVal) : '<span style="color:var(--muted);">اكتب في المحرر أعلاه للمقارنة المباشرة…</span>'}</p>
         </div>
       </div>
@@ -690,9 +703,87 @@ function wireTranslationStudio(book) {
     `;
   }
 
+  function renderDiffTokens(prevText, nextText) {
+    const tokens = PF.computeWordDiff(prevText, nextText);
+    return tokens.map((tok) => {
+      if (tok.type === 'del') return `<del class="diff-del">${esc(tok.text)}</del>`;
+      if (tok.type === 'add') return `<ins class="diff-add">${esc(tok.text)}</ins>`;
+      return `<span>${esc(tok.text)}</span>`;
+    }).join(' ');
+  }
+
+  function paintEvolution() {
+    const box = document.getElementById('trEvolutionBox');
+    if (!box) return;
+    const revs = PF.studioRevisions(UNIT.id, activeSent);
+    box.innerHTML = `
+      <div class="tr-evo-head">
+        <div>
+          <strong>سجل تطور الترجمة لهذه الجملة (${arNum(revs.length)})</strong>
+          <span class="tr-evo-badge">مسودات متدرّب محفوظة · للمراجعة الذاتية وليست ترجمة مرجعية معتمدة</span>
+        </div>
+        <a href="glossary.html?tab=memory">كل ذاكرة الترجمة ←</a>
+      </div>
+      ${revs.length ? `
+        <ol class="tr-evo-timeline">
+          ${revs.map((rev, idx) => {
+            const older = revs[idx + 1];
+            const dateStr = rev.at ? new Date(rev.at).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+            return `
+              <li class="tr-evo-item">
+                <div class="tr-evo-meta">
+                  <strong>الإصدار ${arNum(rev.versionNum || (revs.length - idx))}</strong>
+                  <span>${esc(dateStr)}${rev.strategy ? ' · ' + esc(rev.strategy) : ''}</span>
+                  <div class="tr-evo-btns">
+                    <button type="button" class="sub-tool-btn" data-rev-restore="${esc(rev.id)}">استعادة إلى المحرر</button>
+                    <button type="button" class="link-btn" data-rev-del="${esc(rev.id)}">حذف</button>
+                  </div>
+                </div>
+                <p class="tr-evo-text">${esc(rev.translation)}</p>
+                ${rev.rationale ? `<p class="tr-evo-rationale"><b>تعليل المراجعة:</b> ${esc(rev.rationale)}</p>` : ''}
+                ${rev.termsUsed && rev.termsUsed.length ? `<p class="tr-evo-terms">المصطلحات المستحضرة: ${rev.termsUsed.map((t) => `<span dir="ltr" class="en-text">${esc(t.en)}</span> ← ${esc(t.ar)}`).join(' · ')}</p>` : ''}
+                ${older ? `<div class="tr-evo-diff"><span>الفرق عن الإصدار ${arNum(older.versionNum || (revs.length - idx - 1))}:</span><div class="diff-line">${renderDiffTokens(older.translation, rev.translation)}</div></div>` : ''}
+              </li>`;
+          }).join('')}
+        </ol>
+      ` : '<p class="helper" style="margin:0;font-size:13px;">اكتب مسودتك في المحرر ثم اضغط «حفظ إصدار في السجل» لتتبّع تطور صياغتك ومقارنة الفروق بين المحاولات.</p>'}
+    `;
+
+    box.querySelectorAll('[data-rev-restore]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const found = revs.find((x) => x.id === btn.dataset.revRestore);
+        if (!found) return;
+        translationVal = found.translation;
+        notesVal = found.rationale || notesVal;
+        persistStudio();
+        paintStudio();
+      });
+    });
+
+    box.querySelectorAll('[data-rev-del]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        PF.removeStudioRevision(btn.dataset.revDel);
+        paintEvolution();
+      });
+    });
+  }
+
+  function findGlossaryMatches(sourceText) {
+    const terms = PF.glossary();
+    if (!terms.length) return [];
+    const STOP = new Set(['the', 'and', 'for', 'with', 'from', 'that', 'this', 'into', 'your', 'have', 'was', 'were', 'are', 'but', 'not', 'she', 'her', 'his']);
+    const tokens = String(sourceText || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length >= 3 && !STOP.has(w));
+    return terms.filter((t) => {
+      const enLow = String(t.en || '').toLowerCase();
+      if (t.unitId === UNIT.id) return true;
+      return tokens.some((tok) => enLow.includes(tok));
+    }).slice(0, 5);
+  }
+
   function paintStudio() {
     const s = sentences[activeSent];
     const grid = document.getElementById('trStudioGrid');
+    const matches = findGlossaryMatches(s.en);
     grid.innerHTML = `
       <div class="tr-pane tr-pane-source">
         <div class="tr-para-nav">
@@ -712,6 +803,15 @@ function wireTranslationStudio(book) {
           <button class="tr-insight-tab${activeInsight === 'strategy' ? ' is-on' : ''}" type="button" data-ins="strategy">الاستراتيجية</button>
         </div>
         <div class="tr-insight-panel">${esc(insightsData[activeInsight])}</div>
+        <div class="tr-glossary-box">
+          <div class="tr-glossary-head">
+            <span>الذاكرة المصطلحية السياقية</span>
+            <a href="glossary.html" style="font-size:11.5px;text-decoration:none;">قاموسي ←</a>
+          </div>
+          ${matches.length ? `<div class="tr-glossary-list">
+            ${matches.map((mItem) => `<button class="tr-glos-btn" type="button" data-insert-term="${esc(mItem.ar)}" title="انقر لإدراج المقابل في المحرر"><span dir="ltr">${esc(mItem.en)}</span> ← ${esc(mItem.ar)}</button>`).join('')}
+          </div>` : '<span style="font-size:12px;color:var(--muted);">لا تطابقات في قاموسك لهذه الجملة بعد — احفظ قرارك من المحرر.</span>'}
+        </div>
       </div>
 
       <div class="tr-pane">
@@ -727,9 +827,17 @@ function wireTranslationStudio(book) {
           <span>ملاحظات المترجم الشخصية (سبب الاختيار أو الإشكال)</span>
           <textarea id="studioNotesTa" rows="2" placeholder="سجّل ملاحظتك حول التلازم أو الصياغة…">${esc(notesVal)}</textarea>
         </label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-sm" id="studioSaveBtn" type="button">حفظ المسودة</button>
+        <label class="field" style="margin:0;">
+          <span>تعليل هذا الإصدار عند حفظه في سجل التطور (اختياري)</span>
+          <input id="studioRationaleInput" type="text" value="${esc(rationaleVal)}" placeholder="مثال: عدّلت الفعل ليتسق مع التلازم العربي…">
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-sm" id="studioSaveRevBtn" type="button">حفظ إصدار في السجل</button>
+          <button class="btn btn-ghost btn-sm" id="studioSaveBtn" type="button">حفظ المسودة السريعة</button>
           <button class="btn btn-ghost btn-sm" id="studioToGlossaryBtn" type="button">＋ حفظ كقرار مصطلحي</button>
+          <button class="btn btn-ghost btn-sm" id="studioToPortfolioBtn" type="button">＋ إلى ملف الأعمال</button>
+          <a class="btn btn-ghost btn-sm" href="workbench.html?tool=qa&unit=${esc(UNIT.id)}">فحص الجودة (QA) ←</a>
+          <a class="btn btn-ghost btn-sm" href="workbench.html?tool=diff&unit=${esc(UNIT.id)}">تحليل الفروق ←</a>
         </div>
       </div>
     `;
@@ -746,6 +854,20 @@ function wireTranslationStudio(book) {
       btn.addEventListener('click', () => {
         activeInsight = btn.dataset.ins;
         paintStudio();
+      });
+    });
+
+    grid.querySelectorAll('[data-insert-term]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.insertTerm || '';
+        const sep = translationVal && !/\s$/.test(translationVal) ? ' ' : '';
+        translationVal = translationVal + sep + val;
+        const ta = document.getElementById('studioEditorTa');
+        ta.value = translationVal;
+        document.getElementById('studioCounts').textContent = countStats(translationVal);
+        persistStudio();
+        paintCompare();
+        ta.focus();
       });
     });
 
@@ -769,7 +891,30 @@ function wireTranslationStudio(book) {
       persistStudio();
     });
 
+    const ratInp = document.getElementById('studioRationaleInput');
+    ratInp.addEventListener('input', () => {
+      rationaleVal = ratInp.value;
+    });
+
     document.getElementById('studioSaveBtn').addEventListener('click', persistStudio);
+
+    document.getElementById('studioSaveRevBtn').addEventListener('click', () => {
+      if (!translationVal.trim()) return;
+      const used = matches.filter((mt) => translationVal.includes(mt.ar)).map((mt) => ({ en: mt.en, ar: mt.ar }));
+      const res = PF.saveStudioRevision({
+        unitId: UNIT.id,
+        sentIdx: activeSent,
+        sourceEn: s.en,
+        translation: translationVal.trim(),
+        rationale: rationaleVal.trim() || notesVal.trim(),
+        termsUsed: used,
+        strategy: (m && m.tag) ? m.tag : UNIT.skill
+      });
+      rationaleVal = '';
+      document.getElementById('studioSaveStatus').textContent = `✓ حُفظ الإصدار ${arNum(res.versionNum)} في سجل التطور`;
+      paintStudio();
+    });
+
     document.getElementById('studioToGlossaryBtn').addEventListener('click', () => {
       if (!translationVal.trim()) return;
       const res = PF.addTerm({
@@ -780,9 +925,34 @@ function wireTranslationStudio(book) {
         unitId: UNIT.id
       });
       document.getElementById('studioSaveStatus').textContent = res.added ? '✓ أُضيف المصطلح لقاموسك' : '✓ محدّث في قاموسك';
+      paintStudio();
     });
 
+    const pfBtn = document.getElementById('studioToPortfolioBtn');
+    if (pfBtn) {
+      pfBtn.addEventListener('click', () => {
+        if (!translationVal.trim()) return;
+        const revs = PF.studioRevisions(UNIT.id, activeSent).map((rv) => ({
+          text: rv.translation,
+          rationale: rv.rationale || '',
+          at: rv.at
+        }));
+        PF.savePortfolioItem({
+          title: `${UNIT.title} — مثال ${arNum(activeSent + 1)}`,
+          domain: book.domain || 'ترجمة',
+          unitId: UNIT.id,
+          sourceText: s.en,
+          drafts: revs.length ? revs : [{ text: translationVal.trim(), rationale: notesVal.trim(), at: new Date().toISOString() }],
+          finalText: translationVal.trim(),
+          decisions: matches.map((mt) => `${mt.en} ← ${mt.ar}`),
+          reflection: notesVal.trim() || rationaleVal.trim()
+        });
+        document.getElementById('studioSaveStatus').textContent = '✓ أُضيفت دراسة الحالة إلى ملف الأعمال';
+      });
+    }
+
     paintCompare();
+    paintEvolution();
   }
 
   paintStudio();
@@ -1007,9 +1177,22 @@ function wireProgress() {
 
 function wireReadingAndFocusControls() {
   const fontScale = ['sm', 'md', 'lg', 'xl'];
+  const leadingScale = ['tight', 'editorial', 'spacious'];
+  const leadingNames = { tight: 'متقارب', editorial: 'أكاديمي', spacious: 'رحب' };
   const down = document.getElementById('unitFontDown');
   const up = document.getElementById('unitFontUp');
+  const leadBtn = document.getElementById('unitLeadingBtn');
+  const biBtn = document.getElementById('unitBilingualBtn');
   const focusBtn = document.getElementById('unitFocusBtn');
+
+  const syncLabels = () => {
+    if (!window.PF) return;
+    const p = PF.prefs();
+    if (leadBtn) leadBtn.textContent = `تباعد: ${leadingNames[p.lineHeight] || 'أكاديمي'}`;
+    if (biBtn) biBtn.textContent = p.bilingualLayout === 'parallel' ? 'عرض: متوازي' : 'عرض: متتابع';
+  };
+  syncLabels();
+  window.addEventListener('turjuman:prefs', syncLabels);
 
   if (down && window.PF) {
     down.addEventListener('click', () => {
@@ -1023,6 +1206,19 @@ function wireReadingAndFocusControls() {
       if (idx < fontScale.length - 1) PF.setPrefs({ fontSize: fontScale[idx + 1] });
     });
   }
+  if (leadBtn && window.PF) {
+    leadBtn.addEventListener('click', () => {
+      const cur = PF.prefs().lineHeight || 'editorial';
+      const next = leadingScale[(leadingScale.indexOf(cur) + 1) % leadingScale.length];
+      PF.setPrefs({ lineHeight: next });
+    });
+  }
+  if (biBtn && window.PF) {
+    biBtn.addEventListener('click', () => {
+      const cur = PF.prefs().bilingualLayout || 'stacked';
+      PF.setPrefs({ bilingualLayout: cur === 'parallel' ? 'stacked' : 'parallel' });
+    });
+  }
   if (focusBtn && window.ATELIER) {
     focusBtn.addEventListener('click', () => {
       const next = !document.documentElement.classList.contains('focus-mode');
@@ -1034,12 +1230,346 @@ function wireReadingAndFocusControls() {
   }
 }
 
+/* ---------- غرفة القراءة الأكاديمية: العلامات والحواشي والتظليل ---------- */
+function applySectionHighlight(secEl, quote, annId) {
+  if (!secEl || !quote || quote.length < 3) return;
+  const walker = document.createTreeWalker(secEl, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      const parent = node.parentElement;
+      if (!parent) return NodeFilter.FILTER_REJECT;
+      if (parent.closest('.sec-margin-host, .sub-head, button, textarea, input, select, mark, script, style')) {
+        return NodeFilter.FILTER_REJECT;
+      }
+      return node.nodeValue && node.nodeValue.includes(quote)
+        ? NodeFilter.FILTER_ACCEPT
+        : NodeFilter.FILTER_SKIP;
+    }
+  });
+  const textNode = walker.nextNode();
+  if (!textNode) return;
+  const idx = textNode.nodeValue.indexOf(quote);
+  if (idx === -1) return;
+  const range = document.createRange();
+  range.setStart(textNode, idx);
+  range.setEnd(textNode, idx + quote.length);
+  const mark = document.createElement('mark');
+  mark.className = 'manuscript-hl';
+  mark.dataset.annId = annId;
+  try {
+    range.surroundContents(mark);
+  } catch (e) {
+    /* تجاهل إذا تقاطع التحديد مع حدود وسوم متعددة */
+  }
+}
+
+function wireManuscriptReadingRoom() {
+  if (!window.PF || !UNIT) return;
+  const esc = PF.esc;
+  const marginBtn = document.getElementById('unitMarginBtn');
+  const drawer = document.getElementById('marginDrawer');
+  const pop = document.getElementById('selPopover');
+  const popBtn = document.getElementById('selHighlightBtn');
+  let openComposerSec = null;
+  let prefillQuote = '';
+  let pendingSelection = null;
+
+  function renderMarginDrawer() {
+    if (!drawer || !marginBtn) return;
+    const bms = PF.bookmarks(UNIT.id);
+    const anns = PF.annotations(UNIT.id);
+    const total = bms.length + anns.length;
+    marginBtn.textContent = total ? `الهوامش والعلامات (${arNum(total)})` : 'الهوامش والعلامات';
+
+    drawer.innerHTML = `
+      <div class="margin-drawer-head">
+        <div>
+          <strong>هوامش غرفة القراءة</strong>
+          <small>${arNum(bms.length)} علامة · ${arNum(anns.length)} حاشية وتظليل</small>
+        </div>
+        <button class="studio-ctrl-btn" type="button" id="closeMarginDrawer">إغلاق</button>
+      </div>
+      <div class="margin-drawer-body">
+        <div class="margin-group">
+          <h4>العلامات المرجعية المحفوظة</h4>
+          ${bms.length ? bms.map((bm) => `
+            <div class="margin-card">
+              <div class="margin-card-top">
+                <a href="#sec-${bm.sectionIdx}" data-jump-sec="${bm.sectionIdx}">${esc(bm.sectionTitle || 'القسم ' + arNum(bm.sectionIdx))}</a>
+                <button type="button" class="link-btn" data-del-bm="${bm.sectionIdx}">إزالة</button>
+              </div>
+              ${bm.snippet ? `<p>${esc(bm.snippet)}</p>` : ''}
+            </div>`).join('') : '<p class="margin-empty">استخدم «حفظ علامة» عند أي قسم للرجوع السريع إليه.</p>'}
+        </div>
+        <div class="margin-group">
+          <h4>الحواشي والتظليلات الشخصية</h4>
+          ${anns.length ? anns.map((an) => `
+            <div class="margin-card">
+              <div class="margin-card-top">
+                <a href="#sec-${an.sectionIdx}" data-jump-sec="${an.sectionIdx}">${esc(an.tag || 'ملاحظة')} · ${esc(an.sectionTitle)}</a>
+                <button type="button" class="link-btn" data-del-ann="${esc(an.id)}">حذف</button>
+              </div>
+              ${an.quote ? `<blockquote class="margin-quote">${esc(an.quote)}</blockquote>` : ''}
+              ${an.note ? `<p>${esc(an.note)}</p>` : ''}
+            </div>`).join('') : '<p class="margin-empty">ظلّل أي عبارة في الدرس أو اضغط «＋ حاشية» لتدوين ملاحظاتك الأكاديمية.</p>'}
+        </div>
+      </div>`;
+
+    document.getElementById('closeMarginDrawer').addEventListener('click', () => {
+      drawer.hidden = true;
+      marginBtn.setAttribute('aria-expanded', 'false');
+    });
+
+    drawer.querySelectorAll('[data-jump-sec]').forEach((lnk) => {
+      lnk.addEventListener('click', () => {
+        if (window.innerWidth < 960) {
+          drawer.hidden = true;
+          marginBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    });
+
+    drawer.querySelectorAll('[data-del-bm]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        PF.toggleBookmark({ unitId: UNIT.id, sectionIdx: Number(btn.dataset.delBm) });
+        renderAllSectionMargins();
+      });
+    });
+
+    drawer.querySelectorAll('[data-del-ann]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        PF.removeAnnotation(btn.dataset.delAnn);
+        stage.querySelectorAll(`mark.manuscript-hl[data-ann-id="${CSS.escape(btn.dataset.delAnn)}"]`).forEach((mk) => {
+          const parent = mk.parentNode;
+          if (!parent) return;
+          parent.replaceChild(document.createTextNode(mk.textContent || ''), mk);
+          parent.normalize();
+        });
+        renderAllSectionMargins();
+      });
+    });
+  }
+
+  function renderAllSectionMargins() {
+    const anns = PF.annotations(UNIT.id);
+    stage.querySelectorAll('.sub[data-sec-idx]').forEach((secEl) => {
+      const idx = Number(secEl.dataset.secIdx);
+      const bmOn = PF.isBookmarked(UNIT.id, idx);
+      const bmBtn = secEl.querySelector('.sec-bm-btn');
+      if (bmBtn) {
+        bmBtn.classList.toggle('is-on', bmOn);
+        bmBtn.setAttribute('aria-pressed', String(bmOn));
+        bmBtn.textContent = bmOn ? '✓ علامة محفوظة' : 'حفظ علامة';
+      }
+
+      const host = secEl.querySelector('.sec-margin-host');
+      if (!host) return;
+      const secAnns = anns.filter((a) => a.sectionIdx === idx);
+      const isComposerOpen = openComposerSec === idx;
+
+      secAnns.forEach((an) => {
+        if (an.quote && !secEl.querySelector(`mark.manuscript-hl[data-ann-id="${CSS.escape(an.id)}"]`)) {
+          applySectionHighlight(secEl, an.quote, an.id);
+        }
+      });
+
+      host.innerHTML = `
+        ${isComposerOpen ? `
+          <form class="sec-ann-form" data-ann-form="${idx}">
+            ${prefillQuote ? `<blockquote class="margin-quote">${esc(prefillQuote)}</blockquote>` : `
+              <input class="sec-ann-quote-inp" type="text" placeholder="عبارة مقتبسة من القسم (اختياري)…" value="">
+            `}
+            <div class="sec-ann-row">
+              <select class="sec-ann-tag">
+                <option value="قاعدة محورية">قاعدة محورية</option>
+                <option value="ملاحظة أسلوبية">ملاحظة أسلوبية</option>
+                <option value="سؤال للمراجعة">سؤال للمراجعة</option>
+                <option value="ملاحظة قراءة">ملاحظة قراءة</option>
+              </select>
+              <button class="btn btn-sm" type="submit">حفظ الحاشية</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-cancel-ann>إلغاء</button>
+            </div>
+            <textarea class="sec-ann-note" rows="2" required placeholder="دوّن تعليقك أو ربطك المنهجي هنا…"></textarea>
+          </form>` : ''}
+        ${secAnns.length ? `
+          <div class="sec-ann-list">
+            ${secAnns.map((an) => `
+              <div class="sec-ann-card">
+                <div class="sec-ann-card-head">
+                  <span class="sec-ann-tag-txt">${esc(an.tag || 'حاشية')}</span>
+                  <button type="button" class="link-btn" data-remove-ann="${esc(an.id)}">حذف</button>
+                </div>
+                ${an.quote ? `<blockquote class="margin-quote">${esc(an.quote)}</blockquote>` : ''}
+                ${an.note ? `<p>${esc(an.note)}</p>` : ''}
+              </div>`).join('')}
+          </div>` : ''}
+      `;
+
+      const form = host.querySelector('[data-ann-form]');
+      if (form) {
+        form.addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const quoteInp = form.querySelector('.sec-ann-quote-inp');
+          const quote = prefillQuote || (quoteInp ? quoteInp.value.trim() : '');
+          const tag = form.querySelector('.sec-ann-tag').value;
+          const note = form.querySelector('.sec-ann-note').value.trim();
+          if (!note && !quote) return;
+          const saved = PF.addAnnotation({
+            unitId: UNIT.id,
+            sectionIdx: idx,
+            sectionTitle: secEl.dataset.secTitle || '',
+            quote,
+            note,
+            tag
+          });
+          if (quote) applySectionHighlight(secEl, quote, saved.id);
+          openComposerSec = null;
+          prefillQuote = '';
+          renderAllSectionMargins();
+        });
+        const cancelBtn = form.querySelector('[data-cancel-ann]');
+        if (cancelBtn) {
+          cancelBtn.addEventListener('click', () => {
+            openComposerSec = null;
+            prefillQuote = '';
+            renderAllSectionMargins();
+          });
+        }
+      }
+
+      host.querySelectorAll('[data-remove-ann]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const aid = btn.dataset.removeAnn;
+          PF.removeAnnotation(aid);
+          secEl.querySelectorAll(`mark.manuscript-hl[data-ann-id="${CSS.escape(aid)}"]`).forEach((mk) => {
+            const parent = mk.parentNode;
+            if (!parent) return;
+            parent.replaceChild(document.createTextNode(mk.textContent || ''), mk);
+            parent.normalize();
+          });
+          renderAllSectionMargins();
+        });
+      });
+    });
+
+    renderMarginDrawer();
+  }
+
+  stage.addEventListener('click', (e) => {
+    const bmBtn = e.target.closest('.sec-bm-btn');
+    if (bmBtn) {
+      const idx = Number(bmBtn.dataset.bmSec);
+      const secEl = bmBtn.closest('.sub');
+      const firstP = secEl ? secEl.querySelector('p, li') : null;
+      PF.toggleBookmark({
+        unitId: UNIT.id,
+        sectionIdx: idx,
+        sectionTitle: secEl ? (secEl.dataset.secTitle || '') : '',
+        snippet: firstP ? firstP.textContent.trim().slice(0, 90) : ''
+      });
+      renderAllSectionMargins();
+      return;
+    }
+
+    const annBtn = e.target.closest('.sec-ann-btn');
+    if (annBtn) {
+      const idx = Number(annBtn.dataset.annSec);
+      openComposerSec = openComposerSec === idx ? null : idx;
+      prefillQuote = '';
+      renderAllSectionMargins();
+      const noteEl = stage.querySelector(`#sec-${idx} .sec-ann-note`);
+      if (noteEl) noteEl.focus();
+    }
+  });
+
+  if (marginBtn && drawer) {
+    marginBtn.addEventListener('click', () => {
+      drawer.hidden = !drawer.hidden;
+      marginBtn.setAttribute('aria-expanded', String(!drawer.hidden));
+    });
+  }
+
+  document.addEventListener('selectionchange', () => {
+    if (!pop) return;
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) {
+      pop.hidden = true;
+      pendingSelection = null;
+      return;
+    }
+    const text = sel.toString().trim();
+    if (text.length < 3 || text.length > 220) {
+      pop.hidden = true;
+      pendingSelection = null;
+      return;
+    }
+    const range = sel.getRangeAt(0);
+    const commonEl = range.commonAncestorContainer.nodeType === 1
+      ? range.commonAncestorContainer
+      : range.commonAncestorContainer.parentElement;
+    if (!commonEl || !stage.contains(commonEl) || commonEl.closest('textarea, input, button, .sec-margin-host')) {
+      pop.hidden = true;
+      pendingSelection = null;
+      return;
+    }
+    const secEl = commonEl.closest('.sub[data-sec-idx]');
+    if (!secEl) {
+      pop.hidden = true;
+      pendingSelection = null;
+      return;
+    }
+    const rect = range.getBoundingClientRect();
+    pendingSelection = { secIdx: Number(secEl.dataset.secIdx), quote: text };
+    pop.style.top = Math.max(10, rect.top - 44) + 'px';
+    pop.style.left = Math.max(12, Math.min(window.innerWidth - 190, rect.left + rect.width / 2 - 80)) + 'px';
+    pop.hidden = false;
+  });
+
+  if (popBtn && pop) {
+    popBtn.addEventListener('click', () => {
+      if (!pendingSelection) return;
+      openComposerSec = pendingSelection.secIdx;
+      prefillQuote = pendingSelection.quote;
+      pop.hidden = true;
+      try { window.getSelection().removeAllRanges(); } catch (e) { /* تجاهل */ }
+      renderAllSectionMargins();
+      const form = stage.querySelector(`#sec-${openComposerSec} .sec-ann-note`);
+      if (form) form.focus();
+    });
+  }
+
+  renderAllSectionMargins();
+}
+
+function sourceProvenanceCard(book) {
+  const chapterObj = (book.parts || []).find((p) => p.units.some((u) => typeof u === 'object' && u.id === UNIT.id));
+  const m = METHOD();
+  const siblingUnits = chapterObj
+    ? chapterObj.units.filter((u) => typeof u === 'object' && u.id !== UNIT.id).slice(0, 4)
+    : [];
+  const esc = window.PF ? PF.esc : (s) => String(s || '');
+
+  return `
+    <section class="unit-provenance" aria-label="إسناد الدرس والمصدر">
+      <div class="unit-prov-top">
+        <div>
+          <span class="unit-prov-kicker">إسناد المصدر والبحث</span>
+          <h3>${esc(book.title || 'المرجع الأساسي')}</h3>
+          <p class="unit-prov-meta">${[book.author, book.year ? arNum(book.year) : '', chapterObj ? chapterObj.title : '', m && m.tag ? 'منهج: ' + m.tag : ''].filter(Boolean).map(esc).join(' · ')}</p>
+        </div>
+        ${book.id ? `<a class="btn btn-sm btn-ghost" href="book.html?b=${esc(book.id)}#researchDesk">مكتب المصدر الكامل ←</a>` : ''}
+      </div>
+      ${siblingUnits.length ? `
+        <div class="unit-prov-siblings">
+          <span>دروس مجاورة في الفصل نفسه:</span>
+          ${siblingUnits.map((u) => `<a href="unit.html?u=${esc(u.id)}">${esc(u.title)}</a>`).join('')}
+        </div>` : ''}
+    </section>`;
+}
+
 function deepSection() {
   if (!UNIT.deep || !UNIT.deep.length) return '';
-  return `<section class="sub deep" data-track>
-    <h3>تفصيل الدروس <small>على طريقة الكتاب</small></h3>
-    ${UNIT.deep.map((d) => `<div class="deep-item"><h4>${d.title}</h4><p>${d.text}</p></div>`).join('')}
-  </section>`;
+  return section(9, 'تفصيل الدروس', `
+    ${UNIT.deep.map((d) => `<div class="deep-item"><h4>${d.title}</h4><p>${d.text}</p></div>`).join('')}`);
 }
 
 function boot() {
@@ -1061,6 +1591,7 @@ function boot() {
     phase(2, compareSection()),
     phase(3, practiceSection() + quizSection()),
     phase(4, notebookSection() + cardsSection()),
+    sourceProvenanceCard(book),
     navHtml(book),
     `<footer class="foot">
       ${(UNIT.footnote || []).map((f) => `<p>${f}</p>`).join('')}
@@ -1077,6 +1608,7 @@ function boot() {
   renderNotebook();
   wireProgress();
   wireReadingAndFocusControls();
+  wireManuscriptReadingRoom();
 
   document.getElementById('modelBtn').addEventListener('click', () => {
     const box = document.getElementById('modelAnswer');

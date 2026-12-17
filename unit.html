@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تُرْجُمان — وحدة</title>
-<script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme');if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.motion==='reduced')document.documentElement.setAttribute('data-motion','reduced');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){}})();</script>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme');if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.lineHeight)document.documentElement.setAttribute('data-leading',p.lineHeight);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.numerals)document.documentElement.setAttribute('data-numerals',p.numerals);if(p.bilingualLayout)document.documentElement.setAttribute('data-bilingual',p.bilingualLayout);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.motion==='reduced')document.documentElement.setAttribute('data-motion','reduced');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){}})();</script>
 <link rel="stylesheet" href="atelier.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="library.css">
@@ -20,9 +20,18 @@
         <span class="studio-pct-read" id="studioPctRead" aria-live="polite">٠٪ مقروء</span>
         <button class="studio-ctrl-btn" id="unitFontDown" type="button" aria-label="تصغير خط القراءة">أ−</button>
         <button class="studio-ctrl-btn" id="unitFontUp" type="button" aria-label="تكبير خط القراءة">أ+</button>
+        <button class="studio-ctrl-btn" id="unitLeadingBtn" type="button" aria-label="تبديل تباعد الأسطر">تباعد</button>
+        <button class="studio-ctrl-btn" id="unitBilingualBtn" type="button" aria-label="تبديل عرض النصوص الثنائية">متتابع</button>
+        <button class="studio-ctrl-btn" id="unitMarginBtn" type="button" aria-expanded="false">الهوامش والعلامات</button>
         <button class="studio-ctrl-btn" id="unitFocusBtn" type="button" aria-pressed="false">وضع التركيز</button>
       </div>
     </div>
+
+    <div class="sel-popover" id="selPopover" hidden role="dialog" aria-label="أداة التظليل والحاشية">
+      <button class="btn btn-sm" id="selHighlightBtn" type="button">تظليل وإضافة حاشية</button>
+    </div>
+
+    <aside class="margin-drawer" id="marginDrawer" hidden aria-label="هوامش القراءة والعلامات المرجعية"></aside>
 
     <main class="wrap" id="stage">
       <p class="helper">جارٍ تحميل الدرس…</p>

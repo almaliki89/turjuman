@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تُرْجُمان — محترف المترجم وضبط الجودة</title>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme');if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.lineHeight)document.documentElement.setAttribute('data-leading',p.lineHeight);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.numerals)document.documentElement.setAttribute('data-numerals',p.numerals);if(p.bilingualLayout)document.documentElement.setAttribute('data-bilingual',p.bilingualLayout);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.motion==='reduced')document.documentElement.setAttribute('data-motion','reduced');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){}})();</script>
+<link rel="stylesheet" href="atelier.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="library.css">
+<link rel="stylesheet" href="platform.css">
+<link rel="stylesheet" href="lab-workbench.css">
+</head>
+<body>
+<div class="at-shell" id="atelierShell">
+  <div class="at-workspace">
+    <main class="wrap wrap-wide">
+      <section class="v4-hero">
+        <div>
+          <p class="eyebrow">محترف المترجم وضبط الجودة <span class="eyebrow-en" dir="ltr">· TRANSLATOR WORKBENCH</span></p>
+          <h1>افحص الفروق الدلالية، وحاكِ قرارات الميدان، ووثّق جودة أعمالك</h1>
+          <p class="lede">خمس أدوات مهنية تربط مسوداتك بمحكّات المنهج: كاشف الفروق النصية والبنيوية، ورادار الجودة السداسي، ومحاكاة المواقف، وملف دراسات الحالة، ومكتب ضمان الجودة.</p>
+        </div>
+        <div class="v4-tool-tabs" id="wbToolTabs" role="tablist" aria-label="أدوات محترف المترجم">
+          <button class="v4-tab-btn is-on" type="button" role="tab" aria-selected="true" data-tool="diff">٠٦. محرك الفروق</button>
+          <button class="v4-tab-btn" type="button" role="tab" aria-selected="false" data-tool="radar">٠٧. رادار الجودة</button>
+          <button class="v4-tab-btn" type="button" role="tab" aria-selected="false" data-tool="simulator">٠٨. محاكي المواقف</button>
+          <button class="v4-tab-btn" type="button" role="tab" aria-selected="false" data-tool="portfolio">٠٩. ملف الأعمال</button>
+          <button class="v4-tab-btn" type="button" role="tab" aria-selected="false" data-tool="qa">١٠. مكتب ضمان الجودة</button>
+        </div>
+      </section>
+
+      <section id="wbStage" class="v4-stage" aria-live="polite"></section>
+
+      <footer class="foot">
+        <p>تُحفظ التقييمات ودراسات الحالة وسجلات ضمان الجودة محلياً في متصفحك، وتُصدَّر ضمن النسخة الاحتياطية الكاملة من مرصد التقدّم.</p>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<script src="data/manifest.js"></script>
+<script src="data/methods.js"></script>
+<script src="data/corpus-index.js"></script>
+<script src="data/linguistic-lab.js"></script>
+<script src="platform.js"></script>
+<script src="shell.js"></script>
+<script src="workbench.js"></script>
+</body>
+</html>

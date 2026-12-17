@@ -15,13 +15,17 @@
     compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
     search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.5" fill="var(--surface)"/><circle cx="15" cy="17" r="2.5" fill="var(--surface)"/></svg>',
-    focus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>'
+    focus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>',
+    lab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6l-5 8.5A2 2 0 0 0 6.7 20h10.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M8.5 14h7"/></svg>',
+    workbench: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/><path d="M7 9h2"/><path d="M7 13h2"/><path d="M15 9h2"/><path d="M15 13h2"/></svg>'
   };
 
   function currentPage() {
     const file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
     if (file === '' || file === 'index.html') return 'home';
     if (file === 'library.html' || file === 'book.html' || file === 'unit.html' || file === 'unit-02.html') return 'library';
+    if (file === 'lab.html') return 'lab';
+    if (file === 'workbench.html') return 'workbench';
     if (file === 'progress.html') return 'progress';
     if (file === 'glossary.html') return 'glossary';
     if (file === 'notebook.html') return 'notebook';
@@ -33,6 +37,8 @@
     if (file === 'library.html') return { label: 'المكتبة', sub: '٢٣ مرجعاً في الترجمة واللغة' };
     if (file === 'book.html') return { label: 'المكتبة', href: 'library.html', sub: 'صفحة المرجع' };
     if (file === 'unit.html' || file === 'unit-02.html') return { label: 'المكتبة', href: 'library.html', sub: 'مرسم الدرس' };
+    if (active === 'lab') return { label: 'مختبر اللغة', sub: 'تشريح الجملة، طيف المعنى، والمدوّنة' };
+    if (active === 'workbench') return { label: 'محترف المترجم', sub: 'الفروق الدلالية، السيناريو، والجودة' };
     if (active === 'progress') return { label: 'مرصد التقدّم', sub: 'تحليل المسار والدقة' };
     if (active === 'glossary') return { label: 'الذاكرة المصطلحية', sub: 'قاموسي الشخصي' };
     if (active === 'notebook') return { label: 'مختبر الأخطاء', sub: 'دفتر المراجعة' };
@@ -56,10 +62,22 @@
     const actions = [
       { id: 'act-home', group: 'التنقل السريع', title: 'لوحتي — مركز قيادة المترجم', sub: 'العودة إلى الرئيسية', type: 'صفحة', run: () => { location.href = 'index.html'; } },
       { id: 'act-lib', group: 'التنقل السريع', title: 'المكتبة الأكاديمية (٢٣ مرجعاً)', sub: 'تصفّح المراجع والأقسام', type: 'صفحة', run: () => { location.href = 'library.html'; } },
-      { id: 'act-prog', group: 'التنقل السريع', title: 'مرصد التقدّم والنسخ الاحتياطي', sub: 'الإحصاءات، السجل، والتفضيلات', type: 'صفحة', run: () => { location.href = 'progress.html'; } },
+      { id: 'act-const', group: 'التنقل السريع', title: 'كوكبة المعرفة (خريطة العلاقات)', sub: 'ربط المراجع بالمفاهيم والاستراتيجيات', type: 'خريطة', run: () => { location.href = 'library.html?view=constellation'; } },
+      { id: 'act-prog', group: 'التنقل السريع', title: 'المرصد اللغوي والتقدّم', sub: 'الأداء الخماسي، الإحصاءات، والنسخ الاحتياطي', type: 'مرصد', run: () => { location.href = 'progress.html'; } },
       { id: 'act-glos', group: 'التنقل السريع', title: 'الذاكرة المصطلحية (قاموسي)', sub: 'مراجعة المصطلحات والاستدعاء النشط', type: 'صفحة', run: () => { location.href = 'glossary.html'; } },
+      { id: 'act-mem', group: 'التنقل السريع', title: 'ذاكرة الترجمة وتطور المحاولات', sub: 'سجل مسوداتك وقراراتك عبر الدروس', type: 'ذاكرة', run: () => { location.href = 'glossary.html?tab=memory'; } },
       { id: 'act-nb', group: 'التنقل السريع', title: 'مختبر الأخطاء الترجمية', sub: 'تصنيف الأخطاء ومراجعتها', type: 'صفحة', run: () => { location.href = 'notebook.html'; } },
-      { id: 'act-prefs', group: 'إجراءات المرسم', title: 'تخصيص المرسم (الخط، العرض، السمة)', sub: 'فتح مركز التخصيص', type: 'إعداد', run: () => { closeCmdPalette(); openPrefsModal(); } },
+      { id: 'act-lab-anat', group: 'المختبر اللغوي', title: 'تشريح الجملة (Sentence Anatomy)', sub: 'تحليل الفاعل والفعل والبؤرة والأدوار الدلالية', type: 'مختبر', run: () => { location.href = 'lab.html?tool=anatomy'; } },
+      { id: 'act-lab-spec', group: 'المختبر اللغوي', title: 'طيف المعنى السياقي (Meaning Spectrum)', sub: 'تعدّد المعاني بحسب المجال والسياق والتلازم', type: 'مختبر', run: () => { location.href = 'lab.html?tool=spectrum'; } },
+      { id: 'act-lab-reg', group: 'المختبر اللغوي', title: 'مرسم الأسلوب والمستوى اللغوي (Register Studio)', sub: 'مقارنة الرسمي والأكاديمي والأدبي والصحفي', type: 'مختبر', run: () => { location.href = 'lab.html?tool=register'; } },
+      { id: 'act-lab-col', group: 'المختبر اللغوي', title: 'مستكشف التلازمات اللفظية (Collocations)', sub: 'اكتشاف الاقترانات اللفظية ومصائد الحرفية', type: 'مختبر', run: () => { location.href = 'lab.html?tool=collocations'; } },
+      { id: 'act-lab-cor', group: 'المختبر اللغوي', title: 'مستكشف المدوّنة المتوازية (Parallel Corpus)', sub: 'بحث سياقي في شواهد المنهج بمصادرها', type: 'مختبر', run: () => { location.href = 'lab.html?tool=corpus'; } },
+      { id: 'act-wb-diff', group: 'محترف المترجم', title: 'محرك الفروق الدلالية (Semantic Diff)', sub: 'رصد الفروق النصية والبنيوية وتغيّر المعنى', type: 'محترف', run: () => { location.href = 'workbench.html?tool=diff'; } },
+      { id: 'act-wb-rad', group: 'محترف المترجم', title: 'رادار جودة الترجمة (Quality Radar)', sub: 'تقييم سداسي الأبعاد وفق المعايير والشواهد', type: 'محترف', run: () => { location.href = 'workbench.html?tool=radar'; } },
+      { id: 'act-wb-sim', group: 'محترف المترجم', title: 'محاكي مواقف المترجم (Scenario Simulator)', sub: 'قرارات متفرّعة في الجمهور والمقام والاستراتيجية', type: 'محترف', run: () => { location.href = 'workbench.html?tool=simulator'; } },
+      { id: 'act-wb-pf', group: 'محترف المترجم', title: 'ملف أعمال المترجم (Portfolio)', sub: 'دراسات حالة قابلة للتصدير مع المسودات والتعليل', type: 'محترف', run: () => { location.href = 'workbench.html?tool=portfolio'; } },
+      { id: 'act-wb-qa', group: 'محترف المترجم', title: 'مكتب ضمان الجودة (QA Desk)', sub: 'قائمة تدقيق تفاعلية للنحو والمصطلح والترقيم', type: 'محترف', run: () => { location.href = 'workbench.html?tool=qa'; } },
+      { id: 'act-prefs', group: 'إجراءات المرسم', title: 'مختبر الخط والقراءة والطباعة العربية', sub: 'السطر، الحجم، الأرقام، والسمة', type: 'إعداد', run: () => { closeCmdPalette(); openPrefsModal(); } },
       { id: 'act-theme', group: 'إجراءات المرسم', title: 'تبديل المظهر النهاري / الليلي', sub: 'تغيير سمة القراءة فوراً', type: 'إجراء', run: () => { PF.toggleTheme(); syncThemeBtn(); closeCmdPalette(); } }
     ];
 
@@ -79,7 +97,7 @@
 
     const match = (hay) => !query || hay.toLowerCase().includes(query);
 
-    actions.filter((a) => match(a.title + ' ' + a.sub)).slice(0, query ? 4 : 6).forEach((a) => out.push(a));
+    actions.filter((a) => match(a.title + ' ' + a.sub)).slice(0, query ? 5 : 8).forEach((a) => out.push(a));
 
     (window.BOOKS || []).forEach((b) => {
       if (match(`${b.title} ${b.en} ${b.author} ${b.domain}`)) {
@@ -185,7 +203,7 @@
     if (cmdBackdrop) cmdBackdrop.hidden = true;
   }
 
-  /* ---------- مركز التخصيص الموحد ---------- */
+  /* ---------- مركز التخصيص ومختبر الطباعة العربية ---------- */
   let prefsBackdrop = null;
 
   function renderPrefsBody() {
@@ -204,8 +222,8 @@
       },
       {
         key: 'fontSize',
-        label: 'حجم خط القراءة',
-        hint: 'ينطبق على الدروس والنصوص',
+        label: 'حجم الخط العربي',
+        hint: 'معايرة القراءة الطويلة',
         opts: [
           { val: 'sm', text: 'مضغوط' },
           { val: 'md', text: 'قياسي' },
@@ -214,13 +232,41 @@
         ]
       },
       {
+        key: 'lineHeight',
+        label: 'تباعد الأسطر (الإيقاع الطباعي)',
+        hint: 'توازن تشكيل العربية مع اللاتينية',
+        opts: [
+          { val: 'tight', text: 'متماسك' },
+          { val: 'editorial', text: 'تحريري' },
+          { val: 'spacious', text: 'مخطوطي رحب' }
+        ]
+      },
+      {
         key: 'readingWidth',
         label: 'عرض عمود القراءة',
-        hint: 'التوازن البصري للأسطر',
+        hint: 'طول السطر الأمثل للعين',
         opts: [
           { val: 'narrow', text: 'أكاديمي ضيق' },
           { val: 'standard', text: 'قياسي' },
           { val: 'wide', text: 'واسع' }
+        ]
+      },
+      {
+        key: 'numerals',
+        label: 'نسق الأرقام',
+        hint: 'في الإحصاءات والترقيم',
+        opts: [
+          { val: 'arabic', text: 'مشرقية (٠١٢)' },
+          { val: 'latin', text: 'غربية (012)' }
+        ]
+      },
+      {
+        key: 'bilingualLayout',
+        label: 'عرض المقارنات الثنائية',
+        hint: 'في غرفة القراءة والدروس',
+        opts: [
+          { val: 'stacked', text: 'متتابع تحتي' },
+          { val: 'parallel', text: 'متقابل ثنائي' }
         ]
       },
       {
@@ -244,7 +290,11 @@
       }
     ];
 
-    prefsBackdrop.querySelector('#atPrefsBody').innerHTML = groups.map((g) => `
+    prefsBackdrop.querySelector('#atPrefsBody').innerHTML = `
+      <div class="at-typo-specimen">
+        <span class="at-typo-label">معاينة التوازن العربي–اللاتيني · Arabic–English Specimen</span>
+        <p class="at-typo-sample">المعنى لا يُنقل، بل يُكتشف؛ انظر في توازن <span class="en-text" dir="ltr">Source Serif 4</span> مع الحرف العربي في السطر الواحد (${arNum(145)} وحدة).</p>
+      </div>` + groups.map((g) => `
       <div class="at-pref-row">
         <div class="at-pref-label">
           <span>${esc(g.label)}</span>
@@ -328,7 +378,7 @@
       prefsBackdrop.innerHTML = `
         <div class="at-modal" role="dialog" aria-modal="true" aria-label="مركز التخصيص والمظهر">
           <div class="at-prefs-head">
-            <h2>مركز التخصيص والقراءة</h2>
+            <h2>مختبر الطباعة العربية والتخصيص</h2>
             <button class="at-cmd-close" type="button" id="atPrefsClose">إغلاق</button>
           </div>
           <div class="at-prefs-body" id="atPrefsBody"></div>
@@ -376,6 +426,8 @@
     const navItems = [
       { key: 'home', href: 'index.html', label: 'لوحتي', short: 'لوحتي', icon: ICONS.home },
       { key: 'library', href: 'library.html', label: 'المكتبة', short: 'المكتبة', icon: ICONS.library },
+      { key: 'lab', href: 'lab.html', label: 'مختبر اللغة', short: 'المختبر', icon: ICONS.lab },
+      { key: 'workbench', href: 'workbench.html', label: 'محترف المترجم', short: 'المحترف', icon: ICONS.workbench },
       { key: 'progress', href: 'progress.html', label: 'تقدّمي', short: 'تقدّمي', icon: ICONS.progress },
       { key: 'glossary', href: 'glossary.html', label: 'قاموسي', short: 'قاموسي', icon: ICONS.glossary, count: glCount },
       { key: 'notebook', href: 'notebook.html', label: 'دفتر الأخطاء', short: 'الأخطاء', icon: ICONS.notebook, count: nbCount }

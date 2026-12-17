@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تُرْجُمان — مرصد التقدّم</title>
-<script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme');if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.motion==='reduced')document.documentElement.setAttribute('data-motion','reduced');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){}})();</script>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme');if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.lineHeight)document.documentElement.setAttribute('data-leading',p.lineHeight);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.numerals)document.documentElement.setAttribute('data-numerals',p.numerals);if(p.bilingualLayout)document.documentElement.setAttribute('data-bilingual',p.bilingualLayout);if(p.motion==='reduced')document.documentElement.setAttribute('data-motion','reduced');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){}})();</script>
 <link rel="stylesheet" href="atelier.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="library.css">
@@ -42,6 +42,31 @@
       <section class="stat-grid" id="profStats" aria-label="ملخص التقدّم"></section>
 
       <section class="obs-workspace-strip" id="obsWorkspaceStrip" aria-label="حصيلة المرسم الشخصي"></section>
+
+      <section class="obs-observatory-grid" aria-label="خريطة المهارات والمرصد اللغوي">
+        <article class="dash-panel obs-radar-panel">
+          <div class="dash-panel-head">
+            <h2>بوصلة المهارات اللغوية والترجمية</h2>
+            <small id="obsRadarStatus" class="obs-head-note"></small>
+            <a href="workbench.html?tool=radar">رادار الجودة السداسي ←</a>
+          </div>
+          <div class="obs-radar-layout">
+            <div id="obsRadarSvgWrap" class="obs-radar-svg-wrap"></div>
+            <div class="obs-radar-inspector" id="obsRadarInspector"></div>
+          </div>
+        </article>
+
+        <article class="dash-panel obs-taxonomy-panel">
+          <div class="dash-panel-head">
+            <h2>اكتساب المصطلحات وأنماط الأخطاء</h2>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <a href="glossary.html?tab=memory">ذاكرة الترجمة ←</a>
+              <a href="workbench.html?tool=portfolio">ملف الأعمال ←</a>
+            </div>
+          </div>
+          <div id="obsAcquisitionWrap" class="obs-acq-wrap"></div>
+        </article>
+      </section>
 
       <section class="activity-panel" id="obsActivity" aria-label="سجل ٣٠ يوماً"></section>
 
