@@ -5,17 +5,17 @@ const path = require('node:path');
 const http = require('node:http');
 const express = require('express');
 
-let playwrightPkg;
-try {
-  playwrightPkg = require('playwright-core');
-} catch {
-  playwrightPkg = require('/usr/local/share/bun-global/node_modules/playwright-core');
-}
-const { chromium } = playwrightPkg;
+const { chromium } = require('playwright');
+const { verifyScreenshotSet } = require('./visual-qa');
 
 const ROOT = path.resolve(__dirname, '..');
-const SCREENSHOT_DIR = path.join(ROOT, 'tests', 'artifacts', 'screenshots');
+const ARTIFACTS_DIR = path.join(ROOT, 'tests', 'artifacts');
+const SCREENSHOT_DIR = path.join(ARTIFACTS_DIR, 'screenshots');
+const BASELINE_PATH = path.join(ROOT, 'tests', 'visual-baseline.json');
+const BROWSER_REPORT_PATH = path.join(ARTIFACTS_DIR, 'browser-report.json');
+const VISUAL_REPORT_PATH = path.join(ARTIFACTS_DIR, 'visual-report.json');
 const CAPTURE_VISUALS = process.env.CAPTURE_VISUALS === '1' || process.argv.includes('--visual');
+const UPDATE_BASELINE = process.env.UPDATE_VISUAL_BASELINE === '1';
 
 const ALL_PAGES = [
   { name: 'dashboard', path: 'index.html' },
@@ -111,6 +111,42 @@ function attachErrorCollectors(page, origin) {
   };
 }
 
+async function waitForPageReady(page) {
+  await page.waitForFunction(() => document.body && document.body.innerText.trim().length > 40);
+  await page.evaluate(() => {
+    const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    return Promise.race([fontsReady, new Promise((resolve) => setTimeout(resolve, 600))]);
+  });
+}
+
+async function assertFocusVisibleOnActive(page, label) {
+  const focusInfo = await page.evaluate(() => {
+    const el = document.activeElement;
+    if (!el) return { exists: false };
+    const cs = getComputedStyle(el);
+    const hasMatchesFocusVisible = typeof el.matches === 'function' ? el.matches(':focus-visible') : false;
+    const outlineWidthPx = parseFloat(cs.outlineWidth || '0') || 0;
+    const hasOutline = cs.outlineStyle !== 'none' && outlineWidthPx >= 1;
+    const hasBoxShadow = cs.boxShadow && cs.boxShadow !== 'none';
+    return {
+      exists: true,
+      id: el.id || el.tagName,
+      matchesFocusVisible: hasMatchesFocusVisible,
+      outlineStyle: cs.outlineStyle,
+      outlineWidth: cs.outlineWidth,
+      outlineColor: cs.outlineColor,
+      visibleIndicator: hasOutline || hasBoxShadow
+    };
+  });
+  assert.equal(focusInfo.exists, true, `${label}: an active focused element must exist`);
+  assert.equal(focusInfo.matchesFocusVisible, true, `${label}: focused control (${focusInfo.id}) must match :focus-visible on keyboard navigation`);
+  assert.equal(
+    focusInfo.visibleIndicator,
+    true,
+    `${label}: focused control (${focusInfo.id}) must display visible focus indicator (got outline ${focusInfo.outlineStyle} ${focusInfo.outlineWidth})`
+  );
+}
+
 async function openIsolatedPage(viewport, route = 'index.html', seedStorage = null) {
   const context = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },
@@ -128,35 +164,72 @@ async function openIsolatedPage(viewport, route = 'index.html', seedStorage = nu
   const collector = attachErrorCollectors(page, baseUrl);
   const res = await page.goto(`${baseUrl}/${route}`, { waitUntil: 'domcontentloaded' });
   assert.ok(res && res.status() === 200, `${route} should return HTTP 200`);
-  await page.waitForTimeout(180);
+  await waitForPageReady(page);
+  await page.waitForTimeout(120);
   return { context, page, collector };
 }
 
+const suiteMetrics = {
+  startedAt: new Date().toISOString(),
+  matrixRoutes: ALL_PAGES.length,
+  matrixViewports: VIEWPORTS.length,
+  matrixChecks: 0,
+  visualCaptureEnabled: CAPTURE_VISUALS
+};
+
 test.before(async () => {
+  fs.mkdirSync(ARTIFACTS_DIR, { recursive: true });
   if (process.env.TURJUMAN_URL) {
     baseUrl = process.env.TURJUMAN_URL.replace(/\/$/, '');
   } else {
-    const up = await isServerReachable('http://127.0.0.1:3000/index.html');
+    const up = process.env.TURJUMAN_EPHEMERAL === '1'
+      ? false
+      : await isServerReachable('http://127.0.0.1:3000/index.html');
     if (!up) {
       const started = await startEphemeralServer();
       ownServer = started.srv;
       baseUrl = started.url;
     }
   }
-  browser = await chromium.launch();
+
+  const execPath = chromium.executablePath();
+  if (!execPath || !fs.existsSync(execPath)) {
+    throw new Error(
+      `Playwright Chromium executable not found at "${execPath}". Run "npm run test:setup" (or "npx playwright install --with-deps chromium" on Linux CI) before running browser tests.`
+    );
+  }
+
+  try {
+    browser = await chromium.launch();
+  } catch (err) {
+    throw new Error(
+      `Failed to launch Playwright Chromium (${execPath}): ${err.message}. Ensure browser binaries and system dependencies are installed via "npm run test:setup".`
+    );
+  }
+
   if (CAPTURE_VISUALS) {
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
   }
 });
 
 test.after(async () => {
-  if (browser) await browser.close();
-  if (ownServer) {
-    await new Promise((resolve) => ownServer.close(resolve));
+  try {
+    if (browser) await browser.close();
+  } finally {
+    if (ownServer) {
+      if (typeof ownServer.closeAllConnections === 'function') {
+        ownServer.closeAllConnections();
+      }
+      await new Promise((resolve) => ownServer.close(resolve));
+    }
+    suiteMetrics.finishedAt = new Date().toISOString();
+    suiteMetrics.baseUrlMode = ownServer ? 'ephemeral-express' : 'external-server';
+    fs.mkdirSync(ARTIFACTS_DIR, { recursive: true });
+    fs.writeFileSync(BROWSER_REPORT_PATH, JSON.stringify(suiteMetrics, null, 2) + '\n', 'utf8');
   }
 });
 
-test('10 pages × 6 viewports matrix: HTTP 200, zero errors, RTL/LTR directionality, zero horizontal overflow', async () => {
+test('12 routes × 6 viewports matrix: HTTP 200, zero errors, RTL/LTR directionality, zero horizontal overflow, responsive navigation', async () => {
   for (const vp of VIEWPORTS) {
     const context = await browser.newContext({
       viewport: { width: vp.width, height: vp.height },
@@ -195,11 +268,13 @@ test('10 pages × 6 viewports matrix: HTTP 200, zero errors, RTL/LTR directional
         assert.equal(metrics.bottomNavVisible, false, `${pg.path} @ ${vp.name} must hide mobile bottom nav`);
         assert.equal(metrics.sidebarVisible, true, `${pg.path} @ ${vp.name} must show desktop sidebar`);
       }
+      suiteMetrics.matrixChecks += 1;
     }
 
     collector.assertClean(`viewport-matrix-${vp.name}`);
     await context.close();
   }
+  assert.equal(suiteMetrics.matrixChecks, ALL_PAGES.length * VIEWPORTS.length, 'Expected 72 route × viewport checks');
 });
 
 test('Mobile More Modal accessibility in real Chromium: focus trap, inert background, scroll lock restoration, active indicator', async () => {
@@ -277,6 +352,7 @@ test('Mobile More Modal accessibility in real Chromium: focus trap, inert backgr
     const visitedTargets = [];
     for (let i = 0; i < focusableCount + 2; i += 1) {
       await page.keyboard.press('Tab');
+      await assertFocusVisibleOnActive(page, `mobile-sheet-tab-${i}-${vp.name}`);
       const cur = await page.evaluate(() => {
         const sheet = document.getElementById('atMobSheet');
         return {
@@ -294,6 +370,7 @@ test('Mobile More Modal accessibility in real Chromium: focus trap, inert backgr
     await page.keyboard.press('Shift+Tab');
     const shiftWrappedId = await page.evaluate(() => document.activeElement.id || document.activeElement.getAttribute('href'));
     assert.equal(shiftWrappedId, 'mobSheetPrefsBtn', 'Shift+Tab from #atMobSheetClose must wrap to #mobSheetPrefsBtn');
+    await assertFocusVisibleOnActive(page, `mobile-sheet-shift-tab-${vp.name}`);
 
     // Close via Escape and verify full restoration
     await page.keyboard.press('Escape');
@@ -337,8 +414,13 @@ test('Mobile More Modal accessibility in real Chromium: focus trap, inert backgr
   }
 });
 
-test('Global Shell: Desktop sidebar collapse, breadcrumbs, and Ctrl+K command palette', async () => {
+test('Global Shell: Desktop sidebar collapse, keyboard focus visibility, breadcrumbs, and Ctrl+K command palette', async () => {
   const { context, page, collector } = await openIsolatedPage(VIEWPORTS[0], 'index.html');
+
+  // Verify keyboard Tab navigation produces visible :focus-visible outline on shell controls
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await assertFocusVisibleOnActive(page, 'desktop-shell-tab');
 
   await page.locator('#sidebarCollapseBtn').click();
   assert.equal(await page.evaluate(() => document.documentElement.classList.contains('sidebar-collapsed')), true);
@@ -551,7 +633,7 @@ test('Glossary CRUD + TM tab, Error Notebook triage, Observatory & Backup round-
 });
 
 if (CAPTURE_VISUALS) {
-  test('Capture Desktop (1440x1000) and Mobile (390x844 & 360x800) screenshots for visual QA', async () => {
+  test('Capture & validate Desktop (1440x1000) and Mobile (390x844 & 360x800) screenshots against visual baseline', async () => {
     const shots = [
       { key: 'dashboard', url: 'index.html' },
       { key: 'library-editorial', url: 'library.html?view=editorial' },
@@ -597,23 +679,29 @@ if (CAPTURE_VISUALS) {
       ]
     };
 
+    const expectedItems = [];
     const deskCtx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
-    await deskCtx.addInitScript((entries) => {
-      for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
-    }, seed);
-    const deskPage = await deskCtx.newPage();
+    try {
+      await deskCtx.addInitScript((entries) => {
+        for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+      }, seed);
+      const deskPage = await deskCtx.newPage();
 
-    for (const s of shots) {
-      await deskPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'domcontentloaded' });
-      await deskPage.waitForTimeout(220);
-      if (s.setup) await s.setup(deskPage);
-      await deskPage.waitForTimeout(120);
-      await deskPage.screenshot({
-        path: path.join(SCREENSHOT_DIR, `${s.key}__desktop-1440.png`),
-        fullPage: false
-      });
+      for (const s of shots) {
+        await deskPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
+        await waitForPageReady(deskPage);
+        if (s.setup) await s.setup(deskPage);
+        await deskPage.waitForTimeout(140);
+        const fileName = `${s.key}__desktop-1440.png`;
+        await deskPage.screenshot({
+          path: path.join(SCREENSHOT_DIR, fileName),
+          fullPage: false
+        });
+        expectedItems.push({ file: fileName, width: 1440, height: 1000 });
+      }
+    } finally {
+      await deskCtx.close();
     }
-    await deskCtx.close();
 
     for (const mobVp of [VIEWPORTS[4], VIEWPORTS[5]]) { // 390x844 and 360x800
       const mobCtx = await browser.newContext({
@@ -621,33 +709,49 @@ if (CAPTURE_VISUALS) {
         hasTouch: true,
         isMobile: true
       });
-      await mobCtx.addInitScript((entries) => {
-        for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
-      }, seed);
-      const mobPage = await mobCtx.newPage();
+      try {
+        await mobCtx.addInitScript((entries) => {
+          for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+        }, seed);
+        const mobPage = await mobCtx.newPage();
 
-      for (const s of shots) {
-        await mobPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'domcontentloaded' });
-        await mobPage.waitForTimeout(220);
-        if (s.setup) await s.setup(mobPage);
-        await mobPage.waitForTimeout(120);
+        for (const s of shots) {
+          await mobPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
+          await waitForPageReady(mobPage);
+          if (s.setup) await s.setup(mobPage);
+          await mobPage.waitForTimeout(140);
+          const fileName = `${s.key}__${mobVp.name}.png`;
+          await mobPage.screenshot({
+            path: path.join(SCREENSHOT_DIR, fileName),
+            fullPage: false
+          });
+          expectedItems.push({ file: fileName, width: mobVp.width, height: mobVp.height });
+        }
+
+        // Also capture open Mobile More Sheet
+        await mobPage.goto(`${baseUrl}/index.html`, { waitUntil: 'load' });
+        await waitForPageReady(mobPage);
+        await mobPage.locator('#mobMoreBtn').click();
+        await mobPage.waitForSelector('#atMobSheet', { state: 'visible' });
+        await mobPage.waitForTimeout(160);
+        const sheetFileName = `mobile-more-sheet__${mobVp.name}.png`;
         await mobPage.screenshot({
-          path: path.join(SCREENSHOT_DIR, `${s.key}__${mobVp.name}.png`),
+          path: path.join(SCREENSHOT_DIR, sheetFileName),
           fullPage: false
         });
+        expectedItems.push({ file: sheetFileName, width: mobVp.width, height: mobVp.height });
+      } finally {
+        await mobCtx.close();
       }
-
-      // Also capture open Mobile More Sheet
-      await mobPage.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
-      await mobPage.waitForTimeout(180);
-      await mobPage.locator('#mobMoreBtn').click();
-      await mobPage.waitForTimeout(180);
-      await mobPage.screenshot({
-        path: path.join(SCREENSHOT_DIR, `mobile-more-sheet__${mobVp.name}.png`),
-        fullPage: false
-      });
-
-      await mobCtx.close();
     }
+
+    const report = verifyScreenshotSet({
+      screenshotDir: SCREENSHOT_DIR,
+      baselinePath: BASELINE_PATH,
+      reportPath: VISUAL_REPORT_PATH,
+      expectedItems,
+      updateBaseline: UPDATE_BASELINE
+    });
+    assert.equal(report.passedCount, expectedItems.length, 'All captured screenshots must pass dimension, variance, and baseline checks');
   });
 }

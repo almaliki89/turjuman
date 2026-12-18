@@ -391,6 +391,7 @@ test('HTML integrity: unboxed index & progress sections, zero stray .dash-panel 
     'library.html': ['atelierShell', 'statLine', 'recentOpenedWrap', 'recentOpenedStrip', 'libSearch', 'statusTabs', 'domainChips', 'libCountNote', 'viewModeTabs', 'constellationShell', 'bookGrid', 'noBooks'],
     'book.html': ['atelierShell', 'bookHero', 'bookParts', 'researchDesk', 'bookFoot'],
     'unit.html': ['atelierShell', 'progressBar', 'backChip', 'studioPctRead', 'unitFontDown', 'unitFontUp', 'unitLeadingBtn', 'unitBilingualBtn', 'unitMarginBtn', 'unitFocusBtn', 'selPopover', 'selHighlightBtn', 'marginDrawer', 'stage'],
+    'unit-02.html': ['atelierShell', 'progressBar', 'examples', 'literalInput', 'commInput', 'modelBtn', 'modelAnswer', 'quiz', 'quizResult', 'notebook', 'clearNotebook', 'u2FocusBtn'],
     'lab.html': ['atelierShell', 'labToolTabs', 'labStage'],
     'workbench.html': ['atelierShell', 'wbToolTabs', 'wbStage'],
     'progress.html': ['atelierShell', 'profName', 'nameForm', 'nameInput', 'nameMsg', 'openPrefsFromObs', 'obsPrefsGrid', 'profStats', 'obsWorkspaceStrip', 'obsRadarStatus', 'obsRadarSvgWrap', 'obsRadarInspector', 'obsAcquisitionWrap', 'obsActivity', 'domainBars', 'weakAreas', 'nextCard', 'bookProgress', 'backupBtn', 'restoreInput', 'backupMsg'],

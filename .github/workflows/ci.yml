@@ -1,0 +1,53 @@
+name: Turjuman CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  qa:
+    name: Build, Unit, Browser & Visual QA (Node 22)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies cleanly
+        run: npm ci
+
+      - name: Install Playwright Chromium and Linux dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Syntax check (build)
+        run: npm run build
+
+      - name: Lint checks
+        run: npm run lint
+
+      - name: Run unit and integration tests
+        run: npm test
+
+      - name: Run headless Chromium browser test suite
+        run: npm run test:browser
+
+      - name: Run visual capture and baseline QA checks
+        run: npm run test:visual
+
+      - name: Upload QA screenshots and diagnostic reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: turjuman-qa-artifacts
+          path: tests/artifacts/
+          retention-days: 14

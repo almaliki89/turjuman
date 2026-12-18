@@ -48,6 +48,62 @@
 ```bash
 npm start     # تشغيل الخادم على المنفذ 3000
 npm run build # فحص صيغة ملفات JavaScript
-npm run lint  # فحص سلامة ملفات JavaScript
+npm run lint  # فحص سلامة ملفات JavaScript والاختبارات
 ```
+
+## Testing & Quality Assurance
+
+### Initial Setup
+
+- **Requirement**: Node.js `>= 20.0.0` (verified on Node.js `22.x`).
+- Install dependencies and the Playwright Chromium browser binary:
+
+```bash
+npm install
+npm run test:setup
+```
+
+On minimal Linux environments without browser system libraries, install Chromium with OS dependencies:
+
+```bash
+npx playwright install --with-deps chromium
+```
+
+### Running Checks
+
+- `npm run build` — Syntax validation (`node --check`) across all application scripts.
+- `npm run lint` — Syntax validation across application scripts and test suites.
+- `npm test` — Runs unit and DOM integration tests (`tests/turjuman.test.js`).
+- `npm run test:browser` — Runs real Chromium tests (`tests/browser.test.js`), covering the 12 routes × 6 viewports matrix (72 checks), RTL/LTR directionality, responsive shell, keyboard focus visibility, and interactive workspace persistence. Automatically starts an ephemeral Express server on `127.0.0.1` if port `3000` is not running.
+- `npm run test:visual` — Runs browser tests plus captures 47 Desktop (`1440x1000`) and Mobile (`390x844`, `360x800`) screenshots to `tests/artifacts/screenshots/` and validates dimensions, luminance variance, and layout stability against `tests/visual-baseline.json`.
+- `npm run test:visual:baseline` — Captures fresh screenshots and intentionally regenerates `tests/visual-baseline.json` after approved UI changes.
+
+### Windows (PowerShell)
+
+```powershell
+npm ci
+npm run test:setup
+npm run build
+npm run lint
+npm test
+npm run test:browser
+npm run test:visual
+```
+
+### Linux / macOS
+
+```bash
+npm ci
+npm run test:setup
+npm run build && npm run lint && npm test && npm run test:browser && npm run test:visual
+```
+
+### CI & Artifacts
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on `push` to `main`, `pull_request` targeting `main`, and `workflow_dispatch` on `ubuntu-latest` (Node.js 22). Each run uploads the `turjuman-qa-artifacts` bundle containing:
+
+- `tests/artifacts/screenshots/*.png` (47 captured Desktop & Mobile QA views)
+- `tests/artifacts/browser-report.json` (route/viewport matrix execution summary)
+- `tests/artifacts/visual-report.json` (dimensions, variance, and visual diff metrics)
+
 
