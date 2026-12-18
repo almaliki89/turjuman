@@ -8,7 +8,8 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build": "node --check server.js && node --check platform.js && node --check shell.js && node --check dashboard.js && node --check home.js && node --check book.js && node --check render-unit.js && node --check progress.js && node --check glossary.js && node --check notebook.js && node --check lab.js && node --check workbench.js && node --check data/corpus-index.js && node --check data/linguistic-lab.js && node --check app.js",
-    "lint": "node --check server.js && node --check platform.js && node --check shell.js && node --check dashboard.js && node --check home.js && node --check book.js && node --check render-unit.js && node --check progress.js && node --check glossary.js && node --check notebook.js && node --check lab.js && node --check workbench.js && node --check data/corpus-index.js && node --check data/linguistic-lab.js && node --check app.js"
+    "lint": "node --check server.js && node --check platform.js && node --check shell.js && node --check dashboard.js && node --check home.js && node --check book.js && node --check render-unit.js && node --check progress.js && node --check glossary.js && node --check notebook.js && node --check lab.js && node --check workbench.js && node --check data/corpus-index.js && node --check data/linguistic-lab.js && node --check app.js",
+    "test": "node --test tests/turjuman.test.js"
   },
   "dependencies": {
     "express": "^4.21.2"

@@ -17,7 +17,8 @@
     sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.5" fill="var(--surface)"/><circle cx="15" cy="17" r="2.5" fill="var(--surface)"/></svg>',
     focus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>',
     lab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6l-5 8.5A2 2 0 0 0 6.7 20h10.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M8.5 14h7"/></svg>',
-    workbench: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/><path d="M7 9h2"/><path d="M7 13h2"/><path d="M15 9h2"/><path d="M15 13h2"/></svg>'
+    workbench: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/><path d="M7 9h2"/><path d="M7 13h2"/><path d="M15 9h2"/><path d="M15 13h2"/></svg>',
+    more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>'
   };
 
   function currentPage() {
@@ -520,22 +521,108 @@
       </div>
     `;
 
+    const primaryMobKeys = ['home', 'library', 'lab', 'workbench'];
+    const primaryMobItems = navItems.filter((it) => primaryMobKeys.indexOf(it.key) > -1);
+    const secondaryMobItems = navItems.filter((it) => primaryMobKeys.indexOf(it.key) === -1);
+    const isSecondaryActive = secondaryMobItems.some((it) => it.key === active);
+
     const bottomNav = document.createElement('nav');
     bottomNav.className = 'at-bottom-nav';
     bottomNav.setAttribute('aria-label', 'التنقل السريع');
-    bottomNav.innerHTML = navItems.map((it) => `
+    bottomNav.innerHTML = primaryMobItems.map((it) => `
       <a class="at-bnav-link${active === it.key ? ' is-active' : ''}" href="${it.href}"${active === it.key ? ' aria-current="page"' : ''}>
         <span class="at-bnav-ico" aria-hidden="true">${it.icon}</span>
         <span class="at-bnav-lbl">${esc(it.short)}</span>
-      </a>`).join('');
+      </a>`).join('') + `
+      <button class="at-bnav-link at-bnav-more${isSecondaryActive ? ' is-active' : ''}" id="mobMoreBtn" type="button" aria-expanded="false" aria-controls="atMobSheet" aria-haspopup="dialog">
+        ${isSecondaryActive ? '<span class="at-bnav-dot" aria-hidden="true"></span>' : ''}
+        <span class="at-bnav-ico" aria-hidden="true">${ICONS.more}</span>
+        <span class="at-bnav-lbl">المزيد</span>
+      </button>`;
+
+    const mobSheetBackdrop = document.createElement('div');
+    mobSheetBackdrop.className = 'at-mob-backdrop';
+    mobSheetBackdrop.id = 'atMobSheetBackdrop';
+    mobSheetBackdrop.hidden = true;
+    mobSheetBackdrop.innerHTML = `
+      <div class="at-mob-sheet" id="atMobSheet" role="dialog" aria-modal="true" aria-labelledby="atMobSheetTitle">
+        <div class="at-mob-sheet-head">
+          <strong id="atMobSheetTitle">بقية مساحات تُرْجُمان</strong>
+          <button class="at-cmd-close" type="button" id="atMobSheetClose">إغلاق</button>
+        </div>
+        <nav class="at-mob-sheet-nav" aria-label="الأقسام الثانوية">
+          ${secondaryMobItems.map((it) => `
+            <a class="at-mob-sheet-link${active === it.key ? ' is-active' : ''}" href="${it.href}"${active === it.key ? ' aria-current="page"' : ''}>
+              <span class="at-nav-idx" aria-hidden="true">${it.idx}</span>
+              <span class="at-nav-ico" aria-hidden="true">${it.icon}</span>
+              <span>${esc(it.label)}</span>
+              ${typeof it.count === 'number' && it.count > 0 ? `<span class="at-nav-count">${arNum(it.count)}</span>` : ''}
+            </a>`).join('')}
+        </nav>
+        <div class="at-mob-sheet-actions">
+          ${!isUnitPage && nextU ? `
+            <a class="at-mob-sheet-action at-mob-sheet-action-wide" href="unit.html?u=${esc(nextU.id)}">
+              <span>متابعة: ${esc(nextU.title)}</span>
+              <span class="at-ico-inline" aria-hidden="true">${ICONS.arrowLeft}</span>
+            </a>` : ''}
+          <button class="at-mob-sheet-action" type="button" id="mobSheetCmdBtn">بحث سريع</button>
+          <button class="at-mob-sheet-action" type="button" id="mobSheetPrefsBtn">الخط والقراءة</button>
+        </div>
+      </div>`;
 
     const mainWrap = shell.querySelector('.at-workspace');
     shell.insertBefore(sidebar, mainWrap);
     mainWrap.insertBefore(topbar, mainWrap.firstChild);
     mainWrap.insertBefore(focusBar, topbar.nextSibling);
     shell.appendChild(bottomNav);
+    shell.appendChild(mobSheetBackdrop);
 
     syncThemeBtn();
+
+    function openMobSheet() {
+      mobSheetBackdrop.hidden = false;
+      const btn = document.getElementById('mobMoreBtn');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      const closeBtn = document.getElementById('atMobSheetClose');
+      if (closeBtn) closeBtn.focus();
+    }
+
+    function closeMobSheet(restoreFocus) {
+      if (mobSheetBackdrop.hidden) return;
+      mobSheetBackdrop.hidden = true;
+      const btn = document.getElementById('mobMoreBtn');
+      if (btn) {
+        btn.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) btn.focus();
+      }
+    }
+
+    const mobMoreBtn = document.getElementById('mobMoreBtn');
+    if (mobMoreBtn) {
+      mobMoreBtn.addEventListener('click', () => {
+        if (mobSheetBackdrop.hidden) openMobSheet();
+        else closeMobSheet(false);
+      });
+    }
+    const mobCloseBtn = document.getElementById('atMobSheetClose');
+    if (mobCloseBtn) mobCloseBtn.addEventListener('click', () => closeMobSheet(true));
+    mobSheetBackdrop.addEventListener('click', (e) => {
+      if (e.target === mobSheetBackdrop) closeMobSheet(true);
+    });
+    const mobSheetCmdBtn = document.getElementById('mobSheetCmdBtn');
+    if (mobSheetCmdBtn) {
+      mobSheetCmdBtn.addEventListener('click', () => {
+        closeMobSheet(false);
+        openCmdPalette();
+      });
+    }
+    const mobSheetPrefsBtn = document.getElementById('mobSheetPrefsBtn');
+    if (mobSheetPrefsBtn) {
+      mobSheetPrefsBtn.addEventListener('click', () => {
+        closeMobSheet(false);
+        openPrefsModal();
+      });
+    }
 
     document.getElementById('themeToggleBtn').addEventListener('click', () => {
       PF.toggleTheme();
@@ -555,12 +642,14 @@
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        closeMobSheet(false);
         if (cmdBackdrop && !cmdBackdrop.hidden) closeCmdPalette();
         else openCmdPalette();
         return;
       }
       if (e.key === 'Escape') {
-        if (cmdBackdrop && !cmdBackdrop.hidden) closeCmdPalette();
+        if (!mobSheetBackdrop.hidden) closeMobSheet(true);
+        else if (cmdBackdrop && !cmdBackdrop.hidden) closeCmdPalette();
         else if (prefsBackdrop && !prefsBackdrop.hidden) closePrefsModal();
         else if (document.documentElement.classList.contains('focus-mode')) setFocusMode(false);
       }

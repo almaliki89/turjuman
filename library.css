@@ -7,10 +7,11 @@
   flex-direction: column;
   gap: 14px;
   margin: 0 0 22px;
-  padding: 18px 20px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
+  padding: 0 0 18px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
 }
 
 .lib-tools-row {
@@ -124,11 +125,11 @@
   font-weight: 700;
 }
 
-/* Book Grid & Architectural Monograph Plates */
+/* Book Grid & Open Architectural Monograph Plates */
 .book-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
+  gap: 24px 28px;
   padding-bottom: 12px;
 }
 
@@ -136,22 +137,25 @@
   display: grid;
   grid-template-columns: 112px 1fr;
   gap: 18px;
-  padding: 18px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  padding: 18px 4px 16px;
+  background: transparent;
+  border: 0;
+  border-top: 2px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
   text-decoration: none;
   color: inherit;
   transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
 }
 
 .book-card:hover {
-  border-color: var(--accent-text);
-  background: var(--surface);
+  border-top-color: var(--accent);
+  border-bottom-color: var(--accent-text);
+  background: var(--bg-secondary);
 }
 
 .book-card.is-idle {
-  opacity: 0.7;
+  opacity: 0.72;
 }
 
 /* Architectural Dark Monograph Plate (Direction B) */
@@ -361,9 +365,9 @@
 
 .book-hero h1 {
   margin: 0 0 8px;
-  font-size: clamp(1.85rem, 3.8vw, 2.75rem);
-  line-height: 1.16;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.85rem, 3.9vw, 2.85rem);
+  line-height: 1.18;
+  letter-spacing: 0;
 }
 
 .book-en-hero {
@@ -446,56 +450,49 @@
   color: var(--accent-2);
 }
 
-/* Unit List Rows */
+/* Unit List Scholarly TOC Ledger */
 .unit-list {
   display: grid;
-  gap: 8px;
+  gap: 0;
+  border-top: 1px solid var(--line-strong);
 }
 
 .unit-row {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 13px 16px;
+  padding: 14px 10px;
   min-height: 54px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-inline-start: 2px solid transparent;
+  border-radius: 0;
   text-decoration: none;
   color: var(--ink);
   transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
 }
 
 .unit-row:hover {
-  border-color: var(--accent-text);
-  background: var(--surface);
+  border-inline-start-color: var(--accent);
+  background: var(--bg-secondary);
 }
 
 .unit-no {
-  width: 30px;
-  height: 30px;
+  min-width: 28px;
   flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  border-radius: 0;
-  background: var(--bg);
-  border: 1px solid var(--line);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .unit-row.is-done .unit-no {
-  background: var(--good-soft);
-  border-color: var(--good-line);
   color: var(--good);
 }
 
 .unit-row.is-started .unit-no {
-  background: var(--warn-soft);
-  border-color: var(--warn-line);
   color: var(--warn);
 }
 
@@ -668,12 +665,11 @@
   color: var(--muted);
 }
 
-/* Compact Catalogue Mode */
+/* Compact Bibliographic Catalogue Mode */
 .book-catalogue {
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
-  overflow: hidden;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line-strong);
+  background: transparent;
 }
 
 .cat-row {
@@ -992,16 +988,18 @@
 
 .const-insp-list {
   display: grid;
-  gap: 10px;
+  gap: 0;
+  border-top: 1px solid var(--line);
   max-height: 440px;
   overflow-y: auto;
 }
 
 .const-rel-card {
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
+  padding: 12px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   display: grid;
   gap: 6px;
 }
@@ -1175,22 +1173,23 @@
 .rd-columns {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 28px;
   align-items: start;
 }
 
 .rd-panel {
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
+  padding: 18px 0 0;
+  border: 0;
+  border-top: 2px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
   display: grid;
   gap: 12px;
 }
 
 .rd-panel h3 {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 16px;
 }
 
 .rd-panel-head {
@@ -1208,24 +1207,26 @@
 }
 
 .rd-subhead {
-  padding-top: 10px;
-  border-top: 1px solid var(--line-subtle);
+  padding-top: 12px;
+  border-top: 1px solid var(--line-strong);
 }
 
 .rd-concept-list,
 .rd-related-grid,
 .rd-dossier-list {
   display: grid;
-  gap: 8px;
+  gap: 0;
+  border-top: 1px solid var(--line);
 }
 
 .rd-concept-row,
 .rd-related-card,
 .rd-dossier-item {
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
+  padding: 10px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   color: var(--ink);
   text-decoration: none;
 }
@@ -1240,13 +1241,14 @@
 .rd-concept-row:hover,
 .rd-related-card:hover,
 .rd-dossier-link:hover {
-  border-color: var(--accent-text);
+  background: var(--bg-secondary);
+  border-bottom-color: var(--accent-text);
 }
 
 .rd-concept-row strong,
 .rd-related-card strong {
   display: block;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .rd-concept-row small,
@@ -1266,10 +1268,10 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  padding: 10px 12px;
-  border: 1px solid var(--line-subtle);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: transparent;
 }
 
 .rd-dossier-stats span {
@@ -1279,7 +1281,7 @@
 }
 
 .rd-dossier-stats b {
-  font-size: 16px;
+  font-size: 17px;
   color: var(--ink);
 }
 

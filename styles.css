@@ -100,10 +100,10 @@
 
 .hero h1 {
   margin: 0 0 12px;
-  font-size: clamp(1.9rem, 4.3vw, 3.15rem);
+  font-size: clamp(1.9rem, 4.3vw, 3.2rem);
   font-weight: 700;
-  line-height: 1.14;
-  letter-spacing: -0.025em;
+  line-height: 1.18;
+  letter-spacing: 0;
   color: var(--ink);
 }
 
@@ -215,13 +215,13 @@
   color: var(--ink);
 }
 
-/* Lesson Phase Navigation */
+/* Lesson Phase Navigation (Unboxed Architectural Bar) */
 .lesson-plan {
   margin-top: 18px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
-  padding: 14px 16px;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  background: transparent;
+  padding: 14px 0 16px;
 }
 
 .plan-title {
@@ -237,7 +237,7 @@
 .lesson-plan ol {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -247,10 +247,11 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 10px 11px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
+  padding: 10px 6px 8px;
+  border: 0;
+  border-top: 2px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   color: var(--ink);
   text-decoration: none;
   height: 100%;
@@ -259,8 +260,8 @@
 
 .lesson-plan li a:hover,
 .lesson-plan li a.is-current {
-  border-color: var(--accent-text);
-  background: var(--accent-soft);
+  border-top-color: var(--accent);
+  background: var(--bg-secondary);
 }
 
 .lesson-plan-top {
@@ -487,16 +488,14 @@
   margin-bottom: 0;
 }
 
-/* Phase 2: Idea Ledger & Rules */
+/* Phase 2: Idea Ledger & Rules (Open Scholarly Typography) */
 .ledger {
   counter-reset: ledger;
   list-style: none;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
-  overflow: hidden;
+  border-top: 2px solid var(--ink);
+  background: transparent;
 }
 
 .ledger li {
@@ -505,14 +504,10 @@
   grid-template-columns: 38px 1fr;
   gap: 12px;
   align-items: baseline;
-  padding: 14px 16px;
+  padding: 15px 4px;
   border-bottom: 1px solid var(--line);
-  font-size: 16px;
-  line-height: 1.85;
-}
-
-.ledger li:last-child {
-  border-bottom: 0;
+  font-size: 16.5px;
+  line-height: 1.9;
 }
 
 .ledger li::before {
@@ -526,16 +521,17 @@
 
 .rules {
   display: grid;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 18px 24px;
+  margin-bottom: 18px;
 }
 
 .rule {
-  border: 1px solid var(--line);
+  border: 0;
   border-top: 2px solid var(--accent-text);
-  border-radius: var(--radius-sm);
-  padding: 15px 16px;
-  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 14px 2px 12px;
+  background: transparent;
 }
 
 .rule-b {
@@ -546,69 +542,73 @@
   margin: 0 0 6px;
   font-weight: 700;
   color: var(--ink);
-  font-size: 15.5px;
+  font-size: 16px;
 }
 
 .rule-a-txt {
   margin: 0;
-  font-size: 15px;
+  font-size: 15.5px;
   color: var(--body);
-  line-height: 1.75;
+  line-height: 1.8;
 }
 
 .golden {
   margin: 0;
   background: var(--accent-soft);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--radius-sm);
-  padding: 14px 16px;
+  border: 0;
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 0;
+  padding: 14px 18px;
   font-size: 15.5px;
   color: var(--ink);
 }
 
 .deep-item {
-  border: 1px solid var(--line);
-  background: var(--bg-secondary);
-  border-radius: var(--radius-sm);
-  padding: 15px 16px;
-  margin-bottom: 10px;
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  background: transparent;
+  border-radius: 0;
+  padding: 16px 0;
+  margin-bottom: 0;
 }
 
 .deep-item:last-child {
-  margin-bottom: 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .deep-item h4 {
   margin: 0 0 6px;
-  font-size: 16px;
+  font-size: 16.5px;
   font-weight: 700;
 }
 
 .deep-item p {
   margin: 0;
-  line-height: 1.8;
+  line-height: 1.85;
 }
 
-/* Phase 3: Side-by-Side Comparison Studio */
+/* Phase 3: Side-by-Side Comparison Studio (Opposing Voices, Unboxed Outer Shell) */
 .examples {
   display: grid;
-  gap: 14px;
+  gap: 0;
+  border-top: 2px solid var(--ink);
 }
 
 .ex {
-  background: var(--bg-secondary);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: 18px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  padding: 20px 0;
 }
 
 .ex-en {
-  font-family: var(--font-latin);
+  font-family: var(--font-serif);
   color: var(--ink);
-  font-size: 18px;
+  font-size: clamp(18px, 2vw, 20.5px);
   font-weight: 600;
   margin: 0 0 14px;
-  line-height: 1.5;
+  line-height: 1.55;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--line-subtle);
 }
@@ -616,17 +616,18 @@
 .ex-row {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 10px;
+  gap: 12px;
 }
 
 .ex-item {
-  border-radius: var(--radius-sm);
-  padding: 12px 14px;
+  border-radius: 0;
+  padding: 10px 14px;
   font-size: 15.5px;
   min-width: 0;
   overflow-wrap: anywhere;
-  line-height: 1.75;
-  border: 1px solid transparent;
+  line-height: 1.8;
+  border: 0;
+  border-inline-start: 3px solid transparent;
 }
 
 .ex-item > span:first-child {
@@ -644,13 +645,13 @@
 
 .ex-bad {
   background: var(--bad-soft);
-  border-color: var(--bad-line);
+  border-inline-start-color: var(--bad);
   color: var(--bad);
 }
 
 .ex-good {
   background: var(--good-soft);
-  border-color: var(--good-line);
+  border-inline-start-color: var(--good);
   color: var(--good);
 }
 
@@ -661,7 +662,7 @@
   border-top: 1px dashed var(--line);
   padding-top: 12px;
   display: none;
-  line-height: 1.75;
+  line-height: 1.8;
 }
 
 .ex.open .ex-why {
@@ -875,8 +876,10 @@
 
 .dm-node {
   padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border: 0;
+  border-top: 2px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
   background: var(--bg);
 }
 
@@ -1051,14 +1054,16 @@ textarea:focus,
 /* Quiz */
 .quiz {
   display: grid;
-  gap: 14px;
+  gap: 0;
+  border-top: 2px solid var(--ink);
 }
 
 .q {
-  background: var(--bg-secondary);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: 18px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  padding: 20px 0;
 }
 
 .q-text {
@@ -1155,11 +1160,11 @@ textarea:focus,
 
 /* Phase 5: Embedded Notebook & Flashcards */
 .notebook {
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
-  padding: 6px 16px;
-  margin-bottom: 14px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line-strong);
+  background: transparent;
+  padding: 4px 0;
+  margin-bottom: 16px;
 }
 
 .notebook:empty {
@@ -1199,15 +1204,16 @@ textarea:focus,
 
 .cards {
   display: grid;
-  gap: 12px;
+  gap: 18px 24px;
 }
 
 .card {
-  background: var(--bg-secondary);
-  border: 1px solid var(--line);
-  border-top: 2px solid var(--accent-2);
-  border-radius: var(--radius-sm);
-  padding: 18px;
+  background: transparent;
+  border: 0;
+  border-top: 3px solid var(--accent-2);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 16px 2px;
 }
 
 .card-label {
@@ -1223,14 +1229,14 @@ textarea:focus,
 .card-q {
   margin: 0 0 8px;
   font-weight: 700;
-  font-size: 16px;
+  font-size: 16.5px;
   color: var(--ink);
 }
 
 .card-a {
   margin: 0;
   font-size: 15px;
-  line-height: 1.75;
+  line-height: 1.8;
   color: var(--body);
 }
 
@@ -1890,6 +1896,16 @@ textarea:focus,
   [data-bilingual="parallel"] .ex-row {
     grid-template-columns: 1fr;
   }
+  .unit-crumb {
+    padding-top: 14px;
+    gap: 8px;
+  }
+  .unit-studio-controls {
+    width: 100%;
+  }
+  .studio-ctrl-btn {
+    min-height: 40px;
+  }
 }
 
 /* ---------- Manuscript Reading Room V3 (Bookmarks, Highlights, Annotations, Drawer) ---------- */
@@ -2137,15 +2153,16 @@ textarea:focus,
   color: var(--muted);
 }
 
-/* Unit Provenance Card */
+/* Unit Provenance Architectural Footer Band */
 .unit-provenance {
-  margin-top: 28px;
-  padding: 16px 18px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
+  margin-top: 32px;
+  padding: 20px 0 14px;
+  border: 0;
+  border-top: 2px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .unit-prov-top {

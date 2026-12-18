@@ -45,11 +45,16 @@
       <section class="obs-workspace-strip" id="obsWorkspaceStrip" aria-label="حصيلة المرسم الشخصي"></section>
 
       <section class="obs-observatory-grid" aria-label="خريطة المهارات والمرصد اللغوي">
-        <article class="dash-panel obs-radar-panel">
-          <div class="dash-panel-head">
-            <h2>بوصلة المهارات اللغوية والترجمية</h2>
-            <small id="obsRadarStatus" class="obs-head-note"></small>
-            <a href="workbench.html?tool=radar">رادار الجودة السداسي ←</a>
+        <article class="ed-section obs-radar-panel">
+          <div class="ed-section-head">
+            <div class="ed-section-title">
+              <span class="ed-idx">01</span>
+              <h2>بوصلة المهارات اللغوية والترجمية</h2>
+            </div>
+            <div class="obs-head-links">
+              <small id="obsRadarStatus" class="obs-head-note"></small>
+              <a class="ed-section-link" href="workbench.html?tool=radar">رادار الجودة السداسي ←</a>
+            </div>
           </div>
           <div class="obs-radar-layout">
             <div id="obsRadarSvgWrap" class="obs-radar-svg-wrap"></div>
@@ -57,12 +62,15 @@
           </div>
         </article>
 
-        <article class="dash-panel obs-taxonomy-panel">
-          <div class="dash-panel-head">
-            <h2>اكتساب المصطلحات وأنماط الأخطاء</h2>
-            <div style="display:flex;gap:12px;flex-wrap:wrap;">
-              <a href="glossary.html?tab=memory">ذاكرة الترجمة ←</a>
-              <a href="workbench.html?tool=portfolio">ملف الأعمال ←</a>
+        <article class="ed-section obs-taxonomy-panel">
+          <div class="ed-section-head">
+            <div class="ed-section-title">
+              <span class="ed-idx">02</span>
+              <h2>اكتساب المصطلحات وأنماط الأخطاء</h2>
+            </div>
+            <div class="obs-head-links">
+              <a class="ed-section-link" href="glossary.html?tab=memory">ذاكرة الترجمة ←</a>
+              <a class="ed-section-link" href="workbench.html?tool=portfolio">ملف الأعمال ←</a>
             </div>
           </div>
           <div id="obsAcquisitionWrap" class="obs-acq-wrap"></div>
@@ -72,17 +80,23 @@
       <section class="activity-panel" id="obsActivity" aria-label="سجل ٣٠ يوماً"></section>
 
       <div class="obs-split">
-        <section class="dash-panel">
-          <div class="dash-panel-head">
-            <h2>التقدّم بحسب الميدان</h2>
+        <section class="ed-section">
+          <div class="ed-section-head">
+            <div class="ed-section-title">
+              <span class="ed-idx">03</span>
+              <h2>التقدّم بحسب الميدان</h2>
+            </div>
           </div>
           <div id="domainBars" class="domain-bars"></div>
         </section>
 
-        <section class="dash-panel">
-          <div class="dash-panel-head">
-            <h2>مواضع تحتاج مراجعة</h2>
-            <a href="notebook.html">مختبر الأخطاء ←</a>
+        <section class="ed-section">
+          <div class="ed-section-head">
+            <div class="ed-section-title">
+              <span class="ed-idx">04</span>
+              <h2>مواضع تحتاج مراجعة</h2>
+            </div>
+            <a class="ed-section-link" href="notebook.html">مختبر الأخطاء ←</a>
           </div>
           <div id="weakAreas" class="weak-list"></div>
         </section>

@@ -64,7 +64,7 @@ function loadDailyChallenge() {
           <span class="daily-kicker">تحدّي اليوم الترجمي</span>
           <span class="daily-source">${esc(uMeta.bookTitle)}</span>
         </div>
-        <p style="margin:0;font-size:15px;">تدرّب اليوم على وحدة «${esc(uMeta.title)}».</p>
+        <p class="daily-intro">تدرّب اليوم على وحدة «${esc(uMeta.title)}».</p>
         <div class="daily-actions">
           <a class="btn btn-sm" href="unit.html?u=${esc(uMeta.id)}">افتح التمرين ←</a>
         </div>`;

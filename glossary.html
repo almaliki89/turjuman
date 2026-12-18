@@ -22,8 +22,8 @@
         <div class="lib-status-tabs tm-mode-tabs" id="glossaryModeTabs" role="tablist" aria-label="عرض الذاكرة اللغوية">
           <button class="status-tab is-on" type="button" role="tab" aria-selected="true" data-tab="glossary">القاموس الشخصي</button>
           <button class="status-tab" type="button" role="tab" aria-selected="false" data-tab="memory">ذاكرة الترجمة وتطور المحاولات</button>
-          <a class="status-tab" href="lab.html?tool=spectrum" style="text-decoration:none;">طيف المعنى السياقي ←</a>
-          <a class="status-tab" href="lab.html?tool=collocations" style="text-decoration:none;">التلازمات اللفظية ←</a>
+          <a class="status-tab status-tab-link" href="lab.html?tool=spectrum">طيف المعنى السياقي ←</a>
+          <a class="status-tab status-tab-link" href="lab.html?tool=collocations">التلازمات اللفظية ←</a>
         </div>
       </section>
 
@@ -61,8 +61,8 @@
         <section class="recall-box" id="recallBox" hidden aria-label="تمرين الاستدعاء النشط">
           <div class="recall-top">
             <div>
-              <strong style="font-size:15.5px;color:var(--ink);">تمرين الاستدعاء النشط</strong>
-              <span class="draft-status" id="recallMeta" style="margin-inline-start:10px;"></span>
+              <strong class="recall-title">تمرين الاستدعاء النشط</strong>
+              <span class="draft-status recall-meta" id="recallMeta"></span>
             </div>
             <button class="btn btn-ghost btn-sm" id="recallCloseBtn" type="button">إنهاء المراجعة</button>
           </div>
@@ -75,11 +75,11 @@
               <span>ابحث في مصطلحاتك</span>
               <input id="termSearch" type="search" placeholder="ابحث بالعربية أو الإنجليزية أو في الملاحظات…">
             </label>
-            <label class="search" style="flex: 0 1 200px;">
+            <label class="search search-md">
               <span>صفِّ حسب المرجع</span>
               <select id="termBookFilter"></select>
             </label>
-            <label class="search" style="flex: 0 1 170px;">
+            <label class="search search-sm">
               <span>صفِّ حسب المجال</span>
               <select id="termCatFilter"></select>
             </label>

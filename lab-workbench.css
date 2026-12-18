@@ -11,31 +11,34 @@
 }
 
 .v4-hero h1 {
-  margin: 0 0 8px;
-  font-size: clamp(1.9rem, 4.1vw, 3.1rem);
+  margin: 0 0 10px;
+  font-size: clamp(1.9rem, 4.2vw, 3.2rem);
   font-weight: 700;
-  line-height: 1.14;
-  letter-spacing: -0.025em;
+  line-height: 1.18;
+  letter-spacing: 0;
   text-wrap: balance;
 }
 
 .v4-tool-tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 5px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
 }
 
 .v4-tab-btn {
-  border: 1px solid transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
   border-radius: 0;
   background: transparent;
   color: var(--body);
-  padding: 8px 14px;
-  min-height: 40px;
+  padding: 10px 16px;
+  min-height: 44px;
   font: inherit;
   font-size: 13.5px;
   font-weight: 700;
@@ -47,18 +50,18 @@
 
 .v4-tab-btn:hover {
   color: var(--ink);
-  background: var(--surface);
+  background: var(--bg-secondary);
 }
 
 .v4-tab-btn.is-on {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
+  background: var(--bg-secondary);
+  border-bottom-color: var(--accent);
+  color: var(--accent-text);
 }
 
 .v4-stage {
   display: grid;
-  gap: 20px;
+  gap: 24px;
   min-width: 0;
 }
 
@@ -66,22 +69,23 @@
 .v4-split {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
-  gap: 18px;
+  gap: 28px;
   align-items: start;
 }
 
 .v4-split-equal {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 28px;
   align-items: start;
 }
 
 .v4-panel {
-  padding: var(--pad-card, 20px);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
+  padding: 18px 0 4px;
+  border: 0;
+  border-top: 2px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
   display: grid;
   gap: 14px;
   min-width: 0;
@@ -94,13 +98,13 @@
   justify-content: space-between;
   gap: 10px;
   padding-bottom: 10px;
-  border-bottom: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
 }
 
 .v4-panel-head h2,
 .v4-panel-head h3 {
   margin: 0;
-  font-size: 16.5px;
+  font-size: 17px;
   color: var(--ink);
 }
 
@@ -156,10 +160,11 @@
 }
 
 .anat-clause-box {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
+  padding: 16px 18px;
+  border: 0;
+  border-inline-start: 3px solid var(--accent-2);
+  border-radius: 0;
+  background: var(--bg-secondary);
   display: grid;
   gap: 10px;
 }
@@ -192,7 +197,7 @@
   padding: 9px 12px;
   border: 1px solid var(--line);
   border-radius: 0;
-  background: var(--bg-secondary);
+  background: var(--bg);
   color: var(--ink);
   cursor: pointer;
   font: inherit;
@@ -228,14 +233,15 @@
 .anat-kv-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 10px 18px;
 }
 
 .anat-kv {
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   display: grid;
   gap: 3px;
 }
@@ -251,9 +257,10 @@
 }
 
 .anat-implication {
-  padding: 12px 14px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  border: 0;
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 0;
   background: var(--accent-soft);
   display: grid;
   gap: 6px;
@@ -275,15 +282,17 @@
 .spec-axis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-  gap: 10px;
+  gap: 14px;
 }
 
 .spec-node {
   text-align: start;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
+  padding: 12px 8px;
+  border: 0;
+  border-top: 2px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   color: var(--ink);
   cursor: pointer;
   display: grid;
@@ -293,12 +302,14 @@
 }
 
 .spec-node:hover {
-  border-color: var(--accent-text);
+  border-top-color: var(--accent-text);
+  background: var(--bg-secondary);
 }
 
 .spec-node.is-on {
-  border-color: var(--accent-text);
-  background: var(--accent-soft);
+  border-top-color: var(--accent);
+  border-bottom-color: var(--accent-text);
+  background: var(--bg-secondary);
 }
 
 .spec-node-dom {
@@ -320,26 +331,29 @@
 }
 
 .spec-trap {
-  padding: 10px 12px;
-  border: 1px solid var(--bad-line);
-  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  border: 0;
+  border-inline-start: 3px solid var(--bad);
+  border-radius: 0;
   background: var(--bad-soft);
   color: var(--bad);
   font-size: 13px;
 }
 
-/* ---------- 03. Register & Tone Studio ---------- */
+/* ---------- 03. Register & Tone Studio (Broadsheet Comparison Columns) ---------- */
 .reg-compare-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 24px;
 }
 
 .reg-card {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
+  padding: 16px 4px;
+  border: 0;
+  border-top: 3px solid var(--accent-2);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   display: grid;
   gap: 10px;
 }
@@ -365,8 +379,8 @@
 
 .reg-en {
   margin: 0;
-  font-family: var(--font-latin);
-  font-size: 15px;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
   line-height: 1.6;
   color: var(--ink);
   padding-bottom: 8px;
@@ -375,9 +389,9 @@
 
 .reg-ar {
   margin: 0;
-  font-size: 16px;
+  font-size: 16.5px;
   font-weight: 600;
-  line-height: 1.75;
+  line-height: 1.8;
   color: var(--ink);
 }
 
@@ -394,14 +408,16 @@
 .col-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 12px;
+  gap: 18px 22px;
 }
 
 .col-card {
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
+  padding: 14px 2px;
+  border: 0;
+  border-top: 2px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   display: grid;
   gap: 8px;
 }
@@ -478,25 +494,27 @@
 }
 
 .cor-row {
-  padding: 15px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
+  padding: 16px 0;
+  border: 0;
+  border-top: 2px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .cor-row-cols {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 
 .cor-cell {
-  padding: 10px 12px;
-  border: 1px solid var(--line-subtle);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
+  padding: 6px 12px;
+  border: 0;
+  border-inline-start: 2px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
   display: grid;
   gap: 4px;
 }
@@ -510,9 +528,9 @@
 
 .cor-cell p {
   margin: 0;
-  font-size: 14px;
+  font-size: 14.5px;
   color: var(--ink);
-  line-height: 1.65;
+  line-height: 1.7;
 }
 
 .cor-kwic-mark {
@@ -537,14 +555,16 @@
 .diff-summary-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 14px;
 }
 
 .diff-stat {
-  padding: 11px 13px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
+  padding: 10px 4px;
+  border: 0;
+  border-top: 2px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   display: grid;
   gap: 2px;
 }
@@ -562,9 +582,10 @@
 }
 
 .diff-epistemic-box {
-  padding: 12px 14px;
-  border: 1px solid var(--accent-2);
-  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  border: 0;
+  border-inline-start: 3px solid var(--accent-2);
+  border-radius: 0;
   background: var(--accent-2-soft);
   color: var(--ink);
   font-size: 13px;
@@ -573,14 +594,16 @@
 
 .diff-span-list {
   display: grid;
-  gap: 8px;
+  gap: 0;
+  border-top: 1px solid var(--line);
 }
 
 .diff-span-row {
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
+  padding: 10px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -640,10 +663,11 @@
 }
 
 .rubric-dim-row {
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
+  padding: 14px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   display: grid;
   gap: 8px;
 }
@@ -755,10 +779,12 @@
 
 /* ---------- 09. Translator Portfolio ---------- */
 .pf-card {
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
+  padding: 18px 0;
+  border: 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   display: grid;
   gap: 10px;
 }
@@ -773,15 +799,16 @@
 
 .pf-card-head h3 {
   margin: 0;
-  font-size: 16.5px;
+  font-size: 17px;
 }
 
 /* ---------- 10. Quality Assurance Desk ---------- */
 .qa-check-row {
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   display: grid;
   gap: 8px;
 }
@@ -832,9 +859,10 @@
 }
 
 .qa-auto-finding {
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  border: 0;
+  border-inline-start: 3px solid var(--line-strong);
+  border-radius: 0;
   background: var(--bg-secondary);
   font-size: 13px;
   display: flex;
@@ -844,12 +872,12 @@
 }
 
 .qa-auto-finding.is-issue {
-  border-color: var(--warn-line);
+  border-inline-start-color: var(--warn);
   background: var(--warn-soft);
 }
 
 .qa-auto-finding.is-ok {
-  border-color: var(--good-line);
+  border-inline-start-color: var(--good);
   background: var(--good-soft);
 }
 
