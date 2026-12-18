@@ -51,6 +51,8 @@ function createDomMock(pathname = '/index.html', initialIds = []) {
       this.style = {};
       this.listeners = {};
       this.hidden = false;
+      this.disabled = false;
+      this.inert = false;
       this.value = '';
       this._id = '';
       this._className = '';
@@ -77,6 +79,8 @@ function createDomMock(pathname = '/index.html', initialIds = []) {
       if (key === 'id') this.id = val;
       else if (key === 'class') this.className = val;
       else if (key === 'hidden') this.hidden = true;
+      else if (key === 'disabled') this.disabled = true;
+      else if (key === 'inert') this.inert = true;
       else if (key.startsWith('data-')) {
         const prop = key.slice(5).replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
         this.dataset[prop] = val;
@@ -91,11 +95,14 @@ function createDomMock(pathname = '/index.html', initialIds = []) {
       const key = String(k);
       delete this.attributes[key];
       if (key === 'hidden') this.hidden = false;
+      else if (key === 'disabled') this.disabled = false;
+      else if (key === 'inert') this.inert = false;
     }
     hasAttribute(k) { return k in this.attributes; }
     appendChild(child) {
       child.parentNode = this;
       this.children.push(child);
+      if (typeof this._onChildAppended === 'function') this._onChildAppended(child);
       return child;
     }
     insertBefore(newNode, refNode) {
@@ -111,6 +118,14 @@ function createDomMock(pathname = '/index.html', initialIds = []) {
         this.parentNode = null;
       }
     }
+    contains(node) {
+      let cur = node;
+      while (cur) {
+        if (cur === this) return true;
+        cur = cur.parentNode;
+      }
+      return false;
+    }
     get firstChild() { return this.children[0] || null; }
     get nextSibling() {
       if (!this.parentNode) return null;
@@ -119,19 +134,41 @@ function createDomMock(pathname = '/index.html', initialIds = []) {
     }
     set innerHTML(html) {
       this._innerHTML = String(html || '');
-      const tagMatches = this._innerHTML.matchAll(/<([a-z0-9-]+)\b([^>]*\bid="([^"]+)"[^>]*)>/gi);
-      for (const m of tagMatches) {
-        const tag = m[1];
-        const attrsStr = m[2];
-        const id = m[3];
-        if (!idMap.has(id)) {
-          const sub = new MockElement(tag);
-          sub.id = id;
-          sub.parentNode = this;
-          for (const am of attrsStr.matchAll(/([a-z0-9:-]+)="([^"]*)"/gi)) {
-            if (am[1] !== 'id') sub.setAttribute(am[1], am[2]);
+      this.children = [];
+      const voidTags = new Set(['br', 'hr', 'img', 'input', 'meta', 'link', 'path', 'circle', 'line', 'rect', 'polygon']);
+      const stack = [this];
+      const tokenRe = /<\/([a-z0-9-]+)\s*>|<([a-z0-9-]+)\b([^>]*?)(\/?)>/gi;
+      let m;
+      while ((m = tokenRe.exec(this._innerHTML)) !== null) {
+        if (m[1]) {
+          const closeTag = m[1].toUpperCase();
+          for (let i = stack.length - 1; i > 0; i -= 1) {
+            if (stack[i].tagName === closeTag) {
+              stack.length = i;
+              break;
+            }
+          }
+          continue;
+        }
+        const tag = m[2];
+        const attrsStr = m[3] || '';
+        const selfClose = !!m[4] || voidTags.has(tag.toLowerCase());
+        const parent = stack[stack.length - 1];
+        const idMatch = attrsStr.match(/\bid="([^"]+)"/i);
+        const id = idMatch ? idMatch[1] : '';
+        let el;
+        if (id && idMap.has(id)) {
+          el = idMap.get(id);
+        } else {
+          el = new MockElement(tag);
+          for (const am of attrsStr.matchAll(/([a-z0-9:-]+)(?:="([^"]*)")?/gi)) {
+            if (!am[1] || am[1] === '/') continue;
+            el.setAttribute(am[1], am[2] !== undefined ? am[2] : '');
           }
         }
+        el.parentNode = parent;
+        parent.children.push(el);
+        if (!selfClose) stack.push(el);
       }
     }
     get innerHTML() { return this._innerHTML; }
@@ -151,21 +188,73 @@ function createDomMock(pathname = '/index.html', initialIds = []) {
     click() { this.dispatchEvent({ type: 'click', target: this }); }
     focus() { activeElement = this; }
     scrollIntoView() {}
-    closest() { return null; }
+    closest(sel) {
+      let cur = this;
+      while (cur) {
+        if (cur._matchesSingle(sel)) return cur;
+        cur = cur.parentNode;
+      }
+      return null;
+    }
+    _matchesSingle(part) {
+      const p = String(part || '').trim();
+      if (!p) return false;
+      const simpleParts = p.split(/\s+/);
+      const token = simpleParts[simpleParts.length - 1];
+      if (token.startsWith('#')) return this._id === token.slice(1);
+      if (token.startsWith('.')) return this.classList.contains(token.slice(1).split('[')[0]);
+      if (token.startsWith('[')) {
+        const m = token.match(/^\[([a-z0-9-]+)(?:="([^"]*)")?\]/i);
+        if (!m) return false;
+        return m[2] !== undefined ? this.getAttribute(m[1]) === m[2] : this.hasAttribute(m[1]);
+      }
+      let ok = true;
+      let rest = token;
+      if (rest.includes(':not([disabled])')) {
+        if (this.disabled) return false;
+        rest = rest.replace(':not([disabled])', '');
+      }
+      if (rest.includes(':not([tabindex="-1"])')) {
+        if (this.getAttribute('tabindex') === '-1') return false;
+        rest = rest.replace(':not([tabindex="-1"])', '');
+      }
+      if (rest.includes('[href]')) {
+        if (!this.hasAttribute('href')) return false;
+        rest = rest.replace('[href]', '');
+      }
+      if (rest.includes('[tabindex]')) {
+        if (!this.hasAttribute('tabindex')) return false;
+        rest = rest.replace('[tabindex]', '');
+      }
+      if (rest.includes('[data-')) {
+        const dm = rest.match(/\[(data-[a-z0-9-]+)\]/i);
+        if (dm && !this.hasAttribute(dm[1])) return false;
+        rest = rest.replace(/\[data-[a-z0-9-]+\]/gi, '');
+      }
+      const tagPart = rest.split(/[.#[ ]/)[0];
+      if (tagPart && tagPart !== '*') ok = this.tagName.toLowerCase() === tagPart.toLowerCase();
+      return ok;
+    }
     querySelector(sel) {
-      if (sel.startsWith('#')) return idMap.get(sel.slice(1)) || null;
-      const cls = sel.startsWith('.') ? sel.slice(1) : '';
+      const all = this.querySelectorAll(sel);
+      return all[0] || null;
+    }
+    querySelectorAll(sel) {
+      const parts = String(sel || '').split(',').map((s) => s.trim()).filter(Boolean);
+      const out = [];
+      const seen = new Set();
       const walk = (node) => {
         for (const ch of node.children) {
-          if (cls && ch.classList.contains(cls)) return ch;
-          const found = walk(ch);
-          if (found) return found;
+          if (parts.some((p) => ch._matchesSingle(p)) && !seen.has(ch)) {
+            seen.add(ch);
+            out.push(ch);
+          }
+          walk(ch);
         }
-        return null;
       };
-      return walk(this);
+      walk(this);
+      return out;
     }
-    querySelectorAll() { return []; }
   }
 
   const body = new MockElement('body');
@@ -196,7 +285,7 @@ function createDomMock(pathname = '/index.html', initialIds = []) {
     createElement(tag) { return new MockElement(tag); },
     getElementById(id) { return idMap.get(id) || null; },
     querySelector(sel) { return body.querySelector(sel); },
-    querySelectorAll() { return []; },
+    querySelectorAll(sel) { return body.querySelectorAll(sel); },
     addEventListener(ev, fn) {
       if (!listeners[ev]) listeners[ev] = [];
       listeners[ev].push(fn);
@@ -240,6 +329,10 @@ function loadContext({ pathname = '/index.html', initialIds = [], search = '', i
     localStorage: storage,
     document,
     location,
+    innerWidth: 390,
+    CSS: { escape: (s) => String(s || '') },
+    IntersectionObserver: class { observe() {} unobserve() {} disconnect() {} },
+    getSelection: () => null,
     history: { replaceState() {} },
     matchMedia: () => ({ matches: false }),
     addEventListener(ev, fn) {
@@ -391,14 +484,58 @@ test('shell.js mobile navigation: 4 primary routes + More drawer sheet with ARIA
   assert.match(sheetBackdrop.innerHTML, /href="glossary\.html"/);
   assert.match(sheetBackdrop.innerHTML, /href="notebook\.html"/);
 
+  // Verify focus trap, background inert isolation, and scroll-lock preservation/restoration
+  document.documentElement.style.overflow = 'auto';
+  document.body.style.overflow = 'visible';
+  document.body.style.paddingRight = '12px';
+
+  const sidebarEl = shellEl.children.find((c) => c.classList.contains('at-sidebar'));
+  const workspaceEl = shellEl.children.find((c) => c.classList.contains('at-workspace'));
+
+  moreBtn.focus();
   moreBtn.click();
   assert.equal(sheetBackdrop.hidden, false);
   assert.equal(moreBtn.getAttribute('aria-expanded'), 'true');
+  assert.equal(sidebarEl.getAttribute('aria-hidden'), 'true');
+  assert.equal(workspaceEl.getAttribute('aria-hidden'), 'true');
+  assert.equal(bottomNav.getAttribute('aria-hidden'), 'true');
+  assert.equal(workspaceEl.inert, true);
+  assert.equal(sheetBackdrop.hasAttribute('inert'), false, '#atMobSheetBackdrop itself must not be inert');
+  assert.equal(document.documentElement.style.overflow, 'hidden');
+  assert.equal(document.body.style.overflow, 'hidden');
+
+  const sheetEl = document.getElementById('atMobSheet');
+  const closeBtn = document.getElementById('atMobSheetClose');
+  const sheetPrefsBtn = document.getElementById('mobSheetPrefsBtn');
+  assert.equal(document.activeElement, closeBtn, 'Opening drawer must focus first focusable element inside #atMobSheet');
+
+  // Shift+Tab from first focusable wraps to last
+  document.dispatchEvent({ type: 'keydown', key: 'Shift', shiftKey: true });
+  document.dispatchEvent({ type: 'keydown', key: 'Tab', shiftKey: true });
+  assert.equal(document.activeElement, sheetPrefsBtn, 'Shift+Tab on first focusable must wrap to last focusable');
+
+  // Tab from last focusable wraps to first
+  document.dispatchEvent({ type: 'keydown', key: 'Tab', shiftKey: false });
+  assert.equal(document.activeElement, closeBtn, 'Tab on last focusable must wrap to first focusable');
 
   document.dispatchEvent({ type: 'keydown', key: 'Escape' });
   assert.equal(sheetBackdrop.hidden, true);
   assert.equal(moreBtn.getAttribute('aria-expanded'), 'false');
+  assert.equal(workspaceEl.inert, false);
+  assert.equal(workspaceEl.hasAttribute('aria-hidden'), false);
+  assert.equal(bottomNav.hasAttribute('aria-hidden'), false);
+  assert.equal(document.documentElement.style.overflow, 'auto', 'must restore prior html overflow style');
+  assert.equal(document.body.style.overflow, 'visible', 'must restore prior body overflow style');
+  assert.equal(document.body.style.paddingRight, '12px', 'must restore prior body paddingRight style');
   assert.equal(document.activeElement, moreBtn, 'Escape must restore focus to #mobMoreBtn');
+
+  // Quick action button inside More sheet also restores scroll-lock and inert cleanly
+  moreBtn.click();
+  assert.equal(workspaceEl.inert, true);
+  sheetPrefsBtn.click();
+  assert.equal(sheetBackdrop.hidden, true);
+  assert.equal(workspaceEl.inert, false);
+  assert.equal(document.body.style.overflow, 'visible');
 });
 
 test('page scripts smoke-test cleanly against DOM IDs without uncaught errors', () => {
@@ -476,4 +613,86 @@ test('page scripts smoke-test cleanly against DOM IDs without uncaught errors', 
       assert.ok(document.getElementById('obsWorkspaceStrip').innerHTML.length > 0, 'progress.js should populate #obsWorkspaceStrip');
     }
   }
+});
+
+test('unit.html (render-unit.js) independent workspace test with basics-01 dataset', () => {
+  const unitIds = [
+    'progressBar', 'backChip', 'studioPctRead', 'unitFontDown', 'unitFontUp',
+    'unitLeadingBtn', 'unitBilingualBtn', 'unitMarginBtn', 'unitFocusBtn',
+    'selPopover', 'selHighlightBtn', 'marginDrawer', 'stage'
+  ];
+  const { sandbox, document, storage } = loadContext({
+    pathname: '/unit.html',
+    search: '?u=basics-01',
+    initialIds: unitIds
+  });
+  vm.runInContext(readFile('data/methods.js'), sandbox, { filename: 'data/methods.js' });
+  vm.runInContext(readFile('shell.js'), sandbox, { filename: 'shell.js' });
+
+  document.body._onChildAppended = (child) => {
+    if (child.tagName === 'SCRIPT' && child.src && child.src.startsWith('data/units/')) {
+      vm.runInContext(readFile(child.src), sandbox, { filename: child.src });
+      if (typeof child.onload === 'function') child.onload();
+    }
+  };
+
+  vm.runInContext(readFile('render-unit.js'), sandbox, { filename: 'render-unit.js' });
+
+  const stage = document.getElementById('stage');
+  assert.match(stage.innerHTML, /الحرفي أم التواصلي؟/, 'unit.html must render real basics-01 title');
+  assert.match(stage.innerHTML, /dir="ltr"/, 'unit.html must include dir="ltr" English blocks');
+  assert.match(stage.innerHTML, /id="trStudio"/, 'unit.html must render Translation Studio');
+  assert.match(stage.innerHTML, /id="decisionMap"/, 'unit.html must render Decision Map');
+  assert.match(stage.innerHTML, /id="quiz"/, 'unit.html must render Quiz section');
+
+  const biBtn = document.getElementById('unitBilingualBtn');
+  biBtn.click();
+  assert.equal(document.documentElement.getAttribute('data-bilingual'), 'parallel');
+  biBtn.click();
+  assert.equal(document.documentElement.getAttribute('data-bilingual'), 'stacked');
+
+  const focusBtn = document.getElementById('unitFocusBtn');
+  focusBtn.click();
+  assert.equal(document.documentElement.classList.contains('focus-mode'), true);
+  focusBtn.click();
+  assert.equal(document.documentElement.classList.contains('focus-mode'), false);
+
+  const visited = JSON.parse(storage.getItem('mutarjim.visits') || '{}');
+  assert.ok(visited['basics-01'], 'unit.html must record unit visit in mutarjim.visits');
+});
+
+test('unit-02.html (app.js) independent standalone lesson workspace test with data/unit-02.js', () => {
+  const u2Ids = [
+    'progressBar', 'examples', 'literalInput', 'commInput', 'modelBtn',
+    'modelAnswer', 'quiz', 'quizResult', 'notebook', 'clearNotebook', 'u2FocusBtn'
+  ];
+  const { sandbox, document, storage } = loadContext({
+    pathname: '/unit-02.html',
+    initialIds: u2Ids
+  });
+  vm.runInContext(readFile('data/unit-02.js'), sandbox, { filename: 'data/unit-02.js' });
+  vm.runInContext(readFile('shell.js'), sandbox, { filename: 'shell.js' });
+  vm.runInContext(readFile('app.js'), sandbox, { filename: 'app.js' });
+
+  assert.equal(sandbox.UNIT_DATA.id, 'unit-02');
+  const exHost = document.getElementById('examples');
+  assert.match(exHost.innerHTML, /He is a chicken\./, 'unit-02.html must render examples from data/unit-02.js');
+  const quizHost = document.getElementById('quiz');
+  assert.match(quizHost.innerHTML, /Don’t beat about the bush/, 'unit-02.html must render quiz items from data/unit-02.js');
+
+  const modelBox = document.getElementById('modelAnswer');
+  modelBox.hidden = true;
+  document.getElementById('modelBtn').click();
+  assert.equal(modelBox.hidden, false, '#modelBtn must reveal #modelAnswer');
+  document.getElementById('modelBtn').click();
+  assert.equal(modelBox.hidden, true, '#modelBtn second click must hide #modelAnswer');
+
+  sandbox.addToNotebook({ q: 'سؤال تجريبي', chosen: 'حرفية', right: 'تواصلية', why: 'سبب تجريبي' });
+  const nbItems = JSON.parse(storage.getItem('mutarjim.notebook.unit-02') || '[]');
+  assert.equal(nbItems.length, 1, 'unit-02.html must persist notebook entries under mutarjim.notebook.unit-02');
+  assert.match(document.getElementById('notebook').innerHTML, /سؤال تجريبي/);
+
+  document.getElementById('clearNotebook').click();
+  const clearedItems = JSON.parse(storage.getItem('mutarjim.notebook.unit-02') || '[]');
+  assert.equal(clearedItems.length, 0, '#clearNotebook must clear mutarjim.notebook.unit-02');
 });

@@ -710,6 +710,10 @@
   text-align: center;
 }
 
+.cat-title {
+  min-width: 0;
+}
+
 .cat-title strong {
   display: block;
   font-size: 15px;
@@ -749,11 +753,27 @@
 
 @media (max-width: 860px) {
   .cat-row {
-    grid-template-columns: 70px 1fr 90px;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 12px 10px;
+  }
+  .cat-title span {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .cat-domain,
   .cat-author {
     display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .cat-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .cat-code {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 }
 

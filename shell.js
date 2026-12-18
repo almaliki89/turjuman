@@ -545,7 +545,7 @@
     mobSheetBackdrop.id = 'atMobSheetBackdrop';
     mobSheetBackdrop.hidden = true;
     mobSheetBackdrop.innerHTML = `
-      <div class="at-mob-sheet" id="atMobSheet" role="dialog" aria-modal="true" aria-labelledby="atMobSheetTitle">
+      <div class="at-mob-sheet" id="atMobSheet" role="dialog" aria-modal="true" aria-labelledby="atMobSheetTitle" tabindex="-1">
         <div class="at-mob-sheet-head">
           <strong id="atMobSheetTitle">بقية مساحات تُرْجُمان</strong>
           <button class="at-cmd-close" type="button" id="atMobSheetClose">إغلاق</button>
@@ -579,22 +579,117 @@
 
     syncThemeBtn();
 
+    const mobSheetEl = document.getElementById('atMobSheet');
+    let savedBgAttrs = null;
+    let savedScrollLock = null;
+    let lastSheetFocus = null;
+
+    function getMobSheetFocusable() {
+      if (!mobSheetEl || typeof mobSheetEl.querySelectorAll !== 'function') return [];
+      const nodes = Array.from(mobSheetEl.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      ));
+      return nodes.filter((el) => {
+        if (el.hidden || (el.hasAttribute && el.hasAttribute('hidden'))) return false;
+        if (typeof window.getComputedStyle === 'function') {
+          const cs = window.getComputedStyle(el);
+          if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return false;
+        }
+        return true;
+      });
+    }
+
+    function applyMobSheetIsolation() {
+      const bgTargets = [sidebar, mainWrap, bottomNav].filter(Boolean);
+      savedBgAttrs = bgTargets.map((el) => ({
+        el,
+        hadInert: el.hasAttribute ? el.hasAttribute('inert') : false,
+        inertProp: !!el.inert,
+        hadAriaHidden: el.hasAttribute ? el.hasAttribute('aria-hidden') : false,
+        ariaHiddenVal: el.getAttribute ? el.getAttribute('aria-hidden') : null
+      }));
+      bgTargets.forEach((el) => {
+        el.inert = true;
+        if (el.setAttribute) {
+          el.setAttribute('inert', '');
+          el.setAttribute('aria-hidden', 'true');
+        }
+      });
+
+      const docEl = document.documentElement;
+      const bodyEl = document.body;
+      savedScrollLock = {
+        docOverflow: docEl && docEl.style ? docEl.style.overflow || '' : '',
+        docOverscroll: docEl && docEl.style ? docEl.style.overscrollBehavior || '' : '',
+        bodyOverflow: bodyEl && bodyEl.style ? bodyEl.style.overflow || '' : '',
+        bodyPaddingRight: bodyEl && bodyEl.style ? bodyEl.style.paddingRight || '' : ''
+      };
+      if (docEl && docEl.style) {
+        const scrollbarW = (typeof window.innerWidth === 'number' && typeof docEl.clientWidth === 'number')
+          ? Math.max(0, window.innerWidth - docEl.clientWidth)
+          : 0;
+        docEl.style.overflow = 'hidden';
+        docEl.style.overscrollBehavior = 'contain';
+        if (bodyEl && bodyEl.style) {
+          bodyEl.style.overflow = 'hidden';
+          if (scrollbarW > 0) bodyEl.style.paddingRight = `${scrollbarW}px`;
+        }
+      }
+    }
+
+    function restoreMobSheetIsolation() {
+      if (savedBgAttrs) {
+        savedBgAttrs.forEach((s) => {
+          s.el.inert = s.inertProp;
+          if (s.el.setAttribute && s.el.removeAttribute) {
+            if (!s.hadInert) s.el.removeAttribute('inert');
+            else s.el.setAttribute('inert', '');
+            if (s.hadAriaHidden && s.ariaHiddenVal !== null) s.el.setAttribute('aria-hidden', s.ariaHiddenVal);
+            else s.el.removeAttribute('aria-hidden');
+          }
+        });
+        savedBgAttrs = null;
+      }
+      if (savedScrollLock) {
+        if (document.documentElement && document.documentElement.style) {
+          document.documentElement.style.overflow = savedScrollLock.docOverflow;
+          document.documentElement.style.overscrollBehavior = savedScrollLock.docOverscroll;
+        }
+        if (document.body && document.body.style) {
+          document.body.style.overflow = savedScrollLock.bodyOverflow;
+          document.body.style.paddingRight = savedScrollLock.bodyPaddingRight;
+        }
+        savedScrollLock = null;
+      }
+    }
+
     function openMobSheet() {
+      if (!mobSheetBackdrop.hidden) return;
+      lastSheetFocus = document.activeElement && typeof document.activeElement.focus === 'function'
+        ? document.activeElement
+        : document.getElementById('mobMoreBtn');
+      applyMobSheetIsolation();
       mobSheetBackdrop.hidden = false;
       const btn = document.getElementById('mobMoreBtn');
       if (btn) btn.setAttribute('aria-expanded', 'true');
-      const closeBtn = document.getElementById('atMobSheetClose');
-      if (closeBtn) closeBtn.focus();
+      const focusables = getMobSheetFocusable();
+      const firstTarget = focusables[0] || document.getElementById('atMobSheetClose') || mobSheetEl;
+      if (firstTarget && typeof firstTarget.focus === 'function') firstTarget.focus();
     }
 
     function closeMobSheet(restoreFocus) {
       if (mobSheetBackdrop.hidden) return;
       mobSheetBackdrop.hidden = true;
+      restoreMobSheetIsolation();
       const btn = document.getElementById('mobMoreBtn');
-      if (btn) {
-        btn.setAttribute('aria-expanded', 'false');
-        if (restoreFocus) btn.focus();
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) {
+        const target = (lastSheetFocus && typeof lastSheetFocus.focus === 'function' && (!lastSheetFocus.closest || !lastSheetFocus.closest('#atMobSheet')))
+          ? lastSheetFocus
+          : btn;
+        if (target && typeof target.focus === 'function') target.focus();
       }
+      lastSheetFocus = null;
     }
 
     const mobMoreBtn = document.getElementById('mobMoreBtn');
@@ -609,6 +704,10 @@
     mobSheetBackdrop.addEventListener('click', (e) => {
       if (e.target === mobSheetBackdrop) closeMobSheet(true);
     });
+    mobSheetBackdrop.addEventListener('touchmove', (e) => {
+      if (e.target === mobSheetBackdrop) e.preventDefault();
+    }, { passive: false });
+
     const mobSheetCmdBtn = document.getElementById('mobSheetCmdBtn');
     if (mobSheetCmdBtn) {
       mobSheetCmdBtn.addEventListener('click', () => {
@@ -623,6 +722,15 @@
         openPrefsModal();
       });
     }
+
+    document.addEventListener('focusin', (e) => {
+      if (mobSheetBackdrop.hidden || !mobSheetEl) return;
+      const target = e.target;
+      if (target === mobSheetEl || (mobSheetEl.contains && mobSheetEl.contains(target))) return;
+      const focusables = getMobSheetFocusable();
+      const firstTarget = focusables[0] || mobSheetEl;
+      if (firstTarget && typeof firstTarget.focus === 'function') firstTarget.focus();
+    });
 
     document.getElementById('themeToggleBtn').addEventListener('click', () => {
       PF.toggleTheme();
@@ -640,11 +748,36 @@
     document.getElementById('focusExitBtn').addEventListener('click', () => setFocusMode(false));
 
     document.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      if ((e.ctrlKey || e.metaKey) && e.key && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         closeMobSheet(false);
         if (cmdBackdrop && !cmdBackdrop.hidden) closeCmdPalette();
         else openCmdPalette();
+        return;
+      }
+      if (e.key === 'Tab' && !mobSheetBackdrop.hidden) {
+        const focusables = getMobSheetFocusable();
+        if (!focusables.length) {
+          e.preventDefault();
+          if (mobSheetEl && typeof mobSheetEl.focus === 'function') mobSheetEl.focus();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const activeEl = document.activeElement;
+        const insideSheet = mobSheetEl && (activeEl === mobSheetEl || focusables.includes(activeEl) || (mobSheetEl.contains && mobSheetEl.contains(activeEl)));
+        if (!insideSheet) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+          return;
+        }
+        if (e.shiftKey && (activeEl === first || activeEl === mobSheetEl)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && activeEl === last) {
+          e.preventDefault();
+          first.focus();
+        }
         return;
       }
       if (e.key === 'Escape') {

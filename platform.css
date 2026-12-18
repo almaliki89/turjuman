@@ -77,8 +77,8 @@
 }
 
 .streak-sub {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
   color: var(--muted);
 }
 
@@ -110,11 +110,10 @@
 
 .cont-eyebrow {
   margin: 0 0 8px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-family: var(--font-sans);
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--accent);
 }
 
@@ -142,8 +141,8 @@
 
 .cont-pct {
   margin: 8px 0 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--specimen-muted);
   font-variant-numeric: tabular-nums;
@@ -224,11 +223,10 @@
 }
 
 .daily-kicker {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-family: var(--font-sans);
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--accent-2);
 }
 
@@ -417,10 +415,9 @@
 
 .insight-row strong {
   display: block;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: 0;
   color: var(--accent-2);
   margin-bottom: 3px;
 }
@@ -451,8 +448,8 @@
 }
 
 .heatmap-head span {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-family: var(--font-sans);
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -549,7 +546,7 @@
 }
 
 .activity-head span {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 12px;
   color: var(--muted);
 }
@@ -763,10 +760,10 @@
 }
 
 .tool-k {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   color: var(--accent-2);
 }
 
@@ -816,7 +813,7 @@
   flex: 0 0 auto;
 }
 
-.mini-domain { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--accent-text); }
+.mini-domain { font-family: var(--font-sans); font-size: 11.5px; font-weight: 700; letter-spacing: 0; color: var(--accent-text); }
 .mini-book b { font-size: 15px; line-height: 1.4; }
 .mini-en {
   font-family: var(--font-latin);
