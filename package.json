@@ -8,11 +8,12 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build": "node --check server.js && node --check platform.js && node --check shell.js && node --check dashboard.js && node --check home.js && node --check book.js && node --check render-unit.js && node --check progress.js && node --check glossary.js && node --check notebook.js && node --check lab.js && node --check workbench.js && node --check data/corpus-index.js && node --check data/linguistic-lab.js && node --check app.js",
-    "lint": "node --check server.js && node --check platform.js && node --check shell.js && node --check dashboard.js && node --check home.js && node --check book.js && node --check render-unit.js && node --check progress.js && node --check glossary.js && node --check notebook.js && node --check lab.js && node --check workbench.js && node --check data/corpus-index.js && node --check data/linguistic-lab.js && node --check app.js && node --check tests/turjuman.test.js && node --check tests/browser.test.js && node --check tests/visual-qa.js",
+    "lint": "node --check server.js && node --check platform.js && node --check shell.js && node --check dashboard.js && node --check home.js && node --check book.js && node --check render-unit.js && node --check progress.js && node --check glossary.js && node --check notebook.js && node --check lab.js && node --check workbench.js && node --check data/corpus-index.js && node --check data/linguistic-lab.js && node --check app.js && node --check tests/turjuman.test.js && node --check tests/browser.test.js && node --check tests/visual-qa.js && node --check tests/test-server.js",
     "test": "node --test tests/turjuman.test.js",
     "test:setup": "playwright install chromium",
     "test:browser": "node --test tests/browser.test.js",
     "test:visual": "cross-env CAPTURE_VISUALS=1 node --test tests/browser.test.js",
+    "test:visual:capture": "cross-env CAPTURE_VISUALS=1 VISUAL_CAPTURE_ONLY=1 node --test tests/browser.test.js",
     "test:visual:baseline": "cross-env CAPTURE_VISUALS=1 UPDATE_VISUAL_BASELINE=1 node --test tests/browser.test.js"
   },
   "engines": {

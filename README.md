@@ -56,14 +56,14 @@ npm run lint  # فحص سلامة ملفات JavaScript والاختبارات
 ### Initial Setup
 
 - **Requirement**: Node.js `>= 20.0.0` (verified on Node.js `22.x`).
-- Install dependencies and the Playwright Chromium browser binary:
+- Install locked dependencies (`package-lock.json`) and Playwright Chromium:
 
 ```bash
-npm install
+npm ci
 npm run test:setup
 ```
 
-On minimal Linux environments without browser system libraries, install Chromium with OS dependencies:
+On minimal Linux environments without browser system libraries, install Chromium together with OS libraries:
 
 ```bash
 npx playwright install --with-deps chromium
@@ -72,11 +72,16 @@ npx playwright install --with-deps chromium
 ### Running Checks
 
 - `npm run build` — Syntax validation (`node --check`) across all application scripts.
-- `npm run lint` — Syntax validation across application scripts and test suites.
-- `npm test` — Runs unit and DOM integration tests (`tests/turjuman.test.js`).
-- `npm run test:browser` — Runs real Chromium tests (`tests/browser.test.js`), covering the 12 routes × 6 viewports matrix (72 checks), RTL/LTR directionality, responsive shell, keyboard focus visibility, and interactive workspace persistence. Automatically starts an ephemeral Express server on `127.0.0.1` if port `3000` is not running.
-- `npm run test:visual` — Runs browser tests plus captures 47 Desktop (`1440x1000`) and Mobile (`390x844`, `360x800`) screenshots to `tests/artifacts/screenshots/` and validates dimensions, luminance variance, and layout stability against `tests/visual-baseline.json`.
-- `npm run test:visual:baseline` — Captures fresh screenshots and intentionally regenerates `tests/visual-baseline.json` after approved UI changes.
+- `npm run lint` — Syntax validation across application scripts, test suites, and QA helpers.
+- `npm test` — Runs unit and DOM integration tests (`tests/turjuman.test.js`), including isolated test-server 404 checks and visual-QA sensitivity checks.
+- `npm run test:browser` — Launches an isolated ephemeral Express server on `127.0.0.1` (random free port, never reusing port `3000` automatically, returning real HTTP `404` for unknown routes) and runs real Chromium tests across the 12 routes × 6 viewports matrix (72 checks), route identity & query-mode verification, keyboard focus visibility, and localStorage persistence.
+- `npm run test:visual` — Runs browser tests plus captures 47 Desktop (`1440x1000`) and Mobile (`390x844`, `360x800`) screenshots and validates PNG structure + multi-scale (`16×16`, `8×8`, `4×4`) and region-aware visual signatures against the canonical Linux baseline (`tests/visual-baseline.json`).
+- `npm run test:visual:capture` — Cross-platform screenshot capture (used on Windows CI): launches native Chromium, captures all 47 expected screenshots, enforces PNG integrity, exact dimensions, and non-blank luminance variance, and records `tests/artifacts/visual-capture-report.json` without comparing pixels against the Linux baseline.
+- `npm run test:visual:baseline` — Captures fresh Linux Chromium screenshots and intentionally regenerates `tests/visual-baseline.json` for review after approved visual changes. Never run automatically in CI.
+
+### Why Visual Baselines Are Platform-Aware
+
+The canonical `tests/visual-baseline.json` is captured on Linux Chromium. Native Windows Chromium uses DirectWrite font rasterization, subpixel anti-aliasing, and OS fallback fonts that legitimately differ from Linux FreeType rendering. Comparing Windows pixels directly against a Linux baseline would create false positives; therefore Windows runs `npm run test:visual:capture` (native Chromium execution + structural PNG validation) while Ubuntu runs `npm run test:visual` against `tests/visual-baseline.json`.
 
 ### Windows (PowerShell)
 
@@ -87,7 +92,7 @@ npm run build
 npm run lint
 npm test
 npm run test:browser
-npm run test:visual
+npm run test:visual:capture
 ```
 
 ### Linux / macOS
@@ -98,12 +103,25 @@ npm run test:setup
 npm run build && npm run lint && npm test && npm run test:browser && npm run test:visual
 ```
 
+### Explicit External Server (`TURJUMAN_URL`)
+
+By default, `test:browser` and `test:visual*` start an isolated ephemeral server. To verify an already running Turjuman server explicitly, supply `TURJUMAN_URL` (the harness validates reachability and Turjuman page identity and fails loudly without falling back if unreachable or unrelated):
+
+```bash
+TURJUMAN_URL=http://127.0.0.1:3000 npm run test:browser
+```
+
+```powershell
+$env:TURJUMAN_URL="http://127.0.0.1:3000"; npm run test:browser; Remove-Item Env:TURJUMAN_URL
+```
+
 ### CI & Artifacts
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on `push` to `main`, `pull_request` targeting `main`, and `workflow_dispatch` on `ubuntu-latest` (Node.js 22). Each run uploads the `turjuman-qa-artifacts` bundle containing:
+GitHub Actions (`.github/workflows/ci.yml`) runs two native jobs on `push` to `main`, `pull_request` targeting `main`, and `workflow_dispatch` (Node.js `22`):
 
-- `tests/artifacts/screenshots/*.png` (47 captured Desktop & Mobile QA views)
-- `tests/artifacts/browser-report.json` (route/viewport matrix execution summary)
-- `tests/artifacts/visual-report.json` (dimensions, variance, and visual diff metrics)
+- **`ubuntu` (`ubuntu-latest`)** — Runs `npm ci`, `npx playwright install --with-deps chromium`, `build`, `lint`, `test`, `test:browser`, and `test:visual`, uploading **`turjuman-qa-artifacts-ubuntu`**.
+- **`windows` (`windows-latest`)** — Runs `npm ci`, `npm run test:setup`, `build`, `lint`, `test`, `test:browser`, and `test:visual:capture`, uploading **`turjuman-qa-artifacts-windows`**.
+
+Each artifact bundle preserves `tests/artifacts/screenshots/*.png`, `tests/artifacts/browser-report.json`, `tests/artifacts/visual-report.json`, and (on capture-only runs) `tests/artifacts/visual-capture-report.json`.
 
 

@@ -1,0 +1,1024 @@
+{
+  "generatedAt": "2026-12-18T17:09:58.681Z",
+  "platform": "linux",
+  "arch": "x64",
+  "comparisonStatus": "skipped-platform-capture-only",
+  "baselineCompared": false,
+  "baselineUpdated": false,
+  "baselineSkippedReason": "Cross-platform capture mode: structural PNG validation enforced without comparing against the Linux rendering baseline.",
+  "tolerances": {
+    "maxMeanDiff": 14,
+    "maxBlockChannelDiff": 72,
+    "maxGrid8MeanDiff": 11,
+    "maxGrid8BlockDiff": 48,
+    "maxGrid4MeanDiff": 9,
+    "maxRegionMeanDiff": 22,
+    "maxElevatedCellsRatio": 0.14
+  },
+  "totalScreenshots": 47,
+  "passedCount": 47,
+  "failedCount": 0,
+  "structuralSummary": {
+    "total": 47,
+    "passed": 47,
+    "failed": 0
+  },
+  "comparisonSummary": {
+    "status": "skipped-platform-capture-only",
+    "comparedCount": 0,
+    "failedCount": 0,
+    "worstMeanDiff": 0,
+    "worstGrid8Diff": 0,
+    "worstRegionDiff": 0
+  },
+  "failures": [],
+  "items": [
+    {
+      "file": "dashboard__desktop-1440.png",
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 39.78,
+      "nonBgRatio": 0.1021,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 39.78,
+        "nonBgRatio": 0.1021
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "library-editorial__desktop-1440.png",
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 39.01,
+      "nonBgRatio": 0.0936,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 39.01,
+        "nonBgRatio": 0.0936
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "library-catalogue__desktop-1440.png",
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 38.81,
+      "nonBgRatio": 0.0878,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 38.81,
+        "nonBgRatio": 0.0878
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "library-constellation__desktop-1440.png",
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 39.51,
+      "nonBgRatio": 0.0937,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 39.51,
+        "nonBgRatio": 0.0937
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "unit-reading__desktop-1440.png",
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 29.8,
+      "nonBgRatio": 0.9749,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 29.8,
+        "nonBgRatio": 0.9749
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "unit-parallel-studio__desktop-1440.png",
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 28.35,
+      "nonBgRatio": 0.9381,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 28.35,
+        "nonBgRatio": 0.9381
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "unit-margin-drawer__desktop-1440.png",
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 29.34,
+      "nonBgRatio": 0.5607,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 29.34,
+        "nonBgRatio": 0.5607
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "unit-02__desktop-1440.png",
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 31.01,
+      "nonBgRatio": 0.975,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 31.01,
+        "nonBgRatio": 0.975
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "lab-anatomy__desktop-1440.png",
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 41.86,
+      "nonBgRatio": 0.1084,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 41.86,
+        "nonBgRatio": 0.1084
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "lab-corpus__desktop-1440.png",
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 38.92,
+      "nonBgRatio": 0.088,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 38.92,
+        "nonBgRatio": 0.088
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "workbench-diff__desktop-1440.png",
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 40.58,
+      "nonBgRatio": 0.1376,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 40.58,
+        "nonBgRatio": 0.1376
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "workbench-qa__desktop-1440.png",
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 39.36,
+      "nonBgRatio": 0.1759,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 39.36,
+        "nonBgRatio": 0.1759
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "progress-observatory__desktop-1440.png",
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 38.24,
+      "nonBgRatio": 0.0775,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 38.24,
+        "nonBgRatio": 0.0775
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "glossary__desktop-1440.png",
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 45.02,
+      "nonBgRatio": 0.103,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 45.02,
+        "nonBgRatio": 0.103
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "notebook__desktop-1440.png",
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 36.89,
+      "nonBgRatio": 0.1339,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 36.89,
+        "nonBgRatio": 0.1339
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "dashboard__mobile-390.png",
+      "ok": true,
+      "width": 390,
+      "height": 844,
+      "lumaStdDev": 50.18,
+      "nonBgRatio": 0.1274,
+      "structural": {
+        "ok": true,
+        "width": 390,
+        "height": 844,
+        "lumaStdDev": 50.18,
+        "nonBgRatio": 0.1274
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "library-editorial__mobile-390.png",
+      "ok": true,
+      "width": 390,
+      "height": 844,
+      "lumaStdDev": 46.67,
+      "nonBgRatio": 0.13,
+      "structural": {
+        "ok": true,
+        "width": 390,
+        "height": 844,
+        "lumaStdDev": 46.67,
+        "nonBgRatio": 0.13
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "library-catalogue__mobile-390.png",
+      "ok": true,
+      "width": 390,
+      "height": 844,
+      "lumaStdDev": 48.2,
+      "nonBgRatio": 0.1307,
+      "structural": {
+        "ok": true,
+        "width": 390,
+        "height": 844,
+        "lumaStdDev": 48.2,
+        "nonBgRatio": 0.1307
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "library-constellation__mobile-390.png",
+      "ok": true,
+      "width": 390,
+      "height": 844,
+      "lumaStdDev": 50.16,
+      "nonBgRatio": 0.1381,
+      "structural": {
+        "ok": true,
+        "width": 390,
+        "height": 844,
+        "lumaStdDev": 50.16,
+        "nonBgRatio": 0.1381
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "unit-reading__mobile-390.png",
+      "ok": true,
+      "width": 390,
+      "height": 844,
+      "lumaStdDev": 39.61,
+      "nonBgRatio": 0.9633,
+      "structural": {
+        "ok": true,
+        "width": 390,
+        "height": 844,
+        "lumaStdDev": 39.61,
+        "nonBgRatio": 0.9633
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "unit-parallel-studio__mobile-390.png",
+      "ok": true,
+      "width": 390,
+      "height": 844,
+      "lumaStdDev": 40.72,
+      "nonBgRatio": 0.9173,
+      "structural": {
+        "ok": true,
+        "width": 390,
+        "height": 844,
+        "lumaStdDev": 40.72,
+        "nonBgRatio": 0.9173
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "unit-margin-drawer__mobile-390.png",
+      "ok": true,
+      "width": 390,
+      "height": 844,
+      "lumaStdDev": 19.6,
+      "nonBgRatio": 0.1697,
+      "structural": {
+        "ok": true,
+        "width": 390,
+        "height": 844,
+        "lumaStdDev": 19.6,
+        "nonBgRatio": 0.1697
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "unit-02__mobile-390.png",
+      "ok": true,
+      "width": 390,
+      "height": 844,
+      "lumaStdDev": 41.88,
+      "nonBgRatio": 0.9633,
+      "structural": {
+        "ok": true,
+        "width": 390,
+        "height": 844,
+        "lumaStdDev": 41.88,
+        "nonBgRatio": 0.9633
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "lab-anatomy__mobile-390.png",
+      "ok": true,
+      "width": 390,
+      "height": 844,
+      "lumaStdDev": 48.58,
+      "nonBgRatio": 0.1637,
+      "structural": {
+        "ok": true,
+        "width": 390,
+        "height": 844,
+        "lumaStdDev": 48.58,
+        "nonBgRatio": 0.1637
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "lab-corpus__mobile-390.png",
+      "ok": true,
+      "width": 390,
+      "height": 844,
+      "lumaStdDev": 45.33,
+      "nonBgRatio": 0.1224,
+      "structural": {
+        "ok": true,
+        "width": 390,
+        "height": 844,
+        "lumaStdDev": 45.33,
+        "nonBgRatio": 0.1224
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "workbench-diff__mobile-390.png",
+      "ok": true,
+      "width": 390,
+      "height": 844,
+      "lumaStdDev": 46.52,
+      "nonBgRatio": 0.1262,
+      "structural": {
+        "ok": true,
+        "width": 390,
+        "height": 844,
+        "lumaStdDev": 46.52,
+        "nonBgRatio": 0.1262
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "workbench-qa__mobile-390.png",
+      "ok": true,
+      "width": 390,
+      "height": 844,
+      "lumaStdDev": 45.76,
+      "nonBgRatio": 0.1194,
+      "structural": {
+        "ok": true,
+        "width": 390,
+        "height": 844,
+        "lumaStdDev": 45.76,
+        "nonBgRatio": 0.1194
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "progress-observatory__mobile-390.png",
+      "ok": true,
+      "width": 390,
+      "height": 844,
+      "lumaStdDev": 44.2,
+      "nonBgRatio": 0.1161,
+      "structural": {
+        "ok": true,
+        "width": 390,
+        "height": 844,
+        "lumaStdDev": 44.2,
+        "nonBgRatio": 0.1161
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "glossary__mobile-390.png",
+      "ok": true,
+      "width": 390,
+      "height": 844,
+      "lumaStdDev": 56.2,
+      "nonBgRatio": 0.1723,
+      "structural": {
+        "ok": true,
+        "width": 390,
+        "height": 844,
+        "lumaStdDev": 56.2,
+        "nonBgRatio": 0.1723
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "notebook__mobile-390.png",
+      "ok": true,
+      "width": 390,
+      "height": 844,
+      "lumaStdDev": 44.32,
+      "nonBgRatio": 0.1595,
+      "structural": {
+        "ok": true,
+        "width": 390,
+        "height": 844,
+        "lumaStdDev": 44.32,
+        "nonBgRatio": 0.1595
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "mobile-more-sheet__mobile-390.png",
+      "ok": true,
+      "width": 390,
+      "height": 844,
+      "lumaStdDev": 23.81,
+      "nonBgRatio": 0.3631,
+      "structural": {
+        "ok": true,
+        "width": 390,
+        "height": 844,
+        "lumaStdDev": 23.81,
+        "nonBgRatio": 0.3631
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "dashboard__mobile-360.png",
+      "ok": true,
+      "width": 360,
+      "height": 800,
+      "lumaStdDev": 52.02,
+      "nonBgRatio": 0.1375,
+      "structural": {
+        "ok": true,
+        "width": 360,
+        "height": 800,
+        "lumaStdDev": 52.02,
+        "nonBgRatio": 0.1375
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "library-editorial__mobile-360.png",
+      "ok": true,
+      "width": 360,
+      "height": 800,
+      "lumaStdDev": 48.45,
+      "nonBgRatio": 0.1393,
+      "structural": {
+        "ok": true,
+        "width": 360,
+        "height": 800,
+        "lumaStdDev": 48.45,
+        "nonBgRatio": 0.1393
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "library-catalogue__mobile-360.png",
+      "ok": true,
+      "width": 360,
+      "height": 800,
+      "lumaStdDev": 49.39,
+      "nonBgRatio": 0.1414,
+      "structural": {
+        "ok": true,
+        "width": 360,
+        "height": 800,
+        "lumaStdDev": 49.39,
+        "nonBgRatio": 0.1414
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "library-constellation__mobile-360.png",
+      "ok": true,
+      "width": 360,
+      "height": 800,
+      "lumaStdDev": 48.5,
+      "nonBgRatio": 0.1394,
+      "structural": {
+        "ok": true,
+        "width": 360,
+        "height": 800,
+        "lumaStdDev": 48.5,
+        "nonBgRatio": 0.1394
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "unit-reading__mobile-360.png",
+      "ok": true,
+      "width": 360,
+      "height": 800,
+      "lumaStdDev": 39.19,
+      "nonBgRatio": 0.9598,
+      "structural": {
+        "ok": true,
+        "width": 360,
+        "height": 800,
+        "lumaStdDev": 39.19,
+        "nonBgRatio": 0.9598
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "unit-parallel-studio__mobile-360.png",
+      "ok": true,
+      "width": 360,
+      "height": 800,
+      "lumaStdDev": 39.44,
+      "nonBgRatio": 0.9075,
+      "structural": {
+        "ok": true,
+        "width": 360,
+        "height": 800,
+        "lumaStdDev": 39.44,
+        "nonBgRatio": 0.9075
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "unit-margin-drawer__mobile-360.png",
+      "ok": true,
+      "width": 360,
+      "height": 800,
+      "lumaStdDev": 19.74,
+      "nonBgRatio": 0.1761,
+      "structural": {
+        "ok": true,
+        "width": 360,
+        "height": 800,
+        "lumaStdDev": 19.74,
+        "nonBgRatio": 0.1761
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "unit-02__mobile-360.png",
+      "ok": true,
+      "width": 360,
+      "height": 800,
+      "lumaStdDev": 42.37,
+      "nonBgRatio": 0.9606,
+      "structural": {
+        "ok": true,
+        "width": 360,
+        "height": 800,
+        "lumaStdDev": 42.37,
+        "nonBgRatio": 0.9606
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "lab-anatomy__mobile-360.png",
+      "ok": true,
+      "width": 360,
+      "height": 800,
+      "lumaStdDev": 50.3,
+      "nonBgRatio": 0.1904,
+      "structural": {
+        "ok": true,
+        "width": 360,
+        "height": 800,
+        "lumaStdDev": 50.3,
+        "nonBgRatio": 0.1904
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "lab-corpus__mobile-360.png",
+      "ok": true,
+      "width": 360,
+      "height": 800,
+      "lumaStdDev": 47.59,
+      "nonBgRatio": 0.1337,
+      "structural": {
+        "ok": true,
+        "width": 360,
+        "height": 800,
+        "lumaStdDev": 47.59,
+        "nonBgRatio": 0.1337
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "workbench-diff__mobile-360.png",
+      "ok": true,
+      "width": 360,
+      "height": 800,
+      "lumaStdDev": 48.74,
+      "nonBgRatio": 0.138,
+      "structural": {
+        "ok": true,
+        "width": 360,
+        "height": 800,
+        "lumaStdDev": 48.74,
+        "nonBgRatio": 0.138
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "workbench-qa__mobile-360.png",
+      "ok": true,
+      "width": 360,
+      "height": 800,
+      "lumaStdDev": 47.94,
+      "nonBgRatio": 0.1316,
+      "structural": {
+        "ok": true,
+        "width": 360,
+        "height": 800,
+        "lumaStdDev": 47.94,
+        "nonBgRatio": 0.1316
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "progress-observatory__mobile-360.png",
+      "ok": true,
+      "width": 360,
+      "height": 800,
+      "lumaStdDev": 46.19,
+      "nonBgRatio": 0.1281,
+      "structural": {
+        "ok": true,
+        "width": 360,
+        "height": 800,
+        "lumaStdDev": 46.19,
+        "nonBgRatio": 0.1281
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "glossary__mobile-360.png",
+      "ok": true,
+      "width": 360,
+      "height": 800,
+      "lumaStdDev": 47.74,
+      "nonBgRatio": 0.1542,
+      "structural": {
+        "ok": true,
+        "width": 360,
+        "height": 800,
+        "lumaStdDev": 47.74,
+        "nonBgRatio": 0.1542
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "notebook__mobile-360.png",
+      "ok": true,
+      "width": 360,
+      "height": 800,
+      "lumaStdDev": 45.66,
+      "nonBgRatio": 0.1739,
+      "structural": {
+        "ok": true,
+        "width": 360,
+        "height": 800,
+        "lumaStdDev": 45.66,
+        "nonBgRatio": 0.1739
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    },
+    {
+      "file": "mobile-more-sheet__mobile-360.png",
+      "ok": true,
+      "width": 360,
+      "height": 800,
+      "lumaStdDev": 24.72,
+      "nonBgRatio": 0.3823,
+      "structural": {
+        "ok": true,
+        "width": 360,
+        "height": 800,
+        "lumaStdDev": 24.72,
+        "nonBgRatio": 0.3823
+      },
+      "comparison": {
+        "status": "skipped-platform-capture-only",
+        "ok": true,
+        "metrics": null
+      },
+      "diff": null
+    }
+  ]
+}

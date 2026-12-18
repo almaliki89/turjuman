@@ -697,3 +697,87 @@ test('unit-02.html (app.js) independent standalone lesson workspace test with da
   const clearedItems = JSON.parse(storage.getItem('mutarjim.notebook.unit-02') || '[]');
   assert.equal(clearedItems.length, 0, '#clearNotebook must clear mutarjim.notebook.unit-02');
 });
+
+test('test-server.js: default ephemeral isolation without port 3000 reuse and strict 404 handling', async () => {
+  const { resolveTestTarget, fetchText } = require('./test-server');
+  const resolved = await resolveTestTarget({ env: {}, rootDir: ROOT });
+  try {
+    assert.equal(resolved.mode, 'ephemeral-express');
+    assert.ok(resolved.srv);
+    assert.notEqual(String(resolved.port), '3000', 'Must not reuse port 3000 by default');
+
+    const okRes = await fetchText(`${resolved.url}/library.html`);
+    assert.equal(okRes.status, 200);
+    assert.ok(okRes.body.includes('المكتبة الأكاديمية'));
+
+    const missingHtml = await fetchText(`${resolved.url}/does-not-exist-404.html`);
+    assert.equal(missingHtml.status, 404);
+    assert.equal(missingHtml.body.includes('id="atelierShell"'), false);
+
+    const missingAsset = await fetchText(`${resolved.url}/does-not-exist.js`);
+    assert.equal(missingAsset.status, 404);
+  } finally {
+    if (resolved.srv) {
+      if (typeof resolved.srv.closeAllConnections === 'function') resolved.srv.closeAllConnections();
+      await new Promise((r) => resolved.srv.close(r));
+    }
+  }
+});
+
+test('visual-qa.js: multi-scale region sensitivity, corrupted PNG rejection, and platform capture-only reporting', () => {
+  const os = require('node:os');
+  const { PNG } = require('pngjs');
+  const { compareGrids, verifyScreenshotSet } = require('./visual-qa');
+
+  const baseGrid = new Array(16 * 16 * 3).fill(20);
+  const topbarShiftedGrid = baseGrid.slice();
+  // Shift only topbar band (gy = 0..1) by +40 RGB channels
+  for (let gy = 0; gy <= 1; gy += 1) {
+    for (let gx = 0; gx < 16; gx += 1) {
+      const idx = (gy * 16 + gx) * 3;
+      topbarShiftedGrid[idx] = 60;
+      topbarShiftedGrid[idx + 1] = 60;
+      topbarShiftedGrid[idx + 2] = 60;
+    }
+  }
+  const diff = compareGrids(topbarShiftedGrid, baseGrid);
+  assert.equal(diff.worstRegion.name, 'topbar');
+  assert.equal(diff.worstRegion.meanDiff, 40);
+  assert.ok(diff.grid8MeanDiff > 0 && diff.grid4MeanDiff > 0);
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'turjuman-vqa-'));
+  try {
+    // Valid patterned PNG passes capture-only structural verification without Linux baseline
+    const validPng = new PNG({ width: 32, height: 32 });
+    for (let y = 0; y < 32; y += 1) {
+      for (let x = 0; x < 32; x += 1) {
+        const off = (y * 32 + x) * 4;
+        validPng.data[off] = x * 7;
+        validPng.data[off + 1] = y * 7;
+        validPng.data[off + 2] = 40;
+        validPng.data[off + 3] = 255;
+      }
+    }
+    fs.writeFileSync(path.join(tmpDir, 'sample.png'), PNG.sync.write(validPng));
+    const report = verifyScreenshotSet({
+      screenshotDir: tmpDir,
+      baselinePath: path.join(tmpDir, 'nonexistent-baseline.json'),
+      expectedItems: [{ file: 'sample.png', width: 32, height: 32 }],
+      skipBaselineComparison: true
+    });
+    assert.equal(report.comparisonStatus, 'skipped-platform-capture-only');
+    assert.equal(report.baselineCompared, false);
+    assert.equal(report.structuralSummary.passed, 1);
+
+    // Corrupted PNG fails with actionable error
+    fs.writeFileSync(path.join(tmpDir, 'corrupt.png'), Buffer.from('not-a-valid-png'));
+    assert.throws(() => verifyScreenshotSet({
+      screenshotDir: tmpDir,
+      baselinePath: path.join(tmpDir, 'nonexistent-baseline.json'),
+      expectedItems: [{ file: 'corrupt.png', width: 32, height: 32 }],
+      skipBaselineComparison: true
+    }), /Invalid or corrupted PNG/);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

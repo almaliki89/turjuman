@@ -7,6 +7,7 @@ const express = require('express');
 
 const { chromium } = require('playwright');
 const { verifyScreenshotSet } = require('./visual-qa');
+const { resolveTestTarget, verifyExternalTurjumanServer, fetchText } = require('./test-server');
 
 const ROOT = path.resolve(__dirname, '..');
 const ARTIFACTS_DIR = path.join(ROOT, 'tests', 'artifacts');
@@ -14,22 +15,138 @@ const SCREENSHOT_DIR = path.join(ARTIFACTS_DIR, 'screenshots');
 const BASELINE_PATH = path.join(ROOT, 'tests', 'visual-baseline.json');
 const BROWSER_REPORT_PATH = path.join(ARTIFACTS_DIR, 'browser-report.json');
 const VISUAL_REPORT_PATH = path.join(ARTIFACTS_DIR, 'visual-report.json');
+const VISUAL_CAPTURE_REPORT_PATH = path.join(ARTIFACTS_DIR, 'visual-capture-report.json');
 const CAPTURE_VISUALS = process.env.CAPTURE_VISUALS === '1' || process.argv.includes('--visual');
 const UPDATE_BASELINE = process.env.UPDATE_VISUAL_BASELINE === '1';
+const VISUAL_CAPTURE_ONLY = process.env.VISUAL_CAPTURE_ONLY === '1';
 
 const ALL_PAGES = [
-  { name: 'dashboard', path: 'index.html' },
-  { name: 'library', path: 'library.html' },
-  { name: 'library-catalogue', path: 'library.html?view=catalogue' },
-  { name: 'book', path: 'book.html?b=basics' },
-  { name: 'unit', path: 'unit.html?u=basics-01' },
-  { name: 'unit-02', path: 'unit-02.html' },
-  { name: 'lab', path: 'lab.html?tool=anatomy' },
-  { name: 'workbench', path: 'workbench.html?tool=diff' },
-  { name: 'workbench-simulator', path: 'workbench.html?tool=simulator' },
-  { name: 'progress', path: 'progress.html' },
-  { name: 'glossary', path: 'glossary.html' },
-  { name: 'notebook', path: 'notebook.html' }
+  {
+    name: 'dashboard',
+    path: 'index.html',
+    titleIncludes: 'مركز قيادة المترجم',
+    activeNavHref: 'index.html',
+    requiredSelector: '#greet',
+    forbiddenSelector: '#bookGrid',
+    contentIncludes: 'مركز قيادة المترجم',
+    modeCheck: () => !!document.getElementById('continueCard') && !!document.getElementById('statGrid')
+  },
+  {
+    name: 'library',
+    path: 'library.html',
+    titleIncludes: 'المكتبة الأكاديمية',
+    activeNavHref: 'library.html',
+    requiredSelector: '#bookGrid .book-card',
+    forbiddenSelector: '#greet',
+    contentIncludes: 'مكتبة المترجم',
+    modeCheck: () => {
+      const grid = document.getElementById('bookGrid');
+      const editorialTab = document.querySelector('#viewModeTabs [data-view="editorial"]');
+      return !!grid && !grid.classList.contains('book-catalogue') && !!editorialTab && editorialTab.classList.contains('is-on');
+    }
+  },
+  {
+    name: 'library-catalogue',
+    path: 'library.html?view=catalogue',
+    titleIncludes: 'المكتبة الأكاديمية',
+    activeNavHref: 'library.html',
+    requiredSelector: '#bookGrid.book-catalogue',
+    forbiddenSelector: '#greet',
+    contentIncludes: 'مكتبة المترجم',
+    modeCheck: () => {
+      const grid = document.getElementById('bookGrid');
+      const catTab = document.querySelector('#viewModeTabs [data-view="catalogue"]');
+      return !!grid && grid.classList.contains('book-catalogue') && !!catTab && catTab.classList.contains('is-on');
+    }
+  },
+  {
+    name: 'book',
+    path: 'book.html?b=basics',
+    activeNavHref: 'library.html',
+    requiredSelector: '#bookHero .book-hero-title, #bookHero h1',
+    forbiddenSelector: '#greet',
+    contentIncludes: 'أساسيات الترجمة',
+    modeCheck: () => !!document.getElementById('bookParts') && document.getElementById('bookParts').innerText.trim().length > 20 && !!document.getElementById('researchDesk')
+  },
+  {
+    name: 'unit',
+    path: 'unit.html?u=basics-01',
+    activeNavHref: 'library.html',
+    requiredSelector: '#trStudio',
+    forbiddenSelector: '#greet',
+    contentIncludes: 'الحرفي أم التواصلي؟',
+    modeCheck: () => !!document.getElementById('decisionMap') && !!document.getElementById('quiz')
+  },
+  {
+    name: 'unit-02',
+    path: 'unit-02.html',
+    titleIncludes: 'الوحدة ٢',
+    activeNavHref: 'library.html',
+    requiredSelector: '#examples .ex',
+    forbiddenSelector: '#greet',
+    contentIncludes: 'الحرفية: متى تكون صحيحة؟',
+    modeCheck: () => document.querySelectorAll('#examples .ex').length === 6 && !!document.getElementById('modelBtn')
+  },
+  {
+    name: 'lab',
+    path: 'lab.html?tool=anatomy',
+    titleIncludes: 'المختبر اللغوي',
+    activeNavHref: 'lab.html',
+    requiredSelector: '#labToolTabs [data-tool="anatomy"].is-on',
+    forbiddenSelector: '#greet',
+    contentIncludes: 'تشريح الجملة',
+    modeCheck: () => !!document.getElementById('labStage') && !document.getElementById('wbToolTabs')
+  },
+  {
+    name: 'workbench',
+    path: 'workbench.html?tool=diff',
+    titleIncludes: 'محترف المترجم',
+    activeNavHref: 'workbench.html',
+    requiredSelector: '#wbToolTabs [data-tool="diff"].is-on',
+    forbiddenSelector: '#greet',
+    contentIncludes: 'محرك الفروق',
+    modeCheck: () => !!document.getElementById('diffDraftA') && !!document.getElementById('diffDraftB') && !document.querySelector('#wbStage [data-sim-pick]')
+  },
+  {
+    name: 'workbench-simulator',
+    path: 'workbench.html?tool=simulator',
+    titleIncludes: 'محترف المترجم',
+    activeNavHref: 'workbench.html',
+    requiredSelector: '#wbToolTabs [data-tool="simulator"].is-on',
+    forbiddenSelector: '#greet',
+    contentIncludes: 'محاكي',
+    modeCheck: () => !!document.querySelector('#wbStage [data-sim-pick]') && !document.getElementById('diffDraftA')
+  },
+  {
+    name: 'progress',
+    path: 'progress.html',
+    titleIncludes: 'مرصد التقدّم',
+    activeNavHref: 'progress.html',
+    requiredSelector: '#obsRadarSvgWrap',
+    forbiddenSelector: '#greet',
+    contentIncludes: 'مسارك في المنصة',
+    modeCheck: () => !!document.getElementById('obsWorkspaceStrip') && !!document.getElementById('backupBtn')
+  },
+  {
+    name: 'glossary',
+    path: 'glossary.html',
+    titleIncludes: 'الذاكرة المصطلحية',
+    activeNavHref: 'glossary.html',
+    requiredSelector: '#termForm',
+    forbiddenSelector: '#greet',
+    contentIncludes: 'قاموسك الشخصي',
+    modeCheck: () => !!document.getElementById('glossaryModeTabs') && !!document.getElementById('termList')
+  },
+  {
+    name: 'notebook',
+    path: 'notebook.html',
+    titleIncludes: 'مختبر الأخطاء',
+    activeNavHref: 'notebook.html',
+    requiredSelector: '#nbSummaryStrip',
+    forbiddenSelector: '#greet',
+    contentIncludes: 'دفتر الأخطاء',
+    modeCheck: () => !!document.getElementById('nbIntro') && !!document.getElementById('nbSelfTestBtn')
+  }
 ];
 
 const VIEWPORTS = [
@@ -41,37 +158,10 @@ const VIEWPORTS = [
   { name: 'mobile-360', width: 360, height: 800, mobile: true }
 ];
 
-let baseUrl = 'http://127.0.0.1:3000';
+let baseUrl = '';
 let ownServer = null;
+let serverMode = 'ephemeral-express';
 let browser = null;
-
-function isServerReachable(url) {
-  return new Promise((resolve) => {
-    const req = http.get(url, (res) => {
-      res.resume();
-      resolve(res.statusCode < 500);
-    });
-    req.on('error', () => resolve(false));
-    req.setTimeout(1200, () => {
-      req.destroy();
-      resolve(false);
-    });
-  });
-}
-
-function startEphemeralServer() {
-  return new Promise((resolve) => {
-    const app = express();
-    app.use(express.static(ROOT));
-    app.use((req, res) => {
-      res.sendFile(path.join(ROOT, 'index.html'));
-    });
-    const srv = app.listen(0, '127.0.0.1', () => {
-      const addr = srv.address();
-      resolve({ srv, url: `http://127.0.0.1:${addr.port}` });
-    });
-  });
-}
 
 function attachErrorCollectors(page, origin) {
   const pageErrors = [];
@@ -171,26 +261,21 @@ async function openIsolatedPage(viewport, route = 'index.html', seedStorage = nu
 
 const suiteMetrics = {
   startedAt: new Date().toISOString(),
+  platform: process.platform,
+  arch: process.arch,
   matrixRoutes: ALL_PAGES.length,
   matrixViewports: VIEWPORTS.length,
   matrixChecks: 0,
-  visualCaptureEnabled: CAPTURE_VISUALS
+  visualCaptureEnabled: CAPTURE_VISUALS,
+  visualCaptureOnly: VISUAL_CAPTURE_ONLY
 };
 
 test.before(async () => {
   fs.mkdirSync(ARTIFACTS_DIR, { recursive: true });
-  if (process.env.TURJUMAN_URL) {
-    baseUrl = process.env.TURJUMAN_URL.replace(/\/$/, '');
-  } else {
-    const up = process.env.TURJUMAN_EPHEMERAL === '1'
-      ? false
-      : await isServerReachable('http://127.0.0.1:3000/index.html');
-    if (!up) {
-      const started = await startEphemeralServer();
-      ownServer = started.srv;
-      baseUrl = started.url;
-    }
-  }
+  const target = await resolveTestTarget({ env: process.env, rootDir: ROOT });
+  ownServer = target.srv;
+  baseUrl = target.url;
+  serverMode = target.mode;
 
   const execPath = chromium.executablePath();
   if (!execPath || !fs.existsSync(execPath)) {
@@ -223,13 +308,64 @@ test.after(async () => {
       await new Promise((resolve) => ownServer.close(resolve));
     }
     suiteMetrics.finishedAt = new Date().toISOString();
-    suiteMetrics.baseUrlMode = ownServer ? 'ephemeral-express' : 'external-server';
+    suiteMetrics.baseUrlMode = serverMode;
+    suiteMetrics.baseUrlOrigin = baseUrl;
     fs.mkdirSync(ARTIFACTS_DIR, { recursive: true });
     fs.writeFileSync(BROWSER_REPORT_PATH, JSON.stringify(suiteMetrics, null, 2) + '\n', 'utf8');
   }
 });
 
-test('12 routes × 6 viewports matrix: HTTP 200, zero errors, RTL/LTR directionality, zero horizontal overflow, responsive navigation', async () => {
+test('Test server integrity: ephemeral isolation (no port 3000 reuse), strict 404 on unknown routes, and external URL guard', async () => {
+  if (!process.env.TURJUMAN_URL) {
+    assert.equal(serverMode, 'ephemeral-express');
+    assert.ok(ownServer, 'Default test execution must spin up its own ephemeral Express server');
+    assert.notEqual(new URL(baseUrl).port, '3000', 'Harness must never auto-reuse port 3000 without explicit TURJUMAN_URL');
+  }
+
+  // Negative HTTP 404 checks (both raw HTTP and real browser navigation)
+  if (serverMode === 'ephemeral-express') {
+    const missingHtmlRes = await fetchText(`${baseUrl}/missing-turjuman-page.html`);
+    assert.equal(missingHtmlRes.status, 404, 'Unknown HTML route must return HTTP 404, not index.html');
+    assert.equal(missingHtmlRes.body.includes('id="atelierShell"'), false, '404 response must not silently serve index.html');
+
+    const missingAssetRes = await fetchText(`${baseUrl}/missing-turjuman-asset.js`);
+    assert.equal(missingAssetRes.status, 404, 'Unknown JS asset must return HTTP 404');
+
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    try {
+      const page = await context.newPage();
+      const navRes = await page.goto(`${baseUrl}/missing-turjuman-page.html`, { waitUntil: 'domcontentloaded' });
+      assert.equal(navRes.status(), 404, 'Playwright navigation to missing HTML route must observe HTTP 404');
+      assert.equal(await page.locator('#greet').count(), 0, '404 page must not fall back to dashboard DOM');
+    } finally {
+      await context.close();
+    }
+  }
+
+  // Guard: unreachable or non-Turjuman TURJUMAN_URL must fail loudly without fallback
+  await assert.rejects(
+    () => verifyExternalTurjumanServer('http://127.0.0.1:1'),
+    /unreachable|Refusing/i
+  );
+
+  const unrelatedApp = http.createServer((req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end('<html><body><h1>Generic App on Port</h1></body></html>');
+  });
+  await new Promise((resolve) => unrelatedApp.listen(0, '127.0.0.1', resolve));
+  try {
+    const unrelatedPort = unrelatedApp.address().port;
+    await assert.rejects(
+      () => verifyExternalTurjumanServer(`http://127.0.0.1:${unrelatedPort}`),
+      /does not appear to be serving Turjuman/i
+    );
+  } finally {
+    if (typeof unrelatedApp.closeAllConnections === 'function') unrelatedApp.closeAllConnections();
+    await new Promise((resolve) => unrelatedApp.close(resolve));
+  }
+});
+
+test('12 routes × 6 viewports matrix: HTTP 200, route identity, query modes, zero errors, RTL/LTR, zero overflow, responsive nav', async () => {
   for (const vp of VIEWPORTS) {
     const context = await browser.newContext({
       viewport: { width: vp.width, height: vp.height },
@@ -239,40 +375,74 @@ test('12 routes × 6 viewports matrix: HTTP 200, zero errors, RTL/LTR directiona
     const page = await context.newPage();
     const collector = attachErrorCollectors(page, baseUrl);
 
-    for (const pg of ALL_PAGES) {
-      const res = await page.goto(`${baseUrl}/${pg.path}`, { waitUntil: 'load' });
-      assert.ok(res && res.status() === 200, `${pg.path} @ ${vp.name} must return 200`);
-      await page.waitForTimeout(140);
-      await page.waitForFunction(() => document.body && document.body.innerText.trim().length > 80);
+    try {
+      for (const pg of ALL_PAGES) {
+        const res = await page.goto(`${baseUrl}/${pg.path}`, { waitUntil: 'load' });
+        assert.ok(res && res.status() === 200, `${pg.path} @ ${vp.name} must return 200`);
+        await page.waitForSelector(pg.requiredSelector, { timeout: 5000 });
+        await waitForPageReady(page);
+        await page.waitForTimeout(100);
 
-      const metrics = await page.evaluate(() => {
-        const htmlDir = document.documentElement.getAttribute('dir');
-        const scrollW = document.documentElement.scrollWidth;
-        const innerW = window.innerWidth;
-        const ltrNodes = Array.from(document.querySelectorAll('[dir="ltr"], .en-text, .ex-en, .notice-en, .task-en'));
-        const badLtr = ltrNodes.filter((el) => getComputedStyle(el).direction !== 'ltr').length;
-        const hasBottomNav = !!document.querySelector('.at-bottom-nav');
-        const bottomNavVisible = hasBottomNav && getComputedStyle(document.querySelector('.at-bottom-nav')).display !== 'none';
-        const sidebarEl = document.querySelector('.at-sidebar');
-        const sidebarVisible = sidebarEl && getComputedStyle(sidebarEl).display !== 'none';
-        return { htmlDir, scrollW, innerW, badLtr, bottomNavVisible, sidebarVisible };
-      });
+        const metrics = await page.evaluate((spec) => {
+          const htmlDir = document.documentElement.getAttribute('dir');
+          const scrollW = document.documentElement.scrollWidth;
+          const innerW = window.innerWidth;
+          const ltrNodes = Array.from(document.querySelectorAll('[dir="ltr"], .en-text, .ex-en, .notice-en, .task-en'));
+          const badLtr = ltrNodes.filter((el) => getComputedStyle(el).direction !== 'ltr').length;
+          const hasBottomNav = !!document.querySelector('.at-bottom-nav');
+          const bottomNavVisible = hasBottomNav && getComputedStyle(document.querySelector('.at-bottom-nav')).display !== 'none';
+          const sidebarEl = document.querySelector('.at-sidebar');
+          const sidebarVisible = sidebarEl && getComputedStyle(sidebarEl).display !== 'none';
+          const activeNav = document.querySelector('.at-sidebar .at-nav-link.is-active');
+          const activeNavHref = activeNav ? activeNav.getAttribute('href') : '';
+          const bodyText = document.body ? document.body.innerText.trim() : '';
+          const forbiddenFound = spec.forbiddenSelector ? document.querySelectorAll(spec.forbiddenSelector).length : 0;
+          return {
+            title: document.title,
+            bodyTextLen: bodyText.length,
+            hasContentMarker: spec.contentIncludes ? bodyText.includes(spec.contentIncludes) : true,
+            forbiddenFound,
+            activeNavHref,
+            htmlDir,
+            scrollW,
+            innerW,
+            badLtr,
+            bottomNavVisible,
+            sidebarVisible
+          };
+        }, {
+          forbiddenSelector: pg.forbiddenSelector || '',
+          contentIncludes: pg.contentIncludes || ''
+        });
 
-      assert.equal(metrics.htmlDir, 'rtl', `${pg.path} @ ${vp.name} must have dir="rtl" on <html>`);
-      assert.ok(metrics.scrollW <= metrics.innerW + 1, `${pg.path} @ ${vp.name} overflow: scrollWidth=${metrics.scrollW} > innerWidth=${metrics.innerW}`);
-      assert.equal(metrics.badLtr, 0, `${pg.path} @ ${vp.name} has LTR nodes without computed direction:ltr`);
-      if (vp.width < 1024) {
-        assert.equal(metrics.bottomNavVisible, true, `${pg.path} @ ${vp.name} must show mobile bottom nav`);
-        assert.equal(metrics.sidebarVisible, false, `${pg.path} @ ${vp.name} must hide desktop sidebar`);
-      } else {
-        assert.equal(metrics.bottomNavVisible, false, `${pg.path} @ ${vp.name} must hide mobile bottom nav`);
-        assert.equal(metrics.sidebarVisible, true, `${pg.path} @ ${vp.name} must show desktop sidebar`);
+        assert.ok(metrics.bodyTextLen > 80, `${pg.path} @ ${vp.name} must render substantial content`);
+        if (pg.titleIncludes) {
+          assert.ok(metrics.title.includes(pg.titleIncludes), `${pg.path} @ ${vp.name} title "${metrics.title}" must include "${pg.titleIncludes}"`);
+        }
+        assert.equal(metrics.hasContentMarker, true, `${pg.path} @ ${vp.name} missing expected content "${pg.contentIncludes}"`);
+        assert.equal(metrics.forbiddenFound, 0, `${pg.path} @ ${vp.name} rendered unexpected selector "${pg.forbiddenSelector}" (possible fallback leak)`);
+        assert.equal(metrics.activeNavHref, pg.activeNavHref, `${pg.path} @ ${vp.name} active sidebar link must be "${pg.activeNavHref}"`);
+
+        const modeOk = await page.evaluate(pg.modeCheck);
+        assert.equal(modeOk, true, `${pg.path} @ ${vp.name} failed route/query-mode identity verification`);
+
+        assert.equal(metrics.htmlDir, 'rtl', `${pg.path} @ ${vp.name} must have dir="rtl" on <html>`);
+        assert.ok(metrics.scrollW <= metrics.innerW + 1, `${pg.path} @ ${vp.name} overflow: scrollWidth=${metrics.scrollW} > innerWidth=${metrics.innerW}`);
+        assert.equal(metrics.badLtr, 0, `${pg.path} @ ${vp.name} has LTR nodes without computed direction:ltr`);
+        if (vp.width < 1024) {
+          assert.equal(metrics.bottomNavVisible, true, `${pg.path} @ ${vp.name} must show mobile bottom nav`);
+          assert.equal(metrics.sidebarVisible, false, `${pg.path} @ ${vp.name} must hide desktop sidebar`);
+        } else {
+          assert.equal(metrics.bottomNavVisible, false, `${pg.path} @ ${vp.name} must hide mobile bottom nav`);
+          assert.equal(metrics.sidebarVisible, true, `${pg.path} @ ${vp.name} must show desktop sidebar`);
+        }
+        suiteMetrics.matrixChecks += 1;
       }
-      suiteMetrics.matrixChecks += 1;
-    }
 
-    collector.assertClean(`viewport-matrix-${vp.name}`);
-    await context.close();
+      collector.assertClean(`viewport-matrix-${vp.name}`);
+    } finally {
+      await context.close();
+    }
   }
   assert.equal(suiteMetrics.matrixChecks, ALL_PAGES.length * VIEWPORTS.length, 'Expected 72 route × viewport checks');
 });
@@ -280,6 +450,7 @@ test('12 routes × 6 viewports matrix: HTTP 200, zero errors, RTL/LTR directiona
 test('Mobile More Modal accessibility in real Chromium: focus trap, inert background, scroll lock restoration, active indicator', async () => {
   for (const vp of [VIEWPORTS[4], VIEWPORTS[5]]) { // 390x844 and 360x800
     const { context, page, collector } = await openIsolatedPage(vp, 'index.html');
+    try {
 
     // Preset page inline overflow styles to confirm exact restoration
     await page.evaluate(() => {
@@ -409,13 +580,16 @@ test('Mobile More Modal accessibility in real Chromium: focus trap, inert backgr
     assert.equal(secActive.isActive, true);
     assert.equal(secActive.hasDot, true);
 
-    collector.assertClean(`mobile-modal-${vp.name}`);
-    await context.close();
+      collector.assertClean(`mobile-modal-${vp.name}`);
+    } finally {
+      await context.close();
+    }
   }
 });
 
 test('Global Shell: Desktop sidebar collapse, keyboard focus visibility, breadcrumbs, and Ctrl+K command palette', async () => {
   const { context, page, collector } = await openIsolatedPage(VIEWPORTS[0], 'index.html');
+  try {
 
   // Verify keyboard Tab navigation produces visible :focus-visible outline on shell controls
   await page.keyboard.press('Tab');
@@ -436,12 +610,15 @@ test('Global Shell: Desktop sidebar collapse, keyboard focus visibility, breadcr
   await page.keyboard.press('Escape');
   assert.equal(await page.evaluate(() => document.querySelector('.at-modal-backdrop:not([hidden])') === null), true);
 
-  collector.assertClean('shell-desktop');
-  await context.close();
+    collector.assertClean('shell-desktop');
+  } finally {
+    await context.close();
+  }
 });
 
 test('Library: search, filter, Editorial / Catalogue / Constellation views, and Book Detail navigation', async () => {
   const { context, page, collector } = await openIsolatedPage(VIEWPORTS[0], 'library.html');
+  try {
 
   await page.locator('#viewModeTabs [data-view="catalogue"]').click();
   assert.equal(await page.evaluate(() => document.getElementById('bookGrid').classList.contains('book-catalogue')), true);
@@ -459,12 +636,15 @@ test('Library: search, filter, Editorial / Catalogue / Constellation views, and 
   await page.waitForURL('**/book.html?b=*');
   assert.ok((await page.locator('#bookHero').innerText()).length > 10);
 
-  collector.assertClean('library-book');
-  await context.close();
+    collector.assertClean('library-book');
+  } finally {
+    await context.close();
+  }
 });
 
 test('Lesson Workspace A (unit.html + render-unit.js): full interactive flow & deep links', async () => {
   const { context, page, collector } = await openIsolatedPage(VIEWPORTS[0], 'unit.html?u=basics-01');
+  try {
 
   await page.waitForSelector('#trStudio');
   assert.equal(await page.evaluate(() => document.documentElement.getAttribute('dir')), 'rtl');
@@ -525,12 +705,15 @@ test('Lesson Workspace A (unit.html + render-unit.js): full interactive flow & d
   await page.goto(`${baseUrl}/unit.html?u=basics-01#decisionMap`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#decisionMap');
 
-  collector.assertClean('lesson-unit-html');
-  await context.close();
+    collector.assertClean('lesson-unit-html');
+  } finally {
+    await context.close();
+  }
 });
 
 test('Lesson Workspace B (unit-02.html + app.js): standalone examples, model answer, quiz, notebook & focus mode', async () => {
   const { context, page, collector } = await openIsolatedPage(VIEWPORTS[0], 'unit-02.html');
+  try {
 
   assert.ok((await page.locator('#examples .ex').count()) === 6, 'unit-02.html must display 6 examples');
   await page.locator('#examples .ex-toggle').first().click();
@@ -564,12 +747,15 @@ test('Lesson Workspace B (unit-02.html + app.js): standalone examples, model ans
   await page.keyboard.press('Escape');
   assert.equal(await page.evaluate(() => document.documentElement.classList.contains('focus-mode')), false);
 
-  collector.assertClean('lesson-unit-02');
-  await context.close();
+    collector.assertClean('lesson-unit-02');
+  } finally {
+    await context.close();
+  }
 });
 
 test('Linguistic Lab & Translator Workbench: all 5 tools each switch and render cleanly', async () => {
   const { context, page, collector } = await openIsolatedPage(VIEWPORTS[0], 'lab.html?tool=anatomy');
+  try {
   for (const tool of ['anatomy', 'spectrum', 'register', 'collocations', 'corpus']) {
     await page.locator(`#labToolTabs [data-tool="${tool}"]`).click();
     await page.waitForTimeout(80);
@@ -586,12 +772,15 @@ test('Linguistic Lab & Translator Workbench: all 5 tools each switch and render 
     assert.ok(len > 40, `workbench tool ${tool} should render substantial content`);
   }
 
-  collector.assertClean('lab-and-workbench');
-  await context.close();
+    collector.assertClean('lab-and-workbench');
+  } finally {
+    await context.close();
+  }
 });
 
 test('Glossary CRUD + TM tab, Error Notebook triage, Observatory & Backup round-trip', async () => {
   const { context, page, collector } = await openIsolatedPage(VIEWPORTS[0], 'glossary.html');
+  try {
 
   await page.locator('#termEn').fill('Force majeure');
   await page.locator('#termAr').fill('القوة القاهرة');
@@ -628,8 +817,10 @@ test('Glossary CRUD + TM tab, Error Notebook triage, Observatory & Backup round-
   });
   assert.equal(roundTripOk, true);
 
-  collector.assertClean('personal-data-flows');
-  await context.close();
+    collector.assertClean('personal-data-flows');
+  } finally {
+    await context.close();
+  }
 });
 
 if (CAPTURE_VISUALS) {
@@ -748,10 +939,14 @@ if (CAPTURE_VISUALS) {
     const report = verifyScreenshotSet({
       screenshotDir: SCREENSHOT_DIR,
       baselinePath: BASELINE_PATH,
-      reportPath: VISUAL_REPORT_PATH,
+      reportPath: VISUAL_CAPTURE_ONLY ? VISUAL_CAPTURE_REPORT_PATH : VISUAL_REPORT_PATH,
       expectedItems,
-      updateBaseline: UPDATE_BASELINE
+      updateBaseline: UPDATE_BASELINE,
+      skipBaselineComparison: VISUAL_CAPTURE_ONLY
     });
-    assert.equal(report.passedCount, expectedItems.length, 'All captured screenshots must pass dimension, variance, and baseline checks');
+    if (VISUAL_CAPTURE_ONLY) {
+      fs.writeFileSync(VISUAL_REPORT_PATH, JSON.stringify(report, null, 2) + '\n', 'utf8');
+    }
+    assert.equal(report.passedCount, expectedItems.length, 'All captured screenshots must pass structural and platform-appropriate visual checks');
   });
 }

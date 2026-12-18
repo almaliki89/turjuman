@@ -15,7 +15,6 @@ function computeGrid16(png) {
   let nonBgPixels = 0;
   const totalPixels = width * height;
 
-  // Background reference luminance (top-left pixel sampled cleanly)
   const bgR = data[0];
   const bgG = data[1];
   const bgB = data[2];
@@ -83,14 +82,56 @@ function computeGrid16(png) {
 }
 
 function analyzePng(filePath) {
-  const buf = fs.readFileSync(filePath);
-  const png = PNG.sync.read(buf);
+  let buf;
+  try {
+    buf = fs.readFileSync(filePath);
+  } catch (err) {
+    throw new Error(`Unable to read screenshot "${filePath}": ${err.message}`);
+  }
+  let png;
+  try {
+    png = PNG.sync.read(buf);
+  } catch (err) {
+    throw new Error(`Invalid or corrupted PNG at "${filePath}": ${err.message}`);
+  }
+  if (!png || !png.width || !png.height || !png.data) {
+    throw new Error(`Decoded PNG at "${filePath}" has invalid dimensions or empty pixel buffer.`);
+  }
   return computeGrid16(png);
 }
 
-function compareGrids(actualGrid, expectedGrid) {
+function downsampleGrid(grid16, factor) {
+  const targetSize = GRID_SIZE / factor;
+  const out = [];
+  for (let ty = 0; ty < targetSize; ty += 1) {
+    for (let tx = 0; tx < targetSize; tx += 1) {
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      let n = 0;
+      for (let dy = 0; dy < factor; dy += 1) {
+        for (let dx = 0; dx < factor; dx += 1) {
+          const gy = ty * factor + dy;
+          const gx = tx * factor + dx;
+          const idx = (gy * GRID_SIZE + gx) * 3;
+          r += grid16[idx];
+          g += grid16[idx + 1];
+          b += grid16[idx + 2];
+          n += 1;
+        }
+      }
+      out.push(Math.round(r / n), Math.round(g / n), Math.round(b / n));
+    }
+  }
+  return out;
+}
+
+function diffGrid(actualGrid, expectedGrid) {
   let sumDiff = 0;
   let maxBlockDiff = 0;
+  let elevatedCells = 0;
+  const cellCount = actualGrid.length / 3;
+
   for (let i = 0; i < actualGrid.length; i += 3) {
     const dr = Math.abs(actualGrid[i] - expectedGrid[i]);
     const dg = Math.abs(actualGrid[i + 1] - expectedGrid[i + 1]);
@@ -98,9 +139,68 @@ function compareGrids(actualGrid, expectedGrid) {
     sumDiff += dr + dg + db;
     const blockMax = Math.max(dr, dg, db);
     if (blockMax > maxBlockDiff) maxBlockDiff = blockMax;
+    if (blockMax > 24) elevatedCells += 1;
   }
-  const meanChannelDiff = Number((sumDiff / Math.max(1, actualGrid.length)).toFixed(2));
-  return { meanChannelDiff, maxBlockDiff };
+
+  return {
+    meanChannelDiff: Number((sumDiff / Math.max(1, actualGrid.length)).toFixed(2)),
+    maxBlockDiff,
+    elevatedCellsRatio: Number((elevatedCells / Math.max(1, cellCount)).toFixed(4))
+  };
+}
+
+function computeRegionDiffs(actualGrid16, expectedGrid16) {
+  const regions = {
+    topbar: (gx, gy) => gy <= 1,
+    upperContent: (gx, gy) => gy >= 2 && gy <= 7,
+    lowerContent: (gx, gy) => gy >= 8 && gy <= 13,
+    bottomBar: (gx, gy) => gy >= 14,
+    rtlSidebarEdge: (gx) => gx >= 13
+  };
+
+  const regionMeans = {};
+  let worstRegion = { name: 'topbar', meanDiff: 0 };
+
+  for (const [name, pred] of Object.entries(regions)) {
+    let sum = 0;
+    let channels = 0;
+    for (let gy = 0; gy < GRID_SIZE; gy += 1) {
+      for (let gx = 0; gx < GRID_SIZE; gx += 1) {
+        if (!pred(gx, gy)) continue;
+        const idx = (gy * GRID_SIZE + gx) * 3;
+        sum += Math.abs(actualGrid16[idx] - expectedGrid16[idx]);
+        sum += Math.abs(actualGrid16[idx + 1] - expectedGrid16[idx + 1]);
+        sum += Math.abs(actualGrid16[idx + 2] - expectedGrid16[idx + 2]);
+        channels += 3;
+      }
+    }
+    const mean = Number((sum / Math.max(1, channels)).toFixed(2));
+    regionMeans[name] = mean;
+    if (mean > worstRegion.meanDiff) {
+      worstRegion = { name, meanDiff: mean };
+    }
+  }
+
+  return { regionMeans, worstRegion };
+}
+
+function compareGrids(actualGrid16, expectedGrid16) {
+  const fine = diffGrid(actualGrid16, expectedGrid16);
+  const grid8 = diffGrid(downsampleGrid(actualGrid16, 2), downsampleGrid(expectedGrid16, 2));
+  const grid4 = diffGrid(downsampleGrid(actualGrid16, 4), downsampleGrid(expectedGrid16, 4));
+  const { regionMeans, worstRegion } = computeRegionDiffs(actualGrid16, expectedGrid16);
+
+  return {
+    meanChannelDiff: fine.meanChannelDiff,
+    maxBlockDiff: fine.maxBlockDiff,
+    elevatedCellsRatio: fine.elevatedCellsRatio,
+    grid8MeanDiff: grid8.meanChannelDiff,
+    grid8MaxDiff: grid8.maxBlockDiff,
+    grid4MeanDiff: grid4.meanChannelDiff,
+    grid4MaxDiff: grid4.maxBlockDiff,
+    worstRegion,
+    regionMeans
+  };
 }
 
 function verifyScreenshotSet({
@@ -109,9 +209,19 @@ function verifyScreenshotSet({
   reportPath,
   expectedItems,
   updateBaseline = false,
+  skipBaselineComparison = false,
   maxMeanDiff = 14,
-  maxBlockChannelDiff = 72
+  maxBlockChannelDiff = 72,
+  maxGrid8MeanDiff = 11,
+  maxGrid8BlockDiff = 48,
+  maxGrid4MeanDiff = 9,
+  maxRegionMeanDiff = 22,
+  maxElevatedCellsRatio = 0.14
 }) {
+  if (updateBaseline && skipBaselineComparison) {
+    throw new Error('Cannot simultaneously set updateBaseline and skipBaselineComparison.');
+  }
+
   const results = [];
   const failures = [];
   const nextBaseline = {
@@ -122,10 +232,10 @@ function verifyScreenshotSet({
   };
 
   let existingBaseline = null;
-  if (!updateBaseline) {
+  if (!updateBaseline && !skipBaselineComparison) {
     if (!fs.existsSync(baselinePath)) {
       throw new Error(
-        `Visual baseline missing at ${baselinePath}. Run "npm run test:visual:baseline" to generate and verify the baseline first.`
+        `Visual baseline missing at ${baselinePath}. Run "npm run test:visual:baseline" on Linux to generate and verify the baseline first.`
       );
     }
     existingBaseline = JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
@@ -134,53 +244,96 @@ function verifyScreenshotSet({
   for (const item of expectedItems) {
     const filePath = path.join(screenshotDir, item.file);
     if (!fs.existsSync(filePath)) {
-      failures.push(`Missing screenshot: ${item.file}`);
-      results.push({ file: item.file, ok: false, reason: 'missing' });
+      const msg = `Missing screenshot: ${item.file}`;
+      failures.push(msg);
+      results.push({
+        file: item.file,
+        ok: false,
+        structural: { ok: false, reason: 'missing' },
+        comparison: { status: skipBaselineComparison ? 'skipped' : 'missing' }
+      });
       continue;
     }
 
-    const analysis = analyzePng(filePath);
+    let analysis;
+    try {
+      analysis = analyzePng(filePath);
+    } catch (err) {
+      failures.push(err.message);
+      results.push({
+        file: item.file,
+        ok: false,
+        structural: { ok: false, reason: err.message },
+        comparison: { status: skipBaselineComparison ? 'skipped' : 'aborted' }
+      });
+      continue;
+    }
+
     const dimOk = analysis.width === item.width && analysis.height === item.height;
     const contentOk = analysis.lumaStdDev >= 6 && analysis.nonBgRatio >= 0.02;
+    const structuralOk = dimOk && contentOk;
 
     if (!dimOk) {
-      failures.push(`${item.file}: expected ${item.width}x${item.height}, got ${analysis.width}x${analysis.height}`);
+      failures.push(`${item.file} [structural]: expected ${item.width}x${item.height}, got ${analysis.width}x${analysis.height}`);
     }
     if (!contentOk) {
-      failures.push(`${item.file}: low visual variance (lumaStdDev=${analysis.lumaStdDev}, nonBgRatio=${analysis.nonBgRatio})`);
+      failures.push(`${item.file} [structural]: blank or low-variance render (lumaStdDev=${analysis.lumaStdDev}, nonBgRatio=${analysis.nonBgRatio})`);
     }
 
     nextBaseline.items[item.file] = analysis;
 
-    let diff = null;
-    let baselineOk = true;
-    if (!updateBaseline && existingBaseline && existingBaseline.items) {
+    let comparisonObj = {
+      status: updateBaseline ? 'baseline-updated' : (skipBaselineComparison ? 'skipped-platform-capture-only' : 'compared'),
+      ok: true,
+      metrics: null
+    };
+
+    if (!updateBaseline && !skipBaselineComparison && existingBaseline && existingBaseline.items) {
       const base = existingBaseline.items[item.file];
       if (!base) {
-        baselineOk = false;
-        failures.push(`${item.file}: missing from visual baseline (${path.basename(baselinePath)})`);
+        comparisonObj.ok = false;
+        failures.push(`${item.file} [signature]: missing from visual baseline (${path.basename(baselinePath)})`);
       } else if (base.width !== analysis.width || base.height !== analysis.height) {
-        baselineOk = false;
-        failures.push(`${item.file}: baseline dimension mismatch (${base.width}x${base.height} vs ${analysis.width}x${analysis.height})`);
+        comparisonObj.ok = false;
+        failures.push(`${item.file} [signature]: baseline dimension mismatch (${base.width}x${base.height} vs ${analysis.width}x${analysis.height})`);
       } else {
-        diff = compareGrids(analysis.grid16, base.grid16);
-        if (diff.meanChannelDiff > maxMeanDiff || diff.maxBlockDiff > maxBlockChannelDiff) {
-          baselineOk = false;
-          failures.push(
-            `${item.file}: visual drift exceeds tolerance (mean=${diff.meanChannelDiff} <= ${maxMeanDiff}, maxBlock=${diff.maxBlockDiff} <= ${maxBlockChannelDiff})`
-          );
+        const diff = compareGrids(analysis.grid16, base.grid16);
+        comparisonObj.metrics = diff;
+        const reasons = [];
+        if (diff.meanChannelDiff > maxMeanDiff) reasons.push(`16x16 mean=${diff.meanChannelDiff} > ${maxMeanDiff}`);
+        if (diff.maxBlockDiff > maxBlockChannelDiff) reasons.push(`16x16 maxBlock=${diff.maxBlockDiff} > ${maxBlockChannelDiff}`);
+        if (diff.grid8MeanDiff > maxGrid8MeanDiff) reasons.push(`8x8 mean=${diff.grid8MeanDiff} > ${maxGrid8MeanDiff}`);
+        if (diff.grid8MaxDiff > maxGrid8BlockDiff) reasons.push(`8x8 maxBlock=${diff.grid8MaxDiff} > ${maxGrid8BlockDiff}`);
+        if (diff.grid4MeanDiff > maxGrid4MeanDiff) reasons.push(`4x4 mean=${diff.grid4MeanDiff} > ${maxGrid4MeanDiff}`);
+        if (diff.worstRegion.meanDiff > maxRegionMeanDiff) {
+          reasons.push(`region "${diff.worstRegion.name}" mean=${diff.worstRegion.meanDiff} > ${maxRegionMeanDiff}`);
+        }
+        if (diff.elevatedCellsRatio > maxElevatedCellsRatio) {
+          reasons.push(`elevatedCells=${(diff.elevatedCellsRatio * 100).toFixed(1)}% > ${(maxElevatedCellsRatio * 100).toFixed(1)}%`);
+        }
+        if (reasons.length) {
+          comparisonObj.ok = false;
+          failures.push(`${item.file} [signature]: visual drift in ${diff.worstRegion.name} (${reasons.join(', ')})`);
         }
       }
     }
 
     results.push({
       file: item.file,
-      ok: dimOk && contentOk && baselineOk,
+      ok: structuralOk && comparisonObj.ok,
       width: analysis.width,
       height: analysis.height,
       lumaStdDev: analysis.lumaStdDev,
       nonBgRatio: analysis.nonBgRatio,
-      diff
+      structural: {
+        ok: structuralOk,
+        width: analysis.width,
+        height: analysis.height,
+        lumaStdDev: analysis.lumaStdDev,
+        nonBgRatio: analysis.nonBgRatio
+      },
+      comparison: comparisonObj,
+      diff: comparisonObj.metrics
     });
   }
 
@@ -189,12 +342,46 @@ function verifyScreenshotSet({
     fs.writeFileSync(baselinePath, JSON.stringify(nextBaseline, null, 2) + '\n', 'utf8');
   }
 
+  const comparisonStatus = updateBaseline
+    ? 'baseline-updated'
+    : (skipBaselineComparison ? 'skipped-platform-capture-only' : 'compared');
+
+  const comparedItems = results.filter((r) => r.comparison && r.comparison.metrics);
   const report = {
     generatedAt: new Date().toISOString(),
+    platform: process.platform,
+    arch: process.arch,
+    comparisonStatus,
+    baselineCompared: comparisonStatus === 'compared',
     baselineUpdated: updateBaseline,
+    baselineSkippedReason: skipBaselineComparison
+      ? 'Cross-platform capture mode: structural PNG validation enforced without comparing against the Linux rendering baseline.'
+      : null,
+    tolerances: {
+      maxMeanDiff,
+      maxBlockChannelDiff,
+      maxGrid8MeanDiff,
+      maxGrid8BlockDiff,
+      maxGrid4MeanDiff,
+      maxRegionMeanDiff,
+      maxElevatedCellsRatio
+    },
     totalScreenshots: expectedItems.length,
     passedCount: results.filter((r) => r.ok).length,
     failedCount: results.filter((r) => !r.ok).length,
+    structuralSummary: {
+      total: expectedItems.length,
+      passed: results.filter((r) => r.structural && r.structural.ok).length,
+      failed: results.filter((r) => !r.structural || !r.structural.ok).length
+    },
+    comparisonSummary: {
+      status: comparisonStatus,
+      comparedCount: comparedItems.length,
+      failedCount: comparedItems.filter((r) => !r.comparison.ok).length,
+      worstMeanDiff: comparedItems.reduce((m, r) => Math.max(m, r.comparison.metrics.meanChannelDiff), 0),
+      worstGrid8Diff: comparedItems.reduce((m, r) => Math.max(m, r.comparison.metrics.grid8MeanDiff), 0),
+      worstRegionDiff: comparedItems.reduce((m, r) => Math.max(m, r.comparison.metrics.worstRegion.meanDiff), 0)
+    },
     failures,
     items: results
   };
@@ -213,6 +400,8 @@ function verifyScreenshotSet({
 
 module.exports = {
   analyzePng,
+  downsampleGrid,
+  computeRegionDiffs,
   compareGrids,
   verifyScreenshotSet
 };
