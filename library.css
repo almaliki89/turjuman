@@ -1,5 +1,5 @@
 /* ==========================================================================
-   المكتبة وصفحة المرجع | Translation Library & Book Monograph
+   المكتبة وصفحة المرجع — Direction B Architectural Monograph Plates
    ========================================================================== */
 
 .lib-tools {
@@ -7,10 +7,10 @@
   flex-direction: column;
   gap: 14px;
   margin: 0 0 22px;
-  padding: 16px 18px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
 }
 
 .lib-tools-row {
@@ -50,8 +50,8 @@
 .search select:focus,
 .term-form input:focus,
 .name-form input:focus {
-  border-color: var(--accent);
-  outline: 2px solid var(--accent);
+  border-color: var(--accent-text);
+  outline: 2px solid var(--accent-text);
   outline-offset: 1px;
 }
 
@@ -68,11 +68,11 @@
 .status-tab {
   font: inherit;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   padding: 6px 12px;
   min-height: 34px;
   border: 0;
-  border-radius: 3px;
+  border-radius: 0;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -85,15 +85,15 @@
 }
 
 .status-tab.is-on {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding-top: 10px;
+  padding-top: 12px;
   border-top: 1px solid var(--line-subtle);
 }
 
@@ -101,10 +101,10 @@
   font: inherit;
   font-size: 12.5px;
   font-weight: 600;
-  padding: 5px 10px;
+  padding: 5px 11px;
   min-height: 32px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: 0;
   background: var(--bg);
   color: var(--body);
   cursor: pointer;
@@ -113,7 +113,7 @@
 }
 
 .chip:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   color: var(--ink);
 }
 
@@ -121,9 +121,10 @@
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
+  font-weight: 700;
 }
 
-/* Book Grid & Bespoke Typographic Covers */
+/* Book Grid & Architectural Monograph Plates */
 .book-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -133,56 +134,40 @@
 
 .book-card {
   display: grid;
-  grid-template-columns: 104px 1fr;
+  grid-template-columns: 112px 1fr;
   gap: 18px;
-  padding: 16px;
-  background: var(--surface);
+  padding: 18px;
+  background: var(--bg-secondary);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-1);
+  border-radius: var(--radius-sm);
   text-decoration: none;
   color: inherit;
-  transition: border-color 160ms var(--ease), transform 160ms var(--ease), box-shadow 160ms var(--ease);
+  transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
 }
 
 .book-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-2);
+  border-color: var(--accent-text);
+  background: var(--surface);
 }
 
 .book-card.is-idle {
-  opacity: 0.72;
+  opacity: 0.7;
 }
 
-/* Editorial Tactile Cloth-Bound Book Cover */
+/* Architectural Dark Monograph Plate (Direction B) */
 .book-cover {
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 11px 10px 10px 11px;
-  min-height: 138px;
-  border-radius: 3px;
-  background:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.14) 100%),
-    var(--cover-bg, var(--ink));
-  color: var(--cover-ink, var(--bg));
-  border: 1px solid rgba(0, 0, 0, 0.22);
-  box-shadow:
-    inset 4px 0 0 rgba(0, 0, 0, 0.18),
-    inset 6px 0 0 rgba(255, 255, 255, 0.12),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  padding: 11px 11px 10px;
+  min-height: 146px;
+  border-radius: 0;
+  background: var(--plate-bg, #090B0E);
+  color: #F1F3EE;
+  border: 1px solid var(--line-strong);
+  border-top: 4px solid var(--plate-accent, var(--accent));
   overflow: hidden;
-}
-
-.book-cover::before {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 1px;
-  pointer-events: none;
 }
 
 .book-cover-top {
@@ -190,30 +175,29 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  padding-inline-start: 4px;
 }
 
 .book-cover-folio {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 11px;
+  font-weight: 700;
   letter-spacing: 0.08em;
-  opacity: 0.72;
+  color: var(--plate-accent, var(--accent));
 }
 
 .book-cover-code {
   font-family: var(--font-mono);
   font-size: 9.5px;
-  letter-spacing: 0.06em;
-  opacity: 0.8;
+  letter-spacing: 0.08em;
+  color: rgba(241, 243, 238, 0.72);
   text-transform: uppercase;
-  padding-inline-start: 4px;
 }
 
 .book-cover-title {
   font-size: 13.5px;
   font-weight: 700;
   line-height: 1.35;
-  padding-inline-start: 4px;
+  color: #F1F3EE;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -222,19 +206,19 @@
 
 .book-cover-rule {
   height: 1px;
-  background: currentColor;
-  opacity: 0.34;
-  margin: 5px 0 5px 4px;
+  background: var(--plate-accent, rgba(241, 243, 238, 0.35));
+  opacity: 0.5;
+  margin: 6px 0;
 }
 
 .book-cover-motif {
   position: absolute;
-  inset-inline-end: 9px;
-  top: 24px;
+  inset-inline-end: 8px;
+  top: 26px;
   width: 44px;
   height: 44px;
-  opacity: 0.2;
-  color: currentColor;
+  opacity: 0.22;
+  color: var(--plate-accent, #F1F3EE);
   pointer-events: none;
 }
 
@@ -247,35 +231,35 @@
   font-family: var(--font-latin);
   font-size: 10px;
   line-height: 1.25;
-  opacity: 0.82;
+  color: #B3BCC4;
   direction: ltr;
   text-align: left;
-  padding-inline-start: 4px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-/* Cover Tonal Families (Restrained Academic Palette) */
-.tone-teal   { --cover-bg: #155D55; --cover-ink: #F3EFE5; }
-.tone-ink    { --cover-bg: #202927; --cover-ink: #F3EFE5; }
-.tone-copper { --cover-bg: #7F492A; --cover-ink: #FAF7F0; }
-.tone-slate  { --cover-bg: #35474D; --cover-ink: #F3EFE5; }
-.tone-olive  { --cover-bg: #3F4B36; --cover-ink: #F3EFE5; }
-.tone-plum   { --cover-bg: #4A3740; --cover-ink: #F3EFE5; }
+/* Plate Accent Families (High-Contrast Dark Editorial Plates) */
+.tone-teal   { --plate-bg: #0D1419; --plate-accent: #70DCE8; }
+.tone-ink    { --plate-bg: #090B0E; --plate-accent: #D7FF3F; }
+.tone-copper { --plate-bg: #15120D; --plate-accent: #FBBF24; }
+.tone-slate  { --plate-bg: #10151C; --plate-accent: #94A3B8; }
+.tone-olive  { --plate-bg: #0D1712; --plate-accent: #4ADE80; }
+.tone-plum   { --plate-bg: #171018; --plate-accent: #F472B6; }
 
 .book-body {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
 }
 
 .book-kicker {
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-text);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -287,15 +271,15 @@
 }
 
 .book-kicker-method {
-  color: var(--copper);
+  color: var(--accent-2);
   font-weight: 600;
 }
 
 .book-title {
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 700;
   color: var(--ink);
-  line-height: 1.38;
+  line-height: 1.32;
 }
 
 .book-en {
@@ -334,8 +318,9 @@
 }
 
 .book-progress-meta strong {
+  font-family: var(--font-mono);
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .book-status-done {
@@ -348,25 +333,21 @@
    ========================================================================== */
 
 .book-hero {
-  padding: 24px 0 24px;
-  border-bottom: 2px solid var(--line-strong);
+  padding: 28px 0 24px;
+  border-bottom: 2px solid var(--ink);
 }
 
 .book-hero-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 22px;
+  gap: 24px;
   align-items: start;
 }
 
 .book-cover-lg {
-  min-height: 212px;
+  min-height: 224px;
   padding: 18px 16px;
-  border-radius: var(--radius-sm);
-  box-shadow:
-    inset 6px 0 0 rgba(0, 0, 0, 0.2),
-    inset 8px 0 0 rgba(255, 255, 255, 0.14),
-    var(--shadow-2);
+  border-radius: 0;
 }
 
 .book-cover-lg .book-cover-title {
@@ -379,15 +360,16 @@
 }
 
 .book-hero h1 {
-  margin: 0 0 6px;
-  font-size: clamp(26px, 4vw, 36px);
-  line-height: 1.25;
+  margin: 0 0 8px;
+  font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+  line-height: 1.16;
+  letter-spacing: -0.02em;
 }
 
 .book-en-hero {
   font-family: var(--font-latin);
   font-size: 16px;
-  color: var(--muted);
+  color: var(--accent-2);
   margin: 0 0 12px;
   direction: ltr;
   text-align: left;
@@ -400,9 +382,9 @@
 .book-progress-hero {
   margin: 18px 0 0;
   padding: 16px 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
   display: grid;
   gap: 10px;
 }
@@ -440,12 +422,12 @@
 .chapter-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   padding: 6px 12px;
   min-height: 36px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: var(--bg-secondary);
   color: var(--body);
   text-decoration: none;
   font-size: 13px;
@@ -454,14 +436,14 @@
 }
 
 .chapter-link:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
 }
 
 .chapter-link b {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--copper);
+  color: var(--accent-2);
 }
 
 /* Unit List Rows */
@@ -476,7 +458,7 @@
   gap: 14px;
   padding: 13px 16px;
   min-height: 54px;
-  background: var(--surface);
+  background: var(--bg-secondary);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   text-decoration: none;
@@ -485,23 +467,23 @@
 }
 
 .unit-row:hover {
-  border-color: var(--accent);
-  background: var(--surface-muted);
+  border-color: var(--accent-text);
+  background: var(--surface);
 }
 
 .unit-no {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  border-radius: var(--radius-sm);
+  border-radius: 0;
   background: var(--bg);
   border: 1px solid var(--line);
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
@@ -526,24 +508,27 @@
 }
 
 .unit-state {
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
   font-weight: 700;
   padding: 2px 8px;
-  border-radius: 3px;
+  border-radius: 0;
+  border: 1px solid var(--good-line);
   background: var(--good-soft);
   color: var(--good);
   white-space: nowrap;
 }
 
 .unit-row.is-started .unit-state {
+  border-color: var(--warn-line);
   background: var(--warn-soft);
   color: var(--warn);
 }
 
 .unit-go {
   font-size: 13px;
-  font-weight: 600;
-  color: var(--accent);
+  font-weight: 700;
+  color: var(--accent-text);
   white-space: nowrap;
 }
 
@@ -569,7 +554,7 @@
 
 @media (min-width: 680px) {
   .book-hero-grid {
-    grid-template-columns: 165px 1fr;
+    grid-template-columns: 175px 1fr;
     gap: 26px;
   }
 }
@@ -582,12 +567,12 @@
 
 @media (max-width: 480px) {
   .book-card {
-    grid-template-columns: 74px 1fr;
+    grid-template-columns: 78px 1fr;
     gap: 12px;
     padding: 14px;
   }
   .book-cover {
-    min-height: 108px;
+    min-height: 114px;
   }
 }
 
@@ -621,7 +606,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  background: var(--surface);
+  background: var(--bg-secondary);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   text-decoration: none;
@@ -630,16 +615,18 @@
 }
 
 .recent-opened-item:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
 }
 
 .recent-opened-code {
-  width: 34px;
+  width: 38px;
   height: 44px;
   flex: 0 0 auto;
-  border-radius: 2px;
-  background: var(--cover-bg, var(--ink));
-  color: var(--cover-ink, var(--bg));
+  border-radius: 0;
+  background: var(--plate-bg, #090B0E);
+  color: var(--plate-accent, var(--accent));
+  border: 1px solid var(--line-strong);
+  border-top: 2px solid var(--plate-accent, var(--accent));
   display: grid;
   place-items: center;
   font-family: var(--font-mono);
@@ -676,21 +663,22 @@
 }
 
 .lib-count-note {
-  font-size: 13px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
   color: var(--muted);
 }
 
 /* Compact Catalogue Mode */
 .book-catalogue {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
   overflow: hidden;
 }
 
 .cat-row {
   display: grid;
-  grid-template-columns: 76px 1.6fr 1fr 0.9fr 120px;
+  grid-template-columns: 82px 1.6fr 1fr 0.9fr 120px;
   align-items: center;
   gap: 14px;
   padding: 13px 16px;
@@ -705,7 +693,7 @@
 }
 
 .cat-row:hover {
-  background: var(--surface-muted);
+  background: var(--surface);
 }
 
 .cat-row.is-idle {
@@ -714,13 +702,15 @@
 
 .cat-code {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  padding: 4px 8px;
-  border-radius: 3px;
-  background: var(--cover-bg, var(--ink));
-  color: var(--cover-ink, var(--bg));
+  padding: 5px 8px;
+  border-radius: 0;
+  background: var(--plate-bg, #090B0E);
+  color: var(--plate-accent, var(--accent));
+  border: 1px solid var(--line-strong);
+  border-inline-start: 3px solid var(--plate-accent, var(--accent));
   text-align: center;
 }
 
@@ -755,14 +745,15 @@
 .cat-prog {
   display: grid;
   gap: 4px;
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
   font-variant-numeric: tabular-nums;
   text-align: end;
 }
 
 @media (max-width: 860px) {
   .cat-row {
-    grid-template-columns: 64px 1fr 90px;
+    grid-template-columns: 70px 1fr 90px;
   }
   .cat-domain,
   .cat-author {
@@ -770,7 +761,7 @@
   }
 }
 
-/* ---------- Knowledge Constellation V3 ---------- */
+/* ---------- Knowledge Constellation V3 (Dark Blueprint Map) ---------- */
 .constellation-shell[hidden] {
   display: none;
 }
@@ -795,11 +786,10 @@
 }
 
 .const-canvas-wrap {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-1);
+  padding: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--specimen-bg);
 }
 
 .const-svg {
@@ -810,32 +800,32 @@
 
 .const-orbit {
   fill: none;
-  stroke: var(--line);
+  stroke: rgba(241, 243, 238, 0.16);
   stroke-width: 1;
   stroke-dasharray: 4 4;
 }
 
 .const-orbit.is-outer {
-  stroke: var(--line-subtle);
+  stroke: rgba(241, 243, 238, 0.1);
 }
 
 .const-edge {
-  stroke: var(--stone);
+  stroke: rgba(241, 243, 238, 0.24);
   stroke-width: 1;
-  opacity: 0.22;
+  opacity: 0.45;
   transition: opacity 150ms var(--ease), stroke 150ms var(--ease), stroke-width 150ms var(--ease);
 }
 
 .const-edge.is-active {
-  stroke: var(--copper-accent);
-  stroke-width: 1.8;
-  opacity: 0.85;
+  stroke: var(--accent);
+  stroke-width: 2;
+  opacity: 1;
 }
 
 .const-core circle {
-  fill: var(--specimen-bg);
-  stroke: var(--copper-accent);
-  stroke-width: 1.5;
+  fill: #090B0E;
+  stroke: var(--accent);
+  stroke-width: 2;
 }
 
 .const-core-ar {
@@ -854,14 +844,14 @@
 }
 
 .const-concept circle {
-  fill: var(--surface-elevated);
-  stroke: var(--accent);
+  fill: #151B22;
+  stroke: var(--accent-2);
   stroke-width: 1.8;
 }
 
 .const-concept.is-selected circle {
   fill: var(--accent);
-  stroke: var(--ink);
+  stroke: #F1F3EE;
   stroke-width: 2;
 }
 
@@ -869,7 +859,7 @@
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
-  fill: var(--accent);
+  fill: var(--accent-2);
 }
 
 .const-concept.is-selected .const-node-count {
@@ -879,23 +869,23 @@
 .const-node-label {
   font-size: 10.5px;
   font-weight: 700;
-  fill: var(--ink);
+  fill: #F1F3EE;
 }
 
 .const-book circle {
-  fill: var(--bg);
-  stroke: var(--muted);
+  fill: #0F1318;
+  stroke: #7C8791;
   stroke-width: 1.5;
 }
 
 .const-book.is-lit circle {
-  fill: var(--copper-soft);
-  stroke: var(--copper);
+  fill: rgba(112, 220, 232, 0.22);
+  stroke: var(--accent-2);
 }
 
 .const-book.is-selected circle {
-  fill: var(--copper);
-  stroke: var(--ink);
+  fill: var(--accent-2);
+  stroke: #F1F3EE;
   stroke-width: 2;
 }
 
@@ -909,12 +899,12 @@
 .const-book-label {
   font-size: 9px;
   font-weight: 600;
-  fill: var(--muted);
+  fill: #98A3AD;
 }
 
 .const-book.is-lit .const-book-label,
 .const-book.is-selected .const-book-label {
-  fill: var(--ink);
+  fill: #F1F3EE;
   font-weight: 700;
 }
 
@@ -922,11 +912,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px 18px;
-  padding-top: 10px;
-  margin-top: 8px;
-  border-top: 1px solid var(--line-subtle);
+  padding-top: 12px;
+  margin-top: 10px;
+  border-top: 1px solid rgba(241, 243, 238, 0.14);
   font-size: 12px;
-  color: var(--muted);
+  color: var(--specimen-muted);
 }
 
 .const-legend span {
@@ -942,31 +932,33 @@
   border-radius: 50%;
 }
 
-.leg-concept { background: var(--accent); }
-.leg-book { background: var(--bg); border: 1.5px solid var(--muted); }
-.leg-active { background: var(--copper-soft); border: 1.5px dashed var(--accent); }
+.leg-concept { background: var(--accent-2); }
+.leg-book { background: #0F1318; border: 1.5px solid #7C8791; }
+.leg-active { background: rgba(112, 220, 232, 0.22); border: 1.5px dashed var(--accent); }
 
 .const-inspector {
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-1);
+  padding: 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
   display: grid;
   gap: 14px;
 }
 
 .const-insp-kicker {
   display: block;
-  font-size: 11.5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   font-weight: 700;
-  color: var(--copper);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-2);
   margin-bottom: 4px;
 }
 
 .const-insp-head h3 {
   margin: 0 0 3px;
-  font-size: 18px;
+  font-size: 18.5px;
 }
 
 .const-insp-head .en-text {
@@ -1034,12 +1026,13 @@
 }
 
 .const-rel-focus:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .const-rel-link {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--accent-text);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -1060,15 +1053,15 @@
   font-size: 12px;
   padding: 3px 8px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  border-radius: 0;
+  background: var(--bg-secondary);
   color: var(--body);
   text-decoration: none;
 }
 
 .const-unit-links a:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
 }
 
 .const-insp-concepts h4 {
@@ -1099,7 +1092,7 @@
 }
 
 .const-rel-chip:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
 }
 
 .const-rel-chip small {
@@ -1122,7 +1115,7 @@
 .research-desk {
   margin-top: 34px;
   padding-top: 24px;
-  border-top: 2px solid var(--line-strong);
+  border-top: 2px solid var(--ink);
   display: grid;
   gap: 18px;
 }
@@ -1143,14 +1136,14 @@
 .rd-meta-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
   overflow: hidden;
 }
 
 .rd-meta-cell {
-  padding: 12px 15px;
+  padding: 13px 15px;
   border-inline-end: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   display: grid;
@@ -1189,9 +1182,8 @@
 .rd-panel {
   padding: 18px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-1);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
   display: grid;
   gap: 12px;
 }
@@ -1210,7 +1202,8 @@
 
 .rd-panel-head a {
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--accent-text);
   text-decoration: none;
 }
 
@@ -1247,7 +1240,7 @@
 .rd-concept-row:hover,
 .rd-related-card:hover,
 .rd-dossier-link:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
 }
 
 .rd-concept-row strong,
@@ -1303,9 +1296,10 @@
 }
 
 .rd-item-kind {
+  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
-  color: var(--copper);
+  color: var(--accent-2);
 }
 
 .rd-empty {

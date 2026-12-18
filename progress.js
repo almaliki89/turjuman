@@ -23,7 +23,7 @@ function paintPrefsSummary() {
   const grid = document.getElementById('obsPrefsGrid');
   if (!grid) return;
   grid.innerHTML = [
-    { k: 'المظهر', v: PREF_LABELS.themeMode[p.themeMode] || 'نهاري' },
+    { k: 'المظهر', v: PREF_LABELS.themeMode[p.themeMode] || 'ليلي' },
     { k: 'حجم الخط', v: PREF_LABELS.fontSize[p.fontSize] || 'قياسي' },
     { k: 'تباعد الأسطر', v: PREF_LABELS.lineHeight[p.lineHeight] || 'أكاديمي' },
     { k: 'عرض القراءة', v: PREF_LABELS.readingWidth[p.readingWidth] || 'قياسي' },

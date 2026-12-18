@@ -997,7 +997,7 @@
 
   /* التفضيلات الموحدة ومختبر الطباعة العربية (السمة، الخط، السطر، العرض، الأرقام، العرض الثنائي، الكثافة، الحركة) */
   const DEFAULT_PREFS = {
-    themeMode: 'light',       /* 'light' | 'dark' | 'system' */
+    themeMode: 'dark',        /* 'dark' | 'light' | 'system' */
     fontSize: 'md',           /* 'sm' | 'md' | 'lg' | 'xl' */
     lineHeight: 'editorial',  /* 'tight' | 'editorial' | 'spacious' */
     readingWidth: 'standard', /* 'narrow' | 'standard' | 'wide' */
@@ -1008,19 +1008,19 @@
   };
 
   function resolveTheme(mode) {
-    if (mode === 'dark') return 'dark';
     if (mode === 'light') return 'light';
+    if (mode === 'dark') return 'dark';
     try {
-      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     } catch (e) {
-      return 'light';
+      return 'dark';
     }
   }
 
   function prefs() {
     const saved = read(PREFS_KEY, null);
-    let legacyTheme = 'light';
-    try { legacyTheme = localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch (e) { /* تجاهل */ }
+    let legacyTheme = 'dark';
+    try { legacyTheme = localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'; } catch (e) { /* تجاهل */ }
     if (!saved) return { ...DEFAULT_PREFS, themeMode: legacyTheme };
     return { ...DEFAULT_PREFS, ...saved };
   }
@@ -1029,8 +1029,7 @@
     const cfg = p || prefs();
     const resolved = resolveTheme(cfg.themeMode);
     const root = document.documentElement;
-    if (resolved === 'dark') root.setAttribute('data-theme', 'dark');
-    else root.removeAttribute('data-theme');
+    root.setAttribute('data-theme', resolved === 'light' ? 'light' : 'dark');
 
     root.setAttribute('data-font', cfg.fontSize || 'md');
     root.setAttribute('data-leading', cfg.lineHeight || 'editorial');
@@ -1058,7 +1057,7 @@
   }
 
   function setTheme(t) {
-    const mode = t === 'dark' ? 'dark' : (t === 'system' ? 'system' : 'light');
+    const mode = t === 'light' ? 'light' : (t === 'system' ? 'system' : 'dark');
     setPrefs({ themeMode: mode });
     return resolveTheme(mode);
   }

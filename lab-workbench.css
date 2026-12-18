@@ -1,19 +1,21 @@
 /* ==========================================================================
-   تُرْجُمان V4 — المختبر اللغوي ومحترف المترجم (Museum Editorial + CAT Split Workspace)
+   تُرْجُمان — المختبر اللغوي ومحترف المترجم (Direction B: Dark × Bold)
    ========================================================================== */
 
 .v4-hero {
   display: grid;
-  gap: 14px;
-  padding: 24px 0 18px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 20px;
+  gap: 16px;
+  padding: 36px 0 22px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 24px;
 }
 
 .v4-hero h1 {
-  margin: 0;
-  font-size: clamp(1.7rem, 3vw, 2.35rem);
-  line-height: 1.25;
+  margin: 0 0 8px;
+  font-size: clamp(1.9rem, 4.1vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -22,35 +24,36 @@
   flex-wrap: wrap;
   gap: 6px;
   padding: 5px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
 }
 
 .v4-tab-btn {
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: 0;
   background: transparent;
   color: var(--body);
   padding: 8px 14px;
   min-height: 40px;
   font: inherit;
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+  transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
 }
 
 .v4-tab-btn:hover {
   color: var(--ink);
-  background: var(--bg);
+  background: var(--surface);
 }
 
 .v4-tab-btn.is-on {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .v4-stage {
@@ -75,11 +78,10 @@
 }
 
 .v4-panel {
-  padding: var(--pad-card, 18px);
+  padding: var(--pad-card, 20px);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-1);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
   display: grid;
   gap: 14px;
   min-width: 0;
@@ -92,7 +94,7 @@
   justify-content: space-between;
   gap: 10px;
   padding-bottom: 10px;
-  border-bottom: 1px solid var(--line-subtle);
+  border-bottom: 1px solid var(--line-strong);
 }
 
 .v4-panel-head h2,
@@ -119,7 +121,7 @@
 
 .v4-choice-btn {
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: 0;
   background: var(--bg);
   color: var(--body);
   padding: 7px 12px;
@@ -136,14 +138,15 @@
 }
 
 .v4-choice-btn:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   color: var(--ink);
 }
 
 .v4-choice-btn.is-on {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
 }
 
 /* ---------- 01. Sentence Anatomy ---------- */
@@ -188,21 +191,20 @@
   text-align: start;
   padding: 9px 12px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  border-radius: 0;
+  background: var(--bg-secondary);
   color: var(--ink);
   cursor: pointer;
   font: inherit;
-  transition: border-color 140ms var(--ease), background-color 140ms var(--ease), transform 140ms var(--ease);
+  transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
 }
 
 .anat-token:hover {
-  border-color: var(--accent);
-  transform: translateY(-1px);
+  border-color: var(--accent-text);
 }
 
 .anat-token.is-selected {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   background: var(--accent-soft);
 }
 
@@ -217,9 +219,10 @@
 }
 
 .anat-token-role {
-  font-size: 11.5px;
-  color: var(--copper);
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-2);
+  font-weight: 700;
 }
 
 .anat-kv-grid {
@@ -249,23 +252,23 @@
 
 .anat-implication {
   padding: 12px 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--accent-line);
   border-radius: var(--radius-sm);
-  background: var(--surface-muted);
+  background: var(--accent-soft);
   display: grid;
   gap: 6px;
 }
 
 .anat-implication strong {
   font-size: 13px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .anat-implication p {
   margin: 0;
   font-size: 13.5px;
   line-height: 1.7;
-  color: var(--body);
+  color: var(--ink);
 }
 
 /* ---------- 02. Meaning Spectrum ---------- */
@@ -290,18 +293,19 @@
 }
 
 .spec-node:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
 }
 
 .spec-node.is-on {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   background: var(--accent-soft);
 }
 
 .spec-node-dom {
-  font-size: 11.5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   font-weight: 700;
-  color: var(--copper);
+  color: var(--accent-2);
 }
 
 .spec-node-ar {
@@ -352,7 +356,7 @@
   padding: 4px 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: var(--bg-secondary);
   color: var(--ink);
   font: inherit;
   font-size: 13px;
@@ -474,10 +478,10 @@
 }
 
 .cor-row {
-  padding: 14px 16px;
+  padding: 15px 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: var(--bg-secondary);
   display: grid;
   gap: 10px;
 }
@@ -498,6 +502,7 @@
 }
 
 .cor-cell span {
+  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
   color: var(--muted);
@@ -511,10 +516,11 @@
 }
 
 .cor-kwic-mark {
-  background: var(--warn-soft);
-  color: var(--ink);
-  padding: 0 2px;
-  border-radius: 2px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  padding: 0 3px;
+  border-radius: 0;
 }
 
 .cor-foot {
@@ -535,7 +541,7 @@
 }
 
 .diff-stat {
-  padding: 10px 12px;
+  padding: 11px 13px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--bg);
@@ -549,16 +555,17 @@
 }
 
 .diff-stat b {
-  font-size: 18px;
+  font-family: var(--font-mono);
+  font-size: 20px;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
 .diff-epistemic-box {
   padding: 12px 14px;
-  border: 1px solid var(--copper-accent);
+  border: 1px solid var(--accent-2);
   border-radius: var(--radius-sm);
-  background: var(--copper-soft);
+  background: var(--accent-2-soft);
   color: var(--ink);
   font-size: 13px;
   line-height: 1.65;
@@ -610,20 +617,20 @@
 
 .rad-area {
   fill: var(--accent-soft);
-  fill-opacity: 0.72;
-  stroke: var(--accent);
-  stroke-width: 2;
+  fill-opacity: 0.78;
+  stroke: var(--accent-text);
+  stroke-width: 2.2;
 }
 
 .rad-node circle {
-  fill: var(--surface);
+  fill: var(--bg-secondary);
   stroke: var(--muted);
   stroke-width: 2;
 }
 
 .rad-node.is-measured circle {
-  fill: var(--accent);
-  stroke: var(--surface);
+  fill: var(--accent-text);
+  stroke: var(--bg);
 }
 
 .rad-label {
@@ -650,8 +657,8 @@
 .rubric-lvl-btn {
   padding: 7px 8px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  border-radius: 0;
+  background: var(--bg-secondary);
   color: var(--body);
   font: inherit;
   font-size: 12px;
@@ -662,9 +669,10 @@
 }
 
 .rubric-lvl-btn.is-on {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
 }
 
 /* ---------- 08. Translator Scenario Simulator ---------- */
@@ -677,7 +685,7 @@
 .scen-step-ind {
   padding: 7px 10px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: 0;
   background: var(--bg);
   font-size: 12px;
   color: var(--muted);
@@ -688,8 +696,8 @@
 }
 
 .scen-step-ind.is-cur {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
   font-weight: 700;
   background: var(--accent-soft);
 }
@@ -718,11 +726,11 @@
 }
 
 .scen-opt-btn:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
 }
 
 .scen-opt-btn.is-on {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   background: var(--accent-soft);
 }
 
@@ -730,7 +738,7 @@
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--surface-muted);
+  background: var(--surface);
   font-size: 13.5px;
   line-height: 1.65;
 }
@@ -747,10 +755,10 @@
 
 /* ---------- 09. Translator Portfolio ---------- */
 .pf-card {
-  padding: 16px;
+  padding: 18px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
   display: grid;
   gap: 10px;
 }
@@ -796,8 +804,8 @@
   padding: 5px 10px;
   min-height: 34px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  border-radius: 0;
+  background: var(--bg-secondary);
   color: var(--body);
   font: inherit;
   font-size: 12px;
@@ -819,7 +827,7 @@
 
 .qa-st-btn.is-na {
   border-color: var(--line-strong);
-  background: var(--surface-muted);
+  background: var(--surface);
   color: var(--ink);
 }
 
@@ -827,7 +835,7 @@
   padding: 9px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: var(--bg-secondary);
   font-size: 13px;
   display: flex;
   align-items: baseline;
@@ -860,6 +868,7 @@
 }
 
 @media (max-width: 600px) {
+  .v4-hero { padding: 24px 0 18px; }
   .anat-kv-grid,
   .diff-summary-strip,
   .rubric-levels {

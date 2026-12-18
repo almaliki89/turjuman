@@ -846,12 +846,12 @@
 <meta charset="utf-8">
 <title>${esc(item.title)} — ملف أعمال المترجم</title>
 <style>
-  body { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; max-width: 780px; margin: 40px auto; padding: 0 20px; color: #1f1b16; line-height: 1.8; }
-  h1 { border-bottom: 2px solid #234d3c; padding-bottom: 10px; font-size: 24px; }
-  .meta { color: #6b6257; font-size: 13px; margin-bottom: 20px; }
-  .box { border: 1px solid #d9d1c5; border-radius: 6px; padding: 14px 16px; margin-bottom: 16px; background: #fbf8f3; }
-  .en { direction: ltr; font-family: Georgia, serif; }
-  h2 { font-size: 16px; color: #234d3c; margin: 0 0 8px; }
+  body { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; max-width: 780px; margin: 40px auto; padding: 0 20px; background: #090B0E; color: #F1F3EE; line-height: 1.8; }
+  h1 { border-bottom: 2px solid #D7FF3F; padding-bottom: 10px; font-size: 24px; }
+  .meta { color: #7C8791; font-size: 13px; margin-bottom: 20px; }
+  .box { border: 1px solid #29333D; border-radius: 2px; padding: 14px 16px; margin-bottom: 16px; background: #0F1318; }
+  .en { direction: ltr; font-family: "Space Grotesk", Georgia, serif; }
+  h2 { font-size: 16px; color: #D7FF3F; margin: 0 0 8px; }
 </style>
 </head>
 <body>

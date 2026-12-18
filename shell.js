@@ -213,10 +213,10 @@
       {
         key: 'themeMode',
         label: 'مظهر المرسم',
-        hint: 'رقّ نهاري أو دراسة ليلية',
+        hint: 'دراسة داكنة أو إضاءة نهارية',
         opts: [
+          { val: 'dark', text: 'ليلي داكن' },
           { val: 'light', text: 'نهاري' },
-          { val: 'dark', text: 'ليلي' },
           { val: 'system', text: 'تلقائي (النظام)' }
         ]
       },
@@ -292,8 +292,8 @@
 
     prefsBackdrop.querySelector('#atPrefsBody').innerHTML = `
       <div class="at-typo-specimen">
-        <span class="at-typo-label">معاينة التوازن العربي–اللاتيني · Arabic–English Specimen</span>
-        <p class="at-typo-sample">المعنى لا يُنقل، بل يُكتشف؛ انظر في توازن <span class="en-text" dir="ltr">Source Serif 4</span> مع الحرف العربي في السطر الواحد (${arNum(145)} وحدة).</p>
+        <span class="at-typo-label">TYPOGRAPHY SPECIMEN · مختبر التوازن الثنائي</span>
+        <p class="at-typo-sample">المعنى لا يُنقل، بل يُكتشف؛ انظر في توازن <span class="en-text" dir="ltr">Space Grotesk</span> مع الحرف العربي في السطر الواحد (${arNum(145)} وحدة).</p>
       </div>` + groups.map((g) => `
       <div class="at-pref-row">
         <div class="at-pref-label">
@@ -424,13 +424,13 @@
     const isUnitPage = /unit(-02)?\.html$/i.test(location.pathname);
 
     const navItems = [
-      { key: 'home', href: 'index.html', label: 'لوحتي', short: 'لوحتي', icon: ICONS.home },
-      { key: 'library', href: 'library.html', label: 'المكتبة', short: 'المكتبة', icon: ICONS.library },
-      { key: 'lab', href: 'lab.html', label: 'مختبر اللغة', short: 'المختبر', icon: ICONS.lab },
-      { key: 'workbench', href: 'workbench.html', label: 'محترف المترجم', short: 'المحترف', icon: ICONS.workbench },
-      { key: 'progress', href: 'progress.html', label: 'تقدّمي', short: 'تقدّمي', icon: ICONS.progress },
-      { key: 'glossary', href: 'glossary.html', label: 'قاموسي', short: 'قاموسي', icon: ICONS.glossary, count: glCount },
-      { key: 'notebook', href: 'notebook.html', label: 'دفتر الأخطاء', short: 'الأخطاء', icon: ICONS.notebook, count: nbCount }
+      { idx: '01', key: 'home', href: 'index.html', label: 'لوحتي', short: 'لوحتي', icon: ICONS.home },
+      { idx: '02', key: 'library', href: 'library.html', label: 'المكتبة', short: 'المكتبة', icon: ICONS.library },
+      { idx: '03', key: 'lab', href: 'lab.html', label: 'مختبر اللغة', short: 'المختبر', icon: ICONS.lab },
+      { idx: '04', key: 'workbench', href: 'workbench.html', label: 'محترف المترجم', short: 'المحترف', icon: ICONS.workbench },
+      { idx: '05', key: 'progress', href: 'progress.html', label: 'تقدّمي', short: 'تقدّمي', icon: ICONS.progress },
+      { idx: '06', key: 'glossary', href: 'glossary.html', label: 'قاموسي', short: 'قاموسي', icon: ICONS.glossary, count: glCount },
+      { idx: '07', key: 'notebook', href: 'notebook.html', label: 'دفتر الأخطاء', short: 'الأخطاء', icon: ICONS.notebook, count: nbCount }
     ];
 
     const sidebar = document.createElement('aside');
@@ -442,7 +442,7 @@
           <span class="at-mark" aria-hidden="true">ت</span>
           <span class="at-brand-copy">
             <strong class="at-brand-name">تُرْجُمان</strong>
-            <span class="at-brand-sub">من اللفظ إلى المعنى</span>
+            <span class="at-brand-sub">TURJUMAN ATELIER</span>
           </span>
         </a>
         <button class="at-collapse-btn" id="sidebarCollapseBtn" type="button" aria-label="طي أو توسيع القائمة الجانبية" title="طي أو توسيع القائمة">
@@ -453,6 +453,7 @@
       <nav class="at-nav" aria-label="أقسام المنصة">
         ${navItems.map((it) => `
           <a class="at-nav-link${active === it.key ? ' is-active' : ''}" href="${it.href}"${active === it.key ? ' aria-current="page"' : ''} title="${esc(it.label)}">
+            <span class="at-nav-idx" aria-hidden="true">${it.idx}</span>
             <span class="at-nav-ico" aria-hidden="true">${it.icon}</span>
             <span class="at-nav-label">${esc(it.label)}</span>
             ${typeof it.count === 'number' && it.count > 0 ? `<span class="at-nav-count">${arNum(it.count)}</span>` : ''}
