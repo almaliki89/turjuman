@@ -21,6 +21,15 @@
     more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>'
   };
 
+  const LOGO_MARK_SVG = '<svg class="at-logo-svg" viewBox="0 0 128 128" fill="none" aria-hidden="true">'
+    + '<rect x="8" y="8" width="112" height="112" stroke="#F1F3EE" stroke-width="3" stroke-opacity="0.9"/>'
+    + '<rect x="27.25" y="31.25" width="73.5" height="7.5" fill="#F1F3EE"/>'
+    + '<rect x="60.25" y="35" width="7.5" height="57.5" fill="#F1F3EE"/>'
+    + '<path d="M 31 64 L 31 74 C 31 87.5 43.5 92.5 64 92.5 C 84.5 92.5 97 87.5 97 74 L 97 64" stroke="#F1F3EE" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="round"/>'
+    + '<circle cx="47.5" cy="61.5" r="5.6" fill="#D7FF3F"/>'
+    + '<circle cx="80.5" cy="61.5" r="5.6" fill="#F1F3EE"/>'
+    + '</svg>';
+
   function currentPage() {
     const file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
     if (file === '' || file === 'index.html') return 'home';
@@ -440,7 +449,7 @@
     sidebar.innerHTML = `
       <div class="at-side-top">
         <a class="at-brand" href="index.html">
-          <span class="at-mark" aria-hidden="true">ت</span>
+          <span class="at-mark" aria-hidden="true">${LOGO_MARK_SVG}</span>
           <span class="at-brand-copy">
             <strong class="at-brand-name">تُرْجُمان</strong>
             <span class="at-brand-sub">TURJUMAN ATELIER</span>
@@ -480,7 +489,7 @@
       <div class="at-topbar-inner">
         <div class="at-topbar-start">
           <a class="at-mob-brand" href="index.html">
-            <span class="at-mark" aria-hidden="true">ت</span>
+            <span class="at-mark" aria-hidden="true">${LOGO_MARK_SVG}</span>
             <span class="at-brand-name">تُرْجُمان</span>
           </a>
           <div class="at-crumb" id="shellCrumb">

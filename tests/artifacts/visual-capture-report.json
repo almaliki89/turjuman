@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T17:09:58.681Z",
+  "generatedAt": "2026-12-19T06:32:05.854Z",
   "platform": "linux",
   "arch": "x64",
   "comparisonStatus": "skipped-platform-capture-only",
@@ -38,14 +38,14 @@
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 39.78,
-      "nonBgRatio": 0.1021,
+      "lumaStdDev": 39.5,
+      "nonBgRatio": 0.1059,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 39.78,
-        "nonBgRatio": 0.1021
+        "lumaStdDev": 39.5,
+        "nonBgRatio": 0.1059
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -59,14 +59,14 @@
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 39.01,
-      "nonBgRatio": 0.0936,
+      "lumaStdDev": 38.54,
+      "nonBgRatio": 0.0929,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 39.01,
-        "nonBgRatio": 0.0936
+        "lumaStdDev": 38.54,
+        "nonBgRatio": 0.0929
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -80,14 +80,14 @@
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 38.81,
-      "nonBgRatio": 0.0878,
+      "lumaStdDev": 38.34,
+      "nonBgRatio": 0.0871,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 38.81,
-        "nonBgRatio": 0.0878
+        "lumaStdDev": 38.34,
+        "nonBgRatio": 0.0871
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -101,14 +101,14 @@
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 39.51,
-      "nonBgRatio": 0.0937,
+      "lumaStdDev": 39.05,
+      "nonBgRatio": 0.0931,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 39.51,
-        "nonBgRatio": 0.0937
+        "lumaStdDev": 39.05,
+        "nonBgRatio": 0.0931
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -122,13 +122,13 @@
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 29.8,
+      "lumaStdDev": 29.16,
       "nonBgRatio": 0.9749,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 29.8,
+        "lumaStdDev": 29.16,
         "nonBgRatio": 0.9749
       },
       "comparison": {
@@ -143,13 +143,13 @@
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 28.35,
+      "lumaStdDev": 27.69,
       "nonBgRatio": 0.9381,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 28.35,
+        "lumaStdDev": 27.69,
         "nonBgRatio": 0.9381
       },
       "comparison": {
@@ -164,13 +164,13 @@
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 29.34,
+      "lumaStdDev": 28.7,
       "nonBgRatio": 0.5607,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 29.34,
+        "lumaStdDev": 28.7,
         "nonBgRatio": 0.5607
       },
       "comparison": {
@@ -185,13 +185,13 @@
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 31.01,
+      "lumaStdDev": 30.39,
       "nonBgRatio": 0.975,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 31.01,
+        "lumaStdDev": 30.39,
         "nonBgRatio": 0.975
       },
       "comparison": {
@@ -206,14 +206,14 @@
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 41.86,
-      "nonBgRatio": 0.1084,
+      "lumaStdDev": 41.43,
+      "nonBgRatio": 0.1077,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 41.86,
-        "nonBgRatio": 0.1084
+        "lumaStdDev": 41.43,
+        "nonBgRatio": 0.1077
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -227,14 +227,14 @@
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 38.92,
-      "nonBgRatio": 0.088,
+      "lumaStdDev": 38.44,
+      "nonBgRatio": 0.0874,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 38.92,
-        "nonBgRatio": 0.088
+        "lumaStdDev": 38.44,
+        "nonBgRatio": 0.0874
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -248,14 +248,14 @@
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 40.58,
-      "nonBgRatio": 0.1376,
+      "lumaStdDev": 40.14,
+      "nonBgRatio": 0.137,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 40.58,
-        "nonBgRatio": 0.1376
+        "lumaStdDev": 40.14,
+        "nonBgRatio": 0.137
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -269,14 +269,14 @@
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 39.36,
-      "nonBgRatio": 0.1759,
+      "lumaStdDev": 38.9,
+      "nonBgRatio": 0.1752,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 39.36,
-        "nonBgRatio": 0.1759
+        "lumaStdDev": 38.9,
+        "nonBgRatio": 0.1752
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -290,14 +290,14 @@
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 38.24,
-      "nonBgRatio": 0.0775,
+      "lumaStdDev": 37.75,
+      "nonBgRatio": 0.0768,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 38.24,
-        "nonBgRatio": 0.0775
+        "lumaStdDev": 37.75,
+        "nonBgRatio": 0.0768
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -311,14 +311,14 @@
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 45.02,
-      "nonBgRatio": 0.103,
+      "lumaStdDev": 44.62,
+      "nonBgRatio": 0.1023,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 45.02,
-        "nonBgRatio": 0.103
+        "lumaStdDev": 44.62,
+        "nonBgRatio": 0.1023
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -332,14 +332,14 @@
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 36.89,
-      "nonBgRatio": 0.1339,
+      "lumaStdDev": 36.39,
+      "nonBgRatio": 0.1333,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 36.89,
-        "nonBgRatio": 0.1339
+        "lumaStdDev": 36.39,
+        "nonBgRatio": 0.1333
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -353,14 +353,14 @@
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 50.18,
-      "nonBgRatio": 0.1274,
+      "lumaStdDev": 48.63,
+      "nonBgRatio": 0.1245,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 50.18,
-        "nonBgRatio": 0.1274
+        "lumaStdDev": 48.63,
+        "nonBgRatio": 0.1245
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -374,14 +374,14 @@
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 46.67,
-      "nonBgRatio": 0.13,
+      "lumaStdDev": 44.97,
+      "nonBgRatio": 0.1271,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 46.67,
-        "nonBgRatio": 0.13
+        "lumaStdDev": 44.97,
+        "nonBgRatio": 0.1271
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -395,14 +395,14 @@
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 48.2,
-      "nonBgRatio": 0.1307,
+      "lumaStdDev": 46.58,
+      "nonBgRatio": 0.1277,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 48.2,
-        "nonBgRatio": 0.1307
+        "lumaStdDev": 46.58,
+        "nonBgRatio": 0.1277
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -416,14 +416,14 @@
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 50.16,
-      "nonBgRatio": 0.1381,
+      "lumaStdDev": 48.62,
+      "nonBgRatio": 0.1352,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 50.16,
-        "nonBgRatio": 0.1381
+        "lumaStdDev": 48.62,
+        "nonBgRatio": 0.1352
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -437,13 +437,13 @@
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 39.61,
+      "lumaStdDev": 37.55,
       "nonBgRatio": 0.9633,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 39.61,
+        "lumaStdDev": 37.55,
         "nonBgRatio": 0.9633
       },
       "comparison": {
@@ -479,13 +479,13 @@
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 19.6,
+      "lumaStdDev": 18.3,
       "nonBgRatio": 0.1697,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 19.6,
+        "lumaStdDev": 18.3,
         "nonBgRatio": 0.1697
       },
       "comparison": {
@@ -500,13 +500,13 @@
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 41.88,
+      "lumaStdDev": 39.93,
       "nonBgRatio": 0.9633,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 41.88,
+        "lumaStdDev": 39.93,
         "nonBgRatio": 0.9633
       },
       "comparison": {
@@ -521,14 +521,14 @@
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 48.58,
-      "nonBgRatio": 0.1637,
+      "lumaStdDev": 46.99,
+      "nonBgRatio": 0.1608,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 48.58,
-        "nonBgRatio": 0.1637
+        "lumaStdDev": 46.99,
+        "nonBgRatio": 0.1608
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -542,14 +542,14 @@
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 45.33,
-      "nonBgRatio": 0.1224,
+      "lumaStdDev": 43.57,
+      "nonBgRatio": 0.1194,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 45.33,
-        "nonBgRatio": 0.1224
+        "lumaStdDev": 43.57,
+        "nonBgRatio": 0.1194
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -563,14 +563,14 @@
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 46.52,
-      "nonBgRatio": 0.1262,
+      "lumaStdDev": 44.82,
+      "nonBgRatio": 0.1233,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 46.52,
-        "nonBgRatio": 0.1262
+        "lumaStdDev": 44.82,
+        "nonBgRatio": 0.1233
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -584,14 +584,14 @@
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 45.76,
-      "nonBgRatio": 0.1194,
+      "lumaStdDev": 44.02,
+      "nonBgRatio": 0.1165,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 45.76,
-        "nonBgRatio": 0.1194
+        "lumaStdDev": 44.02,
+        "nonBgRatio": 0.1165
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -605,14 +605,14 @@
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 44.2,
-      "nonBgRatio": 0.1161,
+      "lumaStdDev": 42.38,
+      "nonBgRatio": 0.1131,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 44.2,
-        "nonBgRatio": 0.1161
+        "lumaStdDev": 42.38,
+        "nonBgRatio": 0.1131
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -626,14 +626,14 @@
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 56.2,
-      "nonBgRatio": 0.1723,
+      "lumaStdDev": 54.89,
+      "nonBgRatio": 0.1693,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 56.2,
-        "nonBgRatio": 0.1723
+        "lumaStdDev": 54.89,
+        "nonBgRatio": 0.1693
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -647,14 +647,14 @@
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 44.32,
-      "nonBgRatio": 0.1595,
+      "lumaStdDev": 42.53,
+      "nonBgRatio": 0.1565,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 44.32,
-        "nonBgRatio": 0.1595
+        "lumaStdDev": 42.53,
+        "nonBgRatio": 0.1565
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -668,14 +668,14 @@
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 23.81,
-      "nonBgRatio": 0.3631,
+      "lumaStdDev": 23.61,
+      "nonBgRatio": 0.3601,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 23.81,
-        "nonBgRatio": 0.3631
+        "lumaStdDev": 23.61,
+        "nonBgRatio": 0.3601
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -689,14 +689,14 @@
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 52.02,
-      "nonBgRatio": 0.1375,
+      "lumaStdDev": 50.32,
+      "nonBgRatio": 0.1341,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 52.02,
-        "nonBgRatio": 0.1375
+        "lumaStdDev": 50.32,
+        "nonBgRatio": 0.1341
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -710,14 +710,14 @@
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 48.45,
-      "nonBgRatio": 0.1393,
+      "lumaStdDev": 46.6,
+      "nonBgRatio": 0.136,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 48.45,
-        "nonBgRatio": 0.1393
+        "lumaStdDev": 46.6,
+        "nonBgRatio": 0.136
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -731,14 +731,14 @@
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 49.39,
-      "nonBgRatio": 0.1414,
+      "lumaStdDev": 47.59,
+      "nonBgRatio": 0.138,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 49.39,
-        "nonBgRatio": 0.1414
+        "lumaStdDev": 47.59,
+        "nonBgRatio": 0.138
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -752,14 +752,14 @@
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 48.5,
-      "nonBgRatio": 0.1394,
+      "lumaStdDev": 46.66,
+      "nonBgRatio": 0.136,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 48.5,
-        "nonBgRatio": 0.1394
+        "lumaStdDev": 46.66,
+        "nonBgRatio": 0.136
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -773,13 +773,13 @@
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 39.19,
+      "lumaStdDev": 36.8,
       "nonBgRatio": 0.9598,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 39.19,
+        "lumaStdDev": 36.8,
         "nonBgRatio": 0.9598
       },
       "comparison": {
@@ -815,13 +815,13 @@
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 19.74,
+      "lumaStdDev": 18.44,
       "nonBgRatio": 0.1761,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 19.74,
+        "lumaStdDev": 18.44,
         "nonBgRatio": 0.1761
       },
       "comparison": {
@@ -836,13 +836,13 @@
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 42.37,
+      "lumaStdDev": 40.14,
       "nonBgRatio": 0.9606,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 42.37,
+        "lumaStdDev": 40.14,
         "nonBgRatio": 0.9606
       },
       "comparison": {
@@ -857,14 +857,14 @@
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 50.3,
-      "nonBgRatio": 0.1904,
+      "lumaStdDev": 48.57,
+      "nonBgRatio": 0.187,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 50.3,
-        "nonBgRatio": 0.1904
+        "lumaStdDev": 48.57,
+        "nonBgRatio": 0.187
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -878,14 +878,14 @@
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 47.59,
-      "nonBgRatio": 0.1337,
+      "lumaStdDev": 45.7,
+      "nonBgRatio": 0.1303,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 47.59,
-        "nonBgRatio": 0.1337
+        "lumaStdDev": 45.7,
+        "nonBgRatio": 0.1303
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -899,14 +899,14 @@
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 48.74,
-      "nonBgRatio": 0.138,
+      "lumaStdDev": 46.91,
+      "nonBgRatio": 0.1346,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 48.74,
-        "nonBgRatio": 0.138
+        "lumaStdDev": 46.91,
+        "nonBgRatio": 0.1346
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -920,14 +920,14 @@
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 47.94,
-      "nonBgRatio": 0.1316,
+      "lumaStdDev": 46.07,
+      "nonBgRatio": 0.1283,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 47.94,
-        "nonBgRatio": 0.1316
+        "lumaStdDev": 46.07,
+        "nonBgRatio": 0.1283
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -941,14 +941,14 @@
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 46.19,
-      "nonBgRatio": 0.1281,
+      "lumaStdDev": 44.22,
+      "nonBgRatio": 0.1247,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 46.19,
-        "nonBgRatio": 0.1281
+        "lumaStdDev": 44.22,
+        "nonBgRatio": 0.1247
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -962,14 +962,14 @@
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 47.74,
-      "nonBgRatio": 0.1542,
+      "lumaStdDev": 45.88,
+      "nonBgRatio": 0.1509,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 47.74,
-        "nonBgRatio": 0.1542
+        "lumaStdDev": 45.88,
+        "nonBgRatio": 0.1509
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -983,14 +983,14 @@
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 45.66,
-      "nonBgRatio": 0.1739,
+      "lumaStdDev": 43.68,
+      "nonBgRatio": 0.1705,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 45.66,
-        "nonBgRatio": 0.1739
+        "lumaStdDev": 43.68,
+        "nonBgRatio": 0.1705
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
@@ -1004,14 +1004,14 @@
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 24.72,
-      "nonBgRatio": 0.3823,
+      "lumaStdDev": 24.5,
+      "nonBgRatio": 0.3789,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 24.72,
-        "nonBgRatio": 0.3823
+        "lumaStdDev": 24.5,
+        "nonBgRatio": 0.3789
       },
       "comparison": {
         "status": "skipped-platform-capture-only",
