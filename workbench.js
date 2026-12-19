@@ -182,7 +182,7 @@
         </div>
 
         <div class="v4-selector-strip">
-          <button type="button" class="btn btn-sm" id="diffSwapBtn">تبديل الصياغتين ⇄</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="diffSwapBtn">تبديل الصياغتين ⇄</button>
           <button type="button" class="btn btn-ghost btn-sm" id="diffToPortfolioBtn">＋ حفظ في ملف الأعمال</button>
           <button type="button" class="btn btn-ghost btn-sm" id="diffToQaBtn">فحص الصياغة الثانية في مكتب QA ←</button>
           ${diffState.statusMsg ? `<span class="form-msg" role="status">${esc(diffState.statusMsg)}</span>` : ''}

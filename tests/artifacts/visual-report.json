@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-19T06:50:05.178Z",
+  "generatedAt": "2026-12-19T16:54:44.287Z",
   "platform": "linux",
   "arch": "x64",
-  "comparisonStatus": "baseline-updated",
-  "baselineCompared": false,
-  "baselineUpdated": true,
+  "comparisonStatus": "compared",
+  "baselineCompared": true,
+  "baselineUpdated": false,
   "baselineSkippedReason": null,
   "tolerances": {
     "maxMeanDiff": 14,
@@ -24,8 +24,8 @@
     "failed": 0
   },
   "comparisonSummary": {
-    "status": "baseline-updated",
-    "comparedCount": 0,
+    "status": "compared",
+    "comparedCount": 47,
     "failedCount": 0,
     "worstMeanDiff": 0,
     "worstGrid8Diff": 0,
@@ -38,987 +38,2773 @@
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 39.53,
-      "nonBgRatio": 0.1059,
+      "lumaStdDev": 30.35,
+      "nonBgRatio": 0.0863,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 39.53,
-        "nonBgRatio": 0.1059
+        "lumaStdDev": 30.35,
+        "nonBgRatio": 0.0863
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "library-editorial__desktop-1440.png",
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 38.58,
-      "nonBgRatio": 0.0929,
+      "lumaStdDev": 29.92,
+      "nonBgRatio": 0.0909,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 38.58,
-        "nonBgRatio": 0.0929
+        "lumaStdDev": 29.92,
+        "nonBgRatio": 0.0909
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "library-catalogue__desktop-1440.png",
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 38.38,
-      "nonBgRatio": 0.0871,
+      "lumaStdDev": 28.65,
+      "nonBgRatio": 0.085,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 38.38,
-        "nonBgRatio": 0.0871
+        "lumaStdDev": 28.65,
+        "nonBgRatio": 0.085
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "library-constellation__desktop-1440.png",
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 39.09,
-      "nonBgRatio": 0.0931,
+      "lumaStdDev": 29.42,
+      "nonBgRatio": 0.0939,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 39.09,
-        "nonBgRatio": 0.0931
+        "lumaStdDev": 29.42,
+        "nonBgRatio": 0.0939
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "unit-reading__desktop-1440.png",
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 29.21,
-      "nonBgRatio": 0.9749,
+      "lumaStdDev": 26.51,
+      "nonBgRatio": 0.9744,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 29.21,
-        "nonBgRatio": 0.9749
+        "lumaStdDev": 26.51,
+        "nonBgRatio": 0.9744
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "unit-parallel-studio__desktop-1440.png",
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 27.74,
-      "nonBgRatio": 0.9381,
+      "lumaStdDev": 24.28,
+      "nonBgRatio": 0.937,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 27.74,
-        "nonBgRatio": 0.9381
+        "lumaStdDev": 24.28,
+        "nonBgRatio": 0.937
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "unit-margin-drawer__desktop-1440.png",
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 28.75,
-      "nonBgRatio": 0.5608,
+      "lumaStdDev": 26.2,
+      "nonBgRatio": 0.5577,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 28.75,
-        "nonBgRatio": 0.5608
+        "lumaStdDev": 26.2,
+        "nonBgRatio": 0.5577
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "unit-02__desktop-1440.png",
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 30.44,
-      "nonBgRatio": 0.9749,
+      "lumaStdDev": 27.84,
+      "nonBgRatio": 0.9734,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 30.44,
-        "nonBgRatio": 0.9749
+        "lumaStdDev": 27.84,
+        "nonBgRatio": 0.9734
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "lab-anatomy__desktop-1440.png",
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 41.47,
-      "nonBgRatio": 0.1077,
+      "lumaStdDev": 34.57,
+      "nonBgRatio": 0.111,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 41.47,
-        "nonBgRatio": 0.1077
+        "lumaStdDev": 34.57,
+        "nonBgRatio": 0.111
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "lab-corpus__desktop-1440.png",
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 38.48,
-      "nonBgRatio": 0.0874,
+      "lumaStdDev": 32.19,
+      "nonBgRatio": 0.0934,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 38.48,
-        "nonBgRatio": 0.0874
+        "lumaStdDev": 32.19,
+        "nonBgRatio": 0.0934
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "workbench-diff__desktop-1440.png",
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 40.17,
-      "nonBgRatio": 0.137,
+      "lumaStdDev": 32.01,
+      "nonBgRatio": 0.1371,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 40.17,
-        "nonBgRatio": 0.137
+        "lumaStdDev": 32.01,
+        "nonBgRatio": 0.1371
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "workbench-qa__desktop-1440.png",
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 38.93,
+      "lumaStdDev": 31.56,
       "nonBgRatio": 0.1752,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 38.93,
+        "lumaStdDev": 31.56,
         "nonBgRatio": 0.1752
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "progress-observatory__desktop-1440.png",
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 37.79,
-      "nonBgRatio": 0.0768,
+      "lumaStdDev": 29.9,
+      "nonBgRatio": 0.0746,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 37.79,
-        "nonBgRatio": 0.0768
+        "lumaStdDev": 29.9,
+        "nonBgRatio": 0.0746
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "glossary__desktop-1440.png",
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 44.65,
-      "nonBgRatio": 0.1023,
+      "lumaStdDev": 33.67,
+      "nonBgRatio": 0.1003,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 44.65,
-        "nonBgRatio": 0.1023
+        "lumaStdDev": 33.67,
+        "nonBgRatio": 0.1003
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "notebook__desktop-1440.png",
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 36.43,
-      "nonBgRatio": 0.1333,
+      "lumaStdDev": 29.08,
+      "nonBgRatio": 0.1345,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 36.43,
-        "nonBgRatio": 0.1333
+        "lumaStdDev": 29.08,
+        "nonBgRatio": 0.1345
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "dashboard__mobile-390.png",
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 48.75,
-      "nonBgRatio": 0.1245,
+      "lumaStdDev": 38.9,
+      "nonBgRatio": 0.1216,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 48.75,
-        "nonBgRatio": 0.1245
+        "lumaStdDev": 38.9,
+        "nonBgRatio": 0.1216
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "library-editorial__mobile-390.png",
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 45.11,
-      "nonBgRatio": 0.127,
+      "lumaStdDev": 32.4,
+      "nonBgRatio": 0.1235,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 45.11,
-        "nonBgRatio": 0.127
+        "lumaStdDev": 32.4,
+        "nonBgRatio": 0.1235
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "library-catalogue__mobile-390.png",
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 46.71,
-      "nonBgRatio": 0.1277,
+      "lumaStdDev": 30.98,
+      "nonBgRatio": 0.1208,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 46.71,
-        "nonBgRatio": 0.1277
+        "lumaStdDev": 30.98,
+        "nonBgRatio": 0.1208
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "library-constellation__mobile-390.png",
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 48.74,
-      "nonBgRatio": 0.1351,
+      "lumaStdDev": 32.22,
+      "nonBgRatio": 0.1382,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 48.74,
-        "nonBgRatio": 0.1351
+        "lumaStdDev": 32.22,
+        "nonBgRatio": 0.1382
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "unit-reading__mobile-390.png",
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 37.72,
-      "nonBgRatio": 0.9632,
+      "lumaStdDev": 34.5,
+      "nonBgRatio": 0.9629,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 37.72,
-        "nonBgRatio": 0.9632
+        "lumaStdDev": 34.5,
+        "nonBgRatio": 0.9629
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "unit-parallel-studio__mobile-390.png",
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 40.72,
-      "nonBgRatio": 0.9173,
+      "lumaStdDev": 34.64,
+      "nonBgRatio": 0.9161,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 40.72,
-        "nonBgRatio": 0.9173
+        "lumaStdDev": 34.64,
+        "nonBgRatio": 0.9161
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "unit-margin-drawer__mobile-390.png",
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 18.36,
-      "nonBgRatio": 0.1697,
+      "lumaStdDev": 16.81,
+      "nonBgRatio": 0.1691,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 18.36,
-        "nonBgRatio": 0.1697
+        "lumaStdDev": 16.81,
+        "nonBgRatio": 0.1691
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "unit-02__mobile-390.png",
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 40.08,
-      "nonBgRatio": 0.9632,
+      "lumaStdDev": 36.39,
+      "nonBgRatio": 0.9608,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 40.08,
-        "nonBgRatio": 0.9632
+        "lumaStdDev": 36.39,
+        "nonBgRatio": 0.9608
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "lab-anatomy__mobile-390.png",
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 47.12,
-      "nonBgRatio": 0.1607,
+      "lumaStdDev": 41.42,
+      "nonBgRatio": 0.1615,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 47.12,
-        "nonBgRatio": 0.1607
+        "lumaStdDev": 41.42,
+        "nonBgRatio": 0.1615
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "lab-corpus__mobile-390.png",
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 43.71,
-      "nonBgRatio": 0.1194,
+      "lumaStdDev": 38.85,
+      "nonBgRatio": 0.1164,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 43.71,
-        "nonBgRatio": 0.1194
+        "lumaStdDev": 38.85,
+        "nonBgRatio": 0.1164
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "workbench-diff__mobile-390.png",
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 44.96,
-      "nonBgRatio": 0.1233,
+      "lumaStdDev": 39.6,
+      "nonBgRatio": 0.1207,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 44.96,
-        "nonBgRatio": 0.1233
+        "lumaStdDev": 39.6,
+        "nonBgRatio": 0.1207
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "workbench-qa__mobile-390.png",
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 44.16,
-      "nonBgRatio": 0.1165,
+      "lumaStdDev": 39.05,
+      "nonBgRatio": 0.1123,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 44.16,
-        "nonBgRatio": 0.1165
+        "lumaStdDev": 39.05,
+        "nonBgRatio": 0.1123
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "progress-observatory__mobile-390.png",
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 42.52,
-      "nonBgRatio": 0.1131,
+      "lumaStdDev": 34.95,
+      "nonBgRatio": 0.1102,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 42.52,
-        "nonBgRatio": 0.1131
+        "lumaStdDev": 34.95,
+        "nonBgRatio": 0.1102
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "glossary__mobile-390.png",
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 55,
-      "nonBgRatio": 0.1693,
+      "lumaStdDev": 35.51,
+      "nonBgRatio": 0.1239,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 55,
-        "nonBgRatio": 0.1693
+        "lumaStdDev": 35.51,
+        "nonBgRatio": 0.1239
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "notebook__mobile-390.png",
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 42.67,
-      "nonBgRatio": 0.1565,
+      "lumaStdDev": 32.59,
+      "nonBgRatio": 0.1498,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 42.67,
-        "nonBgRatio": 0.1565
+        "lumaStdDev": 32.59,
+        "nonBgRatio": 0.1498
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "mobile-more-sheet__mobile-390.png",
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 23.62,
-      "nonBgRatio": 0.36,
+      "lumaStdDev": 18.45,
+      "nonBgRatio": 0.3557,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 23.62,
-        "nonBgRatio": 0.36
+        "lumaStdDev": 18.45,
+        "nonBgRatio": 0.3557
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "dashboard__mobile-360.png",
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 50.46,
-      "nonBgRatio": 0.1341,
+      "lumaStdDev": 39.82,
+      "nonBgRatio": 0.1286,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 50.46,
-        "nonBgRatio": 0.1341
+        "lumaStdDev": 39.82,
+        "nonBgRatio": 0.1286
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "library-editorial__mobile-360.png",
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 46.75,
-      "nonBgRatio": 0.136,
+      "lumaStdDev": 32.68,
+      "nonBgRatio": 0.1301,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 46.75,
-        "nonBgRatio": 0.136
+        "lumaStdDev": 32.68,
+        "nonBgRatio": 0.1301
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "library-catalogue__mobile-360.png",
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 47.74,
-      "nonBgRatio": 0.138,
+      "lumaStdDev": 31.77,
+      "nonBgRatio": 0.1283,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 47.74,
-        "nonBgRatio": 0.138
+        "lumaStdDev": 31.77,
+        "nonBgRatio": 0.1283
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "library-constellation__mobile-360.png",
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 46.81,
-      "nonBgRatio": 0.136,
+      "lumaStdDev": 32.06,
+      "nonBgRatio": 0.1421,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 46.81,
-        "nonBgRatio": 0.136
+        "lumaStdDev": 32.06,
+        "nonBgRatio": 0.1421
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "unit-reading__mobile-360.png",
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 36.99,
-      "nonBgRatio": 0.9598,
+      "lumaStdDev": 34.24,
+      "nonBgRatio": 0.9595,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 36.99,
-        "nonBgRatio": 0.9598
+        "lumaStdDev": 34.24,
+        "nonBgRatio": 0.9595
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "unit-parallel-studio__mobile-360.png",
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 39.44,
-      "nonBgRatio": 0.9075,
+      "lumaStdDev": 35,
+      "nonBgRatio": 0.9071,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 39.44,
-        "nonBgRatio": 0.9075
+        "lumaStdDev": 35,
+        "nonBgRatio": 0.9071
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "unit-margin-drawer__mobile-360.png",
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 18.49,
-      "nonBgRatio": 0.1761,
+      "lumaStdDev": 17.5,
+      "nonBgRatio": 0.1757,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 18.49,
-        "nonBgRatio": 0.1761
+        "lumaStdDev": 17.5,
+        "nonBgRatio": 0.1757
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "unit-02__mobile-360.png",
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 40.31,
-      "nonBgRatio": 0.9606,
+      "lumaStdDev": 36.17,
+      "nonBgRatio": 0.9577,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 40.31,
-        "nonBgRatio": 0.9606
+        "lumaStdDev": 36.17,
+        "nonBgRatio": 0.9577
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "lab-anatomy__mobile-360.png",
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 48.71,
-      "nonBgRatio": 0.187,
+      "lumaStdDev": 42.58,
+      "nonBgRatio": 0.1868,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 48.71,
-        "nonBgRatio": 0.187
+        "lumaStdDev": 42.58,
+        "nonBgRatio": 0.1868
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "lab-corpus__mobile-360.png",
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 45.86,
-      "nonBgRatio": 0.1303,
+      "lumaStdDev": 41.11,
+      "nonBgRatio": 0.1273,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 45.86,
-        "nonBgRatio": 0.1303
+        "lumaStdDev": 41.11,
+        "nonBgRatio": 0.1273
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "workbench-diff__mobile-360.png",
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 47.06,
-      "nonBgRatio": 0.1346,
+      "lumaStdDev": 41.74,
+      "nonBgRatio": 0.1298,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 47.06,
-        "nonBgRatio": 0.1346
+        "lumaStdDev": 41.74,
+        "nonBgRatio": 0.1298
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "workbench-qa__mobile-360.png",
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 46.22,
-      "nonBgRatio": 0.1283,
+      "lumaStdDev": 41.29,
+      "nonBgRatio": 0.1235,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 46.22,
-        "nonBgRatio": 0.1283
+        "lumaStdDev": 41.29,
+        "nonBgRatio": 0.1235
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "progress-observatory__mobile-360.png",
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 44.37,
-      "nonBgRatio": 0.1247,
+      "lumaStdDev": 36.38,
+      "nonBgRatio": 0.1209,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 44.37,
-        "nonBgRatio": 0.1247
+        "lumaStdDev": 36.38,
+        "nonBgRatio": 0.1209
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "glossary__mobile-360.png",
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 46.03,
-      "nonBgRatio": 0.1508,
+      "lumaStdDev": 34.83,
+      "nonBgRatio": 0.1294,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 46.03,
-        "nonBgRatio": 0.1508
+        "lumaStdDev": 34.83,
+        "nonBgRatio": 0.1294
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "notebook__mobile-360.png",
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 43.84,
-      "nonBgRatio": 0.1705,
+      "lumaStdDev": 33.63,
+      "nonBgRatio": 0.1626,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 43.84,
-        "nonBgRatio": 0.1705
+        "lumaStdDev": 33.63,
+        "nonBgRatio": 0.1626
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     },
     {
       "file": "mobile-more-sheet__mobile-360.png",
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 24.52,
-      "nonBgRatio": 0.3788,
+      "lumaStdDev": 19.42,
+      "nonBgRatio": 0.3754,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 24.52,
-        "nonBgRatio": 0.3788
+        "lumaStdDev": 19.42,
+        "nonBgRatio": 0.3754
       },
       "comparison": {
-        "status": "baseline-updated",
+        "status": "compared",
         "ok": true,
-        "metrics": null
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        }
       },
-      "diff": null
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
     }
   ]
 }

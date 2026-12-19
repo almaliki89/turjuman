@@ -12,6 +12,7 @@ document.getElementById('dashContext').textContent = next
   : 'أتممت وحدات المنهج كلها — «المعنى لا يُنقل، بل يُكتشف.»';
 
 document.getElementById('streakNum').textContent = arNum(S.streak);
+document.getElementById('streakNum').setAttribute('data-is-zero', S.streak === 0 ? '1' : '0');
 document.getElementById('streakSub').textContent = S.streak > 0
   ? `سلسلة نشطة${S.bestStreak > S.streak ? ' · الأعلى ' + arNum(S.bestStreak) : ''}`
   : 'افتح درساً اليوم';
@@ -109,12 +110,12 @@ loadDailyChallenge();
 
 /* ٣. الإحصاءات */
 document.getElementById('statGrid').innerHTML = [
-  { n: arNum(S.started), l: 'وحدة بدأتها', note: `من أصل ${arNum(S.units)} وحدة` },
-  { n: arNum(S.completed), l: 'وحدة أنهيتها', note: S.units ? arNum(Math.round((S.completed / S.units) * 100)) + '٪ من المنهج' : '' },
-  { n: S.answered ? arNum(S.accuracy) + '٪' : '—', l: 'دقة الاختبارات', note: S.answered ? `${arNum(S.correct)} من ${arNum(S.answered)} إجابة` : 'لم تجب عن اختبار بعد' },
-  { n: arNum(PF.glossary().length), l: 'مصطلح في ذاكرتك', note: `${arNum(PF.notebookAll().length)} خطأ للمراجعة` }
+  { n: arNum(S.started), unit: S.started === 0 ? 'وحدة' : '', isZero: S.started === 0, l: 'وحدة بدأتها', note: `من أصل ${arNum(S.units)} وحدة` },
+  { n: arNum(S.completed), unit: S.completed === 0 ? 'وحدة' : '', isZero: S.completed === 0, l: 'وحدة أنهيتها', note: S.units ? arNum(Math.round((S.completed / S.units) * 100)) + '٪ من المنهج' : '' },
+  { n: S.answered ? arNum(S.accuracy) + '٪' : '—', unit: '', isZero: false, l: 'دقة الاختبارات', note: S.answered ? `${arNum(S.correct)} من ${arNum(S.answered)} إجابة` : 'لم تجب عن اختبار بعد' },
+  { n: arNum(PF.glossary().length), unit: PF.glossary().length === 0 ? 'مصطلح' : '', isZero: PF.glossary().length === 0, l: 'مصطلح في ذاكرتك', note: `${arNum(PF.notebookAll().length)} خطأ للمراجعة` }
 ].map((s) => `<article class="stat">
-    <b>${s.n}</b>
+    <b class="${s.isZero ? 'is-zero' : ''}">${s.n}${s.unit ? ` <em class="stat-unit">${s.unit}</em>` : ''}</b>
     <span>${s.l}</span>
     <small>${s.note}</small>
   </article>`).join('');

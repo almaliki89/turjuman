@@ -5,8 +5,8 @@
 .v4-hero {
   display: grid;
   gap: 16px;
-  padding: 36px 0 22px;
-  border-bottom: 1px solid var(--line-strong);
+  padding: 36px 0 0;
+  border-bottom: 0;
   margin-bottom: 24px;
   min-width: 0;
   max-width: 100%;
@@ -86,9 +86,8 @@
 }
 
 .v4-panel {
-  padding: 18px 0 4px;
+  padding: 4px 0 4px;
   border: 0;
-  border-top: 1px solid var(--line-strong);
   border-radius: 0;
   background: transparent;
   display: grid;
@@ -898,14 +897,23 @@
 }
 
 @media (max-width: 600px) {
-  .v4-hero { padding: 24px 0 18px; }
+  .v4-hero { padding: 24px 0 0; }
+  .v4-tool-tabs {
+    padding-inline-end: 20px;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 32px, #000 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 32px, #000 100%);
+  }
+  .v4-tool-tabs::-webkit-scrollbar {
+    display: none;
+  }
   .anat-kv-grid,
   .diff-summary-strip,
   .rubric-levels {
     grid-template-columns: 1fr;
   }
   .v4-tab-btn {
-    padding: 7px 10px;
+    padding: 8px 12px;
     font-size: 12.5px;
   }
 }

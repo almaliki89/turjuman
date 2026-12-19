@@ -24,11 +24,11 @@ const ALL_PAGES = [
   {
     name: 'dashboard',
     path: 'index.html',
-    titleIncludes: 'مركز قيادة المترجم',
+    titleIncludes: 'مرصد المعنى',
     activeNavHref: 'index.html',
     requiredSelector: '#greet',
     forbiddenSelector: '#bookGrid',
-    contentIncludes: 'مركز قيادة المترجم',
+    contentIncludes: 'مساحتك الهادئة لممارسة الترجمة',
     modeCheck: () => !!document.getElementById('continueCard') && !!document.getElementById('statGrid')
   },
   {

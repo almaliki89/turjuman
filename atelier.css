@@ -20,6 +20,7 @@
    ========================================================================== */
 :root,
 [data-theme="dark"] {
+  color-scheme: dark;
   /* Core Observatory Canvas & Architectural Surfaces */
   --bg: #0B0E11;
   --bg-secondary: #10151A;
@@ -109,6 +110,7 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
   /* Daylight Reading Room (Museum Rag — Cool Mineral Neutral) */
   --bg: #F3F2EE;
   --bg-secondary: #EAE8E1;
@@ -228,6 +230,11 @@ a:hover {
 
 button, input, select, textarea {
   font-family: inherit;
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
 :focus-visible {
@@ -731,6 +738,10 @@ h1, h2, h3, h4 {
 }
 
 .at-crumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 4px;
   color: var(--ink);
   text-decoration: none;
   font-weight: 700;
@@ -973,8 +984,8 @@ h1, h2, h3, h4 {
 
 .foot p:last-child {
   margin-bottom: 0;
-  color: var(--accent-text);
-  font-weight: 600;
+  color: var(--muted);
+  font-weight: 400;
 }
 
 /* ---------- Mobile Bottom Navigation (4 Primary + More Sheet) ---------- */

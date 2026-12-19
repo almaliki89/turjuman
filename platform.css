@@ -63,6 +63,17 @@
   letter-spacing: 0;
 }
 
+.streak-num[data-is-zero="1"] {
+  font-size: 26px;
+  min-width: 24px;
+  text-align: center;
+  line-height: 1;
+  padding: 6px 8px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+
 .streak-meta {
   display: flex;
   flex-direction: column;
@@ -316,6 +327,20 @@
   line-height: 1.08;
   letter-spacing: 0;
   color: var(--ink);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.stat b.is-zero {
+  font-size: clamp(22px, 2.2vw, 26px);
+}
+
+.stat-unit {
+  font-style: normal;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .stat span {

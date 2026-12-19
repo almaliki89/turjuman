@@ -1025,6 +1025,30 @@
     return { ...DEFAULT_PREFS, ...saved };
   }
 
+  const NUM_ORIG_TEXT = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function syncPageNumerals(numeralsMode) {
+    if (typeof document === 'undefined' || !document.body || typeof document.createTreeWalker !== 'function') return;
+    if (typeof NodeFilter === 'undefined') return;
+    const toLatin = numeralsMode === 'latin';
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentNode;
+      if (!parent || !parent.tagName) continue;
+      const tag = String(parent.tagName).toUpperCase();
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'CODE' || tag === 'PRE') continue;
+      const cur = node.nodeValue || '';
+      if (toLatin) {
+        if (/[\u0660-\u0669]/.test(cur)) {
+          if (NUM_ORIG_TEXT && !NUM_ORIG_TEXT.has(node)) NUM_ORIG_TEXT.set(node, cur);
+          node.nodeValue = cur.replace(/[\u0660-\u0669]/g, (ch) => String(AR_DIGITS.indexOf(ch)));
+        }
+      } else if (NUM_ORIG_TEXT && NUM_ORIG_TEXT.has(node)) {
+        node.nodeValue = NUM_ORIG_TEXT.get(node);
+      }
+    }
+  }
+
   function applyPrefs(p) {
     const cfg = p || prefs();
     const resolved = resolveTheme(cfg.themeMode);
@@ -1043,7 +1067,15 @@
     try { localStorage.setItem(THEME_KEY, resolved); } catch (e) { /* تجاهل */ }
     window.dispatchEvent(new CustomEvent('turjuman:theme', { detail: resolved }));
     window.dispatchEvent(new CustomEvent('turjuman:prefs', { detail: cfg }));
+    syncPageNumerals(cfg.numerals || 'arabic');
     return cfg;
+  }
+
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('DOMContentLoaded', () => {
+      syncPageNumerals(prefs().numerals || 'arabic');
+      setTimeout(() => syncPageNumerals(prefs().numerals || 'arabic'), 60);
+    });
   }
 
   function setPrefs(patch) {

@@ -218,11 +218,11 @@
 
 /* Lesson Phase Navigation (Unboxed Architectural Bar) */
 .lesson-plan {
-  margin-top: 18px;
-  border-top: 1px solid var(--line-strong);
+  margin-top: 6px;
+  border-top: 0;
   border-bottom: 1px solid var(--line-strong);
   background: transparent;
-  padding: 14px 0 16px;
+  padding: 12px 0 16px;
 }
 
 .plan-title {

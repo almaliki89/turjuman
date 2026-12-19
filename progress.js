@@ -243,11 +243,11 @@ function paintObservatory() {
   const revs = PF.studioRevisions();
 
   document.getElementById('profStats').innerHTML = [
-    { n: arNum(S.completed), l: 'وحدة منجزة', note: `من أصل ${arNum(S.units)} وحدة` },
-    { n: arNum(S.started), l: 'وحدة مفتوحة', note: `المتبقي ${arNum(remaining)} وحدة` },
-    { n: S.answered ? arNum(S.accuracy) + '٪' : '—', l: 'دقة الاختبارات', note: S.answered ? `${arNum(S.correct)} من ${arNum(S.answered)} إجابة صحيحة` : 'لم تجب عن اختبار بعد' },
-    { n: arNum(S.streak), l: 'يوم متواصل', note: S.bestStreak ? `أطول سلسلة: ${arNum(S.bestStreak)} يوماً` : 'يتجدّد بفتح أي وحدة يومياً' }
-  ].map((s) => `<article class="stat"><b>${s.n}</b><span>${s.l}</span><small>${s.note}</small></article>`).join('');
+    { n: arNum(S.completed), unit: S.completed === 0 ? 'وحدة' : '', isZero: S.completed === 0, l: 'وحدة منجزة', note: `من أصل ${arNum(S.units)} وحدة` },
+    { n: arNum(S.started), unit: S.started === 0 ? 'وحدة' : '', isZero: S.started === 0, l: 'وحدة مفتوحة', note: `المتبقي ${arNum(remaining)} وحدة` },
+    { n: S.answered ? arNum(S.accuracy) + '٪' : '—', unit: '', isZero: false, l: 'دقة الاختبارات', note: S.answered ? `${arNum(S.correct)} من ${arNum(S.answered)} إجابة صحيحة` : 'لم تجب عن اختبار بعد' },
+    { n: arNum(S.streak), unit: S.streak === 0 ? 'يوم' : '', isZero: S.streak === 0, l: 'يوم متواصل', note: S.bestStreak ? `أطول سلسلة: ${arNum(S.bestStreak)} يوماً` : 'يتجدّد بفتح أي وحدة يومياً' }
+  ].map((s) => `<article class="stat"><b class="${s.isZero ? 'is-zero' : ''}">${s.n}${s.unit ? ` <em class="stat-unit">${s.unit}</em>` : ''}</b><span>${s.l}</span><small>${s.note}</small></article>`).join('');
 
   document.getElementById('obsWorkspaceStrip').innerHTML = `
     <a class="obs-ws-card" href="glossary.html">
