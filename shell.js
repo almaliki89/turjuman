@@ -22,12 +22,12 @@
   };
 
   const LOGO_MARK_SVG = '<svg class="at-logo-svg" viewBox="0 0 128 128" fill="none" aria-hidden="true">'
-    + '<rect x="8" y="8" width="112" height="112" stroke="#F1F3EE" stroke-width="3" stroke-opacity="0.9"/>'
-    + '<rect x="27.25" y="31.25" width="73.5" height="7.5" fill="#F1F3EE"/>'
-    + '<rect x="60.25" y="35" width="7.5" height="57.5" fill="#F1F3EE"/>'
-    + '<path d="M 31 64 L 31 74 C 31 87.5 43.5 92.5 64 92.5 C 84.5 92.5 97 87.5 97 74 L 97 64" stroke="#F1F3EE" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="round"/>'
-    + '<circle cx="47.5" cy="61.5" r="5.6" fill="#D7FF3F"/>'
-    + '<circle cx="80.5" cy="61.5" r="5.6" fill="#F1F3EE"/>'
+    + '<rect x="8" y="8" width="112" height="112" stroke="#EDEAE1" stroke-width="3" stroke-opacity="0.9"/>'
+    + '<rect x="27.25" y="31.25" width="73.5" height="7.5" fill="#EDEAE1"/>'
+    + '<rect x="60.25" y="35" width="7.5" height="57.5" fill="#EDEAE1"/>'
+    + '<path d="M 31 64 L 31 74 C 31 87.5 43.5 92.5 64 92.5 C 84.5 92.5 97 87.5 97 74 L 97 64" stroke="#EDEAE1" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="round"/>'
+    + '<circle cx="47.5" cy="61.5" r="5.6" fill="#D4A853"/>'
+    + '<circle cx="80.5" cy="61.5" r="5.6" fill="#EDEAE1"/>'
     + '</svg>';
 
   function currentPage() {
@@ -52,7 +52,7 @@
     if (active === 'progress') return { label: 'مرصد التقدّم', sub: 'تحليل المسار والدقة' };
     if (active === 'glossary') return { label: 'الذاكرة المصطلحية', sub: 'قاموسي الشخصي' };
     if (active === 'notebook') return { label: 'مختبر الأخطاء', sub: 'دفتر المراجعة' };
-    return { label: 'لوحتي', sub: 'مركز قيادة المترجم' };
+    return { label: 'لوحتي', sub: 'مرصد المعنى' };
   }
 
   function setFocusMode(enabled) {
@@ -302,8 +302,8 @@
 
     prefsBackdrop.querySelector('#atPrefsBody').innerHTML = `
       <div class="at-typo-specimen">
-        <span class="at-typo-label">TYPOGRAPHY SPECIMEN · مختبر التوازن الثنائي</span>
-        <p class="at-typo-sample">المعنى لا يُنقل، بل يُكتشف؛ انظر في توازن <span class="en-text" dir="ltr">Space Grotesk</span> مع الحرف العربي في السطر الواحد (${arNum(145)} وحدة).</p>
+        <span class="at-typo-label">مختبر التوازن الطباعي الثنائي</span>
+        <p class="at-typo-sample">المعنى لا يُنقل، بل يُكتشف؛ انظر في توازن <span class="en-text" dir="ltr">Source Serif 4</span> مع الحرف العربي في السطر الواحد (${arNum(145)} وحدة).</p>
       </div>` + groups.map((g) => `
       <div class="at-pref-row">
         <div class="at-pref-label">
@@ -452,7 +452,7 @@
           <span class="at-mark" aria-hidden="true">${LOGO_MARK_SVG}</span>
           <span class="at-brand-copy">
             <strong class="at-brand-name">تُرْجُمان</strong>
-            <span class="at-brand-sub">TURJUMAN ATELIER</span>
+            <span class="at-brand-sub" dir="ltr">Observatory of Meaning</span>
           </span>
         </a>
         <button class="at-collapse-btn" id="sidebarCollapseBtn" type="button" aria-label="طي أو توسيع القائمة الجانبية" title="طي أو توسيع القائمة">

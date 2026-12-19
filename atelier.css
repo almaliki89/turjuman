@@ -6,8 +6,6 @@
 @import url('fonts/ibm-plex-sans-arabic-latin-500.css');
 @import url('fonts/ibm-plex-sans-arabic-latin-600.css');
 @import url('fonts/ibm-plex-sans-arabic-latin-700.css');
-@import url('fonts/space-grotesk-latin-500.css');
-@import url('fonts/space-grotesk-latin-700.css');
 @import url('fonts/source-serif-4-latin-400.css');
 @import url('fonts/source-serif-4-latin-600.css');
 @import url('fonts/source-serif-4-latin-400-italic.css');
@@ -17,86 +15,86 @@
 @import url('fonts/ibm-plex-mono-latin-700.css');
 
 /* ==========================================================================
-   تُرْجُمان | TURJUMAN — Direction B: Experimental Typography × Dark × Bold
-   "Typography is not decoration. Typography is the interface."
+   تُرْجُمان | TURJUMAN — مرصد المعنى (Observatory of Meaning)
+   Optical Brass × Obsidian Slate × Verdigris-Teal
    ========================================================================== */
 :root,
 [data-theme="dark"] {
-  /* Core Dark Canvas & Architectural Surfaces */
-  --bg: #090B0E;
-  --bg-secondary: #0F1318;
+  /* Core Observatory Canvas & Architectural Surfaces */
+  --bg: #0B0E11;
+  --bg-secondary: #10151A;
   --surface: #151B22;
-  --surface-muted: #1D252E;
+  --surface-muted: #1C232C;
   --surface-elevated: #222B35;
 
   /* Ink & Contrast Hierarchy */
-  --ink: #F1F3EE;
-  --body: #B3BCC4;
-  --muted: #7C8791;
-  --stone: #4D5863;
+  --ink: #EDEAE1;
+  --body: #BFC5C0;
+  --muted: #858E94;
+  --stone: #525E69;
 
   /* Structural Grid Lines */
-  --line: #29333D;
-  --line-strong: #4A5866;
-  --line-subtle: rgba(241, 243, 238, 0.08);
+  --line: #252E37;
+  --line-strong: #3B4652;
+  --line-subtle: rgba(237, 234, 225, 0.08);
 
-  /* Signature Acid-Lime & Secondary Cyan Accents */
-  --accent: #D7FF3F;
-  --accent-hover: #E5FF75;
-  --accent-ink: #090B0E;
-  --accent-text: #D7FF3F;
-  --accent-soft: rgba(215, 255, 63, 0.11);
-  --accent-line: rgba(215, 255, 63, 0.45);
+  /* Optical Brass Primary & Verdigris-Teal Secondary */
+  --accent: #D4A853;
+  --accent-hover: #E2BA6C;
+  --accent-ink: #0B0E11;
+  --accent-text: #D4A853;
+  --accent-soft: rgba(212, 168, 83, 0.11);
+  --accent-line: rgba(212, 168, 83, 0.45);
 
-  --accent-2: #70DCE8;
-  --accent-2-soft: rgba(112, 220, 232, 0.12);
+  --accent-2: #67B7B2;
+  --accent-2-soft: rgba(103, 183, 178, 0.12);
 
-  /* Legacy alias mapped strictly to secondary cyan (no parchment/copper hues) */
+  /* Legacy alias mapped cleanly to Verdigris-Teal */
   --copper: var(--accent-2);
   --copper-accent: var(--accent-2);
   --copper-soft: var(--accent-2-soft);
 
   /* Semantic Verification States */
-  --good: #4ADE80;
-  --good-soft: rgba(74, 222, 128, 0.11);
-  --good-line: rgba(74, 222, 128, 0.42);
+  --good: #5CB88A;
+  --good-soft: rgba(92, 184, 138, 0.11);
+  --good-line: rgba(92, 184, 138, 0.42);
 
-  --bad: #FB7185;
-  --bad-soft: rgba(251, 113, 133, 0.11);
-  --bad-line: rgba(251, 113, 133, 0.42);
+  --bad: #DE7171;
+  --bad-soft: rgba(222, 113, 113, 0.11);
+  --bad-line: rgba(222, 113, 113, 0.42);
 
-  --warn: #FBBF24;
-  --warn-soft: rgba(251, 191, 36, 0.12);
-  --warn-line: rgba(251, 191, 36, 0.44);
+  --warn: #D9A441;
+  --warn-soft: rgba(217, 164, 65, 0.12);
+  --warn-line: rgba(217, 164, 65, 0.44);
 
   /* Specimen / Plate Contrasts */
-  --specimen-bg: #050709;
-  --specimen-ink: #F1F3EE;
-  --specimen-muted: #7C8791;
+  --specimen-bg: #07090C;
+  --specimen-ink: #EDEAE1;
+  --specimen-muted: #858E94;
 
   /* Compatibility aliases */
   --paper: var(--bg);
   --card: var(--surface);
 
-  /* Typography System */
-  --font-sans: "IBM Plex Sans Arabic", "Space Grotesk", system-ui, sans-serif;
-  --font-display: "IBM Plex Sans Arabic", "Space Grotesk", system-ui, sans-serif;
-  --font-latin: "Space Grotesk", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  /* Typography System (2+1 Rule — Zero Space Grotesk) */
+  --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-display: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-latin: "Source Serif 4", Georgia, serif;
   --font-serif: "Source Serif 4", "IBM Plex Sans Arabic", Georgia, serif;
-  --font-mono: "IBM Plex Mono", "IBM Plex Sans Arabic", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Dynamic Personalization Defaults */
   --body-size: 16.5px;
   --body-leading: 1.8;
   --pad-card: 20px;
 
-  /* Sharp Architectural Geometry */
+  /* Disciplined Architectural Geometry */
   --radius-sm: 2px;
   --radius-md: 2px;
   --radius-lg: 4px;
   --radius: var(--radius-md);
 
-  --vellum-edge: inset 0 1px 0 rgba(241, 243, 238, 0.04);
+  --vellum-edge: inset 0 1px 0 rgba(237, 234, 225, 0.04);
   --shadow-1: none;
   --shadow-2: 0 24px 64px rgba(0, 0, 0, 0.72);
 
@@ -111,55 +109,55 @@
 }
 
 [data-theme="light"] {
-  /* Crisp Architectural Editorial Light Mode (No Warm Parchment / Beige) */
-  --bg: #F4F5F0;
-  --bg-secondary: #EAECE5;
+  /* Daylight Reading Room (Museum Rag — Cool Mineral Neutral) */
+  --bg: #F3F2EE;
+  --bg-secondary: #EAE8E1;
   --surface: #FFFFFF;
-  --surface-muted: #E4E7DF;
+  --surface-muted: #E2DFD7;
   --surface-elevated: #FFFFFF;
 
-  --ink: #090B0E;
-  --body: #252C33;
-  --muted: #55606B;
-  --stone: #85909B;
+  --ink: #111519;
+  --body: #2B3137;
+  --muted: #565E66;
+  --stone: #858D95;
 
-  --line: #CBD1C6;
-  --line-strong: #090B0E;
-  --line-subtle: rgba(9, 11, 14, 0.09);
+  --line: #CFCBC1;
+  --line-strong: #111519;
+  --line-subtle: rgba(17, 21, 25, 0.09);
 
-  --accent: #C7F028;
-  --accent-hover: #D4FA3E;
-  --accent-ink: #090B0E;
-  --accent-text: #2F4700;
-  --accent-soft: rgba(199, 240, 40, 0.22);
-  --accent-line: rgba(47, 71, 0, 0.38);
+  --accent: #8C6218;
+  --accent-hover: #A27320;
+  --accent-ink: #FFFFFF;
+  --accent-text: #6E4B0E;
+  --accent-soft: rgba(140, 98, 24, 0.12);
+  --accent-line: rgba(110, 75, 14, 0.38);
 
-  --accent-2: #0D6E7A;
-  --accent-2-soft: rgba(13, 110, 122, 0.11);
+  --accent-2: #1E6B66;
+  --accent-2-soft: rgba(30, 107, 102, 0.11);
 
   --copper: var(--accent-2);
   --copper-accent: var(--accent-2);
   --copper-soft: var(--accent-2-soft);
 
-  --good: #0E6B3D;
-  --good-soft: rgba(14, 107, 61, 0.1);
-  --good-line: rgba(14, 107, 61, 0.38);
+  --good: #176A45;
+  --good-soft: rgba(23, 106, 69, 0.1);
+  --good-line: rgba(23, 106, 69, 0.38);
 
-  --bad: #B91C3C;
-  --bad-soft: rgba(185, 28, 60, 0.09);
-  --bad-line: rgba(185, 28, 60, 0.38);
+  --bad: #A62B2B;
+  --bad-soft: rgba(166, 43, 43, 0.09);
+  --bad-line: rgba(166, 43, 43, 0.38);
 
-  --warn: #8B5300;
-  --warn-soft: rgba(139, 83, 0, 0.1);
-  --warn-line: rgba(139, 83, 0, 0.38);
+  --warn: #8B5C00;
+  --warn-soft: rgba(139, 92, 0, 0.1);
+  --warn-line: rgba(139, 92, 0, 0.38);
 
-  --specimen-bg: #090B0E;
-  --specimen-ink: #F1F3EE;
+  --specimen-bg: #111519;
+  --specimen-ink: #EDEAE1;
   --specimen-muted: #A1ABB4;
 
   --vellum-edge: none;
   --shadow-1: none;
-  --shadow-2: 0 18px 44px rgba(9, 11, 14, 0.18);
+  --shadow-2: 0 18px 44px rgba(17, 21, 25, 0.16);
 }
 
 [data-font="sm"] { --body-size: 15px; --body-leading: 1.72; }
@@ -258,8 +256,8 @@ button, input, select, textarea {
   direction: ltr;
   unicode-bidi: isolate;
   font-family: var(--font-latin);
-  font-size: 0.96em;
-  letter-spacing: -0.015em;
+  font-size: 1em;
+  letter-spacing: -0.005em;
 }
 
 .literary-quote {
@@ -290,7 +288,7 @@ h1, h2, h3, h4 {
   text-wrap: balance;
 }
 
-/* ---------- Bold Brutalist-Editorial Buttons ---------- */
+/* ---------- Refined Observatory Buttons ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -466,7 +464,7 @@ h1, h2, h3, h4 {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  background: #090B0E;
+  background: #0B0E11;
   color: var(--ink);
   border: 0;
   border-radius: 0;
@@ -496,12 +494,12 @@ h1, h2, h3, h4 {
 }
 
 .at-brand-sub {
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 11px;
   color: var(--muted);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
@@ -551,7 +549,7 @@ h1, h2, h3, h4 {
   font-size: 14.5px;
   font-weight: 500;
   white-space: nowrap;
-  border-inline-start: 3px solid transparent;
+  border-inline-start: 1px solid transparent;
   border-bottom: 1px solid transparent;
   transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
 }
@@ -601,9 +599,10 @@ h1, h2, h3, h4 {
 }
 
 .at-nav-count {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
   padding: 1px 6px;
   border: 1px solid var(--line);
@@ -760,17 +759,17 @@ h1, h2, h3, h4 {
   align-items: center;
   gap: 7px;
   font-size: 12.5px;
-  font-weight: 700;
-  color: var(--accent-ink);
-  background: var(--accent);
-  border: 1px solid var(--accent);
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--surface);
+  border: 1px solid var(--accent-line);
   border-radius: var(--radius-sm);
   padding: 6px 13px;
   min-height: 36px;
   text-decoration: none;
   white-space: nowrap;
   max-width: 280px;
-  transition: background-color 140ms var(--ease);
+  transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
 }
 
 .at-quick-resume span:first-child {
@@ -779,8 +778,9 @@ h1, h2, h3, h4 {
 }
 
 .at-quick-resume:hover {
-  background: var(--accent-hover);
-  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 
 .at-ico-inline {
@@ -835,7 +835,7 @@ h1, h2, h3, h4 {
 
 .page-hero {
   padding: 36px 0 24px;
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line-strong);
   margin-bottom: 28px;
 }
 
@@ -848,21 +848,21 @@ h1, h2, h3, h4 {
 }
 
 .hero-counterpoint {
-  font-family: var(--font-latin);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent-2);
-  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--muted);
+  margin: 0 0 6px;
   display: block;
-  direction: ltr;
-  unicode-bidi: isolate;
+  text-align: right;
 }
 
 /* Unboxed Architectural Editorial Primitives */
 .ed-section {
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--line-strong);
   padding-top: 18px;
   display: grid;
   gap: 14px;
@@ -929,7 +929,7 @@ h1, h2, h3, h4 {
 .sec-title {
   margin: 40px 0 16px;
   padding-bottom: 10px;
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line-strong);
   font-size: clamp(18px, 1.8vw, 22px);
   font-weight: 700;
   color: var(--ink);
@@ -940,8 +940,9 @@ h1, h2, h3, h4 {
 }
 
 .sec-title small {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -1103,7 +1104,7 @@ h1, h2, h3, h4 {
     overscroll-behavior: contain;
     background: var(--bg-secondary);
     border: 1px solid var(--line-strong);
-    border-top: 3px solid var(--accent);
+    border-top: 1px solid var(--accent-line);
     box-shadow: var(--shadow-2);
     display: grid;
     gap: 14px;
@@ -1150,8 +1151,8 @@ h1, h2, h3, h4 {
   }
 
   .at-mob-sheet-link.is-active {
-    border-color: var(--accent);
-    border-inline-start: 3px solid var(--accent);
+    border-color: var(--accent-line);
+    border-inline-start: 1px solid var(--accent);
     color: var(--accent-text);
   }
 
@@ -1387,7 +1388,7 @@ html.focus-mode .at-focus-bar {
   background: var(--bg-secondary);
   color: var(--ink);
   border: 1px solid var(--line-strong);
-  border-top: 3px solid var(--accent);
+  border-top: 1px solid var(--accent-line);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-2);
   overflow: hidden;
@@ -1508,7 +1509,7 @@ html.focus-mode .at-focus-bar {
 }
 
 .at-cmd-type {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 600;
   color: var(--accent-text);
@@ -1609,7 +1610,7 @@ html.focus-mode .at-focus-bar {
 .at-typo-specimen {
   padding: 18px 20px;
   border: 1px solid var(--line-strong);
-  border-inline-start: 3px solid var(--accent);
+  border-top: 1px solid var(--accent-line);
   border-radius: 0;
   background: var(--specimen-bg);
   display: grid;

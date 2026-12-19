@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="turjumanMarkTitle">
   <title id="turjumanMarkTitle">شعار تُرْجُمان — Turjuman</title>
-  <!-- Obsidian square ground -->
-  <rect width="128" height="128" fill="#090B0E"/>
+  <!-- Obsidian slate ground -->
+  <rect width="128" height="128" fill="#0B0E11"/>
   <!-- Architectural scholar seal frame -->
-  <rect x="8" y="8" width="112" height="112" fill="none" stroke="#F1F3EE" stroke-width="3" stroke-opacity="0.9"/>
+  <rect x="8" y="8" width="112" height="112" fill="none" stroke="#EDEAE1" stroke-width="3" stroke-opacity="0.9"/>
   <!-- Latin T crossbar aligned exactly with the Arabic Ta cradle width -->
-  <rect x="27.25" y="31.25" width="73.5" height="7.5" fill="#F1F3EE"/>
+  <rect x="27.25" y="31.25" width="73.5" height="7.5" fill="#EDEAE1"/>
   <!-- Vertical stem uniting T and Ta (ت) -->
-  <rect x="60.25" y="35" width="7.5" height="57.5" fill="#F1F3EE"/>
+  <rect x="60.25" y="35" width="7.5" height="57.5" fill="#EDEAE1"/>
   <!-- Graceful Arabic Ta (ت) cradle -->
-  <path d="M 31 64 L 31 74 C 31 87.5 43.5 92.5 64 92.5 C 84.5 92.5 97 87.5 97 74 L 97 64" fill="none" stroke="#F1F3EE" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="round"/>
-  <!-- Dual diacritic dots: lime accent + ivory ink -->
-  <circle cx="47.5" cy="61.5" r="5.6" fill="#D7FF3F"/>
-  <circle cx="80.5" cy="61.5" r="5.6" fill="#F1F3EE"/>
+  <path d="M 31 64 L 31 74 C 31 87.5 43.5 92.5 64 92.5 C 84.5 92.5 97 87.5 97 74 L 97 64" fill="none" stroke="#EDEAE1" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="round"/>
+  <!-- Dual diacritic dots: optical brass accent + chalk ivory ink -->
+  <circle cx="47.5" cy="61.5" r="5.6" fill="#D4A853"/>
+  <circle cx="80.5" cy="61.5" r="5.6" fill="#EDEAE1"/>
 </svg>

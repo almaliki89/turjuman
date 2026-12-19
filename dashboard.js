@@ -4,8 +4,8 @@ const S = PF.stats();
 const next = PF.nextUnit();
 
 document.getElementById('greet').textContent = PF.name()
-  ? `أهلاً بك في مرسمك، ${PF.name()}`
-  : 'مركز قيادة المترجم';
+  ? `أهلاً بك في مرصدك، ${PF.name()}`
+  : 'مساحتك الهادئة لممارسة الترجمة';
 
 document.getElementById('dashContext').textContent = next
   ? `سياقك الحالي: ${next.bookTitle} · ${next.chapter} — «المعنى لا يُنقل، بل يُكتشف.»`
@@ -83,7 +83,7 @@ function loadDailyChallenge() {
         <span>${esc(item.why)}</span>
       </div>
       <div class="daily-actions">
-        <button class="btn btn-sm" id="dailyRevealBtn" type="button">كشف التحليل والمقارنة</button>
+        <button class="btn btn-ghost btn-sm" id="dailyRevealBtn" type="button">كشف التحليل والمقارنة</button>
         <a class="btn btn-ghost btn-sm" href="unit.html?u=${esc(uMeta.id)}">الدرس الكامل ←</a>
       </div>`;
 

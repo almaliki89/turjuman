@@ -1,5 +1,5 @@
 /* ==========================================================================
-   المكتبة وصفحة المرجع — Direction B Architectural Monograph Plates
+   المكتبة وصفحة المرجع — Observatory Monograph Plates
    ========================================================================== */
 
 .lib-tools {
@@ -167,10 +167,10 @@
   padding: 11px 11px 10px;
   min-height: 146px;
   border-radius: 0;
-  background: var(--plate-bg, #090B0E);
-  color: #F1F3EE;
+  background: var(--plate-bg, #0B0E11);
+  color: #EDEAE1;
   border: 1px solid var(--line-strong);
-  border-top: 4px solid var(--plate-accent, var(--accent));
+  border-top: 2px solid var(--plate-accent, var(--accent));
   overflow: hidden;
 }
 
@@ -202,7 +202,7 @@
   font-size: 13.5px;
   font-weight: 700;
   line-height: 1.35;
-  color: #F1F3EE;
+  color: #EDEAE1;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -211,8 +211,8 @@
 
 .book-cover-rule {
   height: 1px;
-  background: var(--plate-accent, rgba(241, 243, 238, 0.35));
-  opacity: 0.5;
+  background: var(--plate-accent, rgba(237, 234, 225, 0.35));
+  opacity: 0.45;
   margin: 6px 0;
 }
 
@@ -222,8 +222,8 @@
   top: 26px;
   width: 44px;
   height: 44px;
-  opacity: 0.22;
-  color: var(--plate-accent, #F1F3EE);
+  opacity: 0.2;
+  color: var(--plate-accent, #EDEAE1);
   pointer-events: none;
 }
 
@@ -234,9 +234,9 @@
 
 .book-cover-en {
   font-family: var(--font-latin);
-  font-size: 10px;
+  font-size: 10.5px;
   line-height: 1.25;
-  color: #B3BCC4;
+  color: #B6BCB8;
   direction: ltr;
   text-align: left;
   display: -webkit-box;
@@ -245,13 +245,13 @@
   overflow: hidden;
 }
 
-/* Plate Accent Families (High-Contrast Dark Editorial Plates) */
-.tone-teal   { --plate-bg: #0D1419; --plate-accent: #70DCE8; }
-.tone-ink    { --plate-bg: #090B0E; --plate-accent: #D7FF3F; }
-.tone-copper { --plate-bg: #15120D; --plate-accent: #FBBF24; }
-.tone-slate  { --plate-bg: #10151C; --plate-accent: #94A3B8; }
-.tone-olive  { --plate-bg: #0D1712; --plate-accent: #4ADE80; }
-.tone-plum   { --plate-bg: #171018; --plate-accent: #F472B6; }
+/* Plate Accent Families (Muted Museum-Grade Mineral Hues) */
+.tone-teal   { --plate-bg: #0D1417; --plate-accent: #67B7B2; }
+.tone-ink    { --plate-bg: #0B0E11; --plate-accent: #D4A853; }
+.tone-copper { --plate-bg: #15120D; --plate-accent: #C79A5A; }
+.tone-slate  { --plate-bg: #10151B; --plate-accent: #8FA3B5; }
+.tone-olive  { --plate-bg: #0F1612; --plate-accent: #6FA988; }
+.tone-plum   { --plate-bg: #161115; --plate-accent: #BC8FA6; }
 
 .book-body {
   display: flex;
@@ -261,9 +261,9 @@
 }
 
 .book-kicker {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
   color: var(--accent-text);
   display: flex;
   flex-wrap: wrap;
@@ -323,7 +323,8 @@
 }
 
 .book-progress-meta strong {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
   font-weight: 700;
 }
@@ -339,7 +340,7 @@
 
 .book-hero {
   padding: 28px 0 24px;
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line-strong);
 }
 
 .book-hero-grid {
@@ -446,7 +447,8 @@
 }
 
 .chapter-link b {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--accent-2);
 }
@@ -467,7 +469,7 @@
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--line);
-  border-inline-start: 2px solid transparent;
+  border-inline-start: 1px solid transparent;
   border-radius: 0;
   text-decoration: none;
   color: var(--ink);
@@ -483,7 +485,7 @@
   min-width: 28px;
   flex: 0 0 auto;
   color: var(--muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 13.5px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -661,10 +663,10 @@
   height: 44px;
   flex: 0 0 auto;
   border-radius: 0;
-  background: var(--plate-bg, #090B0E);
+  background: var(--plate-bg, #0B0E11);
   color: var(--plate-accent, var(--accent));
   border: 1px solid var(--line-strong);
-  border-top: 2px solid var(--plate-accent, var(--accent));
+  border-top: 1px solid var(--plate-accent, var(--accent));
   display: grid;
   place-items: center;
   font-family: var(--font-mono);
@@ -701,14 +703,15 @@
 }
 
 .lib-count-note {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 12.5px;
   color: var(--muted);
 }
 
 /* Compact Bibliographic Catalogue Mode */
 .book-catalogue {
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--line-strong);
   border-bottom: 1px solid var(--line-strong);
   background: transparent;
 }
@@ -744,10 +747,9 @@
   text-transform: uppercase;
   padding: 5px 8px;
   border-radius: 0;
-  background: var(--plate-bg, #090B0E);
+  background: var(--plate-bg, #0B0E11);
   color: var(--plate-accent, var(--accent));
   border: 1px solid var(--line-strong);
-  border-inline-start: 3px solid var(--plate-accent, var(--accent));
   text-align: center;
 }
 
@@ -880,9 +882,9 @@
 }
 
 .const-core circle {
-  fill: #090B0E;
+  fill: #0B0E11;
   stroke: var(--accent);
-  stroke-width: 2;
+  stroke-width: 1.5;
 }
 
 .const-core-ar {
@@ -903,17 +905,18 @@
 .const-concept circle {
   fill: #151B22;
   stroke: var(--accent-2);
-  stroke-width: 1.8;
+  stroke-width: 1.6;
 }
 
 .const-concept.is-selected circle {
   fill: var(--accent);
-  stroke: #F1F3EE;
-  stroke-width: 2;
+  stroke: #EDEAE1;
+  stroke-width: 1.8;
 }
 
 .const-node-count {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 700;
   fill: var(--accent-2);
@@ -926,30 +929,30 @@
 .const-node-label {
   font-size: 10.5px;
   font-weight: 700;
-  fill: #F1F3EE;
+  fill: #EDEAE1;
 }
 
 .const-book circle {
-  fill: #0F1318;
-  stroke: #7C8791;
-  stroke-width: 1.5;
+  fill: #10151A;
+  stroke: #858E94;
+  stroke-width: 1.4;
 }
 
 .const-book.is-lit circle {
-  fill: rgba(112, 220, 232, 0.22);
+  fill: rgba(103, 183, 178, 0.22);
   stroke: var(--accent-2);
 }
 
 .const-book.is-selected circle {
   fill: var(--accent-2);
-  stroke: #F1F3EE;
-  stroke-width: 2;
+  stroke: #EDEAE1;
+  stroke-width: 1.8;
 }
 
 .const-book .const-halo {
   fill: none;
   stroke: var(--accent);
-  stroke-width: 1.4;
+  stroke-width: 1.3;
   stroke-dasharray: 2 2;
 }
 
@@ -961,7 +964,7 @@
 
 .const-book.is-lit .const-book-label,
 .const-book.is-selected .const-book-label {
-  fill: #F1F3EE;
+  fill: #EDEAE1;
   font-weight: 700;
 }
 
@@ -971,7 +974,7 @@
   gap: 10px 18px;
   padding-top: 12px;
   margin-top: 10px;
-  border-top: 1px solid rgba(241, 243, 238, 0.14);
+  border-top: 1px solid rgba(237, 234, 225, 0.14);
   font-size: 12px;
   color: var(--specimen-muted);
 }
@@ -990,8 +993,8 @@
 }
 
 .leg-concept { background: var(--accent-2); }
-.leg-book { background: #0F1318; border: 1.5px solid #7C8791; }
-.leg-active { background: rgba(112, 220, 232, 0.22); border: 1.5px dashed var(--accent); }
+.leg-book { background: #10151A; border: 1.5px solid #858E94; }
+.leg-active { background: rgba(103, 183, 178, 0.22); border: 1.5px dashed var(--accent); }
 
 .const-inspector {
   padding: 20px;
@@ -1359,9 +1362,9 @@
 }
 
 .rd-item-kind {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
   color: var(--accent-2);
 }
 

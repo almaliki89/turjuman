@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تُرْجُمان — Concept 07: ثلاث واجهات مستحيلة (مقارنة ومدخل)</title>
+<meta name="description" content="المدخل التحريري المقارن لتجارب Concept 07 الثلاث: اللغة بوصفها مادّة، وفضاء الترجمة اللانهائي، وأداة المترجم.">
+<link rel="icon" type="image/svg+xml" href="../assets/logo-mark.svg">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-400.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-500.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-600.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-700.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-400.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-500.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-600.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-700.css">
+<link rel="stylesheet" href="../fonts/source-serif-4-latin-400.css">
+<link rel="stylesheet" href="../fonts/source-serif-4-latin-600.css">
+<link rel="stylesheet" href="../fonts/source-serif-4-latin-400-italic.css">
+<link rel="stylesheet" href="../fonts/space-grotesk-latin-500.css">
+<link rel="stylesheet" href="../fonts/space-grotesk-latin-700.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-mono-latin-400.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-mono-latin-500.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-mono-latin-600.css">
+<style>
+  /* ==========================================================================
+     CONCEPT 07 — EDITORIAL COMPARISON ENTRANCE
+     Three full-bleed asymmetric bands — each rendered in its own authentic
+     material palette, typography, and graphic glyph. Zero card grid.
+     ========================================================================== */
+  :root {
+    --f-ar: "IBM Plex Sans Arabic", system-ui, sans-serif;
+    --f-en: "Source Serif 4", Georgia, serif;
+    --f-ui: "Space Grotesk", "IBM Plex Sans Arabic", sans-serif;
+    --f-mono: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #0B0B0A;
+    color: #F2ECE1;
+    font-family: var(--f-ar);
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a:focus-visible { outline: 2px solid #E85D3F; outline-offset: 3px; }
+  .bidi-ltr { display: inline-block; direction: ltr; unicode-bidi: isolate; }
+
+  /* Opening Manifesto Masthead */
+  .manifesto-top {
+    padding: 28px clamp(20px, 5vw, 72px) 52px;
+    max-width: 1440px;
+    margin: 0 auto;
+    border-bottom: 1px solid rgba(242, 236, 225, 0.14);
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+  }
+
+  .brand-mark {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-mark img { width: 26px; height: 26px; }
+  .brand-mark span {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: #B4AEA3;
+    text-transform: uppercase;
+  }
+
+  .isolation-tag {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    color: #9CC5A1;
+    border: 1px solid rgba(156, 197, 161, 0.35);
+    padding: 4px 10px;
+  }
+
+  .manifesto-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr);
+    gap: 36px;
+    align-items: end;
+  }
+
+  .manifesto-title {
+    margin: 0;
+    font-size: clamp(34px, 5.2vw, 66px);
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #F4EFE6;
+  }
+
+  .manifesto-title .en-sub {
+    display: block;
+    font-family: var(--f-en);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(19px, 2.3vw, 28px);
+    color: #B8B1A5;
+    margin-top: 12px;
+    letter-spacing: 0;
+  }
+
+  .manifesto-lead {
+    margin: 0;
+    font-size: 14.5px;
+    color: #C5BEB2;
+    line-height: 1.8;
+    border-inline-start: 2px solid rgba(242, 236, 225, 0.25);
+    padding-inline-start: 18px;
+  }
+
+  /* Three Full-Bleed Authentic Bands */
+  .band {
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .band-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: clamp(44px, 6.5vw, 88px) clamp(20px, 5vw, 72px);
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(28px, 5vw, 68px);
+    align-items: center;
+  }
+
+  .band-inner.reverse {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+
+  /* Band A — Warm Soot & Vermilion Letterpress */
+  .band-a {
+    background: #0F0D0B;
+    background-image: linear-gradient(to bottom, rgba(242, 236, 225, 0.024) 1px, transparent 1px);
+    background-size: 100% 44px;
+    color: #F2ECE1;
+  }
+  .band-a .idx { color: #E85D3F; }
+  .band-a .launch {
+    background: #E85D3F;
+    color: #0F0D0B;
+    border-color: #E85D3F;
+  }
+  .band-a .launch:hover { background: #F27256; }
+
+  /* Band B — Prussian Indigo Cartographic Blueprint */
+  .band-b {
+    background: #0A1118;
+    background-image:
+      linear-gradient(to right, rgba(93, 198, 226, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(93, 198, 226, 0.055) 1px, transparent 1px);
+    background-size: 48px 48px;
+    color: #E8EFF4;
+  }
+  .band-b .idx { color: #5DC6E2; }
+  .band-b .launch {
+    background: #5DC6E2;
+    color: #0A1118;
+    border-color: #5DC6E2;
+  }
+  .band-b .launch:hover { background: #7ED4EC; }
+
+  /* Band C — Graphite-Green & Brass Optical Bench */
+  .band-c {
+    background: #0D1110;
+    background-image:
+      radial-gradient(ellipse 70% 80% at 30% 50%, rgba(114, 184, 176, 0.07), transparent 65%),
+      linear-gradient(to right, rgba(236, 239, 233, 0.02) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(236, 239, 233, 0.02) 1px, transparent 1px);
+    background-size: 100% 100%, 36px 36px, 36px 36px;
+    color: #ECEFE9;
+  }
+  .band-c .idx { color: #D4AE5A; }
+  .band-c .launch {
+    background: #D4AE5A;
+    color: #0D1110;
+    border-color: #D4AE5A;
+  }
+  .band-c .launch:hover { background: #E3C277; }
+
+  .idx {
+    font-family: var(--f-mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: inline-block;
+    margin-bottom: 12px;
+  }
+
+  .band-title {
+    margin: 0 0 8px;
+    font-size: clamp(28px, 3.8vw, 48px);
+    line-height: 1.18;
+    font-weight: 700;
+  }
+
+  .band-en {
+    font-family: var(--f-en);
+    font-style: italic;
+    font-size: clamp(16px, 1.8vw, 21px);
+    opacity: 0.72;
+    margin: 0 0 18px;
+  }
+
+  .band-thesis {
+    margin: 0 0 22px;
+    font-size: 15px;
+    line-height: 1.8;
+    opacity: 0.88;
+    max-width: 60ch;
+  }
+
+  .spec-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    padding: 14px 0 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    margin-bottom: 24px;
+  }
+
+  .spec-k {
+    display: block;
+    font-family: var(--f-mono);
+    font-size: 10px;
+    opacity: 0.6;
+    margin-bottom: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  .spec-v {
+    font-size: 12.5px;
+    line-height: 1.5;
+    font-weight: 500;
+  }
+
+  .launch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid;
+    transition: background 180ms var(--ease), transform 180ms var(--ease);
+  }
+  .launch:hover { transform: translateY(-1px); }
+
+  /* Authentic Typographic / Vector Specimen Plates (no external images needed) */
+  .specimen-plate {
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 28px;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+
+  .band-a .specimen-plate {
+    background: #161310;
+    border-color: rgba(232, 93, 63, 0.42);
+  }
+
+  .matter-line {
+    font-family: var(--f-en);
+    font-size: clamp(22px, 2.4vw, 30px);
+    line-height: 1.35;
+    margin: 0 0 18px;
+  }
+  .matter-slug {
+    border-bottom: 2px solid #E85D3F;
+    color: #F4EFE6;
+    padding-bottom: 2px;
+  }
+  .strata-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-top: 1px solid rgba(242, 236, 225, 0.16);
+    padding-top: 14px;
+    font-size: 12.5px;
+  }
+  .strata-mini span { color: #CFC6B8; }
+  .strata-mini b { color: #E85D3F; font-family: var(--f-mono); font-size: 11px; margin-inline-end: 8px; }
+
+  .band-b .specimen-plate {
+    background: rgba(12, 22, 32, 0.85);
+    border-color: rgba(93, 198, 226, 0.42);
+    padding: 18px;
+  }
+
+  .band-c .specimen-plate {
+    background: #101614;
+    border-color: rgba(212, 174, 90, 0.42);
+    padding: 20px;
+  }
+
+  /* Shared Scenarios Footnote Band */
+  .footer-band {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 36px clamp(20px, 5vw, 72px) 64px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+    font-size: 13px;
+    color: #B4AEA3;
+  }
+  .footer-band h3 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: #F2ECE1;
+    font-family: var(--f-mono);
+    letter-spacing: 0.04em;
+  }
+  .footer-band p { margin: 0; line-height: 1.75; }
+
+  @media (max-width: 960px) {
+    .manifesto-grid,
+    .band-inner,
+    .band-inner.reverse,
+    .footer-band {
+      grid-template-columns: 1fr;
+    }
+    .band-inner.reverse .specimen-plate { order: 2; }
+    .spec-row { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 540px) {
+    .spec-row { grid-template-columns: 1fr; }
+    .top-bar { margin-bottom: 28px; }
+    .specimen-plate { min-height: 220px; padding: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="manifesto-top">
+  <div class="top-bar">
+    <div class="brand-mark">
+      <img src="../assets/logo-mark.svg" alt="تُرْجُمان">
+      <span>TURJUMAN · CONCEPT 07</span>
+    </div>
+    <span class="isolation-tag">بيئة بحثية معزولة · لا تمسّ الإنتاج أو مفاتيح mutarjim.*</span>
+  </div>
+
+  <div class="manifesto-grid">
+    <h1 class="manifesto-title">
+      ثلاث واجهات مستحيلة
+      <span class="en-sub">Three Radical Interaction Paradigms for Arabic–English Translation</span>
+    </h1>
+    <p class="manifesto-lead">
+      ليست هذه ثلاثة ألوان للوحة تحكّم واحدة، بل ثلاث فلسفات تفاعل مختلفة جذرياً تختبر كيف ندرك النصّ، نقارن البدائل، ونوثّق قرار الترجمة — كلّها تعمل على السيناريوهين المشتركين (<span class="bidi-ltr">EN → AR</span> و <span class="bidi-ltr">AR → EN</span>) مع دعم نصّ مخصّص وبيانات توضيحية مُنتقاة.
+    </p>
+  </div>
+</header>
+
+<!-- BAND A: LANGUAGE AS MATTER -->
+<section class="band band-a" aria-labelledby="bandATitle">
+  <div class="band-inner">
+    <div>
+      <span class="idx">EXPERIMENT A · مسرح مطبعي</span>
+      <h2 class="band-title" id="bandATitle">اللغة بوصفها مادّة</h2>
+      <p class="band-en">Language as Matter</p>
+      <p class="band-thesis">
+        تختفي القوائم الجانبية والبطاقات والتبويبات كلياً؛ الجملة ذاتها تصبح لوح رصاص مطبعي ضخم. انقر أي تعبير فتنشطر طبقاته الدلالية الأربع مباشرة تحته (حرفي، ثقافي، تداولي، وظيفي)، وشطّر التعبيرات الاصطلاحية إلى أجزائها، وقارن البروفات المتراكمة بحبر التصحيح القرمزي.
+      </p>
+      <div class="spec-row">
+        <div><span class="spec-k">النموذج الذهني</span><span class="spec-v">ورقة بروفات مطبعية حيّة</span></div>
+        <div><span class="spec-k">الميكانيكا المميّزة</span><span class="spec-v">التشطير، الطبقات الأربع، التحوّل</span></div>
+        <div><span class="spec-k">نطاق الحفظ</span><span class="spec-v bidi-ltr">c07.matter.v1</span></div>
+      </div>
+      <a class="launch" href="concept-07-language-as-matter.html">افتح التجربة أ ←</a>
+    </div>
+
+    <div class="specimen-plate" aria-hidden="true">
+      <p class="matter-line" dir="ltr">
+        The committee decided to <span class="matter-slug">break the deadlock</span> without burning bridges.
+      </p>
+      <div class="strata-mini">
+        <span><b>01</b> الحرفي — كسر القفل الميت</span>
+        <span><b>02</b> الثقافي — كسر الجمود / فكّ الانسداد</span>
+        <span><b>03</b> التداولي — إنهاء تعطّل المفاوضات</span>
+        <span><b>04</b> الوظيفي — إنهاء حالة الجمود</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BAND B: INFINITE TRANSLATION SPACE -->
+<section class="band band-b" aria-labelledby="bandBTitle">
+  <div class="band-inner reverse">
+    <div class="specimen-plate" aria-hidden="true">
+      <svg viewBox="0 0 420 240" style="width:100%;height:auto;display:block;">
+        <line x1="20" y1="120" x2="400" y2="120" stroke="rgba(93,198,226,0.22)" stroke-dasharray="4 4"/>
+        <line x1="210" y1="20" x2="210" y2="220" stroke="rgba(93,198,226,0.22)" stroke-dasharray="4 4"/>
+        <path d="M 65 120 Q 150 40 230 58" fill="none" stroke="#5DC6E2" stroke-width="2"/>
+        <path d="M 65 120 Q 170 135 280 120" fill="none" stroke="#E8EFF4" stroke-width="2"/>
+        <path d="M 65 120 Q 190 210 345 182" fill="none" stroke="#DEB16B" stroke-width="1.8" stroke-dasharray="5 3"/>
+        <path d="M 230 58 Q 300 95 345 182" fill="none" stroke="#DEB16B" stroke-width="1.4" stroke-dasharray="3 3"/>
+        <circle cx="65" cy="120" r="8" fill="#5DC6E2"/>
+        <text x="65" y="148" text-anchor="middle" fill="#E8EFF4" font-size="11" font-family="IBM Plex Mono, monospace" style="direction:ltr;unicode-bidi:isolate;">ORIGIN</text>
+        <circle cx="230" cy="58" r="6" fill="#E8EFF4"/>
+        <text x="230" y="42" text-anchor="middle" fill="#5DC6E2" font-size="11" font-family="IBM Plex Sans Arabic, sans-serif">أ · مجازي</text>
+        <circle cx="280" cy="120" r="6" fill="#E8EFF4"/>
+        <text x="288" y="102" text-anchor="middle" fill="#E8EFF4" font-size="11" font-family="IBM Plex Sans Arabic, sans-serif">ب · وظيفي</text>
+        <circle cx="345" cy="182" r="7" fill="#DEB16B"/>
+        <text x="345" y="206" text-anchor="middle" fill="#DEB16B" font-size="11" font-family="IBM Plex Sans Arabic, sans-serif">ج · تأويلي</text>
+      </svg>
+    </div>
+
+    <div>
+      <span class="idx">EXPERIMENT B · أطلس خرائطي</span>
+      <h2 class="band-title" id="bandBTitle">فضاء الترجمة اللانهائي</h2>
+      <p class="band-en">The Infinite Translation Space</p>
+      <p class="band-thesis">
+        الترجمة هنا ليست سطراً واحداً بل تضاريس من المسارات الممكنة على مستوى إحداثي قابل للسحب والتكبير والتصغير. فرّع مسارات جديدة في أي موضع، اربط بين أي مسارين بجسر مقارنة (Delta Bridge) لقياس المسافة المعجمية، وارجع إلى قراراتك المثبّتة كمعالم جغرافية.
+      </p>
+      <div class="spec-row">
+        <div><span class="spec-k">النموذج الذهني</span><span class="spec-v">أطلس ملاحة دلالي قابل للتحريك</span></div>
+        <div><span class="spec-k">الميكانيكا المميّزة</span><span class="spec-v">سحب وتكبير، تفريع، جسر الفروق</span></div>
+        <div><span class="spec-k">نطاق الحفظ</span><span class="spec-v bidi-ltr">c07.space.v1</span></div>
+      </div>
+      <a class="launch" href="concept-07-infinite-translation-space.html">افتح التجربة ب ←</a>
+    </div>
+  </div>
+</section>
+
+<!-- BAND C: THE TRANSLATOR'S INSTRUMENT -->
+<section class="band band-c" aria-labelledby="bandCTitle">
+  <div class="band-inner">
+    <div>
+      <span class="idx">EXPERIMENT C · منضدة معايرة</span>
+      <h2 class="band-title" id="bandCTitle">أداة المترجم</h2>
+      <p class="band-en">The Translator’s Instrument</p>
+      <p class="band-thesis">
+        منضدة معايرة بصرية دقيقة مستوحاة من أدوات القياس السويسرية. حرّك الشُعيرة ثنائية البُعد (أمانة المجاز ⟷ التكيّف / الإيجاز ⟷ الصراحة) ومَساطر التوقيت المتدرّجة، فيُعيد المحرّك التوضيحي التقاط أقرب بديل ويكشف فوراً فائض المعنى والاحتكاك والتوتّر البنيوي.
+      </p>
+      <div class="spec-row">
+        <div><span class="spec-k">النموذج الذهني</span><span class="spec-v">آلة قياس وموازنة مترابطة</span></div>
+        <div><span class="spec-k">الميكانيكا المميّزة</span><span class="spec-v">شُعيرة XY، مساطر متدرّجة، تشخيص</span></div>
+        <div><span class="spec-k">نطاق الحفظ</span><span class="spec-v bidi-ltr">c07.instrument.v1</span></div>
+      </div>
+      <a class="launch" href="concept-07-translators-instrument.html">افتح التجربة ج ←</a>
+    </div>
+
+    <div class="specimen-plate" aria-hidden="true">
+      <svg viewBox="0 0 360 220" style="width:100%;height:auto;display:block;">
+        <circle cx="180" cy="110" r="82" fill="none" stroke="rgba(236,239,233,0.14)"/>
+        <circle cx="180" cy="110" r="52" fill="none" stroke="rgba(236,239,233,0.12)" stroke-dasharray="3 3"/>
+        <line x1="76" y1="110" x2="284" y2="110" stroke="rgba(212,174,90,0.45)"/>
+        <line x1="180" y1="20" x2="180" y2="200" stroke="rgba(212,174,90,0.45)"/>
+        <line x1="210" y1="88" x2="256" y2="66" stroke="rgba(114,184,176,0.75)" stroke-dasharray="4 3"/>
+        <circle cx="256" cy="66" r="5" fill="#72B8B0"/>
+        <circle cx="122" cy="146" r="4" fill="#9AA49D"/>
+        <circle cx="210" cy="88" r="14" fill="rgba(212,174,90,0.12)" stroke="#D4AE5A" stroke-width="1.6"/>
+        <circle cx="210" cy="88" r="3.5" fill="#D4AE5A"/>
+        <text x="18" y="24" text-anchor="start" fill="#D4AE5A" font-family="IBM Plex Mono, monospace" font-size="11" style="direction:ltr;unicode-bidi:isolate;">X:62 Y:64</text>
+        <text x="342" y="204" text-anchor="end" fill="#72B8B0" font-family="IBM Plex Mono, monospace" font-size="11" style="direction:ltr;unicode-bidi:isolate;">MATCH 88%</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<footer class="footer-band">
+  <div>
+    <h3>SHARED SCENARIOS · السيناريوهان المشتركان</h3>
+    <p>
+      1) <span dir="ltr" style="font-family:var(--f-en);unicode-bidi:isolate;">“The committee decided to break the deadlock without burning bridges.”</span><br>
+      2) «أقرت اللجنة الإجراء بفارق ضئيل حرصاً على وحدة الصف.»<br>
+      3) نصّ مخصّص يدخله المستخدم (تقطيع لفظي يدوي بالمسافات دون ذكاء اصطناعي حيّ).
+    </p>
+  </div>
+  <div>
+    <h3>TRANSPARENCY · شفافية البيانات والعزل</h3>
+    <p>
+      جميع الملفات معزولة داخل <span class="bidi-ltr" style="font-family:var(--f-mono);">/design-explorations/</span> ولا تمسّ ملفات الإنتاج أو بياناته أو خط الأساس البصري أو مفاتيح <span class="bidi-ltr" style="font-family:var(--f-mono);">mutarjim.*</span>. جميع الأوصاف اللغوية والأرقام في هذه النماذج هي بيانات توضيحية مُنتقاة لأغراض البحث التفاعلي.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

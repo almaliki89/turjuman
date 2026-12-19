@@ -1,12 +1,12 @@
 /* ==========================================================================
-   تُرْجُمان — المختبر اللغوي ومحترف المترجم (Direction B: Dark × Bold)
+   تُرْجُمان — المختبر اللغوي ومحترف المترجم (Observatory of Meaning)
    ========================================================================== */
 
 .v4-hero {
   display: grid;
   gap: 16px;
   padding: 36px 0 22px;
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line-strong);
   margin-bottom: 24px;
   min-width: 0;
   max-width: 100%;
@@ -88,7 +88,7 @@
 .v4-panel {
   padding: 18px 0 4px;
   border: 0;
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--line-strong);
   border-radius: 0;
   background: transparent;
   display: grid;
@@ -168,9 +168,9 @@
 
 .anat-clause-box {
   padding: 16px 18px;
-  border: 0;
-  border-inline-start: 3px solid var(--accent-2);
-  border-radius: 0;
+  border: 1px solid var(--line);
+  border-top: 1px solid var(--accent-2);
+  border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   display: grid;
   gap: 10px;
@@ -231,10 +231,10 @@
 }
 
 .anat-token-role {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 11px;
   color: var(--accent-2);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .anat-kv-grid {
@@ -265,9 +265,8 @@
 
 .anat-implication {
   padding: 12px 16px;
-  border: 0;
-  border-inline-start: 3px solid var(--accent);
-  border-radius: 0;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-sm);
   background: var(--accent-soft);
   display: grid;
   gap: 6px;
@@ -320,9 +319,9 @@
 }
 
 .spec-node-dom {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
   color: var(--accent-2);
 }
 
@@ -339,9 +338,8 @@
 
 .spec-trap {
   padding: 10px 14px;
-  border: 0;
-  border-inline-start: 3px solid var(--bad);
-  border-radius: 0;
+  border: 1px solid var(--bad-line);
+  border-radius: var(--radius-sm);
   background: var(--bad-soft);
   color: var(--bad);
   font-size: 13px;
@@ -517,10 +515,9 @@
 }
 
 .cor-cell {
-  padding: 6px 12px;
-  border: 0;
-  border-inline-start: 2px solid var(--line-strong);
-  border-radius: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   background: transparent;
   display: grid;
   gap: 4px;
@@ -582,7 +579,7 @@
 }
 
 .diff-stat b {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 20px;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -590,9 +587,8 @@
 
 .diff-epistemic-box {
   padding: 12px 16px;
-  border: 0;
-  border-inline-start: 3px solid var(--accent-2);
-  border-radius: 0;
+  border: 1px solid rgba(103, 183, 178, 0.35);
+  border-radius: var(--radius-sm);
   background: var(--accent-2-soft);
   color: var(--ink);
   font-size: 13px;
@@ -867,9 +863,8 @@
 
 .qa-auto-finding {
   padding: 10px 14px;
-  border: 0;
-  border-inline-start: 3px solid var(--line-strong);
-  border-radius: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   font-size: 13px;
   display: flex;
@@ -879,12 +874,12 @@
 }
 
 .qa-auto-finding.is-issue {
-  border-inline-start-color: var(--warn);
+  border-color: var(--warn-line);
   background: var(--warn-soft);
 }
 
 .qa-auto-finding.is-ok {
-  border-inline-start-color: var(--good);
+  border-color: var(--good-line);
   background: var(--good-soft);
 }
 

@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تُرْجُمان — ج: أداة المترجم (The Translator's Instrument)</title>
+<meta name="description" content="التجربة ج من Concept 07: منضدة معايرة بصرية دقيقة تتحكّم في توازن الترجمة وتُظهر فائض المعنى والاحتكاك الدلالي لحظياً.">
+<link rel="icon" type="image/svg+xml" href="../assets/logo-mark.svg">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-400.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-500.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-600.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-700.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-400.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-500.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-600.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-700.css">
+<link rel="stylesheet" href="../fonts/source-serif-4-latin-400.css">
+<link rel="stylesheet" href="../fonts/source-serif-4-latin-600.css">
+<link rel="stylesheet" href="../fonts/source-serif-4-latin-400-italic.css">
+<link rel="stylesheet" href="../fonts/space-grotesk-latin-500.css">
+<link rel="stylesheet" href="../fonts/space-grotesk-latin-700.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-mono-latin-400.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-mono-latin-500.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-mono-latin-600.css">
+<style>
+  /* ==========================================================================
+     EXPERIMENT C — THE TRANSLATOR'S INSTRUMENT
+     Identity: Swiss Horological / Precision Optical Calibration Bench
+     Palette: Brushed Graphite-Green · Silver-Ivory · Calibration Brass · Reticle Teal
+     ========================================================================== */
+  :root {
+    --i-ground: #0D1110;
+    --i-bezel: #131917;
+    --i-well: #090C0B;
+    --i-plate: #18201E;
+    --i-ivory: #ECEFE9;
+    --i-silver: #C5CCC5;
+    --i-muted: #8B968F;
+    --i-line: rgba(236, 239, 233, 0.13);
+    --i-line-strong: rgba(236, 239, 233, 0.26);
+    --i-brass: #D4AE5A;
+    --i-brass-soft: rgba(212, 174, 90, 0.14);
+    --i-brass-line: rgba(212, 174, 90, 0.55);
+    --i-teal: #72B8B0;
+    --i-teal-soft: rgba(114, 184, 176, 0.14);
+    --i-rust: #DF8A52;
+    --i-rust-soft: rgba(223, 138, 82, 0.13);
+    --f-ar: "IBM Plex Sans Arabic", system-ui, sans-serif;
+    --f-en: "Source Serif 4", Georgia, serif;
+    --f-ui: "Space Grotesk", "IBM Plex Sans Arabic", sans-serif;
+    --f-mono: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: var(--i-ground);
+    color: var(--i-ivory);
+    font-family: var(--f-ar);
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(114, 184, 176, 0.05), transparent 65%),
+      linear-gradient(to right, rgba(236, 239, 233, 0.018) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(236, 239, 233, 0.018) 1px, transparent 1px);
+    background-size: 100% 100%, 40px 40px, 40px 40px;
+  }
+
+  button, input, textarea, select, a { color: inherit; font-family: inherit; }
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--i-brass);
+    outline-offset: 2px;
+  }
+
+  .bidi-ltr {
+    display: inline-block;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  /* Engraved Instrument Crown (compact single-line header) */
+  .bench-crown {
+    border-bottom: 1px solid var(--i-line);
+    background: rgba(13, 17, 16, 0.92);
+    backdrop-filter: blur(8px);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .bench-crown-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .bench-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .bench-brand img {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    filter: brightness(1.08) sepia(0.25);
+  }
+
+  .brand-copy {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .brand-title {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--i-ivory);
+  }
+
+  .brand-sub {
+    font-family: var(--f-mono);
+    font-size: 10.5px;
+    color: var(--i-brass);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .bench-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .seg-switch {
+    display: inline-flex;
+    border: 1px solid var(--i-line-strong);
+    background: var(--i-well);
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    border: 0;
+    background: transparent;
+    color: var(--i-silver);
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 180ms var(--ease), color 180ms var(--ease);
+    white-space: nowrap;
+  }
+
+  .seg-btn:hover { color: var(--i-ivory); background: rgba(236, 239, 233, 0.06); }
+  .seg-btn[aria-pressed="true"] {
+    background: var(--i-brass);
+    color: #0D1110;
+    font-weight: 600;
+  }
+
+  .ctrl-btn {
+    border: 1px solid var(--i-line-strong);
+    background: var(--i-bezel);
+    color: var(--i-ivory);
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 180ms var(--ease), background 180ms var(--ease);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .ctrl-btn:hover { border-color: var(--i-brass); background: var(--i-plate); }
+  .ctrl-btn.primary {
+    border-color: var(--i-brass-line);
+    background: var(--i-brass-soft);
+    color: var(--i-brass);
+    font-weight: 600;
+  }
+  .ctrl-btn.danger:hover { border-color: var(--i-rust); color: var(--i-rust); }
+
+  /* Disclaimer Ticker (engraved fine print) */
+  .bench-note {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 8px 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11.5px;
+    color: var(--i-muted);
+    flex-wrap: wrap;
+  }
+
+  .bench-note .mono-tag {
+    font-family: var(--f-mono);
+    font-size: 10.5px;
+    color: var(--i-teal);
+    letter-spacing: 0.04em;
+  }
+
+  /* Main Optical Bench Layout (asymmetric: calibrated stage + physical instrument console) */
+  .bench-shell {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 18px 24px 56px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(350px, 0.92fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* LEFT: Specimen & Calibrated Translation Beam */
+  .optical-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .beam-plate {
+    border: 1px solid var(--i-line);
+    background: linear-gradient(180deg, var(--i-bezel) 0%, #101614 100%);
+    padding: 22px 26px;
+    position: relative;
+  }
+
+  .beam-plate::before, .beam-plate::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: var(--i-brass-line);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .beam-plate::before { top: -1px; inset-inline-start: -1px; border-width: 2px 0 0 0; }
+  .beam-plate::after { bottom: -1px; inset-inline-end: -1px; border-width: 0 0 2px 0; }
+
+  .plate-eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--i-line);
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  .plate-label {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    color: var(--i-muted);
+    letter-spacing: 0.06em;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .plate-label .dot {
+    width: 6px;
+    height: 6px;
+    background: var(--i-brass);
+    display: inline-block;
+  }
+
+  .plate-label.teal .dot { background: var(--i-teal); }
+
+  .source-stream {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    align-items: baseline;
+    font-size: clamp(22px, 2.5vw, 31px);
+    line-height: 1.5;
+    padding: 6px 0 10px;
+  }
+
+  .source-stream[dir="ltr"] {
+    font-family: var(--f-en);
+    letter-spacing: -0.01em;
+  }
+
+  .source-stream[dir="rtl"] {
+    font-family: var(--f-ar);
+    font-weight: 500;
+  }
+
+  .tok-btn {
+    border: 0;
+    border-bottom: 1.5px solid rgba(236, 239, 233, 0.22);
+    background: transparent;
+    color: var(--i-ivory);
+    padding: 2px 6px 3px;
+    font: inherit;
+    cursor: pointer;
+    transition: border-color 180ms var(--ease), background 180ms var(--ease), color 180ms var(--ease);
+    line-height: inherit;
+  }
+
+  .tok-btn:hover {
+    border-bottom-color: var(--i-teal);
+    background: rgba(114, 184, 176, 0.08);
+  }
+
+  .tok-btn[aria-pressed="true"] {
+    border-bottom-color: var(--i-brass);
+    background: var(--i-brass-soft);
+    color: var(--i-brass);
+  }
+
+  .tok-btn.is-idiom {
+    border-bottom-style: dashed;
+    border-bottom-color: rgba(212, 174, 90, 0.55);
+  }
+
+  /* Inline Token Optical Readout */
+  .token-readout {
+    margin-top: 14px;
+    border-top: 1px solid var(--i-line);
+    padding-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .tok-cell {
+    border-inline-start: 2px solid var(--i-line-strong);
+    padding-inline-start: 10px;
+    min-width: 0;
+  }
+
+  .tok-cell.primary { border-inline-start-color: var(--i-brass); }
+
+  .tok-cell-k {
+    font-size: 10.5px;
+    color: var(--i-muted);
+    font-family: var(--f-mono);
+    margin-bottom: 3px;
+    display: block;
+  }
+
+  .tok-cell-v {
+    font-size: 12.5px;
+    color: var(--i-silver);
+    line-height: 1.5;
+    word-break: break-word;
+  }
+
+  .token-meta-row {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--i-muted);
+    flex-wrap: wrap;
+  }
+
+  /* Calibrated Output Beam */
+  .output-beam-plate {
+    border-color: var(--i-brass-line);
+    background: linear-gradient(180deg, #161D1B 0%, #0E1312 100%);
+  }
+
+  .resonance-strip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .match-gauge {
+    font-family: var(--f-mono);
+    font-size: 12px;
+    color: var(--i-brass);
+    border: 1px solid var(--i-brass-line);
+    background: var(--i-brass-soft);
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+
+  .lock-indicator {
+    font-size: 11.5px;
+    color: var(--i-teal);
+    font-family: var(--f-mono);
+  }
+
+  .output-display {
+    font-size: clamp(23px, 2.7vw, 33px);
+    line-height: 1.6;
+    padding: 8px 0 14px;
+    min-height: 82px;
+  }
+
+  .output-display[dir="ltr"] {
+    font-family: var(--f-en);
+  }
+
+  .output-display[dir="rtl"] {
+    font-family: var(--f-ar);
+    font-weight: 500;
+  }
+
+  .out-seg {
+    display: inline;
+    padding: 1px 3px;
+    transition: background 180ms var(--ease), color 180ms var(--ease);
+  }
+
+  .out-seg.shifted {
+    color: var(--i-brass);
+    border-bottom: 1.5px dotted rgba(212, 174, 90, 0.7);
+  }
+
+  .out-seg.tok-linked {
+    background: rgba(114, 184, 176, 0.22);
+    color: #fff;
+    border-bottom: 2px solid var(--i-teal);
+  }
+
+  .edit-box {
+    width: 100%;
+    min-height: 88px;
+    background: var(--i-well);
+    border: 1px solid var(--i-brass-line);
+    color: var(--i-ivory);
+    font-size: 19px;
+    line-height: 1.6;
+    padding: 12px 14px;
+    resize: vertical;
+  }
+
+  .alt-selector-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+    border-top: 1px solid var(--i-line);
+    padding-top: 14px;
+  }
+
+  .alt-tab {
+    border: 1px solid var(--i-line);
+    background: var(--i-well);
+    padding: 10px 12px;
+    text-align: start;
+    cursor: pointer;
+    transition: border-color 180ms var(--ease), background 180ms var(--ease);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .alt-tab:hover { border-color: var(--i-line-strong); }
+  .alt-tab[aria-pressed="true"] {
+    border-color: var(--i-brass);
+    background: rgba(212, 174, 90, 0.08);
+  }
+
+  .alt-tab-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .alt-code {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    color: var(--i-brass);
+    font-weight: 600;
+  }
+
+  .alt-score {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    color: var(--i-silver);
+  }
+
+  .alt-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--i-ivory);
+  }
+
+  .alt-tone {
+    font-size: 11px;
+    color: var(--i-muted);
+  }
+
+  .beam-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  /* Friction & Consequence Diagnostics Plate */
+  .diagnostics-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .diag-block {
+    border-inline-start: 2px solid var(--i-line-strong);
+    padding-inline-start: 12px;
+  }
+  .diag-block.gain { border-inline-start-color: var(--i-teal); }
+  .diag-block.loss { border-inline-start-color: var(--i-rust); }
+
+  .diag-head {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--i-silver);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .diag-block.gain .diag-head { color: var(--i-teal); }
+  .diag-block.loss .diag-head { color: var(--i-rust); }
+
+  .diag-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12.5px;
+    color: var(--i-silver);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .strain-banner {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border: 1px solid rgba(223, 138, 82, 0.35);
+    background: var(--i-rust-soft);
+    color: #F4C4A2;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+
+  .strain-banner.calm {
+    border-color: rgba(114, 184, 176, 0.3);
+    background: var(--i-teal-soft);
+    color: #C2E5E1;
+  }
+
+  /* Comparison / Differential Plate */
+  .compare-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .pair-select {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .pair-select select {
+    background: var(--i-well);
+    border: 1px solid var(--i-line-strong);
+    color: var(--i-ivory);
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+
+  .diff-strip {
+    background: var(--i-well);
+    border: 1px solid var(--i-line);
+    padding: 14px 16px;
+    font-size: 16.5px;
+    line-height: 1.75;
+    word-break: break-word;
+  }
+
+  .diff-strip[dir="ltr"] { font-family: var(--f-en); }
+  .diff-strip[dir="rtl"] { font-family: var(--f-ar); }
+
+  .diff-del {
+    background: rgba(223, 138, 82, 0.16);
+    color: #F3B389;
+    text-decoration: line-through;
+    padding: 0 3px;
+    margin-inline: 1px;
+  }
+
+  .diff-add {
+    background: rgba(114, 184, 176, 0.18);
+    color: #A8DFD9;
+    border-bottom: 1px solid var(--i-teal);
+    padding: 0 3px;
+    margin-inline: 1px;
+  }
+
+  .delta-bars {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 18px;
+  }
+
+  .delta-row {
+    display: grid;
+    grid-template-columns: 112px 1fr 42px;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+  }
+
+  .delta-name { color: var(--i-silver); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .delta-track {
+    height: 6px;
+    background: var(--i-well);
+    border: 1px solid var(--i-line);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .delta-fill-a, .delta-fill-b {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+  }
+
+  .delta-fill-a { background: rgba(212, 174, 90, 0.45); }
+  .delta-fill-b { background: var(--i-teal); height: 2px; top: 2px; }
+
+  .delta-num {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    text-align: end;
+    color: var(--i-silver);
+  }
+  .delta-num.pos { color: var(--i-teal); }
+  .delta-num.neg { color: var(--i-rust); }
+
+  /* RIGHT: Physical Optical Calibration Console */
+  .instrument-console {
+    border: 1px solid var(--i-line-strong);
+    background: var(--i-bezel);
+    padding: 18px 20px 22px;
+    position: sticky;
+    top: 72px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .console-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--i-line);
+    padding-bottom: 10px;
+  }
+
+  .console-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--i-ivory);
+  }
+
+  .coords-readout {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    color: var(--i-brass);
+    letter-spacing: 0.04em;
+  }
+
+  /* 2D Optical Balance Reticle */
+  .reticle-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .axis-label-top, .axis-label-bottom {
+    text-align: center;
+    font-size: 11px;
+    color: var(--i-muted);
+    font-family: var(--f-ar);
+  }
+
+  .reticle-frame {
+    position: relative;
+    background: var(--i-well);
+    border: 1px solid var(--i-line-strong);
+    touch-action: none;
+    user-select: none;
+    cursor: crosshair;
+  }
+
+  .reticle-frame svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    max-height: 310px;
+  }
+
+  .reticle-axis-sides {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--i-muted);
+    padding: 0 2px;
+  }
+
+  .reticle-hint {
+    font-size: 11px;
+    color: var(--i-muted);
+    text-align: center;
+  }
+
+  /* 4 Tactile Stepped Vernier Tick-Rulers */
+  .verniers-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-top: 1px solid var(--i-line);
+    padding-top: 14px;
+  }
+
+  .vernier-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .vernier-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .vernier-label {
+    color: var(--i-ivory);
+    font-weight: 500;
+  }
+
+  .vernier-val {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    color: var(--i-brass);
+  }
+
+  .vernier-val .vdelta {
+    color: var(--i-muted);
+    margin-inline-start: 6px;
+  }
+
+  .detent-track {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    background: var(--i-well);
+    padding: 4px;
+    border: 1px solid var(--i-line);
+  }
+
+  .detent-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--i-muted);
+    font-family: var(--f-mono);
+    font-size: 10.5px;
+    padding: 5px 0 4px;
+    cursor: pointer;
+    position: relative;
+    transition: background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+  }
+
+  .detent-btn::before {
+    content: "";
+    display: block;
+    width: 1px;
+    height: 6px;
+    background: currentColor;
+    margin: 0 auto 3px;
+    opacity: 0.55;
+  }
+
+  .detent-btn:hover { color: var(--i-ivory); background: rgba(236, 239, 233, 0.06); }
+  .detent-btn[aria-pressed="true"] {
+    background: var(--i-brass);
+    color: #0D1110;
+    font-weight: 700;
+    border-color: var(--i-brass);
+  }
+  .detent-btn[aria-pressed="true"]::before { opacity: 1; height: 8px; background: #0D1110; }
+
+  .console-foot {
+    border-top: 1px solid var(--i-line);
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .save-snap-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .snap-input {
+    flex: 1;
+    min-width: 0;
+    background: var(--i-well);
+    border: 1px solid var(--i-line-strong);
+    color: var(--i-ivory);
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+
+  /* Slide-Over Calibration Log Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 7, 0.68);
+    backdrop-filter: blur(3px);
+    z-index: 60;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms var(--ease);
+  }
+  .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .log-drawer {
+    position: fixed;
+    top: 0;
+    inset-inline-start: 0;
+    width: min(470px, 100vw);
+    height: 100vh;
+    background: #101614;
+    border-inline-end: 1px solid var(--i-brass-line);
+    z-index: 70;
+    transform: translateX(100%);
+    transition: transform 280ms var(--ease);
+    display: flex;
+    flex-direction: column;
+  }
+  html[dir="ltr"] .log-drawer { transform: translateX(-100%); }
+  .log-drawer.open { transform: translateX(0); }
+
+  .drawer-head {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--i-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .drawer-title { font-size: 15px; font-weight: 600; color: var(--i-ivory); }
+  .drawer-sub { font-family: var(--f-mono); font-size: 10.5px; color: var(--i-brass); }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 20px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .drawer-sec {
+    border-bottom: 1px solid var(--i-line);
+    padding-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .drawer-sec:last-child { border-bottom: 0; }
+
+  .drawer-sec h3 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--i-brass);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .drawer-textarea {
+    width: 100%;
+    min-height: 70px;
+    background: var(--i-well);
+    border: 1px solid var(--i-line-strong);
+    color: var(--i-ivory);
+    padding: 9px 11px;
+    font-size: 13px;
+    resize: vertical;
+  }
+
+  .note-item, .rev-item {
+    background: var(--i-well);
+    border: 1px solid var(--i-line);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .note-top, .rev-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--i-muted);
+    font-family: var(--f-mono);
+  }
+
+  .note-text { font-size: 12.5px; color: var(--i-silver); line-height: 1.5; }
+  .rev-text { font-size: 13px; color: var(--i-ivory); line-height: 1.5; }
+  .rev-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .rev-compare-box {
+    background: var(--i-well);
+    border: 1px solid var(--i-teal);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .mini-btn {
+    border: 1px solid var(--i-line-strong);
+    background: transparent;
+    color: var(--i-silver);
+    padding: 3px 8px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .mini-btn:hover { border-color: var(--i-brass); color: var(--i-brass); }
+  .mini-btn.del:hover { border-color: var(--i-rust); color: var(--i-rust); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    inset-inline-end: 24px;
+    background: var(--i-plate);
+    border: 1px solid var(--i-brass-line);
+    color: var(--i-ivory);
+    padding: 8px 16px;
+    font-size: 12.5px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms var(--ease), transform 200ms var(--ease);
+    transform: translateY(14px);
+    z-index: 90;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Responsive Breakpoints */
+  @media (max-width: 1060px) {
+    .bench-shell {
+      grid-template-columns: 1fr;
+    }
+    .instrument-console {
+      position: static;
+      order: -1;
+    }
+    .reticle-frame svg {
+      max-height: 270px;
+      margin: 0 auto;
+    }
+    .token-readout {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 680px) {
+    .bench-crown-inner { padding: 10px 14px; gap: 10px; }
+    .bench-note { padding: 8px 14px 0; }
+    .bench-shell { padding: 14px 14px 48px; gap: 16px; }
+    .beam-plate { padding: 16px; }
+    .instrument-console { padding: 14px; }
+    .alt-selector-row { grid-template-columns: 1fr; }
+    .diagnostics-grid { grid-template-columns: 1fr; }
+    .delta-bars { grid-template-columns: 1fr; }
+    .token-readout { grid-template-columns: 1fr; }
+    .source-stream { font-size: 20px; }
+    .output-display { font-size: 21px; }
+    .save-snap-row { flex-direction: column; }
+    .delta-row { grid-template-columns: 96px 1fr 40px; }
+    .detent-btn { font-size: 10px; padding: 6px 0 4px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bench-crown">
+  <div class="bench-crown-inner">
+    <div class="bench-brand">
+      <img src="../assets/logo-mark.svg" alt="تُرْجُمان">
+      <div class="brand-copy">
+        <span class="brand-title">تُرْجُمان · ج: أداة المترجم</span>
+        <span class="brand-sub">OPTICAL CALIBRATION BENCH · C07-C</span>
+      </div>
+    </div>
+
+    <div class="bench-controls">
+      <div class="seg-switch" role="group" aria-label="اختيار السيناريو">
+        <button class="seg-btn" id="btnScen1" type="button" aria-pressed="true"><span class="bidi-ltr">EN → AR</span></button>
+        <button class="seg-btn" id="btnScen2" type="button" aria-pressed="false"><span class="bidi-ltr">AR → EN</span></button>
+        <button class="seg-btn" id="btnScen3" type="button" aria-pressed="false">نص مخصّص</button>
+      </div>
+      <button class="ctrl-btn primary" id="btnOpenLog" type="button">سجل المعايرات (<span id="snapCount">0</span>)</button>
+      <a class="ctrl-btn" href="concept-07-comparison.html">المقارنة</a>
+      <button class="ctrl-btn danger" id="btnReset" type="button">تصفير</button>
+    </div>
+  </div>
+</header>
+
+<div class="bench-note">
+  <span id="scenarioSummary">موازنة دقيقة بين حسم الأزمة (كسر الجمود) وتجنّب القطيعة (حرق الجسور).</span>
+  <span class="mono-tag">بيانات ومعادلات معايرة توضيحية مُنتقاة — وليست محرّكاً دلالياً آلياً</span>
+</div>
+
+<main class="bench-shell">
+  <!-- LEFT: Optical Reading Stage -->
+  <section class="optical-stage" aria-label="منصة القراءة والمعايرة">
+
+    <!-- Source Specimen -->
+    <article class="beam-plate" aria-labelledby="srcPlateTitle">
+      <div class="plate-eyebrow">
+        <span class="plate-label teal" id="srcPlateTitle"><span class="dot"></span>النصّ الأصلي · اختر عبارة لفحص أبعادها</span>
+        <span class="plate-label" id="srcDomainMeta">مفاوضات ومؤسّسات · رسمي دبلوماسي</span>
+      </div>
+      <div class="source-stream" id="sourceStream" dir="ltr"></div>
+      <div class="token-readout" id="tokenReadout"></div>
+      <div class="token-meta-row">
+        <span id="tokenRoleMeta">المختار: —</span>
+        <button class="mini-btn" id="btnAnnotateToken" type="button">+ إضافة حاشية على العبارة</button>
+      </div>
+    </article>
+
+    <!-- Calibrated Translation Output Beam -->
+    <article class="beam-plate output-beam-plate" aria-labelledby="outPlateTitle">
+      <div class="plate-eyebrow">
+        <span class="plate-label" id="outPlateTitle"><span class="dot"></span>حُزمة الترجمة المعايَرة</span>
+        <div class="resonance-strip">
+          <span class="match-gauge" id="matchGauge">تطابق: —%</span>
+          <span class="lock-indicator" id="lockIndicator">تلقائي وفق المؤشّرات</span>
+        </div>
+      </div>
+
+      <div id="outputDisplayWrap">
+        <div class="output-display" id="outputDisplay" dir="rtl"></div>
+      </div>
+      <div id="outputEditWrap" hidden>
+        <label for="editTextarea" class="plate-label" style="margin-bottom:6px;display:block;">تحرير صياغة البديل المختار مباشرةً</label>
+        <textarea class="edit-box" id="editTextarea" dir="rtl"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="ctrl-btn primary" id="btnSaveEdit" type="button">حفظ الصياغة</button>
+          <button class="ctrl-btn" id="btnCancelEdit" type="button">إلغاء</button>
+        </div>
+      </div>
+
+      <div class="alt-selector-row" id="altSelectorRow" role="group" aria-label="البدائل المرشّحة"></div>
+
+      <div class="beam-actions">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="ctrl-btn" id="btnToggleEdit" type="button">تحرير الصياغة</button>
+          <button class="ctrl-btn" id="btnUnlockAuto" type="button" hidden>العودة للالتقاط التلقائي</button>
+        </div>
+        <span class="plate-label" id="activeStrategyMeta">—</span>
+      </div>
+    </article>
+
+    <!-- Friction & Consequence Diagnostics -->
+    <article class="beam-plate" aria-labelledby="diagPlateTitle">
+      <div class="plate-eyebrow">
+        <span class="plate-label" id="diagPlateTitle"><span class="dot"></span>مُخرجات الاحتكاك والموازنة (مكسب مقابل خسارة)</span>
+        <span class="plate-label teal" id="tensionReadout">التوتّر البنيوي: —</span>
+      </div>
+      <div class="diagnostics-grid">
+        <div class="diag-block gain">
+          <div class="diag-head"><span>ما يحقّقه الضبط الحالي</span><span id="gainCount">0</span></div>
+          <ul class="diag-list" id="gainList"></ul>
+        </div>
+        <div class="diag-block loss">
+          <div class="diag-head"><span>ثمن الضبط / احتكاك مُحتمَل</span><span id="lossCount">0</span></div>
+          <ul class="diag-list" id="lossList"></ul>
+        </div>
+      </div>
+      <div class="strain-banner calm" id="strainBanner"></div>
+    </article>
+
+    <!-- Dual Alternative Diff & 8-Dimension Profile -->
+    <article class="beam-plate" aria-labelledby="compPlateTitle">
+      <div class="compare-head-row">
+        <span class="plate-label teal" id="compPlateTitle"><span class="dot"></span>مقارنة الفروق بين بديلين</span>
+        <div class="pair-select">
+          <select id="cmpLeft" aria-label="البديل الأول للمقارنة"></select>
+          <span style="color:var(--i-muted);font-family:var(--f-mono);">↔</span>
+          <select id="cmpRight" aria-label="البديل الثاني للمقارنة"></select>
+        </div>
+      </div>
+      <div class="diff-strip" id="diffStrip" dir="rtl"></div>
+      <div class="delta-bars" id="deltaBars"></div>
+    </article>
+  </section>
+
+  <!-- RIGHT: Physical Optical Calibration Console -->
+  <aside class="instrument-console" aria-label="لوحة المعايرة البصرية">
+    <div class="console-head">
+      <span class="console-title">منضدة المعايرة (Reticle &amp; Verniers)</span>
+      <span class="coords-readout bidi-ltr" id="coordsReadout">X:50 Y:50</span>
+    </div>
+
+    <div class="reticle-wrap">
+      <div class="axis-label-top">▲ الصراحة والتوضيح (Explicitness)</div>
+      <div class="reticle-frame" id="reticleFrame" tabindex="0" role="application" aria-label="شبكة معايرة ثنائية البُعد. اسحب النقطة أو استخدم مفاتيح الأسهم لتعديل التكيّف الثقافي والصراحة.">
+        <svg id="reticleSvg" viewBox="0 0 320 320" aria-hidden="true"></svg>
+      </div>
+      <div class="reticle-axis-sides">
+        <span>أمانة المجاز ►</span>
+        <span>◄ التكيّف الثقافي</span>
+      </div>
+      <div class="axis-label-bottom">▼ الإيجاز والاختصار (Concision)</div>
+      <div class="reticle-hint">اسحب مركز الشُعيرة أو استعمل الأسهم · <span class="bidi-ltr">Shift+Arrow</span> لخطوة دقيقة</div>
+    </div>
+
+    <div class="verniers-section" id="verniersSection" aria-label="مساطر الضبط المتدرّجة"></div>
+
+    <div class="console-foot">
+      <div class="save-snap-row">
+        <input type="text" class="snap-input" id="snapNoteInput" placeholder="وسم قصير للمعايرة (مثلاً: نسخة رسمية)">
+        <button class="ctrl-btn primary" id="btnSaveSnap" type="button">تثبيت معايرة</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--i-muted);">
+        <span>نطاق الحفظ: <span class="bidi-ltr" style="font-family:var(--f-mono);">turjuman.c07.instrument.v1</span></span>
+        <span id="savedIndicator">محفوظ محلياً</span>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- Slide-Over Calibration Log Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="log-drawer" id="logDrawer" aria-label="سجل المعايرات والحواشي والنص المخصّص" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <div class="drawer-title">سجل المعايرات والحواشي</div>
+      <div class="drawer-sub">CALIBRATION LOG · NOTES · CUSTOM SPECIMEN</div>
+    </div>
+    <button class="ctrl-btn" id="btnCloseLog" type="button">إغلاق</button>
+  </div>
+
+  <div class="drawer-body">
+    <!-- Custom Specimen -->
+    <section class="drawer-sec">
+      <h3>إدخال جملة مخصّصة (AR / EN)</h3>
+      <p style="margin:0;font-size:11.5px;color:var(--i-muted);line-height:1.5;">
+        تنبيه صريح: التقطيع لفظي يدوي بالمسافات فقط — لا يوجد محرّك تحليل دلالي أو ترجمة آلية متّصل.
+      </p>
+      <textarea class="drawer-textarea" id="customSentenceInput" placeholder="اكتب جملة عربية أو إنجليزية للعمل عليها…"></textarea>
+      <button class="ctrl-btn primary" id="btnApplyCustom" type="button" style="align-self:flex-start;">تطبيق النص المخصّص</button>
+    </section>
+
+    <!-- Rationale -->
+    <section class="drawer-sec">
+      <h3>مسوّغ المعايرة الحالي</h3>
+      <textarea class="drawer-textarea" id="rationaleInput" placeholder="دوّن لماذا اخترت هذا التوازن بين الأمانة والتكيّف والإيجاز…"></textarea>
+    </section>
+
+    <!-- Annotations -->
+    <section class="drawer-sec">
+      <h3><span>الحواشي المرتبطة</span><span id="notesCount" style="font-family:var(--f-mono);font-size:11px;color:var(--i-muted);">0</span></h3>
+      <textarea class="drawer-textarea" id="newNoteInput" placeholder="أضف حاشية حول اللفظ المختار أو سبب التوتّر البنيوي…"></textarea>
+      <button class="ctrl-btn" id="btnAddNote" type="button" style="align-self:flex-start;">حفظ الحاشية</button>
+      <div id="notesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
+
+    <!-- Saved Calibrations & Snapshot Comparison -->
+    <section class="drawer-sec">
+      <h3><span>المعايرات المثبّتة</span><span id="revsCount" style="font-family:var(--f-mono);font-size:11px;color:var(--i-muted);">0</span></h3>
+      <div id="revCompareArea"></div>
+      <div id="revsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="concept-07-data.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const DATA = window.C07_DATA;
+  const { DIMENSIONS, SCENARIOS, esc, buildCustomScenario, wordDiff, formatTime, tokenOverlapStats } = DATA;
+  const STORAGE_KEY = 'turjuman.c07.instrument.v1';
+
+  const VERNIERS = [
+    { key: 'pragmatic',   label: 'الدقة التداولية',    en: 'Pragmatic' },
+    { key: 'naturalness', label: 'الطبيعية والانسياب', en: 'Naturalness' },
+    { key: 'formality',   label: 'الرسمية',            en: 'Formality' },
+    { key: 'register',    label: 'اتّساق السجل',       en: 'Register' }
+  ];
+  const DETENTS = [20, 40, 60, 80, 100];
+
+  // Derive natural XY coordinates on our optical reticle from each alternative's real scores.
+  // Note: RTL screen visual convention: Right (x=0 in math? No: let's define X=0 -> adaptation (left), X=100 -> metaphor (right))
+  function altToXY(alt) {
+    const s = alt.scores;
+    const x = Math.round(clamp(50 + (s.metaphor - s.adaptation) * 0.72, 10, 90));
+    const y = Math.round(clamp(50 + (s.explicitness - s.concision) * 0.72, 10, 90));
+    return { x, y };
+  }
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function defaultState() {
+    const scen = SCENARIOS[0];
+    const mid = scen.alternatives[1];
+    const xy = altToXY(mid);
+    return {
+      scenarioId: scen.id,
+      customSource: 'تحاول المؤسسة الموازنة بين سرعة التنفيذ ودقة التحقّق.',
+      x: xy.x,
+      y: xy.y,
+      verniers: {
+        pragmatic: 80,
+        naturalness: 80,
+        formality: 80,
+        register: 80
+      },
+      lockedAltId: null,
+      selectedTokenId: scen.tokens[2].id,
+      cmpLeftId: scen.alternatives[0].id,
+      cmpRightId: scen.alternatives[1].id,
+      edits: {},
+      rationaleByScenario: {},
+      notesByScenario: {},
+      snapshotsByScenario: {},
+      compareSnapIds: []
+    };
+  }
+
+  let state = loadState();
+  let isEditing = false;
+  let isDraggingReticle = false;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return Object.assign(defaultState(), parsed, {
+        verniers: Object.assign(defaultState().verniers, parsed.verniers || {}),
+        edits: parsed.edits || {},
+        rationaleByScenario: parsed.rationaleByScenario || {},
+        notesByScenario: parsed.notesByScenario || {},
+        snapshotsByScenario: parsed.snapshotsByScenario || {},
+        compareSnapIds: Array.isArray(parsed.compareSnapIds) ? parsed.compareSnapIds.slice(0, 2) : []
+      });
+    } catch (_) {
+      return defaultState();
+    }
+  }
+
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const el = document.getElementById('savedIndicator');
+      if (el) el.textContent = 'حُفظ ' + formatTime(new Date().toISOString());
+    } catch (_) {}
+  }
+
+  function getScenario() {
+    if (state.scenarioId === 's3-custom') {
+      return buildCustomScenario(state.customSource);
+    }
+    return SCENARIOS.find((s) => s.id === state.scenarioId) || SCENARIOS[0];
+  }
+
+  function getAltText(scen, alt) {
+    const key = `${scen.id}::${alt.id}`;
+    return Object.prototype.hasOwnProperty.call(state.edits, key) ? state.edits[key] : alt.text;
+  }
+
+  function computeResonance(scen) {
+    const results = scen.alternatives.map((alt) => {
+      const pt = altToXY(alt);
+      const xyDist = Math.hypot(state.x - pt.x, state.y - pt.y);
+      let vDiffSum = 0;
+      VERNIERS.forEach((v) => {
+        vDiffSum += Math.abs(state.verniers[v.key] - alt.scores[v.key]);
+      });
+      const vDist = vDiffSum / VERNIERS.length;
+      const totalDist = xyDist * 0.62 + vDist * 0.58;
+      const match = Math.round(clamp(100 - totalDist * 1.15, 18, 99));
+      return { alt, pt, xyDist, vDist, totalDist, match };
+    });
+    results.sort((a, b) => a.totalDist - b.totalDist);
+    const best = results[0];
+    const activeEntry = state.lockedAltId
+      ? (results.find((r) => r.alt.id === state.lockedAltId) || best)
+      : best;
+    return { results, best, activeEntry };
+  }
+
+  function getActiveToken(scen) {
+    return scen.tokens.find((t) => t.id === state.selectedTokenId) || scen.tokens[0];
+  }
+
+  // Toast helper
+  let toastTimer = null;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  // Render Source Specimen & Token Readout
+  function renderSource(scen) {
+    const stream = document.getElementById('sourceStream');
+    stream.setAttribute('dir', scen.srcDir);
+    stream.setAttribute('lang', scen.srcLang);
+    document.getElementById('srcDomainMeta').textContent = `${scen.domain} · ${scen.register}`;
+    document.getElementById('scenarioSummary').textContent = scen.summaryAr;
+
+    const activeTok = getActiveToken(scen);
+    state.selectedTokenId = activeTok.id;
+
+    stream.innerHTML = scen.tokens.map((tok) => {
+      const pressed = tok.id === activeTok.id;
+      return `<button type="button" class="tok-btn${tok.isIdiom ? ' is-idiom' : ''}" data-tok-id="${esc(tok.id)}" aria-pressed="${pressed}">${esc(tok.text)}</button>`;
+    }).join(' ');
+
+    document.getElementById('tokenReadout').innerHTML = `
+      <div class="tok-cell primary">
+        <span class="tok-cell-k">01 · الحرفي</span>
+        <span class="tok-cell-v" dir="${DATA.isArabicText(activeTok.literal) ? 'rtl' : 'ltr'}">${esc(activeTok.literal)}</span>
+      </div>
+      <div class="tok-cell">
+        <span class="tok-cell-k">02 · الثقافي</span>
+        <span class="tok-cell-v" dir="${DATA.isArabicText(activeTok.cultural) ? 'rtl' : 'ltr'}">${esc(activeTok.cultural)}</span>
+      </div>
+      <div class="tok-cell">
+        <span class="tok-cell-k">03 · التداولي</span>
+        <span class="tok-cell-v" dir="${DATA.isArabicText(activeTok.pragmatic) ? 'rtl' : 'ltr'}">${esc(activeTok.pragmatic)}</span>
+      </div>
+      <div class="tok-cell">
+        <span class="tok-cell-k">04 · الوظيفي</span>
+        <span class="tok-cell-v" dir="${DATA.isArabicText(activeTok.functional) ? 'rtl' : 'ltr'}">${esc(activeTok.functional)}</span>
+      </div>
+    `;
+    document.getElementById('tokenRoleMeta').textContent = `المختار: «${activeTok.text}» — ${activeTok.role}`;
+  }
+
+  // Render Calibrated Translation Output Beam
+  function renderOutput(scen, res) {
+    const activeEntry = res.activeEntry;
+    const alt = activeEntry.alt;
+    const activeTok = getActiveToken(scen);
+    const customText = getAltText(scen, alt);
+    const isEdited = Object.prototype.hasOwnProperty.call(state.edits, `${scen.id}::${alt.id}`);
+
+    document.getElementById('matchGauge').textContent = `تطابق: ${activeEntry.match}%`;
+    document.getElementById('lockIndicator').textContent = state.lockedAltId
+      ? `مثبّت يدوياً على (${alt.code})`
+      : 'تلقائي وفق المؤشّرات';
+    document.getElementById('btnUnlockAuto').hidden = !state.lockedAltId;
+    document.getElementById('activeStrategyMeta').textContent = `${alt.strategy} · ${alt.tone}`;
+
+    const outEl = document.getElementById('outputDisplay');
+    outEl.setAttribute('dir', scen.tgtDir);
+    outEl.setAttribute('lang', scen.tgtLang);
+
+    if (isEdited || !alt.segments || !alt.segments.length) {
+      outEl.textContent = customText;
+    } else {
+      outEl.innerHTML = alt.segments.map((seg) => {
+        const cls = ['out-seg'];
+        if (seg.shift) cls.push('shifted');
+        if (activeTok && seg.key === activeTok.mapKey) cls.push('tok-linked');
+        return `<span class="${cls.join(' ')}">${esc(seg.text)}</span>`;
+      }).join(' ');
+    }
+
+    // Update edit textarea if open
+    const editArea = document.getElementById('editTextarea');
+    editArea.setAttribute('dir', scen.tgtDir);
+    document.getElementById('outputDisplayWrap').hidden = isEditing;
+    document.getElementById('outputEditWrap').hidden = !isEditing;
+
+    // Candidate buttons
+    const order = scen.alternatives;
+    document.getElementById('altSelectorRow').innerHTML = order.map((a) => {
+      const entry = res.results.find((r) => r.alt.id === a.id);
+      const selected = a.id === alt.id;
+      const editedMark = Object.prototype.hasOwnProperty.call(state.edits, `${scen.id}::${a.id}`) ? ' · محرَّر' : '';
+      return `
+        <button type="button" class="alt-tab" data-alt-id="${esc(a.id)}" aria-pressed="${selected}">
+          <div class="alt-tab-top">
+            <span class="alt-code">بديل ${esc(a.code)}${editedMark}</span>
+            <span class="alt-score">${entry.match}%</span>
+          </div>
+          <span class="alt-title">${esc(a.title)}</span>
+          <span class="alt-tone">${esc(a.tone)}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  // Render Friction & Consequence Diagnostics
+  function renderDiagnostics(scen, res) {
+    const active = res.activeEntry;
+    const alt = active.alt;
+    const gains = [];
+    const losses = [];
+
+    // Real text metadata from curated scenario
+    gains.push(`المكسب الأساسي: ${alt.preserves}`);
+    losses.push(`ثمن الاختيار: ${alt.loses}`);
+    if (alt.added && alt.added !== 'لا شيء يُذكر خارج نطاق الأصل.') {
+      gains.push(`توضيح مُضاف: ${alt.added}`);
+    }
+
+    // Coupled dial delta checks
+    const wantMetaphor = state.x >= 66;
+    const wantAdaptation = state.x <= 34;
+    const wantExplicit = state.y >= 66;
+    const wantConcise = state.y <= 34;
+
+    if (wantMetaphor && alt.scores.metaphor >= 75) gains.push('المؤشّر متّسق مع صون الصورة المجازية.');
+    if (wantMetaphor && alt.scores.metaphor < 55) losses.push(`احتكاك: تطلب أمانة مجاز عالية لكن البديل (${alt.code}) يُضعف الاستعارة (${alt.scores.metaphor}/100).`);
+    if (wantAdaptation && alt.scores.adaptation >= 75) gains.push('المؤشّر متّسق مع التكيّف الثقافي الطبيعي.');
+    if (wantExplicit && alt.scores.explicitness >= 75) gains.push('الصراحة التفسيرية عالية وتزيل الغموض الضمني.');
+    if (wantConcise && alt.scores.concision >= 75) gains.push('الإيجاز مضبوط مع إيقاع خبري مقتضب.');
+
+    VERNIERS.forEach((v) => {
+      const diff = state.verniers[v.key] - alt.scores[v.key];
+      if (Math.abs(diff) >= 24) {
+        losses.push(`انزياح في ${v.label}: ضبطك ${state.verniers[v.key]} مقابل ${alt.scores[v.key]} في البديل (${alt.code}).`);
+      }
+    });
+
+    document.getElementById('gainCount').textContent = String(gains.length);
+    document.getElementById('lossCount').textContent = String(losses.length);
+    document.getElementById('gainList').innerHTML = gains.map((g) => `<li>+ ${esc(g)}</li>`).join('');
+    document.getElementById('lossList').innerHTML = losses.map((l) => `<li>− ${esc(l)}</li>`).join('');
+
+    // Structural strain / contradiction alert
+    const strainScore = Math.round(clamp(active.totalDist * 1.45, 0, 100));
+    const strainLabel = strainScore < 28 ? 'منخفض (متوازن)' : strainScore < 55 ? 'متوسط (مقايضة واضحة)' : 'مرتفع (توتر بنيوي)';
+    document.getElementById('tensionReadout').textContent = `التوتّر البنيوي: ${strainLabel}`;
+
+    const banner = document.getElementById('strainBanner');
+    if (wantMetaphor && wantExplicit) {
+      banner.className = 'strain-banner';
+      banner.textContent = 'تنبيه معايرة: الجمع بين «أمانة المجاز العالية» و«الصراحة والتوضيح» يولّد توتراً بلاغياً؛ عادةً إمّا أن تبقى الاستعارة مُوحية وإمّا أن تُفكّك تفسيرياً.';
+    } else if (wantConcise && state.verniers.formality >= 85 && state.y <= 30) {
+      banner.className = 'strain-banner';
+      banner.textContent = 'تنبيه معايرة: الإيجاز الشديد مع رسمية عالية قد يحذف التلازمات المؤسّسية الدقيقة (كالفرق بين narrowly و by a narrow margin).';
+    } else if (strainScore >= 55) {
+      banner.className = 'strain-banner';
+      banner.textContent = 'المؤشّرات الحالية تقع بعيداً عن البدائل الجاهزة؛ راجع مساطر الضبط أو حرّر الصياغة يدوياً لابتكار حلّ هجين.';
+    } else {
+      banner.className = 'strain-banner calm';
+      banner.textContent = `حالة مستقرة: البديل (${alt.code}) هو الأقرب توازناً لتوليفة الشُعيرة والمساطر الحالية. هذه المقارنات توضيحية لا آلية.`;
+    }
+  }
+
+  // Render Dual Alternative Diff & 8-Dimension Profile
+  function renderComparison(scen) {
+    const leftSel = document.getElementById('cmpLeft');
+    const rightSel = document.getElementById('cmpRight');
+    const validIds = scen.alternatives.map((a) => a.id);
+    if (!validIds.includes(state.cmpLeftId)) state.cmpLeftId = scen.alternatives[0].id;
+    if (!validIds.includes(state.cmpRightId)) state.cmpRightId = scen.alternatives[1].id;
+
+    const opts = scen.alternatives.map((a) => `<option value="${esc(a.id)}">بديل ${esc(a.code)}: ${esc(a.title)}</option>`).join('');
+    leftSel.innerHTML = opts;
+    rightSel.innerHTML = opts;
+    leftSel.value = state.cmpLeftId;
+    rightSel.value = state.cmpRightId;
+
+    const altL = scen.alternatives.find((a) => a.id === state.cmpLeftId) || scen.alternatives[0];
+    const altR = scen.alternatives.find((a) => a.id === state.cmpRightId) || scen.alternatives[1];
+    const txtL = getAltText(scen, altL);
+    const txtR = getAltText(scen, altR);
+
+    const diffEl = document.getElementById('diffStrip');
+    diffEl.setAttribute('dir', scen.tgtDir);
+    const diffs = wordDiff(txtL, txtR);
+    diffEl.innerHTML = diffs.map((d) => {
+      if (d.type === 'del') return `<span class="diff-del">${esc(d.text)}</span>`;
+      if (d.type === 'add') return `<span class="diff-add">${esc(d.text)}</span>`;
+      return `<span>${esc(d.text)}</span>`;
+    }).join(' ');
+
+    document.getElementById('deltaBars').innerHTML = DIMENSIONS.map((dim) => {
+      const va = altL.scores[dim.key];
+      const vb = altR.scores[dim.key];
+      const delta = vb - va;
+      const dCls = delta > 0 ? 'pos' : delta < 0 ? 'neg' : '';
+      const dTxt = delta > 0 ? `+${delta}` : String(delta);
+      return `
+        <div class="delta-row">
+          <span class="delta-name">${esc(dim.label)}</span>
+          <div class="delta-track" title="${esc(altL.code)}: ${va} · ${esc(altR.code)}: ${vb}">
+            <span class="delta-fill-a" style="width:${va}%;"></span>
+            <span class="delta-fill-b" style="width:${vb}%;"></span>
+          </div>
+          <span class="delta-num ${dCls}"><span class="bidi-ltr">${dTxt}</span></span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Render SVG Optical Balance Reticle
+  function renderReticle(scen, res) {
+    const svg = document.getElementById('reticleSvg');
+    const pad = 26;
+    const span = 320 - pad * 2;
+    const toPx = (x, y) => ({
+      cx: pad + (x / 100) * span,
+      cy: pad + ((100 - y) / 100) * span
+    });
+
+    const cur = toPx(state.x, state.y);
+    const activePt = toPx(res.activeEntry.pt.x, res.activeEntry.pt.y);
+
+    // Compass ticks
+    let ticks = '';
+    for (let i = 0; i <= 10; i += 1) {
+      const p = pad + (i / 10) * span;
+      const major = i === 0 || i === 5 || i === 10;
+      const len = major ? 6 : 3;
+      ticks += `<line x1="${p}" y1="${pad - len}" x2="${p}" y2="${pad}" stroke="rgba(236,239,233,${major ? 0.35 : 0.16})" stroke-width="1"/>`;
+      ticks += `<line x1="${p}" y1="${320 - pad}" x2="${p}" y2="${320 - pad + len}" stroke="rgba(236,239,233,${major ? 0.35 : 0.16})" stroke-width="1"/>`;
+      ticks += `<line x1="${pad - len}" y1="${p}" x2="${pad}" y2="${p}" stroke="rgba(236,239,233,${major ? 0.35 : 0.16})" stroke-width="1"/>`;
+      ticks += `<line x1="${320 - pad}" y1="${p}" x2="${320 - pad + len}" y2="${p}" stroke="rgba(236,239,233,${major ? 0.35 : 0.16})" stroke-width="1"/>`;
+    }
+
+    // Alternative nodes with smart non-overlapping label placement
+    const altNodes = res.results.map((r) => {
+      const p = toPx(r.pt.x, r.pt.y);
+      const isAct = r.alt.id === res.activeEntry.alt.id;
+      const fill = isAct ? '#72B8B0' : 'rgba(236,239,233,0.48)';
+      const ring = isAct ? `<circle cx="${p.cx}" cy="${p.cy}" r="18" fill="none" stroke="rgba(114,184,176,0.42)" stroke-dasharray="3 3"/>` : '';
+      let dx = 0; let dy = -13;
+      if (r.alt.code === 'ب') { dx = 12; dy = 18; }
+      if (r.alt.code === 'ج') { dx = -10; dy = -14; }
+      return `
+        ${ring}
+        <circle cx="${p.cx}" cy="${p.cy}" r="${isAct ? 7 : 5}" fill="${fill}" stroke="#090C0B" stroke-width="1.5"/>
+        <text x="${p.cx + dx}" y="${p.cy + dy}" text-anchor="middle" fill="${isAct ? '#ECEFE9' : '#B5BEB7'}" font-family="IBM Plex Sans Arabic, sans-serif" font-size="11.5" font-weight="${isAct ? 700 : 600}">${esc(r.alt.code)}</text>
+      `;
+    }).join('');
+
+    svg.innerHTML = `
+      <rect x="${pad}" y="${pad}" width="${span}" height="${span}" fill="#0A0E0D" stroke="rgba(236,239,233,0.16)" stroke-width="1"/>
+      <circle cx="160" cy="160" r="${span * 0.22}" fill="none" stroke="rgba(236,239,233,0.08)" stroke-width="1"/>
+      <circle cx="160" cy="160" r="${span * 0.44}" fill="none" stroke="rgba(236,239,233,0.08)" stroke-width="1"/>
+      <line x1="160" y1="${pad}" x2="160" y2="${320 - pad}" stroke="rgba(236,239,233,0.13)" stroke-dasharray="2 4"/>
+      <line x1="${pad}" y1="160" x2="${320 - pad}" y2="160" stroke="rgba(236,239,233,0.13)" stroke-dasharray="2 4"/>
+      ${ticks}
+      <!-- Resonance Tether -->
+      <line x1="${cur.cx}" y1="${cur.cy}" x2="${activePt.cx}" y2="${activePt.cy}" stroke="rgba(114,184,176,0.65)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      ${altNodes}
+      <!-- Optical Crosshair -->
+      <line x1="${cur.cx}" y1="${pad}" x2="${cur.cx}" y2="${320 - pad}" stroke="rgba(212,174,90,0.45)" stroke-width="1"/>
+      <line x1="${pad}" y1="${cur.cy}" x2="${320 - pad}" y2="${cur.cy}" stroke="rgba(212,174,90,0.45)" stroke-width="1"/>
+      <circle cx="${cur.cx}" cy="${cur.cy}" r="14" fill="rgba(212,174,90,0.10)" stroke="#D4AE5A" stroke-width="1.5"/>
+      <circle cx="${cur.cx}" cy="${cur.cy}" r="3.5" fill="#D4AE5A"/>
+    `;
+
+    document.getElementById('coordsReadout').textContent = `X:${state.x} Y:${state.y}`;
+  }
+
+  // Render 4 Stepped Vernier Tick-Rulers
+  function renderVerniers(res) {
+    const activeScores = res.activeEntry.alt.scores;
+    document.getElementById('verniersSection').innerHTML = VERNIERS.map((v) => {
+      const curVal = state.verniers[v.key];
+      const delta = curVal - activeScores[v.key];
+      const dTxt = delta === 0 ? '=' : (delta > 0 ? `+${delta}` : `${delta}`);
+      const btns = DETENTS.map((d) => `
+        <button type="button" class="detent-btn" data-vernier="${v.key}" data-val="${d}" aria-pressed="${curVal === d}" aria-label="${esc(v.label)} ${d}">${d}</button>
+      `).join('');
+      return `
+        <div class="vernier-row">
+          <div class="vernier-top">
+            <span class="vernier-label">${esc(v.label)}</span>
+            <span class="vernier-val">${curVal}<span class="vdelta">(<span class="bidi-ltr">${esc(dTxt)}</span> عن ${esc(res.activeEntry.alt.code)})</span></span>
+          </div>
+          <div class="detent-track" role="group" aria-label="${esc(v.label)}">${btns}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Render Drawer Lists (Rationale, Notes, Saved Calibrations & Snapshot Diff)
+  function renderDrawer(scen) {
+    const snaps = state.snapshotsByScenario[scen.id] || [];
+    const notes = state.notesByScenario[scen.id] || [];
+
+    document.getElementById('snapCount').textContent = String(snaps.length);
+    document.getElementById('revsCount').textContent = String(snaps.length);
+    document.getElementById('notesCount').textContent = String(notes.length);
+
+    document.getElementById('rationaleInput').value = state.rationaleByScenario[scen.id] || '';
+    if (scen.id === 's3-custom') {
+      document.getElementById('customSentenceInput').value = state.customSource;
+    }
+
+    const notesList = document.getElementById('notesList');
+    notesList.innerHTML = notes.length
+      ? notes.map((n) => `
+          <div class="note-item">
+            <div class="note-top">
+              <span>${esc(n.target)} · ${esc(formatTime(n.createdAt))}</span>
+              <button type="button" class="mini-btn del" data-del-note="${esc(n.id)}">حذف</button>
+            </div>
+            <div class="note-text">${esc(n.text)}</div>
+          </div>
+        `).join('')
+      : '<div style="font-size:12px;color:var(--i-muted);">لا توجد حواشٍ بعد.</div>';
+
+    // Snapshot comparison box
+    const cmpArea = document.getElementById('revCompareArea');
+    const selectedSnaps = state.compareSnapIds
+      .map((id) => snaps.find((s) => s.id === id))
+      .filter(Boolean);
+
+    if (selectedSnaps.length === 2) {
+      const [s1, s2] = selectedSnaps;
+      const diff = wordDiff(s1.text, s2.text);
+      const stats = tokenOverlapStats(s1.text, s2.text);
+      cmpArea.innerHTML = `
+        <div class="rev-compare-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:var(--i-teal);">مقارنة: ${esc(s1.label)} ↔ ${esc(s2.label)}</strong>
+            <button type="button" class="mini-btn" id="btnClearSnapCmp">مسح</button>
+          </div>
+          <div style="font-family:var(--f-mono);font-size:11px;color:var(--i-silver);">
+            <span class="bidi-ltr">ΔX:${s2.x - s1.x >= 0 ? '+' : ''}${s2.x - s1.x} · ΔY:${s2.y - s1.y >= 0 ? '+' : ''}${s2.y - s1.y}</span> · مسافة معجمية: ${stats.distancePct}%
+          </div>
+          <div class="diff-strip" dir="${esc(scen.tgtDir)}" style="font-size:13.5px;padding:8px 10px;">
+            ${diff.map((d) => d.type === 'del' ? `<span class="diff-del">${esc(d.text)}</span>` : d.type === 'add' ? `<span class="diff-add">${esc(d.text)}</span>` : `<span>${esc(d.text)}</span>`).join(' ')}
+          </div>
+        </div>
+      `;
+    } else if (selectedSnaps.length === 1) {
+      cmpArea.innerHTML = `<div style="font-size:11.5px;color:var(--i-teal);">اختر معايرة ثانية للمقارنة مع «${esc(selectedSnaps[0].label)}».</div>`;
+    } else {
+      cmpArea.innerHTML = '';
+    }
+
+    const revsList = document.getElementById('revsList');
+    revsList.innerHTML = snaps.length
+      ? snaps.map((s) => {
+          const isCmp = state.compareSnapIds.includes(s.id);
+          return `
+            <div class="rev-item">
+              <div class="rev-top">
+                <span>${esc(s.label)} · <span class="bidi-ltr">X:${s.x} Y:${s.y}</span> · ${esc(formatTime(s.createdAt))}</span>
+                <span>بديل ${esc(s.altCode)}</span>
+              </div>
+              <div class="rev-text" dir="${esc(scen.tgtDir)}">${esc(s.text)}</div>
+              ${s.rationale ? `<div style="font-size:11.5px;color:var(--i-muted);">المسوّغ: ${esc(s.rationale)}</div>` : ''}
+              <div class="rev-actions">
+                <button type="button" class="mini-btn" data-restore-snap="${esc(s.id)}">استعادة الضبط</button>
+                <button type="button" class="mini-btn" data-cmp-snap="${esc(s.id)}">${isCmp ? 'مُختارة للمقارنة' : 'مقارنة'}</button>
+                <button type="button" class="mini-btn del" data-del-snap="${esc(s.id)}">حذف</button>
+              </div>
+            </div>
+          `;
+        }).join('')
+      : '<div style="font-size:12px;color:var(--i-muted);">لم تُثبّت أي معايرة بعد. اضبط الشُعيرة واضغط «تثبيت معايرة».</div>';
+  }
+
+  function renderScenarioButtons() {
+    document.getElementById('btnScen1').setAttribute('aria-pressed', String(state.scenarioId === 's1-deadlock'));
+    document.getElementById('btnScen2').setAttribute('aria-pressed', String(state.scenarioId === 's2-unity'));
+    document.getElementById('btnScen3').setAttribute('aria-pressed', String(state.scenarioId === 's3-custom'));
+  }
+
+  function renderAll() {
+    const scen = getScenario();
+    const res = computeResonance(scen);
+    renderScenarioButtons();
+    renderSource(scen);
+    renderOutput(scen, res);
+    renderDiagnostics(scen, res);
+    renderComparison(scen);
+    renderReticle(scen, res);
+    renderVerniers(res);
+    renderDrawer(scen);
+  }
+
+  function setReticleFromPointer(ev) {
+    const svg = document.getElementById('reticleSvg');
+    const rect = svg.getBoundingClientRect();
+    const padRatio = 26 / 320;
+    const spanRatio = 1 - padRatio * 2;
+    const nx = ((ev.clientX - rect.left) / rect.width - padRatio) / spanRatio;
+    const ny = ((ev.clientY - rect.top) / rect.height - padRatio) / spanRatio;
+    state.x = Math.round(clamp(nx * 100, 0, 100));
+    state.y = Math.round(clamp((1 - ny) * 100, 0, 100));
+    state.lockedAltId = null;
+    persist();
+    renderAll();
+  }
+
+  function openDrawer() {
+    document.getElementById('drawerBackdrop').classList.add('open');
+    const d = document.getElementById('logDrawer');
+    d.classList.add('open');
+    d.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeDrawer() {
+    document.getElementById('drawerBackdrop').classList.remove('open');
+    const d = document.getElementById('logDrawer');
+    d.classList.remove('open');
+    d.setAttribute('aria-hidden', 'true');
+  }
+
+  function switchScenario(id) {
+    if (state.scenarioId === id) return;
+    state.scenarioId = id;
+    isEditing = false;
+    state.lockedAltId = null;
+    state.compareSnapIds = [];
+    const scen = getScenario();
+    const mid = scen.alternatives[1];
+    const xy = altToXY(mid);
+    state.x = xy.x;
+    state.y = xy.y;
+    state.selectedTokenId = scen.tokens[0].id;
+    state.cmpLeftId = scen.alternatives[0].id;
+    state.cmpRightId = scen.alternatives[1].id;
+    persist();
+    renderAll();
+  }
+
+  // Event Wiring
+  document.getElementById('btnScen1').addEventListener('click', () => switchScenario('s1-deadlock'));
+  document.getElementById('btnScen2').addEventListener('click', () => switchScenario('s2-unity'));
+  document.getElementById('btnScen3').addEventListener('click', () => {
+    switchScenario('s3-custom');
+    openDrawer();
+  });
+
+  document.getElementById('btnOpenLog').addEventListener('click', openDrawer);
+  document.getElementById('btnCloseLog').addEventListener('click', closeDrawer);
+  document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+
+  // Token click
+  document.getElementById('sourceStream').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-tok-id]');
+    if (!btn) return;
+    state.selectedTokenId = btn.dataset.tokId;
+    persist();
+    renderAll();
+  });
+
+  // Quick annotate selected token
+  document.getElementById('btnAnnotateToken').addEventListener('click', () => {
+    const scen = getScenario();
+    const tok = getActiveToken(scen);
+    openDrawer();
+    const input = document.getElementById('newNoteInput');
+    input.value = `«${tok.text}»: `;
+    input.focus();
+  });
+
+  // Alt lock selector
+  document.getElementById('altSelectorRow').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-alt-id]');
+    if (!btn) return;
+    state.lockedAltId = btn.dataset.altId;
+    isEditing = false;
+    persist();
+    renderAll();
+    toast('ثُبّتت القراءة على البديل المختار');
+  });
+
+  document.getElementById('btnUnlockAuto').addEventListener('click', () => {
+    state.lockedAltId = null;
+    persist();
+    renderAll();
+    toast('عاد الالتقاط التلقائي وفق المؤشّرات');
+  });
+
+  // Inline edit
+  document.getElementById('btnToggleEdit').addEventListener('click', () => {
+    const scen = getScenario();
+    const res = computeResonance(scen);
+    isEditing = true;
+    document.getElementById('editTextarea').value = getAltText(scen, res.activeEntry.alt);
+    renderOutput(scen, res);
+    document.getElementById('editTextarea').focus();
+  });
+
+  document.getElementById('btnSaveEdit').addEventListener('click', () => {
+    const scen = getScenario();
+    const res = computeResonance(scen);
+    const key = `${scen.id}::${res.activeEntry.alt.id}`;
+    state.edits[key] = document.getElementById('editTextarea').value.trim() || res.activeEntry.alt.text;
+    isEditing = false;
+    persist();
+    renderAll();
+    toast('حُفظت الصياغة المعدّلة محلياً');
+  });
+
+  document.getElementById('btnCancelEdit').addEventListener('click', () => {
+    isEditing = false;
+    renderAll();
+  });
+
+  // Comparison selectors
+  document.getElementById('cmpLeft').addEventListener('change', (e) => {
+    state.cmpLeftId = e.target.value;
+    persist();
+    renderComparison(getScenario());
+  });
+  document.getElementById('cmpRight').addEventListener('change', (e) => {
+    state.cmpRightId = e.target.value;
+    persist();
+    renderComparison(getScenario());
+  });
+
+  // Reticle Pointer & Keyboard
+  const reticleFrame = document.getElementById('reticleFrame');
+  reticleFrame.addEventListener('pointerdown', (e) => {
+    isDraggingReticle = true;
+    reticleFrame.setPointerCapture(e.pointerId);
+    setReticleFromPointer(e);
+  });
+  reticleFrame.addEventListener('pointermove', (e) => {
+    if (!isDraggingReticle) return;
+    setReticleFromPointer(e);
+  });
+  reticleFrame.addEventListener('pointerup', () => { isDraggingReticle = false; });
+  reticleFrame.addEventListener('pointercancel', () => { isDraggingReticle = false; });
+
+  reticleFrame.addEventListener('keydown', (e) => {
+    const step = e.shiftKey ? 2 : 8;
+    let moved = false;
+    if (e.key === 'ArrowRight') { state.x = clamp(state.x + step, 0, 100); moved = true; }
+    if (e.key === 'ArrowLeft')  { state.x = clamp(state.x - step, 0, 100); moved = true; }
+    if (e.key === 'ArrowUp')    { state.y = clamp(state.y + step, 0, 100); moved = true; }
+    if (e.key === 'ArrowDown')  { state.y = clamp(state.y - step, 0, 100); moved = true; }
+    if (moved) {
+      e.preventDefault();
+      state.lockedAltId = null;
+      persist();
+      renderAll();
+    }
+  });
+
+  // Vernier Detents
+  document.getElementById('verniersSection').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-vernier]');
+    if (!btn) return;
+    state.verniers[btn.dataset.vernier] = Number(btn.dataset.val);
+    state.lockedAltId = null;
+    persist();
+    renderAll();
+  });
+
+  // Save Calibration Snapshot
+  document.getElementById('btnSaveSnap').addEventListener('click', () => {
+    const scen = getScenario();
+    const res = computeResonance(scen);
+    const list = state.snapshotsByScenario[scen.id] || [];
+    const customLabel = document.getElementById('snapNoteInput').value.trim();
+    const snap = {
+      id: 'snap-' + Date.now(),
+      label: customLabel || `معايرة ${list.length + 1}`,
+      x: state.x,
+      y: state.y,
+      verniers: Object.assign({}, state.verniers),
+      altId: res.activeEntry.alt.id,
+      altCode: res.activeEntry.alt.code,
+      text: getAltText(scen, res.activeEntry.alt),
+      rationale: state.rationaleByScenario[scen.id] || '',
+      createdAt: new Date().toISOString()
+    };
+    state.snapshotsByScenario[scen.id] = [snap, ...list];
+    document.getElementById('snapNoteInput').value = '';
+    persist();
+    renderDrawer(scen);
+    toast(`ثُبّتت «${snap.label}»`);
+  });
+
+  // Apply custom sentence
+  document.getElementById('btnApplyCustom').addEventListener('click', () => {
+    const val = document.getElementById('customSentenceInput').value.trim();
+    if (!val) { toast('اكتب جملة أولاً'); return; }
+    state.customSource = val;
+    state.scenarioId = 's3-custom';
+    state.lockedAltId = null;
+    state.selectedTokenId = 'ct-0';
+    persist();
+    renderAll();
+    closeDrawer();
+    toast('طُبّق النص المخصّص (تقطيع لفظي يدوي)');
+  });
+
+  // Rationale auto-save
+  document.getElementById('rationaleInput').addEventListener('input', (e) => {
+    const scen = getScenario();
+    state.rationaleByScenario[scen.id] = e.target.value;
+    persist();
+  });
+
+  // Add note
+  document.getElementById('btnAddNote').addEventListener('click', () => {
+    const txt = document.getElementById('newNoteInput').value.trim();
+    if (!txt) { toast('اكتب نصّ الحاشية أولاً'); return; }
+    const scen = getScenario();
+    const tok = getActiveToken(scen);
+    const list = state.notesByScenario[scen.id] || [];
+    state.notesByScenario[scen.id] = [{
+      id: 'n-' + Date.now(),
+      target: `«${tok.text}» · X:${state.x} Y:${state.y}`,
+      text: txt,
+      createdAt: new Date().toISOString()
+    }, ...list];
+    document.getElementById('newNoteInput').value = '';
+    persist();
+    renderDrawer(scen);
+    toast('أُضيفت الحاشية');
+  });
+
+  // Drawer list delegated actions (delete note, restore/compare/delete snapshot)
+  document.getElementById('logDrawer').addEventListener('click', (e) => {
+    const scen = getScenario();
+    const delNote = e.target.closest('[data-del-note]');
+    if (delNote) {
+      state.notesByScenario[scen.id] = (state.notesByScenario[scen.id] || []).filter((n) => n.id !== delNote.dataset.delNote);
+      persist();
+      renderDrawer(scen);
+      return;
+    }
+
+    const restoreBtn = e.target.closest('[data-restore-snap]');
+    if (restoreBtn) {
+      const snap = (state.snapshotsByScenario[scen.id] || []).find((s) => s.id === restoreBtn.dataset.restoreSnap);
+      if (!snap) return;
+      state.x = snap.x;
+      state.y = snap.y;
+      state.verniers = Object.assign({}, snap.verniers);
+      state.lockedAltId = snap.altId;
+      state.rationaleByScenario[scen.id] = snap.rationale || '';
+      persist();
+      renderAll();
+      closeDrawer();
+      toast(`استُعيدت «${snap.label}» إلى الأداة`);
+      return;
+    }
+
+    const cmpBtn = e.target.closest('[data-cmp-snap]');
+    if (cmpBtn) {
+      const id = cmpBtn.dataset.cmpSnap;
+      if (state.compareSnapIds.includes(id)) {
+        state.compareSnapIds = state.compareSnapIds.filter((x) => x !== id);
+      } else {
+        state.compareSnapIds = [...state.compareSnapIds.slice(-1), id];
+      }
+      persist();
+      renderDrawer(scen);
+      return;
+    }
+
+    const delSnap = e.target.closest('[data-del-snap]');
+    if (delSnap) {
+      const id = delSnap.dataset.delSnap;
+      state.snapshotsByScenario[scen.id] = (state.snapshotsByScenario[scen.id] || []).filter((s) => s.id !== id);
+      state.compareSnapIds = state.compareSnapIds.filter((x) => x !== id);
+      persist();
+      renderDrawer(scen);
+      return;
+    }
+
+    if (e.target.id === 'btnClearSnapCmp') {
+      state.compareSnapIds = [];
+      persist();
+      renderDrawer(scen);
+    }
+  });
+
+  // Reset
+  document.getElementById('btnReset').addEventListener('click', () => {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    state = defaultState();
+    isEditing = false;
+    closeDrawer();
+    renderAll();
+    toast('صُفّرت الأداة ومُسح التخزين المحلي للتجربة ج');
+  });
+
+  renderAll();
+}());
+</script>
+</body>
+</html>

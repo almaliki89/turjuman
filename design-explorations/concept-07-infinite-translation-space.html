@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تُرْجُمان — ب: فضاء الترجمة اللانهائي (Infinite Translation Space)</title>
+<meta name="description" content="التجربة ب من Concept 07: خريطة مكانية تفاعلية لاستكشاف وتفريع ومقارنة مسارات الترجمة بوصفها عوالم متجاورة.">
+<link rel="icon" type="image/svg+xml" href="../assets/logo-mark.svg">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-400.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-500.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-600.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-700.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-400.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-500.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-600.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-700.css">
+<link rel="stylesheet" href="../fonts/source-serif-4-latin-400.css">
+<link rel="stylesheet" href="../fonts/source-serif-4-latin-600.css">
+<link rel="stylesheet" href="../fonts/source-serif-4-latin-400-italic.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-mono-latin-400.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-mono-latin-500.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-mono-latin-600.css">
+<style>
+  /* ==========================================================================
+     EXPERIMENT B — INFINITE TRANSLATION SPACE
+     Identity: Cartographic Translation Atlas (Deep Indigo-Slate × Cerulean × Ochre)
+     Real pannable/zoomable 2D semantic coordinate topology.
+     ========================================================================== */
+  :root {
+    --s-void: #0A1118;
+    --s-chart: #0E1721;
+    --s-elev: #142130;
+    --s-ink: #E8EFF4;
+    --s-soft: #B2C0CC;
+    --s-muted: #7C90A1;
+    --s-grid: rgba(93, 198, 226, 0.08);
+    --s-axis: rgba(232, 239, 244, 0.2);
+    --s-cer: #5DC6E2;         /* Active cartographic routes */
+    --s-cer-soft: rgba(93, 198, 226, 0.14);
+    --s-ochre: #DEB16B;       /* Origin & decision beacons */
+    --s-ochre-soft: rgba(222, 177, 107, 0.14);
+    --s-keep: #7CD6A0;
+    --s-loss: #EE8C98;
+    --f-ar: "IBM Plex Sans Arabic", system-ui, sans-serif;
+    --f-en: "Source Serif 4", Georgia, serif;
+    --f-mono: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: var(--s-void);
+    color: var(--s-ink);
+    font-family: var(--f-ar);
+    line-height: 1.55;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, textarea, select, a { color: inherit; font-family: inherit; }
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 2px solid var(--s-cer);
+    outline-offset: 2px;
+  }
+
+  .atlas-shell {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-height: 100vh;
+  }
+
+  /* Slim Cartographic HUD Strip */
+  .atlas-bar {
+    position: relative;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    padding: 10px 20px;
+    background: rgba(10, 17, 24, 0.94);
+    border-bottom: 1px solid var(--s-axis);
+    font-size: 0.84rem;
+  }
+
+  .atlas-id {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .atlas-id a {
+    color: var(--s-muted);
+    text-decoration: none;
+    border-bottom: 1px solid var(--s-axis);
+  }
+  .atlas-id a:hover { color: var(--s-ink); border-bottom-color: var(--s-cer); }
+  .atlas-id strong { font-size: 0.98rem; color: var(--s-ink); }
+  .atlas-id .tag { color: var(--s-cer); font-weight: 600; }
+
+  .atlas-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .a-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--s-axis);
+    border-radius: 3px;
+    padding: 5px 11px;
+    min-height: 34px;
+    font-size: 0.82rem;
+    color: var(--s-soft);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 150ms var(--ease), color 150ms var(--ease), background-color 150ms var(--ease);
+  }
+  .a-btn:hover { border-color: var(--s-cer); color: var(--s-ink); }
+  .a-btn.is-on {
+    border-color: var(--s-cer);
+    background: var(--s-cer-soft);
+    color: var(--s-ink);
+    font-weight: 600;
+  }
+  .a-btn.is-ochre {
+    background: var(--s-ochre);
+    border-color: var(--s-ochre);
+    color: #0A1118;
+    font-weight: 700;
+  }
+  .a-btn.is-ochre:hover { background: #e8c386; border-color: #e8c386; }
+
+  /* Main Split: Interactive Spatial Atlas + Emergent Inspector Rail */
+  .atlas-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    min-height: calc(100vh - 58px);
+  }
+
+  /* 2D PANNABLE / ZOOMABLE CARTOGRAPHIC VIEWPORT */
+  .map-viewport {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 22% 28%, rgba(93, 198, 226, 0.06), transparent 52%),
+      radial-gradient(circle at 78% 74%, rgba(222, 177, 107, 0.05), transparent 50%),
+      linear-gradient(to right, var(--s-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--s-grid) 1px, transparent 1px),
+      var(--s-void);
+    background-size: auto, auto, 56px 56px, 56px 56px, auto;
+    cursor: grab;
+    touch-action: none;
+    min-height: 540px;
+  }
+  .map-viewport.is-dragging { cursor: grabbing; }
+
+  .map-world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1120px;
+    height: 680px;
+    transform-origin: 0 0;
+    transition: transform 200ms var(--ease);
+  }
+  .map-viewport.is-dragging .map-world { transition: none; }
+
+  .map-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Coordinate Axis Captions (fixed on viewport corners) */
+  .axis-cap {
+    position: absolute;
+    z-index: 12;
+    font-size: 0.74rem;
+    color: var(--s-muted);
+    background: rgba(10, 17, 24, 0.8);
+    padding: 3px 8px;
+    pointer-events: none;
+    border: 1px solid rgba(232, 239, 244, 0.09);
+  }
+  .axis-top { top: 12px; left: 50%; transform: translateX(-50%); }
+  .axis-bottom { bottom: 12px; left: 50%; transform: translateX(-50%); }
+  .axis-left { left: 12px; top: 50%; transform: translateY(-50%); }
+  .axis-right { right: 12px; top: 50%; transform: translateY(-50%); }
+
+  .map-zoom-hud {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    z-index: 15;
+    display: flex;
+    gap: 4px;
+    background: rgba(10, 17, 24, 0.9);
+    border: 1px solid var(--s-axis);
+    padding: 4px;
+  }
+
+  .map-legend {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    z-index: 15;
+    font-size: 0.74rem;
+    color: var(--s-muted);
+    background: rgba(10, 17, 24, 0.88);
+    border: 1px solid rgba(232, 239, 244, 0.12);
+    padding: 5px 10px;
+  }
+
+  /* Spatial Waypoint Nodes (Origin + Branches) */
+  .origin-beacon {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 280px;
+    padding: 14px 16px;
+    background: rgba(20, 33, 48, 0.95);
+    border: 1.5px solid var(--s-ochre);
+    z-index: 6;
+    text-align: center;
+  }
+
+  .origin-beacon small {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--s-ochre);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .origin-tok-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 6px;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  .origin-tok {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px dashed rgba(222, 177, 107, 0.5);
+    padding: 1px 3px;
+    font: inherit;
+    color: var(--s-ink);
+    cursor: pointer;
+  }
+  .origin-tok.is-sel {
+    color: var(--s-ochre);
+    border-bottom-style: solid;
+    border-bottom-color: var(--s-ochre);
+    background: var(--s-ochre-soft);
+  }
+
+  .branch-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 248px;
+    appearance: none;
+    text-align: start;
+    background: rgba(14, 23, 33, 0.94);
+    border: 1px solid var(--s-axis);
+    padding: 12px 14px;
+    cursor: pointer;
+    z-index: 5;
+    transition: border-color 160ms var(--ease), background-color 160ms var(--ease), box-shadow 160ms var(--ease);
+  }
+
+  .branch-node:hover {
+    border-color: var(--s-cer);
+    background: rgba(20, 33, 48, 0.98);
+    z-index: 8;
+  }
+
+  .branch-node.is-active {
+    border-color: var(--s-cer);
+    border-width: 1.8px;
+    background: rgba(20, 33, 48, 0.99);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    z-index: 9;
+  }
+
+  .branch-node.is-compare {
+    border-color: var(--s-ochre);
+    border-style: dashed;
+    border-width: 1.8px;
+    z-index: 8;
+  }
+
+  .branch-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.74rem;
+    color: var(--s-cer);
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+
+  .branch-node.is-user .branch-head { color: var(--s-ochre); }
+  .branch-coords {
+    font-family: var(--f-mono);
+    font-size: 0.68rem;
+    color: var(--s-muted);
+    font-weight: 400;
+  }
+
+  .branch-text {
+    font-size: 0.92rem;
+    color: var(--s-ink);
+    line-height: 1.5;
+    margin-bottom: 6px;
+  }
+
+  .branch-meta {
+    font-size: 0.74rem;
+    color: var(--s-muted);
+  }
+
+  /* Inspector Side Rail (becomes natural vertical flow on mobile) */
+  .atlas-inspector {
+    background: var(--s-chart);
+    border-inline-start: 1px solid var(--s-axis);
+    padding: 18px 20px 44px;
+    overflow-y: auto;
+    max-height: calc(100vh - 58px);
+  }
+
+  .ins-section {
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba(232, 239, 244, 0.08);
+  }
+
+  .ins-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.76rem;
+    color: var(--s-cer);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .ins-kicker span.muted { color: var(--s-muted); font-weight: 400; }
+
+  .ins-title {
+    margin: 0 0 6px;
+    font-size: 1.08rem;
+    color: var(--s-ink);
+    font-weight: 700;
+  }
+
+  .ins-p {
+    margin: 0 0 8px;
+    font-size: 0.88rem;
+    color: var(--s-soft);
+    line-height: 1.65;
+  }
+
+  .s-field {
+    width: 100%;
+    background: var(--s-void);
+    border: 1px solid var(--s-axis);
+    border-radius: 3px;
+    padding: 8px 10px;
+    font-size: 0.88rem;
+    color: var(--s-ink);
+    margin-bottom: 8px;
+    line-height: 1.55;
+  }
+
+  .delta-box {
+    background: var(--s-void);
+    border: 1px solid var(--s-ochre);
+    padding: 10px 12px;
+    font-size: 0.84rem;
+  }
+
+  .delta-row {
+    margin-top: 6px;
+    line-height: 1.55;
+  }
+  .delta-row .lbl { color: var(--s-muted); font-size: 0.76rem; display: block; }
+  .d-keep { color: var(--s-keep); }
+  .d-loss { color: var(--s-loss); }
+  .d-add { color: var(--s-ochre); }
+
+  .note-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(232, 239, 244, 0.06);
+    font-size: 0.84rem;
+  }
+
+  .rev-row {
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(232, 239, 244, 0.07);
+    font-size: 0.84rem;
+  }
+
+  .rev-row-head {
+    display: flex;
+    justify-content: space-between;
+    color: var(--s-muted);
+    font-size: 0.75rem;
+    margin-bottom: 3px;
+  }
+
+  /* Mobile Atlas List (replaces drag canvas on narrow viewports cleanly) */
+  .mobile-atlas-list { display: none; padding: 14px 16px 8px; }
+
+  .m-branch-card {
+    appearance: none;
+    width: 100%;
+    text-align: start;
+    background: var(--s-chart);
+    border: 1px solid var(--s-axis);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    display: block;
+  }
+  .m-branch-card.is-active { border-color: var(--s-cer); background: var(--s-elev); }
+  .m-branch-card.is-compare { border-color: var(--s-ochre); border-style: dashed; }
+
+  .toast-line {
+    position: fixed;
+    inset-block-end: 18px;
+    inset-inline-start: 18px;
+    z-index: 90;
+    background: var(--s-elev);
+    border: 1px solid var(--s-cer);
+    color: var(--s-ink);
+    padding: 8px 14px;
+    font-size: 0.84rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms var(--ease);
+  }
+  .toast-line.is-show { opacity: 1; }
+
+  @media (max-width: 980px) {
+    .atlas-main { grid-template-columns: 1fr; }
+    .atlas-inspector {
+      border-inline-start: 0;
+      border-top: 1px solid var(--s-axis);
+      max-height: none;
+    }
+    .map-viewport { min-height: 460px; }
+  }
+
+  @media (max-width: 680px) {
+    .map-viewport { display: none; }
+    .mobile-atlas-list { display: block; }
+    .atlas-bar { padding: 10px 14px; }
+    .atlas-inspector { padding: 16px 14px 48px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="atlas-shell">
+  <header class="atlas-bar">
+    <div class="atlas-id">
+      <a href="concept-07-comparison.html">← المقارنة</a>
+      <strong>تُرْجُمان</strong>
+      <span class="tag">ب · فضاء الترجمة اللانهائي</span>
+    </div>
+    <div class="atlas-controls" id="atlasControls"></div>
+  </header>
+
+  <div class="atlas-main">
+    <div class="map-viewport" id="mapViewport" aria-label="خريطة مسارات الترجمة القابلة للتحريك والتكبير">
+      <div class="map-legend" id="mapLegend">بيانات توضيحية مُنتقاة · اسحب للتحريك</div>
+      <div class="axis-cap axis-top">أسلوب حيوي وموجز ↑</div>
+      <div class="axis-cap axis-bottom">أسلوب تحليلي وتفسيري ↓</div>
+      <div class="axis-cap axis-left">محافظ على المجاز والأصل</div>
+      <div class="axis-cap axis-right">تأويلي وتكيّفي حرّ</div>
+      <div class="map-world" id="mapWorld"></div>
+      <div class="map-zoom-hud">
+        <button type="button" class="a-btn" id="zoomInBtn" aria-label="تكبير">+</button>
+        <button type="button" class="a-btn" id="zoomOutBtn" aria-label="تصغير">−</button>
+        <button type="button" class="a-btn" id="fitBtn">احتواء</button>
+      </div>
+    </div>
+
+    <div class="mobile-atlas-list" id="mobileAtlasList" aria-label="قائمة المسارات على الشاشات الصغيرة"></div>
+
+    <aside class="atlas-inspector" id="atlasInspector" aria-label="مفتش المسار والفرع المختار"></aside>
+  </div>
+</div>
+
+<div class="toast-line" id="toastLine" role="status" aria-live="polite"></div>
+
+<script src="concept-07-data.js"></script>
+<script>
+(function () {
+  'use strict';
+  const D = window.C07_DATA;
+  const STORE_KEY = 'turjuman.c07.space.v1';
+
+  const WORLD_W = 1120;
+  const WORLD_H = 680;
+  const ORIGIN_PX = { x: 560, y: 120 };
+
+  function defaultState() {
+    return {
+      scenarioId: 's1-deadlock',
+      customScenario: null,
+      activeBranchId: 'alt-b',
+      compareBranchId: null,
+      selectedTokenId: null,
+      userBranches: {},        // { [scenarioId]: [{ id, code, title, strategy, tone, x, y, text, preserves, loses, added, isUser }] }
+      editedTexts: {},         // { `${scId}:${branchId}`: string }
+      rationales: {},          // { `${scId}:${branchId}`: string }
+      annotations: {
+        's1-deadlock': [
+          { id: 'sp-1', branchId: 'alt-b', text: 'المسار الوسطي يحقق أقرب مسافة تداولية لبيان رسمي.', at: '2026-12-19T00:00:00.000Z' }
+        ]
+      },
+      revisions: {},           // { [scenarioId]: [{ ver, branchId, title, text, rationale, x, y, at }] }
+      showNewBranchForm: false,
+      showCustomForm: false,
+      pan: { x: 0, y: 0 },
+      zoom: 0.92
+    };
+  }
+
+  let state = load();
+  function load() {
+    const b = defaultState();
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return b;
+      return Object.assign(b, JSON.parse(raw));
+    } catch (_) { return b; }
+  }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function currentScenario() {
+    if (state.scenarioId === 's3-custom' && state.customScenario) return state.customScenario;
+    return D.SCENARIOS.find((s) => s.id === state.scenarioId) || D.SCENARIOS[0];
+  }
+
+  function allBranches(sc) {
+    return sc.alternatives.concat(state.userBranches[sc.id] || []);
+  }
+
+  function branchText(sc, br) {
+    const k = `${sc.id}:${br.id}`;
+    return Object.prototype.hasOwnProperty.call(state.editedTexts, k) ? state.editedTexts[k] : br.text;
+  }
+
+  function coordsToPx(xPct, yPct) {
+    return {
+      x: 170 + (Math.max(5, Math.min(95, xPct)) / 100) * (WORLD_W - 340),
+      y: 255 + (Math.max(10, Math.min(95, yPct)) / 100) * (WORLD_H - 335)
+    };
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('toastLine');
+    el.textContent = msg;
+    el.classList.add('is-show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('is-show'), 2400);
+  }
+
+  function fitViewport() {
+    const vp = document.getElementById('mapViewport');
+    if (!vp) return;
+    const w = vp.clientWidth || 800;
+    const h = vp.clientHeight || 580;
+    const z = Math.min(w / WORLD_W, h / WORLD_H, 1.05);
+    state.zoom = Math.max(0.55, Number(z.toFixed(2)));
+    state.pan.x = Math.round((w - WORLD_W * state.zoom) / 2);
+    state.pan.y = Math.round((h - WORLD_H * state.zoom) / 2);
+    applyTransform();
+  }
+
+  function applyTransform() {
+    const world = document.getElementById('mapWorld');
+    if (!world) return;
+    world.style.transform = `translate(${state.pan.x}px, ${state.pan.y}px) scale(${state.zoom})`;
+  }
+
+  function renderControls(sc) {
+    const list = state.customScenario ? D.SCENARIOS.concat([state.customScenario]) : D.SCENARIOS;
+    document.getElementById('atlasControls').innerHTML = `
+      ${list.map((s) => `<button type="button" class="a-btn${s.id === sc.id ? ' is-on' : ''}" data-sc-id="${D.esc(s.id)}">${D.esc(s.shortTitle)} <span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:var(--f-mono);font-size:0.7rem;opacity:0.75;">${D.esc(s.dirBadge)}</span></button>`).join('')}
+      <button type="button" class="a-btn" id="toggleCustomBtn">+ نصّ مخصّص</button>
+      <button type="button" class="a-btn is-ochre" id="toggleNewBranchBtn">+ تفريع مسار</button>
+      <button type="button" class="a-btn" id="resetBtn">إعادة ضبط</button>
+    `;
+  }
+
+  function renderMap(sc) {
+    const branches = allBranches(sc);
+    const active = branches.find((b) => b.id === state.activeBranchId) || branches[0];
+    const cmp = branches.find((b) => b.id === state.compareBranchId) || null;
+    const selTok = sc.tokens.find((t) => t.id === state.selectedTokenId) || null;
+
+    document.getElementById('mapLegend').textContent = sc.isCurated
+      ? 'بيانات توضيحية مُنتقاة · اسحب للتحريك والتكبير'
+      : 'مسارات يدوية لنصّك المخصّص · اسحب للتحريك';
+
+    const pathsSvg = branches.map((br) => {
+      const p = coordsToPx(br.x, br.y);
+      const isAct = br.id === active.id;
+      const isCmp = cmp && br.id === cmp.id;
+      const stroke = isAct ? '#5DC6E2' : isCmp ? '#DEB16B' : 'rgba(232,239,244,0.22)';
+      const sw = isAct ? 2.4 : isCmp ? 2 : 1.1;
+      const midY = ORIGIN_PX.y + (p.y - ORIGIN_PX.y) * 0.48;
+      return `<path d="M ${ORIGIN_PX.x} ${ORIGIN_PX.y + 42} C ${ORIGIN_PX.x} ${midY}, ${p.x} ${midY}, ${p.x} ${p.y - 44}" fill="none" stroke="${stroke}" stroke-width="${sw}" ${br.isUser ? 'stroke-dasharray="6 4"' : ''} />`;
+    }).join('');
+
+    let bridgeSvg = '';
+    if (cmp && cmp.id !== active.id) {
+      const p1 = coordsToPx(active.x, active.y);
+      const p2 = coordsToPx(cmp.x, cmp.y);
+      const stats = D.tokenOverlapStats(branchText(sc, active), branchText(sc, cmp));
+      const mx = (p1.x + p2.x) / 2;
+      const my = (p1.y + p2.y) / 2 - 22;
+      bridgeSvg = `
+        <path d="M ${p1.x} ${p1.y} Q ${mx} ${my} ${p2.x} ${p2.y}" fill="none" stroke="#DEB16B" stroke-width="2" stroke-dasharray="6 5" />
+        <rect x="${mx - 58}" y="${my - 14}" width="116" height="24" rx="2" fill="#0E1721" stroke="#DEB16B" stroke-width="1" />
+        <text x="${mx}" y="${my + 2}" text-anchor="middle" fill="#DEB16B" font-size="11" font-family="IBM Plex Mono, monospace">Δ ${stats.distancePct}% مسافة</text>
+      `;
+    }
+
+    const originHtml = `
+      <div class="origin-beacon" style="left:${ORIGIN_PX.x}px;top:${ORIGIN_PX.y}px;">
+        <small>نقطة الأصل · ${D.esc(sc.domain)} (<span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:isolate;">${D.esc(sc.dirBadge)}</span>)</small>
+        <div class="origin-tok-row" dir="${sc.srcDir}" lang="${sc.srcLang}">
+          ${sc.tokens.map((t) => `<button type="button" class="origin-tok${selTok && selTok.id === t.id ? ' is-sel' : ''}" data-tok-id="${D.esc(t.id)}">${D.esc(t.text)}</button>`).join(' ')}
+        </div>
+      </div>
+    `;
+
+    const nodesHtml = branches.map((br) => {
+      const p = coordsToPx(br.x, br.y);
+      const isAct = br.id === active.id;
+      const isCmp = cmp && br.id === cmp.id;
+      return `
+        <button type="button"
+          class="branch-node${isAct ? ' is-active' : ''}${isCmp ? ' is-compare' : ''}${br.isUser ? ' is-user' : ''}"
+          style="left:${p.x}px;top:${p.y}px;"
+          data-br-id="${D.esc(br.id)}"
+          aria-pressed="${isAct ? 'true' : 'false'}">
+          <div class="branch-head">
+            <span>${D.esc(br.code)} · ${D.esc(br.title)}</span>
+            <span class="branch-coords">(${br.x}, ${br.y})</span>
+          </div>
+          <div class="branch-text" dir="${sc.tgtDir}" lang="${sc.tgtLang}">${D.esc(branchText(sc, br))}</div>
+          <div class="branch-meta">${D.esc(br.strategy)}</div>
+        </button>
+      `;
+    }).join('');
+
+    const world = document.getElementById('mapWorld');
+    world.innerHTML = `<svg class="map-svg" viewBox="0 0 ${WORLD_W} ${WORLD_H}">${pathsSvg}${bridgeSvg}</svg>${originHtml}${nodesHtml}`;
+    applyTransform();
+
+    // Mobile list mirror
+    document.getElementById('mobileAtlasList').innerHTML = `
+      <div class="origin-beacon" style="position:static;transform:none;width:100%;margin-bottom:12px;">
+        <small>نقطة الأصل · ${D.esc(sc.domain)} (<bdi dir="ltr">${D.esc(sc.dirBadge)}</bdi>)</small>
+        <div class="origin-tok-row" dir="${sc.srcDir}" lang="${sc.srcLang}">
+          ${sc.tokens.map((t) => `<button type="button" class="origin-tok${selTok && selTok.id === t.id ? ' is-sel' : ''}" data-tok-id="${D.esc(t.id)}">${D.esc(t.text)}</button>`).join(' ')}
+        </div>
+      </div>
+      ${branches.map((br) => {
+        const isAct = br.id === active.id;
+        const isCmp = cmp && br.id === cmp.id;
+        return `
+          <button type="button" class="m-branch-card${isAct ? ' is-active' : ''}${isCmp ? ' is-compare' : ''}" data-br-id="${D.esc(br.id)}">
+            <div class="branch-head"><span>${D.esc(br.code)} · ${D.esc(br.title)}</span><span class="branch-coords">(${br.x}, ${br.y})</span></div>
+            <div class="branch-text" dir="${sc.tgtDir}" lang="${sc.tgtLang}">${D.esc(branchText(sc, br))}</div>
+            <div class="branch-meta">${D.esc(br.strategy)}</div>
+          </button>
+        `;
+      }).join('')}
+    `;
+  }
+
+  function renderInspector(sc) {
+    const branches = allBranches(sc);
+    const active = branches.find((b) => b.id === state.activeBranchId) || branches[0];
+    const cmp = branches.find((b) => b.id === state.compareBranchId) || null;
+    const selTok = sc.tokens.find((t) => t.id === state.selectedTokenId) || null;
+    const ratKey = `${sc.id}:${active.id}`;
+    const notes = (state.annotations[sc.id] || []).filter((n) => n.branchId === active.id);
+    const revs = state.revisions[sc.id] || [];
+
+    const newBranchHtml = state.showNewBranchForm ? `
+      <div class="ins-section" style="background:rgba(222,177,107,0.06);padding:12px;">
+        <div class="ins-kicker"><span>تفريع مسار جديد في الفضاء</span><button type="button" class="a-btn" id="cancelNewBr">إلغاء</button></div>
+        <form id="newBranchForm">
+          <input class="s-field" id="nbTitle" type="text" placeholder="اسم الفرع (مثلاً: صياغة قانونية موجزة)" required>
+          <textarea class="s-field" id="nbText" rows="2" dir="${sc.tgtDir}" lang="${sc.tgtLang}" placeholder="نص الترجمة الجديدة…" required></textarea>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <label style="font-size:0.75rem;color:var(--s-muted);">المحور X (محافظ↔تأويلي)
+              <input class="s-field" id="nbX" type="number" min="8" max="92" value="84" style="margin:4px 0 0;">
+            </label>
+            <label style="font-size:0.75rem;color:var(--s-muted);">المحور Y (موجز↔تحليلي)
+              <input class="s-field" id="nbY" type="number" min="15" max="90" value="22" style="margin:4px 0 0;">
+            </label>
+          </div>
+          <button type="submit" class="a-btn is-ochre" style="width:100%;">إضافة إلى الخريطة</button>
+        </form>
+      </div>
+    ` : '';
+
+    const customHtml = state.showCustomForm ? `
+      <div class="ins-section" style="background:rgba(93,198,226,0.06);padding:12px;">
+        <div class="ins-kicker"><span>تحويل نص مخصّص إلى خريطة</span><button type="button" class="a-btn" id="cancelCustom">إلغاء</button></div>
+        <form id="customScForm">
+          <input class="s-field" id="customScInput" type="text" placeholder="أدخل جملة عربية أو إنجليزية…" required>
+          <button type="submit" class="a-btn is-on" style="width:100%;">إنشاء نقطة أصل جديدة</button>
+        </form>
+      </div>
+    ` : '';
+
+    const tokInfoHtml = selTok ? `
+      <div class="ins-section">
+        <div class="ins-kicker"><span>العبارة المختارة في الأصل</span><button type="button" class="a-btn" id="clearTokBtn">إغلاق</button></div>
+        <div class="ins-title" dir="${sc.srcDir}" lang="${sc.srcLang}">${D.esc(selTok.text)}</div>
+        <p class="ins-p"><strong>الدور:</strong> ${D.esc(selTok.role)} · <strong>الحرفي:</strong> ${D.esc(selTok.literal)}</p>
+        <p class="ins-p"><strong>الثقافي:</strong> ${D.esc(selTok.cultural)}</p>
+        <p class="ins-p" style="color:var(--s-keep);"><strong>التداولي:</strong> ${D.esc(selTok.pragmatic)}</p>
+      </div>
+    ` : '';
+
+    let deltaHtml = '';
+    if (cmp && cmp.id !== active.id) {
+      const stats = D.tokenOverlapStats(branchText(sc, active), branchText(sc, cmp));
+      deltaHtml = `
+        <div class="ins-section">
+          <div class="ins-kicker"><span>جسر المقارنة المكانية</span><button type="button" class="a-btn" id="clearCmpBtn">فكّ الجسر</button></div>
+          <div class="delta-box">
+            <strong style="color:var(--s-ochre);">${D.esc(active.code)} ↔ ${D.esc(cmp.code)} · مسافة معجمية ${stats.distancePct}%</strong>
+            <div class="delta-row"><span class="lbl">ألفاظ مشتركة (${stats.shared.length})</span><span class="d-keep">${stats.shared.length ? D.esc(stats.shared.join(' · ')) : 'لا يوجد تطابق لفظي مباشر'}</span></div>
+            <div class="delta-row"><span class="lbl">مميّز للمسار ${D.esc(active.code)}</span><span>${stats.onlyA.length ? D.esc(stats.onlyA.join(' · ')) : '—'}</span></div>
+            <div class="delta-row"><span class="lbl">مميّز للمسار ${D.esc(cmp.code)}</span><span class="d-add">${stats.onlyB.length ? D.esc(stats.onlyB.join(' · ')) : '—'}</span></div>
+          </div>
+        </div>
+      `;
+    }
+
+    document.getElementById('atlasInspector').innerHTML = `
+      ${newBranchHtml}
+      ${customHtml}
+      ${tokInfoHtml}
+
+      <div class="ins-section">
+        <div class="ins-kicker"><span>المسار المختار</span><span class="muted mono-num">(${active.x}, ${active.y})</span></div>
+        <h2 class="ins-title">${D.esc(active.code)} · ${D.esc(active.title)}</h2>
+        <p class="ins-p" style="font-size:0.8rem;color:var(--s-muted);">${D.esc(active.strategy)} · ${D.esc(active.tone)}</p>
+
+        <label for="brEditArea" style="display:block;font-size:0.78rem;color:var(--s-muted);margin-bottom:4px;">تحرير ترجمة هذا المسار</label>
+        <textarea class="s-field" id="brEditArea" rows="2" dir="${sc.tgtDir}" lang="${sc.tgtLang}">${D.esc(branchText(sc, active))}</textarea>
+
+        <label for="brCmpSelect" style="display:block;font-size:0.78rem;color:var(--s-muted);margin-bottom:4px;">مقارنة مكانية مع مسار آخر</label>
+        <select class="s-field" id="brCmpSelect">
+          <option value="">— بدون جسر مقارنة —</option>
+          ${branches.filter((b) => b.id !== active.id).map((b) => `<option value="${D.esc(b.id)}"${cmp && cmp.id === b.id ? ' selected' : ''}>${D.esc(b.code)} · ${D.esc(b.title)}</option>`).join('')}
+        </select>
+
+        <div class="delta-row"><span class="lbl">يحفظ</span><span class="d-keep">${D.esc(active.preserves)}</span></div>
+        <div class="delta-row"><span class="lbl">يفقد</span><span class="d-loss">${D.esc(active.loses)}</span></div>
+        <div class="delta-row"><span class="lbl">يضيف</span><span class="d-add">${D.esc(active.added)}</span></div>
+      </div>
+
+      ${deltaHtml}
+
+      <div class="ins-section">
+        <div class="ins-kicker"><span>قرار المترجم وتعليله</span></div>
+        <textarea class="s-field" id="brRatArea" rows="2" placeholder="لماذا تعتمد هذا المسار مقارنة بجيرانه؟">${D.esc(state.rationales[ratKey] || '')}</textarea>
+        <button type="button" class="a-btn is-ochre" id="saveDecisionBtn" style="width:100%;">حفظ المسار في سجل القرارات</button>
+      </div>
+
+      <div class="ins-section">
+        <div class="ins-kicker"><span>حواشي هذا المسار</span><span class="muted">${notes.length}</span></div>
+        <form id="brNoteForm" style="display:flex;gap:6px;">
+          <input class="s-field" id="brNoteInp" type="text" placeholder="أضف ملاحظة…" style="margin:0;flex:1;" required>
+          <button type="submit" class="a-btn">إضافة</button>
+        </form>
+        <div style="margin-top:8px;">
+          ${notes.map((n) => `<div class="note-row"><span>${D.esc(n.text)}</span><button type="button" class="a-btn" style="min-height:26px;padding:2px 7px;" data-del-note="${D.esc(n.id)}">×</button></div>`).join('')}
+        </div>
+      </div>
+
+      <div class="ins-section" style="border-bottom:0;margin-bottom:0;">
+        <div class="ins-kicker"><span>سجل القرارات المحفوظة</span><span class="muted">${revs.length}</span></div>
+        ${revs.length ? revs.map((r) => `
+          <div class="rev-row">
+            <div class="rev-row-head"><strong style="color:var(--s-ink);">ق${r.ver} · ${D.esc(r.title)} (${r.x},${r.y})</strong><span>${D.esc(D.formatTime(r.at))}</span></div>
+            <div dir="${sc.tgtDir}" lang="${sc.tgtLang}" style="color:var(--s-soft);margin-bottom:4px;">${D.esc(r.text)}</div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="a-btn" style="min-height:28px;padding:2px 8px;" data-reopen-rev="${r.ver}">إعادة فتح</button>
+            </div>
+          </div>
+        `).join('') : '<p class="ins-p">لم تُحفظ قرارات بعد لهذا النص.</p>'}
+      </div>
+    `;
+  }
+
+  function render() {
+    const sc = currentScenario();
+    renderControls(sc);
+    renderMap(sc);
+    renderInspector(sc);
+    bind(sc);
+  }
+
+  function bind(sc) {
+    document.querySelectorAll('[data-sc-id]').forEach((b) => b.addEventListener('click', () => {
+      state.scenarioId = b.dataset.scId;
+      const next = currentScenario();
+      state.activeBranchId = next.alternatives[1] ? next.alternatives[1].id : next.alternatives[0].id;
+      state.compareBranchId = null;
+      state.selectedTokenId = null;
+      state.showNewBranchForm = false;
+      save(); render(); fitViewport();
+    }));
+
+    document.getElementById('toggleNewBranchBtn').addEventListener('click', () => {
+      state.showNewBranchForm = !state.showNewBranchForm;
+      state.showCustomForm = false;
+      render();
+    });
+    document.getElementById('toggleCustomBtn').addEventListener('click', () => {
+      state.showCustomForm = !state.showCustomForm;
+      state.showNewBranchForm = false;
+      render();
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      try { localStorage.removeItem(STORE_KEY); } catch (_) {}
+      state = defaultState();
+      render(); fitViewport();
+      toast('أُعيد ضبط فضاء الترجمة اللانهائي');
+    });
+
+    document.querySelectorAll('[data-br-id]').forEach((b) => b.addEventListener('click', () => {
+      state.activeBranchId = b.dataset.brId;
+      save(); render();
+    }));
+    document.querySelectorAll('[data-tok-id]').forEach((b) => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = b.dataset.tokId;
+      state.selectedTokenId = state.selectedTokenId === id ? null : id;
+      save(); render();
+    }));
+
+    const clearTok = document.getElementById('clearTokBtn');
+    if (clearTok) clearTok.addEventListener('click', () => { state.selectedTokenId = null; save(); render(); });
+
+    const cNew = document.getElementById('cancelNewBr');
+    if (cNew) cNew.addEventListener('click', () => { state.showNewBranchForm = false; render(); });
+    const cCus = document.getElementById('cancelCustom');
+    if (cCus) cCus.addEventListener('click', () => { state.showCustomForm = false; render(); });
+
+    const editArea = document.getElementById('brEditArea');
+    if (editArea) editArea.addEventListener('change', () => {
+      state.editedTexts[`${sc.id}:${state.activeBranchId}`] = editArea.value.trim();
+      save(); render(); toast('حُفظ تعديل المسار');
+    });
+
+    const cmpSel = document.getElementById('brCmpSelect');
+    if (cmpSel) cmpSel.addEventListener('change', () => {
+      state.compareBranchId = cmpSel.value || null;
+      save(); render();
+    });
+    const clearCmp = document.getElementById('clearCmpBtn');
+    if (clearCmp) clearCmp.addEventListener('click', () => { state.compareBranchId = null; save(); render(); });
+
+    const ratArea = document.getElementById('brRatArea');
+    if (ratArea) ratArea.addEventListener('input', () => {
+      state.rationales[`${sc.id}:${state.activeBranchId}`] = ratArea.value;
+      save();
+    });
+
+    const saveDec = document.getElementById('saveDecisionBtn');
+    if (saveDec) saveDec.addEventListener('click', () => {
+      const branches = allBranches(sc);
+      const act = branches.find((b) => b.id === state.activeBranchId) || branches[0];
+      const txt = editArea ? editArea.value.trim() : branchText(sc, act);
+      state.editedTexts[`${sc.id}:${act.id}`] = txt;
+      const list = state.revisions[sc.id] || [];
+      const ver = list.length + 1;
+      list.unshift({
+        ver, branchId: act.id, title: act.title, text: txt,
+        rationale: (state.rationales[`${sc.id}:${act.id}`] || '').trim(),
+        x: act.x, y: act.y, at: new Date().toISOString()
+      });
+      state.revisions[sc.id] = list;
+      save(); render(); toast(`حُفظ المسار كقرار ق${ver}`);
+    });
+
+    const nbForm = document.getElementById('newBranchForm');
+    if (nbForm) nbForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('nbTitle').value.trim();
+      const text = document.getElementById('nbText').value.trim();
+      const x = Number(document.getElementById('nbX').value) || 68;
+      const y = Number(document.getElementById('nbY').value) || 34;
+      const list = state.userBranches[sc.id] || [];
+      const id = `usr-${Date.now()}`;
+      list.push({
+        id, code: `م${list.length + 1}`, title, strategy: 'مسار ابتكره المترجم',
+        tone: 'مخصّص', x, y, text, isUser: true,
+        preserves: 'يُوثَّق في تعليل المترجم.', loses: 'قارنه بجارٍ على الخريطة لمعرفة الفروق.', added: 'صياغة مضافة يدوياً.'
+      });
+      state.userBranches[sc.id] = list;
+      state.activeBranchId = id;
+      state.showNewBranchForm = false;
+      save(); render(); toast('أُضيف المسار الجديد إلى الخريطة');
+    });
+
+    const csForm = document.getElementById('customScForm');
+    if (csForm) csForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = document.getElementById('customScInput').value.trim();
+      if (!val) return;
+      state.customScenario = D.buildCustomScenario(val);
+      state.scenarioId = 's3-custom';
+      state.activeBranchId = state.customScenario.alternatives[1].id;
+      state.compareBranchId = null;
+      state.selectedTokenId = null;
+      state.showCustomForm = false;
+      save(); render(); fitViewport(); toast('أُنشئت خريطة لنصّك المخصّص');
+    });
+
+    const nForm = document.getElementById('brNoteForm');
+    if (nForm) nForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = document.getElementById('brNoteInp').value.trim();
+      if (!val) return;
+      const list = state.annotations[sc.id] || [];
+      list.unshift({ id: `sp-${Date.now()}`, branchId: state.activeBranchId, text: val, at: new Date().toISOString() });
+      state.annotations[sc.id] = list;
+      save(); render();
+    });
+
+    document.querySelectorAll('[data-del-note]').forEach((b) => b.addEventListener('click', () => {
+      state.annotations[sc.id] = (state.annotations[sc.id] || []).filter((n) => n.id !== b.dataset.delNote);
+      save(); render();
+    }));
+
+    document.querySelectorAll('[data-reopen-rev]').forEach((b) => b.addEventListener('click', () => {
+      const rev = (state.revisions[sc.id] || []).find((r) => r.ver === Number(b.dataset.reopenRev));
+      if (!rev) return;
+      state.activeBranchId = rev.branchId;
+      state.editedTexts[`${sc.id}:${rev.branchId}`] = rev.text;
+      state.rationales[`${sc.id}:${rev.branchId}`] = rev.rationale || '';
+      save(); render(); toast(`أُعيد فتح القرار ق${rev.ver}`);
+    }));
+  }
+
+  // Real drag-to-pan & zoom
+  const vp = document.getElementById('mapViewport');
+  let drag = null;
+  vp.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button, input, textarea, select')) return;
+    drag = { x: e.clientX - state.pan.x, y: e.clientY - state.pan.y };
+    vp.classList.add('is-dragging');
+    vp.setPointerCapture(e.pointerId);
+  });
+  vp.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    state.pan.x = e.clientX - drag.x;
+    state.pan.y = e.clientY - drag.y;
+    applyTransform();
+  });
+  vp.addEventListener('pointerup', () => {
+    if (!drag) return;
+    drag = null;
+    vp.classList.remove('is-dragging');
+    save();
+  });
+
+  document.getElementById('zoomInBtn').addEventListener('click', () => {
+    state.zoom = Math.min(1.5, Number((state.zoom + 0.12).toFixed(2)));
+    applyTransform(); save();
+  });
+  document.getElementById('zoomOutBtn').addEventListener('click', () => {
+    state.zoom = Math.max(0.5, Number((state.zoom - 0.12).toFixed(2)));
+    applyTransform(); save();
+  });
+  document.getElementById('fitBtn').addEventListener('click', () => { fitViewport(); save(); });
+  window.addEventListener('resize', () => { if (window.innerWidth > 680) fitViewport(); });
+
+  render();
+  setTimeout(fitViewport, 40);
+}());
+</script>
+</body>
+</html>

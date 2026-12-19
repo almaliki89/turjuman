@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تُرْجُمان — أ: اللغة بوصفها مادّة (Language as Matter)</title>
+<meta name="description" content="التجربة أ من Concept 07: واجهة مطبعية تجريبية تصبح فيها الكلمات والجمل مادّة قابلة للتشطير والتراكم والتحوّل.">
+<link rel="icon" type="image/svg+xml" href="../assets/logo-mark.svg">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-400.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-500.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-600.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-700.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-400.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-500.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-600.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-700.css">
+<link rel="stylesheet" href="../fonts/source-serif-4-latin-400.css">
+<link rel="stylesheet" href="../fonts/source-serif-4-latin-600.css">
+<link rel="stylesheet" href="../fonts/source-serif-4-latin-400-italic.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-mono-latin-400.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-mono-latin-500.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-mono-latin-600.css">
+<style>
+  /* ==========================================================================
+     EXPERIMENT A — LANGUAGE AS MATTER
+     Identity: Letterpress Proofing Sheet / Warm Soot & Vermilion Proof Ink
+     Zero dashboards, zero cards, zero sticky tabs — typography IS the interface.
+     ========================================================================== */
+  :root {
+    --m-ground: #0F0D0B;
+    --m-press: #161310;
+    --m-press-hi: #1F1A16;
+    --m-chalk: #F2ECE1;
+    --m-bone: #CFC6B8;
+    --m-ash: #9A9185;
+    --m-soot-line: rgba(242, 236, 225, 0.14);
+    --m-soot-faint: rgba(242, 236, 225, 0.06);
+    --m-ink: #E85D3F;          /* Vermilion proofreader's ink */
+    --m-ink-soft: rgba(232, 93, 63, 0.14);
+    --m-ink-line: rgba(232, 93, 63, 0.55);
+    --m-keep: #9CC5A1;         /* Quiet sage for preserved matter */
+    --f-ar: "IBM Plex Sans Arabic", system-ui, sans-serif;
+    --f-en: "Source Serif 4", Georgia, serif;
+    --f-mono: "IBM Plex Mono", "IBM Plex Sans Arabic", monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: var(--m-ground);
+    color: var(--m-chalk);
+    font-family: var(--f-ar);
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-image:
+      linear-gradient(to bottom, rgba(242, 236, 225, 0.018) 1px, transparent 1px);
+    background-size: 100% 48px;
+  }
+
+  button, input, textarea, select, a { color: inherit; font-family: inherit; }
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 2px solid var(--m-ink);
+    outline-offset: 2px;
+  }
+
+  /* Discreet Proof-Sheet Masthead (not a navigation bar) */
+  .sheet-head {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 20px 32px 16px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    border-bottom: 1px solid var(--m-soot-line);
+    font-size: 0.85rem;
+  }
+
+  .sheet-id {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .sheet-id a {
+    text-decoration: none;
+    color: var(--m-ash);
+    border-bottom: 1px solid var(--m-soot-line);
+  }
+
+  .sheet-id a:hover { color: var(--m-chalk); border-bottom-color: var(--m-ink); }
+
+  .sheet-id strong {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--m-chalk);
+  }
+
+  .sheet-id .exp-tag {
+    color: var(--m-ink);
+    font-weight: 600;
+  }
+
+  .sheet-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+
+  .ink-btn {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    padding: 5px 2px;
+    min-height: 36px;
+    font-size: 0.85rem;
+    color: var(--m-ash);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 160ms var(--ease), border-color 160ms var(--ease);
+  }
+
+  .ink-btn:hover { color: var(--m-chalk); }
+  .ink-btn.is-on {
+    color: var(--m-chalk);
+    border-bottom-color: var(--m-ink);
+    font-weight: 600;
+  }
+
+  .ink-btn-framed {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--m-soot-line);
+    padding: 6px 12px;
+    min-height: 36px;
+    font-size: 0.82rem;
+    color: var(--m-bone);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 160ms var(--ease), background-color 160ms var(--ease), color 160ms var(--ease);
+  }
+
+  .ink-btn-framed:hover {
+    border-color: var(--m-chalk);
+    color: var(--m-chalk);
+  }
+
+  .ink-btn-framed.is-vermilion {
+    background: var(--m-ink);
+    border-color: var(--m-ink);
+    color: #0F0D0B;
+    font-weight: 700;
+  }
+
+  .ink-btn-framed.is-vermilion:hover {
+    background: #f07459;
+    border-color: #f07459;
+  }
+
+  /* Main Typographic Galley */
+  .galley {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 28px 32px 96px;
+  }
+
+  .disclosure-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    font-size: 0.8rem;
+    color: var(--m-ash);
+    margin-bottom: 24px;
+  }
+
+  .disclosure-line .badge-vermilion {
+    color: var(--m-ink);
+  }
+
+  /* MONUMENTAL SOURCE PRESS */
+  .press-zone {
+    padding: 18px 0 30px;
+    border-bottom: 2px solid var(--m-ink);
+    position: relative;
+  }
+
+  .press-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.78rem;
+    color: var(--m-ash);
+    margin-bottom: 16px;
+  }
+
+  .monolith-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2em 0.34em;
+    font-size: clamp(2rem, 5.2vw, 4.3rem);
+    line-height: 1.18;
+    font-weight: 400;
+    color: var(--m-chalk);
+    margin: 0;
+  }
+
+  .monolith-line[lang="en"] {
+    font-family: var(--f-en);
+    direction: ltr;
+    text-align: left;
+  }
+
+  .monolith-line[lang="ar"] {
+    font-family: var(--f-ar);
+    direction: rtl;
+    text-align: right;
+    font-weight: 600;
+    font-size: clamp(1.9rem, 4.5vw, 3.6rem);
+    line-height: 1.42;
+  }
+
+  .slug {
+    position: relative;
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 0.04em 0.08em 0.08em;
+    margin: 0;
+    font: inherit;
+    color: var(--m-chalk);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transform-origin: center;
+    transition:
+      opacity 260ms var(--ease),
+      transform 280ms var(--ease),
+      color 180ms var(--ease),
+      background-color 180ms var(--ease),
+      border-color 180ms var(--ease),
+      letter-spacing 260ms var(--ease);
+  }
+
+  .slug.is-idiom {
+    border-bottom: 2px dashed var(--m-ink-line);
+  }
+
+  .slug:hover {
+    color: #fff;
+    border-bottom-color: var(--m-ink);
+  }
+
+  .monolith-line.is-cleaved .slug:not(.is-selected) {
+    opacity: 0.22;
+    transform: scale(0.96);
+  }
+
+  .monolith-line.is-cleaved .slug:not(.is-selected):hover {
+    opacity: 0.68;
+  }
+
+  .slug.is-selected {
+    color: var(--m-ink);
+    border-bottom: 3px solid var(--m-ink);
+    background: var(--m-ink-soft);
+    transform: translateY(-4px) scale(1.03);
+    opacity: 1;
+  }
+
+  .slug-parts {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.22em;
+    align-items: baseline;
+  }
+
+  .slug-sub {
+    display: inline-block;
+    padding: 0.04em 0.16em;
+    border: 1px dashed var(--m-ink);
+    background: rgba(232, 93, 63, 0.08);
+    font-size: 0.88em;
+    color: var(--m-chalk);
+  }
+
+  /* Inline Physical Strata (unfold ONLY when a phrase is cleaved open) */
+  .strata-unfold {
+    margin-top: 28px;
+    padding: 20px 0 6px;
+    border-top: 1px solid var(--m-soot-line);
+    animation: cleaveOpen 260ms var(--ease);
+  }
+
+  @keyframes cleaveOpen {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .strata-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin-bottom: 18px;
+  }
+
+  .strata-target {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .strata-target strong {
+    font-size: 1.45rem;
+    color: var(--m-ink);
+  }
+
+  .strata-target span {
+    font-size: 0.86rem;
+    color: var(--m-ash);
+  }
+
+  .strata-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .strata-layers {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--m-soot-faint);
+  }
+
+  .stratum-row {
+    display: grid;
+    grid-template-columns: 165px minmax(0, 1fr);
+    gap: 18px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--m-soot-faint);
+    align-items: baseline;
+    transition: padding-inline-start 220ms var(--ease), background-color 180ms var(--ease);
+  }
+
+  .stratum-row:hover {
+    background: rgba(242, 236, 225, 0.025);
+    padding-inline-start: 10px;
+  }
+
+  .stratum-name {
+    font-size: 0.84rem;
+    color: var(--m-ash);
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .stratum-name .s-idx {
+    font-family: var(--f-mono);
+    font-size: 0.74rem;
+    color: var(--m-ink);
+  }
+
+  .stratum-body {
+    font-size: 1.06rem;
+    color: var(--m-chalk);
+    line-height: 1.65;
+  }
+
+  .stratum-row.is-cultural .stratum-body {
+    color: var(--m-bone);
+  }
+
+  .stratum-row.is-functional .stratum-body {
+    color: var(--m-keep);
+    font-weight: 500;
+  }
+
+  /* MONUMENTAL COUNTER-LINE (Typographic Morph & Proof Comparison) */
+  .counter-zone {
+    padding: 36px 0 28px;
+    border-bottom: 1px solid var(--m-soot-line);
+  }
+
+  .counter-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    margin-bottom: 22px;
+  }
+
+  .proof-selector {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+  }
+
+  .counter-line {
+    font-size: clamp(1.65rem, 3.8vw, 3.05rem);
+    line-height: 1.55;
+    font-weight: 500;
+    color: var(--m-chalk);
+    margin: 0 0 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.14em 0.24em;
+    animation: cleaveOpen 220ms var(--ease);
+  }
+
+  .counter-line[lang="en"] {
+    font-family: var(--f-en);
+    direction: ltr;
+    text-align: left;
+    font-weight: 400;
+  }
+
+  .counter-line[lang="ar"] {
+    font-family: var(--f-ar);
+    direction: rtl;
+    text-align: right;
+  }
+
+  .m-seg {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 0 3px 3px;
+    font: inherit;
+    color: var(--m-chalk);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 160ms var(--ease), background-color 160ms var(--ease), border-color 160ms var(--ease);
+  }
+
+  .m-seg.is-shifted {
+    color: var(--m-ink);
+    border-bottom-color: var(--m-ink-line);
+    border-bottom-style: dashed;
+  }
+
+  .m-seg.is-linked {
+    background: var(--m-ink-soft);
+    color: #fff;
+    border-bottom-color: var(--m-ink);
+    border-bottom-style: solid;
+  }
+
+  .counter-editor {
+    width: 100%;
+    min-height: 110px;
+    background: var(--m-press);
+    border: 1px solid var(--m-ink-line);
+    padding: 16px;
+    font-size: clamp(1.25rem, 2.4vw, 1.9rem);
+    line-height: 1.6;
+    color: var(--m-chalk);
+    margin-bottom: 14px;
+  }
+
+  /* Dual Overlay Diff Proof */
+  .dual-proof {
+    margin-top: 22px;
+    padding: 18px 20px;
+    background: var(--m-press);
+    border-inline-start: 3px solid var(--m-ink);
+  }
+
+  .dual-proof-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.84rem;
+    color: var(--m-ash);
+    margin-bottom: 12px;
+  }
+
+  .dual-proof-head select {
+    background: var(--m-ground);
+    border: 1px solid var(--m-soot-line);
+    padding: 4px 10px;
+    font-size: 0.84rem;
+    color: var(--m-chalk);
+  }
+
+  .diff-stream {
+    font-size: 1.18rem;
+    line-height: 1.9;
+  }
+
+  .d-add { color: var(--m-keep); background: rgba(156, 197, 161, 0.14); padding: 1px 4px; text-decoration: underline; }
+  .d-del { color: var(--m-ink); background: var(--m-ink-soft); padding: 1px 4px; text-decoration: line-through; }
+
+  .matter-ledger {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    padding-top: 22px;
+  }
+
+  .m-led-col small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--m-ash);
+    margin-bottom: 4px;
+  }
+
+  .m-led-col p {
+    margin: 0;
+    font-size: 0.94rem;
+    color: var(--m-bone);
+    line-height: 1.65;
+  }
+
+  .m-led-col.is-keep p { color: var(--m-keep); }
+  .m-led-col.is-loss p { color: var(--m-ink); }
+
+  /* Quick Marginalia Line directly under counter zone */
+  .inline-margin-note {
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid var(--m-soot-faint);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.88rem;
+    color: var(--m-ash);
+  }
+
+  /* Slide-over Proofing Ledger Drawer (on demand only) */
+  .drawer-back {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(8, 7, 6, 0.72);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .drawer-back[hidden] { display: none; }
+
+  .drawer-sheet {
+    width: min(500px, 100vw);
+    height: 100%;
+    overflow-y: auto;
+    background: var(--m-press);
+    border-inline-start: 1px solid var(--m-soot-line);
+    padding: 24px 24px 48px;
+  }
+
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--m-soot-line);
+    margin-bottom: 20px;
+  }
+
+  .drawer-head h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .d-section {
+    margin-bottom: 26px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--m-soot-faint);
+  }
+
+  .d-section h3 {
+    margin: 0 0 10px;
+    font-size: 0.88rem;
+    color: var(--m-ink);
+    font-weight: 600;
+  }
+
+  .m-field {
+    width: 100%;
+    background: var(--m-ground);
+    border: 1px solid var(--m-soot-line);
+    padding: 10px 12px;
+    font-size: 0.92rem;
+    color: var(--m-chalk);
+    margin-bottom: 10px;
+    line-height: 1.6;
+  }
+
+  .rev-entry {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--m-soot-faint);
+  }
+
+  .rev-entry-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--m-ash);
+    margin-bottom: 4px;
+  }
+
+  .rev-entry-head strong { color: var(--m-chalk); font-family: var(--f-mono); }
+
+  .rev-entry-text {
+    font-size: 0.94rem;
+    color: var(--m-bone);
+    margin-bottom: 6px;
+  }
+
+  .note-entry {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--m-soot-faint);
+    font-size: 0.88rem;
+  }
+
+  .toast-line {
+    position: fixed;
+    inset-block-end: 18px;
+    inset-inline-start: 18px;
+    z-index: 80;
+    background: var(--m-press-hi);
+    border: 1px solid var(--m-ink-line);
+    color: var(--m-chalk);
+    padding: 9px 14px;
+    font-size: 0.85rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms var(--ease);
+  }
+  .toast-line.is-show { opacity: 1; }
+
+  @media (max-width: 820px) {
+    .sheet-head { padding: 16px 18px 12px; }
+    .galley { padding: 20px 18px 72px; }
+    .stratum-row { grid-template-columns: 1fr; gap: 4px; }
+    .matter-ledger { grid-template-columns: 1fr; gap: 14px; }
+  }
+
+  @media (max-width: 480px) {
+    .monolith-line { font-size: 1.75rem; gap: 0.24em 0.22em; }
+    .monolith-line[lang="ar"] { font-size: 1.65rem; }
+    .counter-line { font-size: 1.4rem; }
+    .sheet-tools { gap: 6px 10px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="sheet-head">
+  <div class="sheet-id">
+    <a href="concept-07-comparison.html">← المقارنة</a>
+    <strong>تُرْجُمان</strong>
+    <span class="exp-tag">أ · اللغة بوصفها مادّة</span>
+  </div>
+  <div class="sheet-tools" id="sheetTools"></div>
+</header>
+
+<main class="galley" id="galley"></main>
+
+<div class="drawer-back" id="drawerBack" hidden>
+  <aside class="drawer-sheet" role="dialog" aria-modal="true" aria-label="دفتر البروفات والحواشي">
+    <div class="drawer-head">
+      <h2>دفتر البروفات والحواشي</h2>
+      <button type="button" class="ink-btn-framed" id="closeDrawerBtn">إغلاق</button>
+    </div>
+    <div id="drawerBody"></div>
+  </aside>
+</div>
+
+<div class="toast-line" id="toastLine" role="status" aria-live="polite"></div>
+
+<script src="concept-07-data.js"></script>
+<script>
+(function () {
+  'use strict';
+  const D = window.C07_DATA;
+  const STORE_KEY = 'turjuman.c07.matter.v1';
+
+  function defaultState() {
+    return {
+      scenarioId: 's1-deadlock',
+      customScenario: null,
+      selectedTokenId: null,
+      splitTokenIds: {},       // { [tokenId]: true }
+      activeAltId: 'alt-b',
+      compareAltId: 'alt-a',
+      showDualProof: false,
+      editingCounter: false,
+      editedTexts: {},         // { `${scenarioId}:${altId}`: string }
+      rationales: {},          // { [scenarioId]: string }
+      annotations: {
+        's1-deadlock': [
+          { id: 'mn-1', targetId: 't-burn', targetLabel: 'burning bridges', text: 'جرّب تشطير العبارة ثم مقارنة بروفة أ مع بروفة ب لرصد ذوبان الاستعارة.', at: '2026-12-19T00:00:00.000Z' }
+        ]
+      },
+      revisions: {},           // { [scenarioId]: [{ ver, label, text, rationale, at }] }
+      compareRevVer: null
+    };
+  }
+
+  let state = load();
+  function load() {
+    const b = defaultState();
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return b;
+      return Object.assign(b, JSON.parse(raw));
+    } catch (_) { return b; }
+  }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function currentScenario() {
+    if (state.scenarioId === 's3-custom' && state.customScenario) return state.customScenario;
+    return D.SCENARIOS.find((s) => s.id === state.scenarioId) || D.SCENARIOS[0];
+  }
+
+  function altText(sc, alt) {
+    const k = `${sc.id}:${alt.id}`;
+    return Object.prototype.hasOwnProperty.call(state.editedTexts, k) ? state.editedTexts[k] : alt.text;
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('toastLine');
+    el.textContent = msg;
+    el.classList.add('is-show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('is-show'), 2400);
+  }
+
+  function renderTools(sc) {
+    const list = state.customScenario ? D.SCENARIOS.concat([state.customScenario]) : D.SCENARIOS;
+    const revCount = (state.revisions[sc.id] || []).length;
+    const noteCount = (state.annotations[sc.id] || []).length;
+    document.getElementById('sheetTools').innerHTML = `
+      ${list.map((s) => `<button type="button" class="ink-btn${s.id === sc.id ? ' is-on' : ''}" data-sc-id="${D.esc(s.id)}">${D.esc(s.shortTitle)} <span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:var(--f-mono);font-size:0.72rem;color:var(--m-ash);">${D.esc(s.dirBadge)}</span></button>`).join('')}
+      <button type="button" class="ink-btn-framed" id="openDrawerBtn">دفتر البروفات (${revCount + noteCount})</button>
+      <button type="button" class="ink-btn-framed" id="resetBtn">إعادة ضبط</button>
+    `;
+  }
+
+  function renderGalley(sc) {
+    const selTok = sc.tokens.find((t) => t.id === state.selectedTokenId) || null;
+    const activeAlt = sc.alternatives.find((a) => a.id === state.activeAltId) || sc.alternatives[0];
+    const cmpAlt = sc.alternatives.find((a) => a.id === state.compareAltId) || sc.alternatives[0];
+    const activeVal = altText(sc, activeAlt);
+    const isEdited = Object.prototype.hasOwnProperty.call(state.editedTexts, `${sc.id}:${activeAlt.id}`);
+
+    const sourceHtml = sc.tokens.map((t) => {
+      const isSel = selTok && selTok.id === t.id;
+      const isSplit = !!state.splitTokenIds[t.id] && t.parts.length > 1;
+      const cls = ['slug', t.isIdiom ? 'is-idiom' : '', isSel ? 'is-selected' : ''].filter(Boolean).join(' ');
+      const inner = isSplit
+        ? `<span class="slug-parts">${t.parts.map((p) => `<span class="slug-sub">${D.esc(p)}</span>`).join('')}</span>`
+        : D.esc(t.text);
+      return `<button type="button" class="${cls}" data-tok-id="${D.esc(t.id)}" aria-pressed="${isSel ? 'true' : 'false'}">${inner}</button>`;
+    }).join(' ');
+
+    const strataHtml = selTok ? `
+      <div class="strata-unfold" aria-label="الطبقات الدلالية للعبارة المختارة">
+        <div class="strata-bar">
+          <div class="strata-target">
+            <strong dir="${sc.srcDir}" lang="${sc.srcLang}">${D.esc(selTok.text)}</strong>
+            <span>${D.esc(selTok.role)}${selTok.parts.length > 1 ? ` · ${selTok.parts.length} شذرات لفظية` : ''}</span>
+          </div>
+          <div class="strata-actions">
+            ${selTok.parts.length > 1 ? `<button type="button" class="ink-btn-framed" id="toggleSplitBtn">${state.splitTokenIds[selTok.id] ? 'ضمّ العبارة' : 'تشطير العبارة إلى أجزائها'}</button>` : ''}
+            <button type="button" class="ink-btn-framed" id="quickNoteBtn">+ حاشية هامشية</button>
+            <button type="button" class="ink-btn-framed" id="closeCleaveBtn">ضمّ الطبقات</button>
+          </div>
+        </div>
+        <div class="strata-layers">
+          <div class="stratum-row"><span class="stratum-name"><span class="s-idx">01</span>الحرفي</span><div class="stratum-body" dir="${D.isArabicText(selTok.literal) ? 'rtl' : 'ltr'}">${D.esc(selTok.literal)}</div></div>
+          <div class="stratum-row is-cultural"><span class="stratum-name"><span class="s-idx">02</span>الثقافي</span><div class="stratum-body" dir="${D.isArabicText(selTok.cultural) ? 'rtl' : 'ltr'}">${D.esc(selTok.cultural)}</div></div>
+          <div class="stratum-row"><span class="stratum-name"><span class="s-idx">03</span>التداولي</span><div class="stratum-body" dir="${D.isArabicText(selTok.pragmatic) ? 'rtl' : 'ltr'}">${D.esc(selTok.pragmatic)}</div></div>
+          <div class="stratum-row is-functional"><span class="stratum-name"><span class="s-idx">04</span>الوظيفي</span><div class="stratum-body" dir="${D.isArabicText(selTok.functional) ? 'rtl' : 'ltr'}">${D.esc(selTok.functional)}</div></div>
+        </div>
+      </div>
+    ` : '';
+
+    const counterLineHtml = state.editingCounter
+      ? `<label for="counterEditor" class="sr-only">تحرير البروفة</label>
+         <textarea class="counter-editor" id="counterEditor" dir="${sc.tgtDir}" lang="${sc.tgtLang}">${D.esc(activeVal)}</textarea>
+         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+           <button type="button" class="ink-btn-framed is-vermilion" id="saveCounterEdit">تثبيت البروفة المعدّلة</button>
+           <button type="button" class="ink-btn-framed" id="cancelCounterEdit">إلغاء</button>
+           ${isEdited ? '<button type="button" class="ink-btn-framed" id="restoreCounterEdit">استرجاع الأصل</button>' : ''}
+         </div>`
+      : `<div class="counter-line" dir="${sc.tgtDir}" lang="${sc.tgtLang}">
+          ${isEdited
+            ? D.esc(activeVal)
+            : activeAlt.segments.map((seg) => {
+                const linked = selTok && selTok.mapKey === seg.key;
+                return `<button type="button" class="m-seg${seg.shift ? ' is-shifted' : ''}${linked ? ' is-linked' : ''}" data-seg-key="${D.esc(seg.key)}">${D.esc(seg.text)}</button>`;
+              }).join(' ')}
+         </div>`;
+
+    const dualDiffHtml = state.showDualProof ? (() => {
+      const diff = D.wordDiff(altText(sc, cmpAlt), activeVal);
+      return `
+        <div class="dual-proof">
+          <div class="dual-proof-head">
+            <span>مقارنة مطبعية مزدوجة: <strong style="color:var(--m-chalk);">${D.esc(activeAlt.code)}</strong> مقابل</span>
+            <select id="cmpAltSel" aria-label="اختر البروفة المقابلة">
+              ${sc.alternatives.map((a) => `<option value="${D.esc(a.id)}"${a.id === cmpAlt.id ? ' selected' : ''}>بروفة ${D.esc(a.code)} — ${D.esc(a.title)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="diff-stream" dir="${sc.tgtDir}" lang="${sc.tgtLang}">
+            ${diff.map((w) => w.type === 'add' ? `<span class="d-add" title="مضاف">${D.esc(w.text)}</span>` : w.type === 'del' ? `<span class="d-del" title="محذوف">${D.esc(w.text)}</span>` : `<span>${D.esc(w.text)}</span>`).join(' ')}
+          </div>
+        </div>
+      `;
+    })() : '';
+
+    document.getElementById('galley').innerHTML = `
+      <div class="disclosure-line">
+        <span>${D.esc(sc.domain)} · السجل: ${D.esc(sc.register)} · <span class="badge-vermilion">${sc.isCurated ? 'تحليل توضيحي مُنتقى (ليس محرّك ذكاء اصطناعي)' : 'تقطيع نصّي يدوي لنصّك المخصّص'}</span></span>
+        <span>${selTok ? 'اضغط على كلمة أخرى لتبديل التشطير أو اضغط ضمّ الطبقات' : 'انقر أي عبارة في السطر الضخم لفصلها وكشف طبقاتها المادية'}</span>
+      </div>
+
+      <section class="press-zone" aria-label="سطر النص المصدر القابل للتشطير">
+        <div class="press-label">
+          <span>النص المصدر (<span dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:isolate;">${D.esc(sc.dirBadge)}</span>)</span>
+          <span>الخط المتقطّع يدلّ على بؤرة اصطلاحية/دلالية</span>
+        </div>
+        <div class="monolith-line${selTok ? ' is-cleaved' : ''}" lang="${sc.srcLang}" dir="${sc.srcDir}">
+          ${sourceHtml}
+        </div>
+        ${strataHtml}
+      </section>
+
+      <section class="counter-zone" aria-label="السطر المقابل وبروفات الترجمة">
+        <div class="counter-controls">
+          <div class="proof-selector" role="group" aria-label="اختيار بروفة الترجمة">
+            ${sc.alternatives.map((a) => `<button type="button" class="ink-btn${a.id === activeAlt.id ? ' is-on' : ''}" data-alt-id="${D.esc(a.id)}">بروفة ${D.esc(a.code)} · ${D.esc(a.title)}</button>`).join('')}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="ink-btn-framed" id="toggleDualBtn">${state.showDualProof ? 'إخفاء المقارنة' : 'مقارنة مزدوجة'}</button>
+            <button type="button" class="ink-btn-framed" id="editCounterBtn">${isEdited ? 'تعديل المسودة' : 'تحرير البروفة'}</button>
+            <button type="button" class="ink-btn-framed is-vermilion" id="saveProofBtn">اعتماد في البروفات</button>
+          </div>
+        </div>
+
+        ${counterLineHtml}
+        ${dualDiffHtml}
+
+        <div class="matter-ledger">
+          <div class="m-led-col is-keep"><small>ما تحفظه هذه المادّة</small><p>${D.esc(activeAlt.preserves)}</p></div>
+          <div class="m-led-col is-loss"><small>ما تفقده أو تخفّفه</small><p>${D.esc(activeAlt.loses)}</p></div>
+          <div class="m-led-col"><small>النبرة والإضافة التأويلية</small><p>${D.esc(activeAlt.tone)} — ${D.esc(activeAlt.added)}</p></div>
+        </div>
+
+        <div class="inline-margin-note">
+          <span>التعليل الحالي: ${D.esc(state.rationales[sc.id] || 'لم يُدوّن تعليل بعد — افتح دفتر البروفات لتوثيق حكمك أو إضافة نص مخصّص.')}</span>
+          <button type="button" class="ink-btn" id="openDrawerLink">تحرير التعليل / جملة مخصّصة ←</button>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderDrawer(sc) {
+    const activeAlt = sc.alternatives.find((a) => a.id === state.activeAltId) || sc.alternatives[0];
+    const revs = state.revisions[sc.id] || [];
+    const notes = state.annotations[sc.id] || [];
+    const selTok = sc.tokens.find((t) => t.id === state.selectedTokenId);
+    const cmpRev = revs.find((r) => r.ver === state.compareRevVer) || null;
+
+    document.getElementById('drawerBody').innerHTML = `
+      <div class="d-section">
+        <h3>جملة مخصّصة (عربية أو إنجليزية)</h3>
+        <form id="customForm">
+          <input class="m-field" id="customInput" type="text" placeholder="أدخل جملتك لاستكشافها في المطبعة…">
+          <button type="submit" class="ink-btn-framed">تحميل النص</button>
+        </form>
+      </div>
+
+      <div class="d-section">
+        <h3>تعليل اختيارك للبروفة الحالية (${D.esc(activeAlt.code)})</h3>
+        <textarea class="m-field" id="rationaleInput" rows="3" placeholder="لماذا اخترت هذه الصياغة وما التضحية المقبولة؟">${D.esc(state.rationales[sc.id] || '')}</textarea>
+        <button type="button" class="ink-btn-framed is-vermilion" id="drawerSaveProofBtn">حفظ كبروفة جديدة</button>
+      </div>
+
+      <div class="d-section">
+        <h3>الحواشي الهامشية (${notes.length})</h3>
+        <form id="noteForm">
+          <input class="m-field" id="noteInput" type="text" placeholder="حاشية على «${D.esc(selTok ? selTok.text : 'النص الكامل')}»…" required>
+          <button type="submit" class="ink-btn-framed">+ تثبيت حاشية</button>
+        </form>
+        <div style="margin-top:10px;">
+          ${notes.map((n) => `
+            <div class="note-entry">
+              <div><strong style="color:var(--m-ink);display:block;font-size:0.78rem;">${D.esc(n.targetLabel)}</strong><span>${D.esc(n.text)}</span></div>
+              <button type="button" class="ink-btn" data-del-note="${D.esc(n.id)}">حذف</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="d-section" style="border-bottom:0;">
+        <h3>سجل البروفات المحفوظة (${revs.length})</h3>
+        ${cmpRev ? `
+          <div class="dual-proof" style="margin:8px 0 14px;">
+            <div class="dual-proof-head"><span>مقارنة بروفة ${cmpRev.ver} ⟵ المسودة الحالية</span><button type="button" class="ink-btn" id="closeRevDiffBtn">إغلاق</button></div>
+            <div class="diff-stream" dir="${sc.tgtDir}" lang="${sc.tgtLang}">
+              ${D.wordDiff(cmpRev.text, altText(sc, activeAlt)).map((w) => w.type === 'add' ? `<span class="d-add">${D.esc(w.text)}</span>` : w.type === 'del' ? `<span class="d-del">${D.esc(w.text)}</span>` : `<span>${D.esc(w.text)}</span>`).join(' ')}
+            </div>
+          </div>
+        ` : ''}
+        ${revs.length ? revs.map((r) => `
+          <div class="rev-entry">
+            <div class="rev-entry-head"><strong>بروفة ${r.ver} · ${D.esc(r.label)}</strong><span>${D.esc(D.formatTime(r.at))}</span></div>
+            <div class="rev-entry-text" dir="${sc.tgtDir}" lang="${sc.tgtLang}">${D.esc(r.text)}</div>
+            ${r.rationale ? `<div style="font-size:0.82rem;color:var(--m-ash);margin-bottom:4px;">التعليل: ${D.esc(r.rationale)}</div>` : ''}
+            <div style="display:flex;gap:14px;">
+              <button type="button" class="ink-btn" data-load-rev="${r.ver}">إعادة فتح</button>
+              <button type="button" class="ink-btn" data-diff-rev="${r.ver}">مقارنة بالحالية</button>
+            </div>
+          </div>
+        `).join('') : '<p style="font-size:0.88rem;color:var(--m-ash);margin:0;">لا توجد بروفات محفوظة بعد.</p>'}
+      </div>
+    `;
+  }
+
+  function saveNewProof(sc) {
+    const activeAlt = sc.alternatives.find((a) => a.id === state.activeAltId) || sc.alternatives[0];
+    const list = state.revisions[sc.id] || [];
+    const ver = list.length + 1;
+    list.unshift({
+      ver,
+      altId: activeAlt.id,
+      label: activeAlt.title,
+      text: altText(sc, activeAlt),
+      rationale: (state.rationales[sc.id] || '').trim(),
+      at: new Date().toISOString()
+    });
+    state.revisions[sc.id] = list;
+    save();
+    render();
+    toast(`حُفظت بروفة ${ver} في السجل`);
+  }
+
+  function render() {
+    const sc = currentScenario();
+    renderTools(sc);
+    renderGalley(sc);
+    renderDrawer(sc);
+    bind(sc);
+  }
+
+  function bind(sc) {
+    document.querySelectorAll('[data-sc-id]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.scenarioId = b.dataset.scId;
+        const next = currentScenario();
+        state.selectedTokenId = null;
+        state.activeAltId = next.alternatives[1] ? next.alternatives[1].id : next.alternatives[0].id;
+        state.compareAltId = next.alternatives[0].id;
+        state.editingCounter = false;
+        state.compareRevVer = null;
+        save(); render();
+      });
+    });
+
+    const openDrawer = () => { document.getElementById('drawerBack').hidden = false; };
+    const openBtn = document.getElementById('openDrawerBtn');
+    if (openBtn) openBtn.addEventListener('click', openDrawer);
+    const linkBtn = document.getElementById('openDrawerLink');
+    if (linkBtn) linkBtn.addEventListener('click', openDrawer);
+
+    const resetBtn = document.getElementById('resetBtn');
+    if (resetBtn) resetBtn.addEventListener('click', () => {
+      try { localStorage.removeItem(STORE_KEY); } catch (_) {}
+      state = defaultState();
+      render();
+      toast('أُعيد ضبط تجربة «اللغة بوصفها مادّة»');
+    });
+
+    document.querySelectorAll('[data-tok-id]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const id = b.dataset.tokId;
+        state.selectedTokenId = state.selectedTokenId === id ? null : id;
+        save(); render();
+      });
+    });
+
+    const toggleSplit = document.getElementById('toggleSplitBtn');
+    if (toggleSplit) toggleSplit.addEventListener('click', () => {
+      const id = state.selectedTokenId;
+      if (!id) return;
+      state.splitTokenIds[id] = !state.splitTokenIds[id];
+      save(); render();
+    });
+
+    const closeCleave = document.getElementById('closeCleaveBtn');
+    if (closeCleave) closeCleave.addEventListener('click', () => {
+      state.selectedTokenId = null; save(); render();
+    });
+
+    const quickNote = document.getElementById('quickNoteBtn');
+    if (quickNote) quickNote.addEventListener('click', () => {
+      openDrawer();
+      const inp = document.getElementById('noteInput');
+      if (inp) inp.focus();
+    });
+
+    document.querySelectorAll('[data-alt-id]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.activeAltId = b.dataset.altId;
+        state.editingCounter = false;
+        save(); render();
+      });
+    });
+
+    document.querySelectorAll('[data-seg-key]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const tok = sc.tokens.find((t) => t.mapKey === b.dataset.segKey);
+        if (tok) {
+          state.selectedTokenId = state.selectedTokenId === tok.id ? null : tok.id;
+          save(); render();
+        }
+      });
+    });
+
+    const dualBtn = document.getElementById('toggleDualBtn');
+    if (dualBtn) dualBtn.addEventListener('click', () => {
+      state.showDualProof = !state.showDualProof; save(); render();
+    });
+
+    const cmpSel = document.getElementById('cmpAltSel');
+    if (cmpSel) cmpSel.addEventListener('change', () => {
+      state.compareAltId = cmpSel.value; save(); render();
+    });
+
+    const editBtn = document.getElementById('editCounterBtn');
+    if (editBtn) editBtn.addEventListener('click', () => {
+      state.editingCounter = true; render();
+      const ed = document.getElementById('counterEditor');
+      if (ed) ed.focus();
+    });
+
+    const cancelEdit = document.getElementById('cancelCounterEdit');
+    if (cancelEdit) cancelEdit.addEventListener('click', () => { state.editingCounter = false; render(); });
+
+    const saveEdit = document.getElementById('saveCounterEdit');
+    if (saveEdit) saveEdit.addEventListener('click', () => {
+      const ed = document.getElementById('counterEditor');
+      const v = (ed ? ed.value : '').trim();
+      if (!v) return;
+      state.editedTexts[`${sc.id}:${state.activeAltId}`] = v;
+      state.editingCounter = false;
+      save(); render(); toast('تم تثبيت التعديل في البروفة');
+    });
+
+    const restoreEdit = document.getElementById('restoreCounterEdit');
+    if (restoreEdit) restoreEdit.addEventListener('click', () => {
+      delete state.editedTexts[`${sc.id}:${state.activeAltId}`];
+      state.editingCounter = false;
+      save(); render(); toast('استُرجع النص المقترح الأصلي');
+    });
+
+    const spBtn = document.getElementById('saveProofBtn');
+    if (spBtn) spBtn.addEventListener('click', () => saveNewProof(sc));
+    const dspBtn = document.getElementById('drawerSaveProofBtn');
+    if (dspBtn) dspBtn.addEventListener('click', () => saveNewProof(sc));
+
+    const ratInput = document.getElementById('rationaleInput');
+    if (ratInput) ratInput.addEventListener('input', () => {
+      state.rationales[sc.id] = ratInput.value; save();
+    });
+
+    const cForm = document.getElementById('customForm');
+    if (cForm) cForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = document.getElementById('customInput').value.trim();
+      if (!val) return;
+      state.customScenario = D.buildCustomScenario(val);
+      state.scenarioId = 's3-custom';
+      state.selectedTokenId = null;
+      state.activeAltId = state.customScenario.alternatives[1].id;
+      state.compareAltId = state.customScenario.alternatives[0].id;
+      state.editingCounter = false;
+      save();
+      document.getElementById('drawerBack').hidden = true;
+      render();
+      toast('حُمّلت جملتك المخصّصة في المطبعة');
+    });
+
+    const nForm = document.getElementById('noteForm');
+    if (nForm) nForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = document.getElementById('noteInput').value.trim();
+      if (!val) return;
+      const selTok = sc.tokens.find((t) => t.id === state.selectedTokenId);
+      const list = state.annotations[sc.id] || [];
+      list.unshift({ id: `mn-${Date.now()}`, targetId: selTok ? selTok.id : 'sentence', targetLabel: selTok ? selTok.text : 'النص الكامل', text: val, at: new Date().toISOString() });
+      state.annotations[sc.id] = list;
+      save(); render(); toast('ثُبّتت الحاشية الهامشية');
+    });
+
+    document.querySelectorAll('[data-del-note]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.annotations[sc.id] = (state.annotations[sc.id] || []).filter((n) => n.id !== b.dataset.delNote);
+        save(); render();
+      });
+    });
+
+    document.querySelectorAll('[data-load-rev]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const rev = (state.revisions[sc.id] || []).find((r) => r.ver === Number(b.dataset.loadRev));
+        if (!rev) return;
+        state.activeAltId = rev.altId;
+        state.editedTexts[`${sc.id}:${rev.altId}`] = rev.text;
+        state.rationales[sc.id] = rev.rationale || '';
+        save(); render(); toast(`أُعيد فتح بروفة ${rev.ver}`);
+      });
+    });
+
+    document.querySelectorAll('[data-diff-rev]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.compareRevVer = Number(b.dataset.diffRev);
+        save(); render();
+      });
+    });
+
+    const closeRevDiff = document.getElementById('closeRevDiffBtn');
+    if (closeRevDiff) closeRevDiff.addEventListener('click', () => { state.compareRevVer = null; save(); render(); });
+  }
+
+  document.getElementById('closeDrawerBtn').addEventListener('click', () => {
+    document.getElementById('drawerBack').hidden = true;
+  });
+  document.getElementById('drawerBack').addEventListener('click', (e) => {
+    if (e.target.id === 'drawerBack') document.getElementById('drawerBack').hidden = true;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const db = document.getElementById('drawerBack');
+      if (!db.hidden) { db.hidden = true; return; }
+      if (state.selectedTokenId) { state.selectedTokenId = null; save(); render(); }
+    }
+  });
+
+  render();
+}());
+</script>
+</body>
+</html>

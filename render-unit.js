@@ -97,7 +97,7 @@ function methodStrip() {
 
 function hero(book) {
   const esc = window.PF ? PF.esc : (s) => String(s || '');
-  const cp = (book && book.en ? book.en : 'TRANSLATION STUDIO') + ' · UNIT ' + String(UNIT.num || 1).padStart(2, '0');
+  const cp = (book && book.en ? book.en : 'Translation Studio') + ' · Unit ' + String(UNIT.num || 1).padStart(2, '0');
   return `<section class="hero">
     <span class="hero-counterpoint" dir="ltr">${esc(cp)}</span>
     <p class="eyebrow">الوحدة ${AR[UNIT.num - 1] || arNum(UNIT.num)}</p>

@@ -67,7 +67,8 @@
 }
 
 .studio-pct-read {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 700;
   color: var(--accent-text);
@@ -143,7 +144,7 @@
 .method-strip {
   margin-top: 18px;
   border: 1px solid var(--line-strong);
-  border-inline-start: 3px solid var(--accent-2);
+  border-top: 1px solid var(--accent-2);
   border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   padding: 13px 16px;
@@ -272,7 +273,8 @@
 }
 
 .lesson-plan li a b {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 700;
   color: var(--accent-text);
@@ -319,7 +321,7 @@
   background: var(--accent);
   color: var(--accent-ink);
   border-radius: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -353,7 +355,8 @@
   border: 1px solid var(--accent-line);
   background: var(--accent-soft);
   color: var(--accent-text);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   font-weight: 700;
   flex: 0 0 auto;
@@ -379,7 +382,8 @@
 }
 
 .sub h3 small {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-weight: 500;
   font-size: 12.5px;
   color: var(--muted);
@@ -511,7 +515,7 @@
 
 .ledger li::before {
   content: "٠" counter(ledger);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 700;
   color: var(--accent-2);
@@ -554,9 +558,8 @@
 .golden {
   margin: 0;
   background: var(--accent-soft);
-  border: 0;
-  border-inline-start: 3px solid var(--accent);
-  border-radius: 0;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-sm);
   padding: 14px 18px;
   font-size: 15.5px;
   color: var(--ink);
@@ -626,7 +629,7 @@
   overflow-wrap: anywhere;
   line-height: 1.8;
   border: 0;
-  border-inline-start: 3px solid transparent;
+  border-inline-start: 1px solid transparent;
 }
 
 .ex-item > span:first-child {
@@ -968,7 +971,7 @@
   color: var(--specimen-ink);
   background: var(--specimen-bg);
   border: 1px solid var(--line-strong);
-  border-inline-start: 3px solid var(--accent);
+  border-top: 1px solid var(--accent-line);
   border-radius: var(--radius-sm);
   padding: 18px 20px;
   margin: 0 0 14px;
@@ -1028,7 +1031,8 @@ textarea:focus,
 }
 
 .draft-status {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--muted);
 }
@@ -1145,7 +1149,7 @@ textarea:focus,
 .quiz-result {
   margin-top: 16px;
   border: 1px solid var(--line-strong);
-  border-inline-start: 4px solid var(--accent);
+  border-top: 1px solid var(--accent-line);
   border-radius: var(--radius-sm);
   padding: 16px 18px;
   background: var(--specimen-bg);
@@ -1646,10 +1650,10 @@ textarea:focus,
 }
 
 .tr-pair-tag {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--accent-text);
   direction: ltr;
 }
@@ -1781,9 +1785,9 @@ textarea:focus,
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
   color: var(--accent-2);
 }
 
@@ -1829,8 +1833,8 @@ textarea:focus,
 }
 
 .tr-counts {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-family: var(--font-sans);
+  font-size: 12px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -2019,7 +2023,7 @@ textarea:focus,
 .sec-ann-card {
   padding: 11px 14px;
   border: 1px solid var(--line);
-  border-inline-start: 3px solid var(--accent-2);
+  border-top: 1px solid var(--accent-2);
   border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   display: grid;
@@ -2034,9 +2038,9 @@ textarea:focus,
 }
 
 .sec-ann-tag-txt {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent-2);
 }
 
@@ -2173,9 +2177,9 @@ textarea:focus,
 
 .unit-prov-kicker {
   display: block;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
   color: var(--accent-2);
   margin-bottom: 2px;
 }

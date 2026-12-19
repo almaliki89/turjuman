@@ -1,12 +1,12 @@
 /* ==========================================================================
-   منصة تُرْجُمان — Direction B: Experimental Typography × Dark × Bold
+   منصة تُرْجُمان — مرصد المعنى (Observatory of Meaning)
    Command Center, Linguistic Observatory, Memory & Error Lab
    ========================================================================== */
 
 /* ---------- 1. Command Center Hero ---------- */
 .dash-hero {
   padding: 36px 0 24px;
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line-strong);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -37,10 +37,8 @@
 .dash-context {
   margin: 12px 0 0;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--accent-2);
-  padding-inline-start: 12px;
-  border-inline-start: 2px solid var(--accent-2);
 }
 
 .streak-card {
@@ -50,18 +48,19 @@
   gap: 16px;
   padding: 14px 20px;
   border: 1px solid var(--line-strong);
-  border-top: 3px solid var(--accent);
+  border-top: 1px solid var(--accent-line);
   border-radius: var(--radius-sm);
   background: var(--bg-secondary);
 }
 
 .streak-num {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 40px;
   font-weight: 700;
-  line-height: 0.95;
+  line-height: 0.98;
   color: var(--accent-text);
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
 }
 
 .streak-meta {
@@ -94,7 +93,7 @@
 .continue-card {
   padding: 26px;
   border: 1px solid var(--line-strong);
-  border-inline-start: 4px solid var(--accent);
+  border-top: 2px solid var(--accent);
   border-radius: var(--radius-sm);
   background: var(--specimen-bg);
   color: var(--specimen-ink);
@@ -178,7 +177,7 @@
 .continue-card.is-done {
   background: var(--bg-secondary);
   border-color: var(--line-strong);
-  border-inline-start-color: var(--good);
+  border-top-color: var(--good);
   color: var(--ink);
 }
 
@@ -199,8 +198,8 @@
 .daily-card {
   padding: 20px 22px;
   border: 0;
-  border-top: 3px solid var(--accent-2);
-  border-inline-start: 1px solid var(--line-strong);
+  border-top: 1px solid var(--line-strong);
+  border-inline-start: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
   display: flex;
@@ -239,9 +238,8 @@
   margin: 0;
   padding: 13px 15px;
   background: var(--specimen-bg);
-  border: 0;
-  border-inline-start: 3px solid var(--accent-2);
-  border-radius: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   font-family: var(--font-serif);
   font-size: 16px;
   line-height: 1.6;
@@ -273,14 +271,17 @@
 
 .daily-answer {
   padding: 10px 12px;
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   background: var(--good-soft);
-  border: 0;
-  border-inline-start: 3px solid var(--good);
+  border: 1px solid var(--good-line);
   font-size: 13.5px;
   color: var(--ink);
   display: grid;
   gap: 5px;
+}
+
+.daily-answer[hidden] {
+  display: none;
 }
 
 .daily-answer strong {
@@ -308,11 +309,12 @@
 .stat:last-child { border-inline-end: 0; }
 
 .stat b {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: clamp(26px, 2.8vw, 34px);
   font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  line-height: 1.08;
+  letter-spacing: 0;
   color: var(--ink);
 }
 
@@ -368,17 +370,18 @@
 }
 
 .perf-name small {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
+  font-family: var(--font-latin);
+  font-size: 12px;
+  font-weight: 400;
+  font-style: italic;
   color: var(--muted);
   margin-inline-start: 6px;
 }
 
 .perf-val {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--accent-text);
   white-space: nowrap;
@@ -405,10 +408,8 @@
 
 .insight-row {
   padding: 11px 0;
-  padding-inline-start: 12px;
   border: 0;
   border-bottom: 1px solid var(--line);
-  border-inline-start: 2px solid var(--accent-2);
   border-radius: 0;
   background: transparent;
 }
@@ -477,7 +478,7 @@
 }
 
 .heatmap-cell.lvl-2 {
-  background: rgba(215, 255, 63, 0.48);
+  background: rgba(212, 168, 83, 0.45);
   border-color: var(--accent-text);
 }
 
@@ -487,7 +488,7 @@
 }
 
 [data-theme="light"] .heatmap-cell.lvl-2 {
-  background: rgba(47, 71, 0, 0.48);
+  background: rgba(140, 98, 24, 0.45);
 }
 
 [data-theme="light"] .heatmap-cell.lvl-3 {
@@ -522,7 +523,7 @@
 /* ---------- 5. Activity Strip (Observatory 30-day) ---------- */
 .activity-panel {
   border: 0;
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--line-strong);
   border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
@@ -577,13 +578,14 @@
 }
 
 .act-box.lvl-1 { background: var(--accent-soft); border-color: var(--accent-line); }
-.act-box.lvl-2 { background: rgba(215, 255, 63, 0.48); border-color: var(--accent-text); }
+.act-box.lvl-2 { background: rgba(212, 168, 83, 0.45); border-color: var(--accent-text); }
 .act-box.lvl-3 { background: var(--accent); border-color: var(--accent); }
-[data-theme="light"] .act-box.lvl-2 { background: rgba(47, 71, 0, 0.48); }
+[data-theme="light"] .act-box.lvl-2 { background: rgba(140, 98, 24, 0.45); }
 [data-theme="light"] .act-box.lvl-3 { background: var(--accent-text); border-color: var(--accent-text); }
 
 .act-day {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 10px;
   color: var(--muted);
 }
@@ -644,7 +646,7 @@
   padding: 12px 10px;
   border: 0;
   border-bottom: 1px solid var(--line);
-  border-inline-start: 2px solid transparent;
+  border-inline-start: 1px solid transparent;
   border-radius: 0;
   background: transparent;
   color: var(--ink);
@@ -784,7 +786,7 @@
   gap: 8px;
   padding: 14px 4px 10px;
   border: 0;
-  border-top: 3px solid var(--plate-accent, var(--line-strong));
+  border-top: 2px solid var(--plate-accent, var(--line-strong));
   border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
@@ -825,7 +827,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.mini-book small { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: auto; }
+.mini-book small { font-family: var(--font-sans); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: auto; }
 
 /* ---------- 7. Progress Observatory ---------- */
 .obs-head-links {
@@ -876,7 +878,7 @@
   gap: 10px;
 }
 .domain-row-top strong { color: var(--ink); }
-.domain-row-top span { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.domain-row-top span { font-family: var(--font-sans); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 .weak-list {
   display: grid;
@@ -903,7 +905,7 @@
 }
 .weak-row strong { display: block; font-size: 14px; }
 .weak-row small { font-size: 12px; color: var(--muted); }
-.weak-badge { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--bad); white-space: nowrap; }
+.weak-badge { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 700; color: var(--bad); white-space: nowrap; }
 
 .book-progress {
   display: grid;
@@ -933,7 +935,7 @@
 .bp-row.is-idle { opacity: 0.65; }
 .bp-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .bp-title { font-weight: 700; font-size: 14.5px; }
-.bp-meta { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bp-meta { font-family: var(--font-sans); font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .backup-box {
   padding: 18px 0 8px;
@@ -1115,7 +1117,7 @@
   margin-bottom: 24px;
   padding: 20px;
   border: 1px solid var(--line-strong);
-  border-top: 3px solid var(--accent);
+  border-top: 1px solid var(--accent-line);
   border-radius: 0;
   background: var(--bg-secondary);
 }
@@ -1326,7 +1328,7 @@
 .nb-head a { color: var(--ink); font-weight: 700; font-size: 16px; text-decoration: none; }
 .nb-head a:hover { color: var(--accent-text); text-decoration: underline; }
 .nb-head small { display: block; font-size: 12.5px; color: var(--muted); }
-.nb-count { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--bad); white-space: nowrap; }
+.nb-count { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 700; color: var(--bad); white-space: nowrap; }
 
 .nb-item {
   padding: 18px 2px;
@@ -1355,9 +1357,9 @@
 }
 
 .nb-cat-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent-2);
   white-space: nowrap;
 }
@@ -1370,14 +1372,13 @@
 
 .nb-choice {
   padding: 10px 14px;
-  border: 0;
-  border-inline-start: 3px solid transparent;
-  border-radius: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   font-size: 14px;
 }
 
-.nb-choice.is-wrong { background: var(--bad-soft); border-inline-start-color: var(--bad); color: var(--bad); }
-.nb-choice.is-right { background: var(--good-soft); border-inline-start-color: var(--good); color: var(--good); }
+.nb-choice.is-wrong { background: var(--bad-soft); border-color: var(--bad-line); color: var(--bad); }
+.nb-choice.is-right { background: var(--good-soft); border-color: var(--good-line); color: var(--good); }
 .nb-choice span { display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 2px; }
 .nb-choice.is-hidden-answer .nb-answer-val { filter: blur(5px); user-select: none; cursor: pointer; }
 
@@ -1397,8 +1398,8 @@
   margin: 10px 0 0;
   padding: 10px 14px;
   background: var(--bg-secondary);
-  border-inline-start: 2px solid var(--line-strong);
-  border-radius: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   font-size: 14px;
   color: var(--body);
   line-height: 1.75;
@@ -1457,7 +1458,7 @@
   color: var(--good);
 }
 
-.nb-foot small { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+.nb-foot small { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 11.5px; color: var(--muted); }
 
 /* ---------- 7b. Linguistic Observatory V3 (Skill Radar & Taxonomy) ---------- */
 .obs-observatory-grid {
@@ -1469,8 +1470,9 @@
 }
 
 .obs-head-note {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -1576,7 +1578,7 @@
   padding: 8px 4px;
   border: 0;
   border-bottom: 1px solid var(--line);
-  border-inline-start: 3px solid transparent;
+  border-inline-start: 1px solid transparent;
   border-radius: 0;
   background: transparent;
   color: var(--body);
@@ -1602,16 +1604,17 @@
 }
 
 .obs-axis-btn b {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--accent-text);
 }
 
 .obs-axis-detail {
   padding: 12px 14px;
-  border: 0;
-  border-inline-start: 3px solid var(--accent-2);
-  border-radius: 0;
+  border: 1px solid var(--line);
+  border-top: 1px solid var(--accent-2);
+  border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   display: grid;
   gap: 8px;
@@ -1635,7 +1638,8 @@
 }
 
 .obs-axis-score {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 15px;
   color: var(--accent-text);
   white-space: nowrap;
@@ -1847,9 +1851,8 @@
 
 .tm-epistemic-banner {
   padding: 12px 16px;
-  border: 0;
-  border-inline-start: 3px solid var(--accent-2);
-  border-radius: 0;
+  border: 1px solid rgba(103, 183, 178, 0.35);
+  border-radius: var(--radius-sm);
   background: var(--accent-2-soft);
   color: var(--ink);
   font-size: 13.5px;
@@ -1893,9 +1896,9 @@
 
 .tm-card-tag {
   display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
   color: var(--accent-2);
   margin-bottom: 4px;
 }
@@ -1919,9 +1922,8 @@
 
 .tm-evo-diff-box {
   padding: 10px 14px;
-  border: 0;
-  border-inline-start: 3px solid var(--accent);
-  border-radius: 0;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   display: grid;
   gap: 4px;
@@ -2020,9 +2022,8 @@
 
 .tm-live-diff {
   padding: 10px 12px;
-  border: 0;
-  border-inline-start: 2px solid var(--accent-text);
-  border-radius: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   font-size: 13px;
 }
