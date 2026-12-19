@@ -586,6 +586,32 @@
   .book-cover-motif {
     display: none;
   }
+  .book-body {
+    gap: 8px;
+  }
+  .book-title {
+    line-height: 1.5;
+  }
+  .book-en {
+    line-height: 1.5;
+  }
+  .book-cover-title,
+  .book-cover-en {
+    line-height: 1.5;
+  }
+  .book-kicker {
+    line-height: 1.5;
+  }
+  .lib-intro {
+    min-height: calc(100svh - var(--topbar-h));
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+  .lib-intro .lib-view-bar {
+    margin-top: auto;
+  }
 }
 
 /* ---------- Library V2: Recently Opened & Compact Catalogue Mode ---------- */
