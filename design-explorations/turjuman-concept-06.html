@@ -1,0 +1,3780 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تُرْجُمان — اللوح الدلالي المتكيّف (Concept 06)</title>
+<meta name="description" content="نموذج تجريبي معزول لتجربة اللوح الدلالي المتكيّف في تُرْجُمان: اكتشاف البنية، التفكيك الدلالي، تعدّد البدائل، ومسار القرار.">
+<link rel="icon" type="image/svg+xml" href="../assets/logo-mark.svg">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-400.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-500.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-600.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-arabic-700.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-400.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-500.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-600.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-sans-arabic-latin-700.css">
+<link rel="stylesheet" href="../fonts/source-serif-4-latin-400.css">
+<link rel="stylesheet" href="../fonts/source-serif-4-latin-600.css">
+<link rel="stylesheet" href="../fonts/source-serif-4-latin-400-italic.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-mono-latin-400.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-mono-latin-500.css">
+<link rel="stylesheet" href="../fonts/ibm-plex-mono-latin-600.css">
+<style>
+  /* ==========================================================================
+     TURJUMAN — CONCEPT 06: THE ADAPTIVE SEMANTIC CANVAS
+     Experimental Editorial Instrument × Semantic Topography × Computational Typography
+     Isolated Prototype — Zero Production Dependencies / Keys
+     ========================================================================== */
+  :root {
+    /* Matte obsidian vellum ground — calmed below pure black to prevent halation */
+    --c-ground: #0B0E12;
+    --c-ground-deep: #080A0D;
+    --c-plane: #12171D;
+    --c-plane-elev: #171E26;
+    --c-plane-glass: rgba(18, 23, 29, 0.94);
+
+    /* Typography ink hierarchy */
+    --c-ink: #EDEFE9;
+    --c-ink-soft: #B8C0C8;
+    --c-ink-muted: #8B95A1;
+    --c-ink-quiet: #717B87;
+
+    /* Whisper hairline system (no thick box borders) */
+    --c-hair: rgba(237, 239, 233, 0.11);
+    --c-hair-strong: rgba(237, 239, 233, 0.24);
+    --c-hair-faint: rgba(237, 239, 233, 0.06);
+
+    /* Semantic accents — strictly purposeful, restrained, WCAG AA on dark */
+    --c-focus: #C8EC4A;        /* Active linguistic locus & saved decision */
+    --c-focus-ink: #0B0E12;
+    --c-focus-soft: rgba(200, 236, 74, 0.11);
+    --c-focus-line: rgba(200, 236, 74, 0.48);
+
+    --c-rel: #68C9D4;          /* Semantic relation, literal/intended vectors */
+    --c-rel-soft: rgba(104, 201, 212, 0.11);
+    --c-rel-line: rgba(104, 201, 212, 0.44);
+
+    --c-tension: #E8B86A;      /* Idiom, ambiguity, sacrifice, pragmatic tension */
+    --c-tension-soft: rgba(232, 184, 106, 0.11);
+    --c-tension-line: rgba(232, 184, 106, 0.48);
+
+    --c-del: #F28B99;          /* Diff removal */
+    --c-del-soft: rgba(242, 139, 153, 0.12);
+
+    --c-add: #7EE2A8;          /* Diff addition */
+    --c-add-soft: rgba(126, 226, 168, 0.12);
+
+    /* Font families (bundled locally in ../fonts/) */
+    --f-ar: "IBM Plex Sans Arabic", system-ui, sans-serif;
+    --f-en-serif: "Source Serif 4", Georgia, serif;
+    --f-mono: "IBM Plex Mono", "IBM Plex Sans Arabic", ui-monospace, monospace;
+
+    /* Layout & motion */
+    --max-canvas: 1260px;
+    --bar-h: 56px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --t-fast: 170ms;
+    --t-mid: 280ms;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    background: var(--c-ground);
+    color: var(--c-ink);
+    font-family: var(--f-ar);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 75% 48% at 50% 0%, rgba(104, 201, 212, 0.045), transparent 65%),
+      radial-gradient(ellipse 55% 40% at 15% 100%, rgba(200, 236, 74, 0.03), transparent 60%),
+      var(--c-ground);
+    color: var(--c-ink);
+    letter-spacing: 0;
+    overflow-x: hidden;
+  }
+
+  /* Enforce crisp Arabic joins across UI */
+  h1, h2, h3, h4, p, button, input, textarea, select, label {
+    font-family: inherit;
+    letter-spacing: 0;
+  }
+
+  .en-text {
+    font-family: var(--f-en-serif);
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .mono-num {
+    font-family: var(--f-mono);
+    font-variant-numeric: tabular-nums;
+    unicode-bidi: isolate;
+  }
+
+  button, a, input, textarea, select {
+    color: inherit;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ==========================================================================
+     WHISPER INSTRUMENT TOP BAR (Single horizontal horizon — zero bloat)
+     ========================================================================== */
+  .inst-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(11, 14, 18, 0.9);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--c-hair);
+  }
+
+  .inst-bar-inner {
+    max-width: var(--max-canvas);
+    margin: 0 auto;
+    padding: 0 24px;
+    min-height: var(--bar-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .inst-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .inst-brand-mark {
+    width: 30px;
+    height: 30px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .inst-brand-name {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--c-ink);
+  }
+
+  .inst-brand-sep {
+    color: var(--c-ink-quiet);
+    font-weight: 400;
+  }
+
+  .inst-brand-sub {
+    font-size: 0.82rem;
+    color: var(--c-ink-muted);
+    font-weight: 500;
+  }
+
+  /* Mode Switcher — 4 states of ONE object on a single hairline rail */
+  .mode-rail {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+    align-self: stretch;
+  }
+
+  .mode-tab {
+    position: relative;
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 0 14px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--c-ink-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: color var(--t-fast) var(--ease);
+  }
+
+  .mode-tab:hover {
+    color: var(--c-ink);
+  }
+
+  .mode-tab .mode-idx {
+    font-family: var(--f-mono);
+    font-size: 0.72rem;
+    color: var(--c-ink-quiet);
+    transition: color var(--t-fast) var(--ease);
+  }
+
+  .mode-tab[aria-selected="true"] {
+    color: var(--c-ink);
+    font-weight: 600;
+  }
+
+  .mode-tab[aria-selected="true"] .mode-idx {
+    color: var(--c-focus);
+  }
+
+  .mode-tab::after {
+    content: "";
+    position: absolute;
+    inset-inline: 10px;
+    inset-block-end: -1px;
+    height: 2px;
+    background: var(--c-focus);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform var(--t-mid) var(--ease);
+  }
+
+  .mode-tab[aria-selected="true"]::after {
+    transform: scaleX(1);
+  }
+
+  .inst-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .inst-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--c-hair);
+    border-radius: 6px;
+    padding: 6px 11px;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    color: var(--c-ink-soft);
+    white-space: nowrap;
+    transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+  }
+
+  .inst-btn:hover {
+    border-color: var(--c-hair-strong);
+    color: var(--c-ink);
+    background: rgba(237, 239, 233, 0.04);
+  }
+
+  .inst-btn kbd {
+    font-family: var(--f-mono);
+    font-size: 0.7rem;
+    color: var(--c-ink-muted);
+    padding: 1px 5px;
+    border: 1px solid var(--c-hair);
+    border-radius: 4px;
+  }
+
+  .inst-btn-icon {
+    padding: 6px 9px;
+  }
+
+  .inst-btn svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+
+  /* ==========================================================================
+     MAIN CANVAS STAGE
+     ========================================================================== */
+  .canvas-shell {
+    max-width: var(--max-canvas);
+    margin: 0 auto;
+    padding: 20px 24px 80px;
+  }
+
+  /* Specimen Context Strip — quiet typographic metadata line, zero pills */
+  .specimen-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--c-hair-faint);
+    font-size: 0.82rem;
+    color: var(--c-ink-muted);
+  }
+
+  .specimen-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .specimen-meta .sep {
+    color: var(--c-ink-quiet);
+  }
+
+  .specimen-meta .demo-note {
+    color: var(--c-tension);
+  }
+
+  .specimen-switch-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .spec-btn {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    padding: 4px 8px;
+    min-height: 32px;
+    font-size: 0.82rem;
+    color: var(--c-ink-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+  }
+
+  .spec-btn:hover { color: var(--c-ink); }
+  .spec-btn.is-active {
+    color: var(--c-ink);
+    font-weight: 600;
+    border-bottom-color: var(--c-rel);
+  }
+
+  .canvas-stage {
+    padding-top: 28px;
+    animation: stageFade var(--t-mid) var(--ease);
+  }
+
+  @keyframes stageFade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Utility unboxed section label */
+  .plane-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 0.79rem;
+    color: var(--c-ink-muted);
+    font-weight: 500;
+  }
+
+  .plane-kicker strong {
+    color: var(--c-ink-soft);
+    font-weight: 600;
+  }
+
+  .plane-divider {
+    border: 0;
+    border-top: 1px solid var(--c-hair);
+    margin: 28px 0;
+  }
+
+  /* Interactive Typographic Actions (underline / subtle buttons — zero pill soup) */
+  .ctx-action {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--c-hair);
+    border-radius: 5px;
+    padding: 6px 12px;
+    min-height: 36px;
+    font-size: 0.84rem;
+    color: var(--c-ink-soft);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+  }
+
+  .ctx-action:hover {
+    border-color: var(--c-hair-strong);
+    color: var(--c-ink);
+    background: rgba(237, 239, 233, 0.04);
+  }
+
+  .ctx-action.is-primary {
+    background: var(--c-focus);
+    border-color: var(--c-focus);
+    color: var(--c-focus-ink);
+    font-weight: 600;
+  }
+
+  .ctx-action.is-primary:hover {
+    background: #d6f469;
+    border-color: #d6f469;
+  }
+
+  .ctx-action.is-active {
+    border-color: var(--c-rel-line);
+    color: var(--c-rel);
+    background: var(--c-rel-soft);
+  }
+
+  /* ==========================================================================
+     MODE A — DISCOVER (The Sentence as Living Semantic Object)
+     ========================================================================== */
+  .discover-hero {
+    position: relative;
+    padding: 36px 0 24px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .discover-hero.has-selection {
+    padding-top: 20px;
+    min-height: 150px;
+  }
+
+  .semantic-sentence {
+    max-width: 960px;
+    margin: 0 auto;
+    font-size: clamp(1.75rem, 3.6vw, 3rem);
+    line-height: 1.5;
+    font-weight: 400;
+    color: var(--c-ink);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.34em 0.24em;
+    transition: transform var(--t-mid) var(--ease);
+  }
+
+  .semantic-sentence[lang="en"] {
+    font-family: var(--f-en-serif);
+    direction: ltr;
+    line-height: 1.38;
+  }
+
+  .semantic-sentence[lang="ar"] {
+    font-family: var(--f-ar);
+    direction: rtl;
+    font-weight: 500;
+    line-height: 1.58;
+  }
+
+  .tok-btn {
+    position: relative;
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 2px 6px 6px;
+    margin: 0;
+    font: inherit;
+    color: var(--c-ink);
+    cursor: pointer;
+    border-bottom: 1.5px solid rgba(237, 239, 233, 0.22);
+    transition:
+      opacity var(--t-mid) var(--ease),
+      color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease),
+      background-color var(--t-fast) var(--ease),
+      transform var(--t-fast) var(--ease);
+  }
+
+  .tok-btn.is-idiom {
+    border-bottom-color: var(--c-tension-line);
+    border-bottom-style: dashed;
+    border-bottom-width: 2px;
+  }
+
+  .tok-btn.is-key-term {
+    border-bottom-color: var(--c-rel-line);
+  }
+
+  .tok-btn:hover {
+    color: var(--c-ink);
+    border-bottom-color: var(--c-focus);
+    background: rgba(200, 236, 74, 0.06);
+  }
+
+  .semantic-sentence.has-selection .tok-btn:not(.is-selected) {
+    opacity: 0.27;
+  }
+
+  .semantic-sentence.has-selection .tok-btn:not(.is-selected):hover {
+    opacity: 0.72;
+  }
+
+  .tok-btn.is-selected {
+    opacity: 1;
+    color: var(--c-focus);
+    border-bottom-color: var(--c-focus);
+    border-bottom-style: solid;
+    border-bottom-width: 2px;
+    background: var(--c-focus-soft);
+    transform: translateY(-2px);
+  }
+
+  .tok-marker {
+    position: absolute;
+    inset-block-start: -15px;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    font-family: var(--f-ar);
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--c-tension);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--t-fast) var(--ease);
+  }
+
+  .semantic-sentence[dir="rtl"] .tok-marker {
+    transform: translateX(50%);
+  }
+
+  .tok-btn.is-idiom:hover .tok-marker,
+  .tok-btn.is-selected .tok-marker {
+    opacity: 1;
+  }
+
+  .discover-hint {
+    margin-top: 24px;
+    font-size: 0.9rem;
+    color: var(--c-ink-muted);
+    max-width: 72ch;
+    text-wrap: balance;
+  }
+
+  .discover-hint strong {
+    color: var(--c-ink-soft);
+    font-weight: 500;
+  }
+
+  .discover-quiet-legend {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    font-size: 0.8rem;
+    color: var(--c-ink-quiet);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .legend-dash {
+    width: 18px;
+    height: 0;
+    border-top: 2px dashed var(--c-tension-line);
+    display: inline-block;
+  }
+
+  .legend-solid {
+    width: 18px;
+    height: 0;
+    border-top: 2px solid var(--c-rel-line);
+    display: inline-block;
+  }
+
+  .legend-plain {
+    width: 18px;
+    height: 0;
+    border-top: 1.5px solid rgba(237, 239, 233, 0.25);
+    display: inline-block;
+  }
+
+  /* Contextual Emergence Region (appears ONLY when a unit is selected) */
+  .emergence-zone {
+    margin-top: 8px;
+    padding-top: 20px;
+    border-top: 1px solid var(--c-hair);
+    animation: stageFade var(--t-mid) var(--ease);
+  }
+
+  .contextual-rail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .focus-summary {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+  }
+
+  .focus-phrase {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--c-focus);
+  }
+
+  .focus-role-tag {
+    font-size: 0.84rem;
+    color: var(--c-ink-muted);
+  }
+
+  .contextual-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Live SVG Semantic Topography Field (desktop & tablet) */
+  .semantic-field-wrap {
+    position: relative;
+    background: var(--c-plane);
+    border-top: 1px solid var(--c-hair);
+    border-bottom: 1px solid var(--c-hair);
+    padding: 20px 16px;
+    margin-bottom: 20px;
+  }
+
+  .semantic-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+
+  .sem-node-group {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .sem-node-rect {
+    transition: fill var(--t-fast) var(--ease), stroke var(--t-fast) var(--ease);
+  }
+
+  .sem-node-group:hover .sem-node-rect,
+  .sem-node-group:focus-visible .sem-node-rect,
+  .sem-node-group.is-active .sem-node-rect {
+    fill: #1b242e;
+    stroke: var(--c-focus);
+    stroke-width: 1.6;
+  }
+
+  .sem-node-group.is-tension .sem-node-rect {
+    stroke: var(--c-tension-line);
+  }
+
+  .sem-node-group.is-tension:hover .sem-node-rect,
+  .sem-node-group.is-tension.is-active .sem-node-rect {
+    stroke: var(--c-tension);
+  }
+
+  .sem-edge {
+    transition: stroke-opacity var(--t-fast) var(--ease), stroke-width var(--t-fast) var(--ease);
+  }
+
+  /* Mobile Semantic Thread (replaces SVG cleanly on narrow viewports) */
+  .semantic-thread {
+    display: none;
+    flex-direction: column;
+    border-inline-start: 1.5px solid var(--c-hair-strong);
+    padding-inline-start: 16px;
+    margin: 8px 0 18px;
+    gap: 10px;
+  }
+
+  .thread-item {
+    appearance: none;
+    text-align: start;
+    background: var(--c-plane);
+    border: 0;
+    border-bottom: 1px solid var(--c-hair);
+    padding: 12px 14px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .thread-item.is-active {
+    background: var(--c-plane-elev);
+    border-bottom-color: var(--c-focus);
+  }
+
+  .thread-label {
+    font-size: 0.78rem;
+    color: var(--c-rel);
+    font-weight: 600;
+  }
+
+  .thread-item.is-tension .thread-label {
+    color: var(--c-tension);
+  }
+
+  .thread-val {
+    font-size: 0.94rem;
+    color: var(--c-ink);
+  }
+
+  /* Active Node Reading Note (unboxed hairline sheet) */
+  .node-reading-note {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 28px;
+    padding: 16px 0 8px;
+    align-items: start;
+  }
+
+  .reading-note-main h3 {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+    color: var(--c-ink);
+    font-weight: 600;
+  }
+
+  .reading-note-main p {
+    margin: 0;
+    color: var(--c-ink-soft);
+    font-size: 0.98rem;
+    line-height: 1.8;
+    max-width: 65ch;
+  }
+
+  .reading-note-side {
+    border-inline-start: 1px solid var(--c-hair);
+    padding-inline-start: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .note-meta-row {
+    font-size: 0.86rem;
+    color: var(--c-ink-muted);
+  }
+
+  .note-meta-row strong {
+    display: block;
+    color: var(--c-ink-soft);
+    font-size: 0.8rem;
+    margin-bottom: 2px;
+  }
+
+  /* Inline Annotations Tray */
+  .inline-notes {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--c-hair-faint);
+  }
+
+  .note-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--c-hair-faint);
+    font-size: 0.9rem;
+  }
+
+  .note-item-body {
+    color: var(--c-ink-soft);
+    line-height: 1.65;
+  }
+
+  .note-item-target {
+    color: var(--c-focus);
+    font-size: 0.8rem;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .note-compose {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .field-input,
+  .field-textarea,
+  .field-select {
+    background: var(--c-plane);
+    border: 1px solid var(--c-hair);
+    border-radius: 5px;
+    padding: 9px 12px;
+    font-size: 0.92rem;
+    color: var(--c-ink);
+    line-height: 1.6;
+    transition: border-color var(--t-fast) var(--ease);
+  }
+
+  .field-input:focus,
+  .field-textarea:focus,
+  .field-select:focus {
+    border-color: var(--c-focus-line);
+    outline: none;
+  }
+
+  .note-compose .field-input {
+    flex: 1 1 260px;
+    min-height: 40px;
+  }
+
+  /* ==========================================================================
+     MODE B — DECONSTRUCT (Semantic Topology Planes)
+     ========================================================================== */
+  .decon-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--c-hair);
+  }
+
+  .filter-seg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .plane-proposition {
+    padding: 24px 0 26px;
+    border-bottom: 1px solid var(--c-hair);
+  }
+
+  .prop-statement {
+    margin: 6px 0 0;
+    font-size: clamp(1.25rem, 2.3vw, 1.85rem);
+    font-weight: 600;
+    color: var(--c-ink);
+    line-height: 1.5;
+    max-width: 72ch;
+  }
+
+  .prop-source-line {
+    margin: 10px 0 0;
+    font-size: 1.05rem;
+    color: var(--c-ink-muted);
+  }
+
+  /* Horizontal Architectural Constituent Strip */
+  .topology-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0;
+    border-bottom: 1px solid var(--c-hair);
+  }
+
+  .topo-col {
+    appearance: none;
+    text-align: start;
+    background: transparent;
+    border: 0;
+    border-inline-start: 1px solid var(--c-hair);
+    padding: 20px 16px 22px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: background-color var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease);
+  }
+
+  .topo-col:first-child {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+
+  .topo-col:hover {
+    background: rgba(237, 239, 233, 0.03);
+  }
+
+  .topo-col.is-active {
+    background: var(--c-plane);
+    box-shadow: inset 0 -2px 0 var(--c-focus);
+  }
+
+  .topo-col.is-dimmed {
+    opacity: 0.3;
+  }
+
+  .topo-role {
+    font-size: 0.78rem;
+    color: var(--c-rel);
+    font-weight: 600;
+  }
+
+  .topo-col.is-idiom .topo-role {
+    color: var(--c-tension);
+  }
+
+  .topo-phrase {
+    font-size: 1.18rem;
+    color: var(--c-ink);
+    font-weight: 500;
+    line-height: 1.38;
+  }
+
+  .topo-gram {
+    font-size: 0.82rem;
+    color: var(--c-ink-muted);
+    margin-top: auto;
+  }
+
+  /* Subtext Tension Bands */
+  .subtext-bands {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 28px 40px;
+    padding-top: 26px;
+  }
+
+  .tension-band {
+    padding-top: 14px;
+    border-top: 1px solid var(--c-hair);
+  }
+
+  .tension-band.is-highlight {
+    border-top-color: var(--c-tension);
+  }
+
+  .tension-band h3 {
+    margin: 0 0 8px;
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--c-ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tension-band .band-kind {
+    font-size: 0.78rem;
+    color: var(--c-ink-muted);
+    font-weight: 500;
+  }
+
+  .tension-band p {
+    margin: 0;
+    font-size: 0.93rem;
+    color: var(--c-ink-soft);
+    line-height: 1.75;
+  }
+
+  .surface-vs-deep {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    margin-top: 12px;
+    padding: 14px 16px;
+    background: var(--c-plane);
+  }
+
+  .svd-col { text-align: start; }
+
+  .svd-col small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--c-ink-muted);
+    margin-bottom: 4px;
+  }
+
+  .svd-col span {
+    font-size: 0.92rem;
+    color: var(--c-ink);
+    line-height: 1.55;
+  }
+
+  .svd-arrow {
+    color: var(--c-tension);
+    font-family: var(--f-mono);
+    font-size: 1rem;
+    padding-top: 18px;
+  }
+
+  /* ==========================================================================
+     MODE C — MULTIVERSE (Spatial Spectrum & Synchronized Morph Field)
+     ========================================================================== */
+  .priority-plane {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px 24px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--c-hair);
+  }
+
+  .prio-item label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    color: var(--c-ink-soft);
+    margin-bottom: 8px;
+  }
+
+  .prio-item .prio-val {
+    font-family: var(--f-mono);
+    font-size: 0.8rem;
+    color: var(--c-focus);
+  }
+
+  .prio-slider {
+    width: 100%;
+    appearance: none;
+    height: 3px;
+    background: var(--c-hair-strong);
+    border-radius: 2px;
+    cursor: pointer;
+  }
+
+  .prio-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--c-focus);
+    border: 2px solid var(--c-ground);
+    cursor: pointer;
+  }
+
+  .prio-slider::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--c-focus);
+    border: 2px solid var(--c-ground);
+    cursor: pointer;
+  }
+
+  /* Spatial Spectrum Axis */
+  .spectrum-wrap {
+    padding: 24px 0 22px;
+    border-bottom: 1px solid var(--c-hair);
+  }
+
+  .spectrum-axis-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--c-ink-muted);
+    margin-bottom: 14px;
+    gap: 8px;
+  }
+
+  .spectrum-track {
+    position: relative;
+    height: 68px;
+    display: flex;
+    align-items: center;
+  }
+
+  .spectrum-rail {
+    position: absolute;
+    inset-inline: 0;
+    top: 34px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--c-rel-line), var(--c-hair-strong), var(--c-tension-line));
+  }
+
+  .spectrum-node {
+    position: absolute;
+    top: 4px;
+    transform: translateX(50%);
+    appearance: none;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 120px;
+    padding: 2px 6px;
+    transition: left var(--t-mid) var(--ease), right var(--t-mid) var(--ease), opacity var(--t-fast) var(--ease);
+  }
+
+  .spectrum-node-title {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--c-ink-muted);
+    white-space: nowrap;
+    transition: color var(--t-fast) var(--ease);
+  }
+  .spectrum-node-title .opt-short { display: none; }
+
+  .spectrum-node-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--c-plane-elev);
+    border: 2px solid var(--c-ink-muted);
+    transition: transform var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+  }
+
+  .spectrum-node-score {
+    font-family: var(--f-mono);
+    font-size: 0.74rem;
+    color: var(--c-ink-quiet);
+  }
+
+  .spectrum-node.is-best .spectrum-node-score {
+    color: var(--c-focus);
+  }
+
+  .spectrum-node.is-active .spectrum-node-title {
+    color: var(--c-ink);
+  }
+
+  .spectrum-node.is-active .spectrum-node-dot {
+    background: var(--c-focus);
+    border-color: var(--c-focus);
+    transform: scale(1.22);
+  }
+
+  /* Focal Morph Translation Stage */
+  .morph-stage {
+    padding: 28px 0 24px;
+    border-bottom: 1px solid var(--c-hair);
+  }
+
+  .morph-source-ref {
+    font-size: 1.08rem;
+    color: var(--c-ink-muted);
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: baseline;
+  }
+
+  .sync-seg {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    padding: 1px 4px;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+  }
+
+  .sync-seg.is-shift {
+    border-bottom-color: var(--c-tension-line);
+    border-bottom-style: dashed;
+  }
+
+  .sync-seg.is-synced {
+    color: var(--c-focus);
+    background: var(--c-focus-soft);
+    border-bottom-color: var(--c-focus);
+    border-bottom-style: solid;
+  }
+
+  .morph-output-line {
+    font-size: clamp(1.5rem, 2.9vw, 2.35rem);
+    line-height: 1.55;
+    font-weight: 500;
+    color: var(--c-ink);
+    margin: 0 0 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.14em 0.22em;
+    align-items: baseline;
+  }
+
+  .morph-output-line[lang="en"] {
+    font-family: var(--f-en-serif);
+    direction: ltr;
+  }
+
+  .morph-editor {
+    width: 100%;
+    min-height: 92px;
+    font-size: 1.35rem;
+    margin-bottom: 12px;
+  }
+
+  .morph-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* Coexistence Strip — quiet comparative ledger of all 3 options */
+  .tradeoff-ledger {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 32px;
+    padding-top: 24px;
+  }
+
+  .ledger-row {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--c-hair-faint);
+    font-size: 0.92rem;
+  }
+
+  .ledger-key {
+    color: var(--c-ink-muted);
+    font-size: 0.84rem;
+    font-weight: 500;
+  }
+
+  .ledger-val {
+    color: var(--c-ink-soft);
+    line-height: 1.65;
+  }
+
+  .ledger-val.is-keep { color: var(--c-add); }
+  .ledger-val.is-loss { color: var(--c-tension); }
+
+  .coexist-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .coexist-item {
+    appearance: none;
+    text-align: start;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--c-hair);
+    padding: 14px 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: background-color var(--t-fast) var(--ease);
+  }
+
+  .coexist-item:hover {
+    background: rgba(237, 239, 233, 0.03);
+  }
+
+  .coexist-item.is-active {
+    background: var(--c-plane);
+    box-shadow: inset 3px 0 0 var(--c-focus);
+  }
+
+  .coexist-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.82rem;
+    color: var(--c-ink-muted);
+  }
+
+  .coexist-head strong {
+    color: var(--c-ink);
+    font-weight: 600;
+  }
+
+  .coexist-head .fit-score {
+    font-family: var(--f-mono);
+    color: var(--c-rel);
+  }
+
+  .coexist-item.is-best .fit-score {
+    color: var(--c-focus);
+  }
+
+  .coexist-text {
+    font-size: 0.96rem;
+    color: var(--c-ink-soft);
+    line-height: 1.6;
+  }
+
+  /* ==========================================================================
+     MODE D — DECISION TRACE (Intellectual Chain Ribbon & Revision Diff)
+     ========================================================================== */
+  .trace-ribbon {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--c-hair);
+    border-bottom: 1px solid var(--c-hair);
+    margin-bottom: 26px;
+  }
+
+  .trace-step {
+    position: relative;
+    appearance: none;
+    text-align: start;
+    background: transparent;
+    border: 0;
+    border-inline-start: 1px solid var(--c-hair-faint);
+    padding: 16px 14px;
+    min-height: 76px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: background-color var(--t-fast) var(--ease);
+  }
+
+  .trace-step:first-child { border-inline-start: 0; }
+  .trace-step:hover { background: rgba(237, 239, 233, 0.03); }
+
+  .trace-step.is-active {
+    background: var(--c-plane);
+    box-shadow: inset 0 -2px 0 var(--c-focus);
+  }
+
+  .trace-step-num {
+    font-family: var(--f-mono);
+    font-size: 0.72rem;
+    color: var(--c-ink-quiet);
+  }
+
+  .trace-step.is-active .trace-step-num {
+    color: var(--c-focus);
+  }
+
+  .trace-step-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--c-ink);
+  }
+
+  .trace-step-state {
+    font-size: 0.76rem;
+    color: var(--c-ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .trace-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+    gap: 36px;
+    align-items: start;
+  }
+
+  .trace-field {
+    margin-bottom: 18px;
+  }
+
+  .trace-field label {
+    display: block;
+    font-size: 0.84rem;
+    color: var(--c-ink-muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .trace-field .field-textarea,
+  .trace-field .field-select {
+    width: 100%;
+  }
+
+  .trace-save-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .trace-feedback {
+    font-size: 0.86rem;
+    color: var(--c-add);
+  }
+
+  .trace-history-col {
+    border-inline-start: 1px solid var(--c-hair);
+    padding-inline-start: 28px;
+  }
+
+  .rev-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rev-item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--c-hair-faint);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .rev-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--c-ink-muted);
+  }
+
+  .rev-head strong {
+    color: var(--c-ink);
+    font-family: var(--f-mono);
+    font-size: 0.82rem;
+  }
+
+  .rev-text {
+    font-size: 0.94rem;
+    color: var(--c-ink-soft);
+    line-height: 1.6;
+  }
+
+  .rev-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .rev-link-btn {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--c-hair);
+    padding: 2px 0;
+    font-size: 0.8rem;
+    color: var(--c-rel);
+    cursor: pointer;
+  }
+
+  .rev-link-btn:hover {
+    color: var(--c-focus);
+    border-bottom-color: var(--c-focus);
+  }
+
+  .diff-box {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: var(--c-plane);
+    border-top: 1px solid var(--c-hair-strong);
+    font-size: 0.96rem;
+    line-height: 1.85;
+  }
+
+  .diff-add {
+    background: var(--c-add-soft);
+    color: var(--c-add);
+    padding: 1px 4px;
+    text-decoration: underline;
+  }
+
+  .diff-del {
+    background: var(--c-del-soft);
+    color: var(--c-del);
+    padding: 1px 4px;
+    text-decoration: line-through;
+  }
+
+  .diff-legend {
+    display: flex;
+    gap: 14px;
+    font-size: 0.78rem;
+    color: var(--c-ink-muted);
+    margin-top: 8px;
+  }
+
+  /* ==========================================================================
+     COMMAND PALETTE & CUSTOM SENTENCE COMPOSER
+     ========================================================================== */
+  .cmd-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(5, 7, 10, 0.72);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 10vh 16px 24px;
+  }
+
+  .cmd-backdrop[hidden] { display: none; }
+
+  .cmd-dialog {
+    width: 100%;
+    max-width: 640px;
+    background: var(--c-plane-elev);
+    border: 1px solid var(--c-hair-strong);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+  }
+
+  .cmd-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--c-hair);
+  }
+
+  .cmd-head input {
+    flex: 1 1 auto;
+    background: transparent;
+    border: 0;
+    font-size: 1rem;
+    color: var(--c-ink);
+    outline: none;
+  }
+
+  .cmd-body {
+    max-height: 55vh;
+    overflow-y: auto;
+    padding: 8px;
+  }
+
+  .cmd-group-label {
+    padding: 8px 10px 4px;
+    font-size: 0.75rem;
+    color: var(--c-ink-quiet);
+    font-weight: 600;
+  }
+
+  .cmd-item {
+    appearance: none;
+    width: 100%;
+    text-align: start;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    color: var(--c-ink-soft);
+    font-size: 0.92rem;
+  }
+
+  .cmd-item:hover,
+  .cmd-item.is-sel {
+    background: rgba(200, 236, 74, 0.09);
+    color: var(--c-ink);
+  }
+
+  .cmd-item small {
+    color: var(--c-ink-muted);
+    font-size: 0.78rem;
+  }
+
+  .cmd-custom-row {
+    padding: 12px 16px;
+    border-top: 1px solid var(--c-hair);
+    background: var(--c-plane);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cmd-custom-row input {
+    flex: 1 1 240px;
+  }
+
+  /* Toast message (aria-live) */
+  .status-toast {
+    position: fixed;
+    inset-block-end: 20px;
+    inset-inline-start: 20px;
+    z-index: 90;
+    background: var(--c-plane-elev);
+    border: 1px solid var(--c-focus-line);
+    color: var(--c-ink);
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+  }
+
+  .status-toast.is-show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Footer Colophon */
+  .inst-footer {
+    max-width: var(--max-canvas);
+    margin: 0 auto;
+    padding: 18px 24px 36px;
+    border-top: 1px solid var(--c-hair-faint);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 20px;
+    font-size: 0.8rem;
+    color: var(--c-ink-quiet);
+  }
+
+  .inst-footer a {
+    color: var(--c-ink-muted);
+    text-decoration: none;
+    border-bottom: 1px solid var(--c-hair);
+  }
+
+  .inst-footer a:hover {
+    color: var(--c-focus);
+    border-bottom-color: var(--c-focus);
+  }
+
+  /* ==========================================================================
+     RESPONSIVE ARCHITECTURE (Tailored layouts — NOT shrunk desktop)
+     ========================================================================== */
+  @media (max-width: 1024px) {
+    .priority-plane { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .trace-ribbon { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .trace-step:nth-child(4) { border-inline-start: 0; }
+    .trace-step:nth-child(-n+3) { border-bottom: 1px solid var(--c-hair-faint); }
+    .tradeoff-ledger { grid-template-columns: 1fr; }
+    .trace-workspace { grid-template-columns: 1fr; }
+    .trace-history-col {
+      border-inline-start: 0;
+      padding-inline-start: 0;
+      border-top: 1px solid var(--c-hair);
+      padding-top: 22px;
+    }
+  }
+
+  @media (max-width: 820px) {
+    .inst-bar-inner {
+      flex-wrap: wrap;
+      padding: 8px 16px 0;
+      gap: 6px 12px;
+    }
+    .inst-brand-sub, .inst-brand-sep { display: none; }
+    .mode-rail {
+      order: 3;
+      width: 100%;
+      overflow-x: auto;
+      border-top: 1px solid var(--c-hair-faint);
+      justify-content: space-between;
+      scrollbar-width: none;
+    }
+    .mode-rail::-webkit-scrollbar { display: none; }
+    .mode-tab {
+      flex: 1 0 auto;
+      justify-content: center;
+      padding: 0 10px;
+      font-size: 0.84rem;
+    }
+    .inst-btn kbd { display: none; }
+    .node-reading-note { grid-template-columns: 1fr; gap: 18px; }
+    .reading-note-side {
+      border-inline-start: 0;
+      padding-inline-start: 0;
+      border-top: 1px solid var(--c-hair-faint);
+      padding-top: 14px;
+    }
+    .subtext-bands { grid-template-columns: 1fr; gap: 18px; }
+    .semantic-field-wrap { display: none; }
+    .semantic-thread { display: flex; }
+  }
+
+  @media (max-width: 600px) {
+    .canvas-shell { padding: 16px 16px 64px; }
+    .discover-hero { padding: 20px 0 16px; min-height: 160px; }
+    .semantic-sentence { font-size: 1.55rem; gap: 0.28em 0.18em; }
+    .tok-btn { padding: 4px 5px 7px; }
+    .tok-marker { display: none; }
+    .priority-plane { grid-template-columns: 1fr; gap: 14px; }
+    .spectrum-track { height: 76px; }
+    .spectrum-node { min-width: 82px; }
+    .spectrum-node-title { font-size: 0.76rem; }
+    .spectrum-node-title .opt-long { display: none; }
+    .spectrum-node-title .opt-short { display: inline; }
+    .morph-output-line { font-size: 1.38rem; }
+    .ledger-row { grid-template-columns: 1fr; gap: 4px; }
+    .trace-ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .trace-step:nth-child(odd) { border-inline-start: 0; }
+    .trace-step { border-bottom: 1px solid var(--c-hair-faint); }
+    .surface-vs-deep { grid-template-columns: 1fr; gap: 6px; }
+    .svd-arrow { display: none; }
+    .inst-actions .cmd-label { display: none; }
+    .inst-footer { padding: 16px 16px 32px; }
+    .specimen-strip { font-size: 0.78rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="inst-bar">
+  <div class="inst-bar-inner">
+    <a class="inst-brand" href="#discover" id="brandHome" aria-label="تُرْجُمان — اللوح الدلالي المتكيّف">
+      <img class="inst-brand-mark" src="../assets/logo-mark.svg" alt="" width="30" height="30">
+      <span class="inst-brand-name">تُرْجُمان</span>
+      <span class="inst-brand-sep" aria-hidden="true">/</span>
+      <span class="inst-brand-sub">اللوح الدلالي المتكيّف</span>
+    </a>
+
+    <nav class="mode-rail" role="tablist" aria-label="حالات اللوح الدلالي">
+      <button class="mode-tab" role="tab" type="button" data-mode="discover" id="tab-discover" aria-selected="true" aria-controls="canvasStage">
+        <span class="mode-idx">01</span>
+        <span>اكتشاف</span>
+      </button>
+      <button class="mode-tab" role="tab" type="button" data-mode="deconstruct" id="tab-deconstruct" aria-selected="false" aria-controls="canvasStage">
+        <span class="mode-idx">02</span>
+        <span>تفكيك</span>
+      </button>
+      <button class="mode-tab" role="tab" type="button" data-mode="multiverse" id="tab-multiverse" aria-selected="false" aria-controls="canvasStage">
+        <span class="mode-idx">03</span>
+        <span>تعدّد</span>
+      </button>
+      <button class="mode-tab" role="tab" type="button" data-mode="trace" id="tab-trace" aria-selected="false" aria-controls="canvasStage">
+        <span class="mode-idx">04</span>
+        <span>مسار القرار</span>
+      </button>
+    </nav>
+
+    <div class="inst-actions">
+      <button class="inst-btn" type="button" id="cmdOpenBtn" aria-label="فتح لوحة البحث والأوامر السريعة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="cmd-label">أوامر</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+      <button class="inst-btn inst-btn-icon" type="button" id="resetBtn" title="إعادة ضبط النموذج التجريبي" aria-label="إعادة ضبط النموذج التجريبي">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="canvas-shell">
+  <div class="specimen-strip">
+    <div class="specimen-meta" id="specimenMeta"></div>
+    <div class="specimen-switch-row" id="specimenSwitch" role="group" aria-label="اختيار النص"></div>
+  </div>
+
+  <div class="canvas-stage" id="canvasStage" role="tabpanel" aria-labelledby="tab-discover"></div>
+</main>
+
+<footer class="inst-footer">
+  <span>نموذج تجريبي معزول (Concept 06) — لا يمسّ بيانات التطبيق الأصلي ولا مفاتيح تخزينه.</span>
+  <span>التحليل اللغوي والأوزان المعروضة بيانات توضيحية مُنتقاة. · <a href="../index.html">العودة للمنصة الرئيسية</a></span>
+</footer>
+
+<!-- Global Command Palette & Custom Sentence Composer -->
+<div class="cmd-backdrop" id="cmdBackdrop" hidden>
+  <div class="cmd-dialog" role="dialog" aria-modal="true" aria-labelledby="cmdInputLabel">
+    <label for="cmdInput" id="cmdInputLabel" class="sr-only">ابحث في أوضاع اللوح والوحدات والقرارات</label>
+    <div class="cmd-head">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="cmdInput" type="search" placeholder="ابحث عن وضع، عبارة، مصطلح، أو حاشية…">
+      <button class="inst-btn" type="button" id="cmdCloseBtn">إغلاق</button>
+    </div>
+    <div class="cmd-body" id="cmdList"></div>
+    <form class="cmd-custom-row" id="customSentenceForm">
+      <input class="field-input" id="customSentenceInput" type="text" placeholder="أو أدخل جملة مخصّصة (عربية أو إنجليزية) لاستكشافها…">
+      <button class="ctx-action is-primary" type="submit">تحميل في اللوح</button>
+    </form>
+  </div>
+</div>
+
+<div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==========================================================================
+     1. STORAGE ISOLATION (Strictly unique namespace — never touches mutarjim.*)
+     ========================================================================== */
+  const STORAGE_KEY = 'turjuman.concept06.v1';
+
+  const REFERENCES = [
+    { id: 'basics', label: 'أساسيات الترجمة — محمود الطرابين (الفصل الأول: الحرفية والتواصلية)' },
+    { id: 'between', label: 'بين الإنجليزية والعربية — المترجم صانع قرار والانتقالات (Shifts)' },
+    { id: 'advanced', label: 'الترجمة المتقدمة — مصطفى لهلالي ووفاء أبو حطب' },
+    { id: 'idioms', label: 'دليل التعابير الاصطلاحية والاستعارات الثقافية (مرجع توضيحي)' }
+  ];
+
+  /* ==========================================================================
+     2. CURATED LINGUISTIC SPECIMENS (Explicitly labelled demonstration data)
+     ========================================================================== */
+  const SPECIMENS = [
+    {
+      id: 'deadlock',
+      label: 'كسر الجمود',
+      dirBadge: 'EN → AR',
+      srcLang: 'en',
+      tgtLang: 'ar',
+      srcDir: 'ltr',
+      tgtDir: 'rtl',
+      context: 'سياق مؤسّسي · بيان تفاوضي رسمي',
+      register: 'رسمي دبلوماسي',
+      isCurated: true,
+      sentence: 'The committee decided to break the deadlock without burning bridges.',
+      proposition: 'سعيٌ مؤسّسيّ واعٍ لإنهاء تعثّر المفاوضات مع الإبقاء على قابلية التعاون المستقبلي.',
+      pragmaticSummary: 'التعبير لا يصف عملاً مادياً، بل يوازن بين الحزم في حل الأزمة والدبلوماسية في إدارة العلاقات.',
+      ambiguityNote: 'عبارة «the committee» عامة لا تحدّد جهة الاختصاص، و«burning bridges» قد تعني قطع العلاقات كلياً أو إغلاق باب التفاوض الحالي فقط.',
+      toneNote: 'نبرة رصينة بنغمة براغماتية متوازنة — تميل في الإعلام العربي إلى الصياغة الفعلية «قررت اللجنة».',
+      tokens: [
+        {
+          id: 'u-comm',
+          text: 'The committee',
+          role: 'الفاعل المؤسّسي',
+          gram: 'مركّب اسمي / فاعل (Subject)',
+          kind: 'actor',
+          isIdiom: false,
+          isKey: true,
+          meaningHint: 'الجهة صاحبة القرار',
+          literal: 'اللجنة',
+          intended: 'هيئة اعتبارية مفوّضة باتخاذ قرار جماعي',
+          metaphor: 'لا يوجد مجاز؛ لكنه يُعامل كفاعل عاقل مفرد',
+          intent: 'إسناد القرار إلى مؤسسة لا إلى أفراد معيّنين',
+          register: 'رسمي · مؤسسي',
+          collocations: 'convening committee · committee decided · steering committee',
+          cultural: 'يفضّل الأسلوب العربي تأخير الفاعل بعد الفعل (قررت اللجنة) لسلامة الإيقاع الخبري.',
+          context: 'يحدّد ثقل القرار وسلطته في افتتاح الجملة الخبرية.',
+          mapKey: 'comm'
+        },
+        {
+          id: 'u-decided',
+          text: 'decided',
+          role: 'الفعل القراري',
+          gram: 'فعل ماضٍ (Main Verb)',
+          kind: 'action',
+          isIdiom: false,
+          isKey: false,
+          meaningHint: 'نقطة التحوّل الحاسمة',
+          literal: 'قرّرت',
+          intended: 'حسم التوجّه بعد مداولات وتردّد',
+          metaphor: 'يخلو من الاستعارة المباشرة',
+          intent: 'إثبات العزم والقطع بالمآل التنفيذي',
+          register: 'محايد رسمي',
+          collocations: 'decided to act · formally decided · unanimously decided',
+          cultural: 'في الصياغة العربية التأويلية قد يُستبدل بـ «سعت إلى» إن أردنا تخفيف حدّة الجزم.',
+          context: 'يقود زمن الجملة ويمهّد للتعابير الاصطلاحية التي تليه.',
+          mapKey: 'decided'
+        },
+        {
+          id: 'u-break',
+          text: 'to break the deadlock',
+          role: 'الغاية الإجرائية (اصطلاح)',
+          gram: 'عبارة فعلية اصطلاحية (Idiom)',
+          kind: 'idiom',
+          isIdiom: true,
+          isKey: true,
+          meaningHint: 'تعبير اصطلاحي',
+          literal: 'كسر القفل الميت',
+          intended: 'إنهاء حالة الانسداد أو تعطّل المفاوضات',
+          metaphor: 'تشبيه الأزمة بقفل أو جمود مادي يُكسر بالقوة المحسوبة',
+          intent: 'نقل الإحساس بالتدخل الحاسم الذي يحرّك المسار المتوقّف',
+          register: 'سياسي وإعلامي مألوف',
+          collocations: 'break the deadlock · diplomatic deadlock · end the stalemate',
+          cultural: 'استقرّت عبارة «كسر الجمود» في العربية المعاصرة، بينما يميل النص التحليلي إلى «فكّ الانسداد».',
+          context: 'بؤرة الجملة الأولى؛ تحمل صراعاً بين الاستعارة الحيّة والوضوح الوظيفي.',
+          mapKey: 'break'
+        },
+        {
+          id: 'u-without',
+          text: 'without',
+          role: 'الرابط الشرطي',
+          gram: 'حرف جر يفيد الاستثناء والتقييد',
+          kind: 'relation',
+          isIdiom: false,
+          isKey: false,
+          meaningHint: 'قيدٌ دبلوماسي',
+          literal: 'بدون / دون',
+          intended: 'ربط الحسم بشرط احترازي يصون العلاقة',
+          metaphor: 'وظيفة تركيبية غير مجازية',
+          intent: 'إحداث توازن بلاغي بين شقّين متقابلين',
+          register: 'عام رسمي',
+          collocations: 'without delay · without prejudice · without burning bridges',
+          cultural: 'تتعدد مقابلاته في العربية إيقاعياً: «دون»، «من دون»، أو «مع الحفاظ على».',
+          context: 'يفصل بين الحركة الهجومية (كسر الجمود) والحركة الحامية (صون العلاقات).',
+          mapKey: 'without'
+        },
+        {
+          id: 'u-burn',
+          text: 'burning bridges',
+          role: 'القيد الاستراتيجي (اصطلاح)',
+          gram: 'استعارة اصطلاحية (Idiom)',
+          kind: 'idiom',
+          isIdiom: true,
+          isKey: true,
+          meaningHint: 'استعارة ثقافية',
+          literal: 'إحراق الجسور',
+          intended: 'تجنّب قطع العلاقات أو إفساد فرص التواصل مستقبلاً',
+          metaphor: 'صورة عسكرية قديمة لإحراق الجسر بعد العبور بحيث يستحيل الرجوع',
+          intent: 'التحذير من التصلّب الذي يُنتج قطيعة لا رجعة فيها',
+          register: 'بلاغي تداولي · شبه رسمي',
+          collocations: 'burn your bridges · keep bridges open · avoid burning bridges',
+          cultural: 'دخلت «حرق الجسور» إلى الصحافة العربية؛ لكنها قد تبدو مترجمة في المذكّرات الرسمية مقارنةً بـ «الحفاظ على قنوات التواصل».',
+          context: 'أعلى نقطة توتّر دلالي في الجملة؛ تُحسم فيها استراتيجية المترجم.',
+          mapKey: 'burn'
+        }
+      ],
+      options: [
+        {
+          id: 'opt-a',
+          label: 'أ — الحفاظ على المجاز',
+          strategy: 'مقاربة مجازية / دلالية',
+          axisPos: 16,
+          tone: 'حيوي · صحفي رفيع',
+          naturalness: 'مألوفة في الإعلام المعاصر؛ قد تبدو جريئة في الخطاب المؤسسي المحافظ.',
+          preserves: 'يحفظ الصورتين الاستعاريتين (كسر الجمود / حرق الجسور) وزخم الجملة الأصلي.',
+          sacrifices: 'قد يستشعر القارئ الأكاديمي أو القانوني أثراً طفيفاً للترجمة المباشرة للاستعارة الإنجليزية.',
+          text: 'قررت اللجنة كسر الجمود دون حرق الجسور.',
+          scores: { metaphor: 96, natural: 78, pragmatic: 80, institutional: 68 },
+          segments: [
+            { text: 'قررت', key: 'decided' },
+            { text: 'اللجنة', key: 'comm' },
+            { text: 'كسر الجمود', key: 'break', shift: true },
+            { text: 'دون', key: 'without' },
+            { text: 'حرق الجسور.', key: 'burn', shift: true }
+          ]
+        },
+        {
+          id: 'opt-b',
+          label: 'ب — وظيفية طبيعية',
+          strategy: 'مقاربة تواصلية / وظيفية',
+          axisPos: 54,
+          tone: 'مؤسّسي متّزن · سلس',
+          naturalness: 'عالية جداً؛ تنساب كأنها كُتبت ابتداءً في بيان رسمي عربي.',
+          preserves: 'يحفظ المعنى التداولي الكامل وموازنة الحزم بالتواصل والوضوح الفوري.',
+          sacrifices: 'يُذيب الصورة الحسية لـ «حرق الجسور» لصالح عبارة وظيفية محايدة.',
+          text: 'قررت اللجنة إنهاء حالة الجمود مع الحفاظ على قنوات التواصل.',
+          scores: { metaphor: 36, natural: 94, pragmatic: 95, institutional: 94 },
+          segments: [
+            { text: 'قررت', key: 'decided' },
+            { text: 'اللجنة', key: 'comm' },
+            { text: 'إنهاء حالة الجمود', key: 'break', shift: true },
+            { text: 'مع', key: 'without' },
+            { text: 'الحفاظ على قنوات التواصل.', key: 'burn', shift: true }
+          ]
+        },
+        {
+          id: 'opt-c',
+          label: 'ج — تأويلية تفسيرية',
+          strategy: 'مقاربة تأويلية / تحليلية',
+          axisPos: 86,
+          tone: 'تحليلي · فكري رصين',
+          naturalness: 'راقية ومتينة في المقالات السياسية والتقارير التفسيرية.',
+          preserves: 'توضّح البُعد النفسي والسياسي للموقف وتكشف القصد الكامن وراء القيد.',
+          sacrifices: 'تُضيف تدرّجاً تأويلياً («سعت إلى» بدل الجزم في «قررت») وتُخفي الاستعارة المادية.',
+          text: 'سعت اللجنة إلى فكّ الانسداد من دون التضحية بعلاقاتها.',
+          scores: { metaphor: 28, natural: 86, pragmatic: 88, institutional: 76 },
+          segments: [
+            { text: 'سعت', key: 'decided', shift: true },
+            { text: 'اللجنة إلى', key: 'comm' },
+            { text: 'فكّ الانسداد', key: 'break', shift: true },
+            { text: 'من دون', key: 'without' },
+            { text: 'التضحية بعلاقاتها.', key: 'burn', shift: true }
+          ]
+        }
+      ],
+      defaultRef: 'basics'
+    },
+    {
+      id: 'unity',
+      label: 'وحدة الصف',
+      dirBadge: 'AR → EN',
+      srcLang: 'ar',
+      tgtLang: 'en',
+      srcDir: 'rtl',
+      tgtDir: 'ltr',
+      context: 'سياق عربي أصلي · تقرير سياسي وإعلامي',
+      register: 'إخباري رسمي',
+      isCurated: true,
+      sentence: 'أقرّت اللجنة الإجراء بفارق ضئيل حرصاً على وحدة الصف.',
+      proposition: 'اعتماد قرار بأغلبية هشة مع تبرير سياسي يقدّم التماسك الداخلي على الاستقطاب.',
+      pragmaticSummary: 'المفعول لأجله «حرصاً على» يمنح القرار شرعية معنوية؛ والترجمة الإنجليزية تقتضي ضبط وزن «فارق ضئيل».',
+      ambiguityNote: '«وحدة الصف» تقع بين المعنى الحزبي (party unity) والتماسك المؤسسي الأوسع (internal cohesion).',
+      toneNote: 'نبرة خبرية عربية متماسكة تُظهر التحفّظ من الانقسام الداخلي.',
+      tokens: [
+        {
+          id: 'a-pass',
+          text: 'أقرّت اللجنة',
+          role: 'الفعل والفاعل',
+          gram: 'جملة فعلية (VSO)',
+          kind: 'action',
+          isIdiom: false,
+          isKey: true,
+          meaningHint: 'ترتيب عربي قياسي',
+          literal: 'approved the committee',
+          intended: 'اعتماد رسمي بعد تصويت أو مداولة',
+          metaphor: 'مباشرة غير مجازية',
+          intent: 'إثبات النفاذ القانوني/الإداري للإجراء',
+          register: 'رسمي إخباري',
+          collocations: 'approved · adopted · endorsed the measure',
+          cultural: 'يُحوّل الترتيب عند النقل إلى الإنجليزية ليصبح الفاعل أولاً (SVO).',
+          context: 'يؤسس البنية الخبرية للجملة.',
+          mapKey: 'actor'
+        },
+        {
+          id: 'a-meas',
+          text: 'الإجراء',
+          role: 'المفعول به',
+          gram: 'مفعول به معرّف (Object)',
+          kind: 'actor',
+          isIdiom: false,
+          isKey: false,
+          meaningHint: 'القرار المعتمد',
+          literal: 'the procedure',
+          intended: 'التدبير أو البند المطروح للتصويت',
+          metaphor: 'لا يوجد مجاز',
+          intent: 'تحديد موضوع المصادقة بدقة محايدة',
+          register: 'إداري وقانوني',
+          collocations: 'the measure · the provision · the motion',
+          cultural: 'في التصويتات البرلمانية تُفضّل measure أو motion على procedure.',
+          context: 'يكشف طبيعة النص إن كان برلمانياً أم إدارياً.',
+          mapKey: 'meas'
+        },
+        {
+          id: 'a-margin',
+          text: 'بفارق ضئيل',
+          role: 'شبه الجملة الكمي',
+          gram: 'جار ومجرور وصفاً للنسبة',
+          kind: 'idiom',
+          isIdiom: true,
+          isKey: true,
+          meaningHint: 'موضع لبس شائع',
+          literal: 'with a tiny difference',
+          intended: 'بأغلبية محدودة جداً تكاد لا تتجاوز النصف',
+          metaphor: 'صورة كمّية دقيقة للتصويت المتقارب',
+          intent: 'إشعار القارئ بهشاشة الإجماع',
+          register: 'إعلامي وبرلماني',
+          collocations: 'by a narrow margin · narrowly approved · by a slim majority',
+          cultural: 'لا يجوز تضخيمها إلى «أغلبية ساحقة» أو تسطيحها إلى «little difference».',
+          context: 'نقطة الدقة الكمّية التي يكثر فيها الخطأ الدلالي.',
+          mapKey: 'margin'
+        },
+        {
+          id: 'a-ranks',
+          text: 'حرصاً على وحدة الصف',
+          role: 'المفعول لأجله (مجاز)',
+          gram: 'عبارة تعليلية اصطلاحية',
+          kind: 'idiom',
+          isIdiom: true,
+          isKey: true,
+          meaningHint: 'مجاز عربي مألوف',
+          literal: 'out of eagerness for row unity',
+          intended: 'للحفاظ على التماسك ومنع الانشقاق الداخلي',
+          metaphor: 'استعارة الصف الواحد المنتظم دلالةً على التوافق',
+          intent: 'تلطيف الانقسام الذي كشفته عبارة «بفارق ضئيل»',
+          register: 'خطاب سياسي رسمي',
+          collocations: 'in the interest of unity · to preserve internal cohesion · to close ranks',
+          cultural: '«وحدة الصف» مشبعة بظلال خطابية عربية؛ يُقابِلها في الإنجليزية المؤسسية cohesion أو unity.',
+          context: 'يختم الجملة برسالة توافقية تخفف حدّة الخلاف.',
+          mapKey: 'ranks'
+        }
+      ],
+      options: [
+        {
+          id: 'u-opt-a',
+          label: 'أ — دقيقة ومباشرة',
+          strategy: 'مقاربة إخبارية موجزة',
+          axisPos: 18,
+          tone: 'صحافة وكالات · مقتضب',
+          naturalness: 'مثالية لبرقيات الأخبار والعناوين الفرعية.',
+          preserves: 'دقة النسبة والتوقيت وبنية الخبر الموجزة.',
+          sacrifices: 'تُختصر الصياغة البلاغية لـ «حرصاً على وحدة الصف».',
+          text: 'The committee narrowly approved the measure to preserve unity.',
+          scores: { metaphor: 42, natural: 94, pragmatic: 90, institutional: 88 },
+          segments: [
+            { text: 'The committee', key: 'actor' },
+            { text: 'narrowly', key: 'margin', shift: true },
+            { text: 'approved', key: 'actor' },
+            { text: 'the measure', key: 'meas' },
+            { text: 'to preserve unity.', key: 'ranks', shift: true }
+          ]
+        },
+        {
+          id: 'u-opt-b',
+          label: 'ب — مؤسّسية رصينة',
+          strategy: 'مقاربة رسمية متوازنة',
+          axisPos: 52,
+          tone: 'تقارير رسمية ودبلوماسية',
+          naturalness: 'طبيعية جداً في الوثائق الدولية والبيانات التحليلية.',
+          preserves: 'الفرق الدقيق في التصويت والطابع المؤسسي للتعليل.',
+          sacrifices: 'أقل حرارة خطابية من المجاز العربي الأصلي.',
+          text: 'The committee passed the measure by a narrow margin to maintain internal cohesion.',
+          scores: { metaphor: 36, natural: 91, pragmatic: 95, institutional: 97 },
+          segments: [
+            { text: 'The committee passed', key: 'actor' },
+            { text: 'the measure', key: 'meas' },
+            { text: 'by a narrow margin', key: 'margin', shift: true },
+            { text: 'to maintain internal cohesion.', key: 'ranks', shift: true }
+          ]
+        },
+        {
+          id: 'u-opt-c',
+          label: 'ج — حيّة تحافظ على الصورة',
+          strategy: 'مقاربة أدبية / اصطلاحية',
+          axisPos: 84,
+          tone: 'افتتاحيات ومقالات رأي',
+          naturalness: 'تنبض بالحيوية عبر المقابل الاصطلاحي الإنجليزي «close ranks».',
+          preserves: 'الروح المجازية لـ «وحدة الصف» والتصوير الجماعي.',
+          sacrifices: '«close ranks» تحمل إيحاءً دفاعياً أشدّ قليلاً من «حرصاً على وحدة الصف».',
+          text: 'The committee adopted the motion by a slim margin in order to close ranks.',
+          scores: { metaphor: 88, natural: 82, pragmatic: 79, institutional: 70 },
+          segments: [
+            { text: 'The committee adopted', key: 'actor' },
+            { text: 'the motion', key: 'meas', shift: true },
+            { text: 'by a slim margin', key: 'margin', shift: true },
+            { text: 'in order to close ranks.', key: 'ranks', shift: true }
+          ]
+        }
+      ],
+      defaultRef: 'between'
+    },
+    {
+      id: 'legal',
+      label: 'صياغة عقدية',
+      dirBadge: 'EN → AR',
+      srcLang: 'en',
+      tgtLang: 'ar',
+      srcDir: 'ltr',
+      tgtDir: 'rtl',
+      context: 'سياق قانوني · بند إنهاء التعاقد',
+      register: 'قانوني إلزامي',
+      isCurated: true,
+      sentence: 'Any party may terminate the agreement provided that prior written notice is given.',
+      proposition: 'منح حق اختياري لأي طرف في فسخ العقد، معلّق بشرط شكلي هو الإشعار الكتابي المسبق.',
+      pragmaticSummary: 'التمييز بين الجواز «may» والوجوب «shall»، وضبط الشرط المقترن «provided that»، يصنع الفارق القانوني.',
+      ambiguityNote: 'غياب مدة محدّدة قبل كلمة «prior» (مثل ٣٠ يوماً) يترك مجالاً للاجتهاد القضائي ما لم تُضبط في بند التعريفات.',
+      toneNote: 'نبرة تشريعية مجردة، تخلو من التزيين البلاغي وتلتزم بالمصطلح التعاقدي الصارم.',
+      tokens: [
+        {
+          id: 'l-party',
+          text: 'Any party',
+          role: 'المخاطَب القانوني',
+          gram: 'فاعل عام شمولي',
+          kind: 'actor',
+          isIdiom: false,
+          isKey: true,
+          meaningHint: 'نطاق الشمول',
+          literal: 'أي طرف',
+          intended: 'كل طرف موقّع على العقد دون تمييز',
+          metaphor: 'لا مجاز في النص القانوني',
+          intent: 'تعميم الحق بالتساوي على المتعاقدين',
+          register: 'قانوني عقدي',
+          collocations: 'either party · any party · contracting party',
+          cultural: 'تستعمل العقود العربية «أيّ من الطرفين» أو «يجوز لأي طرف».',
+          context: 'يحدّد من يحوز الأهلية لممارسة الحق.',
+          mapKey: 'party'
+        },
+        {
+          id: 'l-may',
+          text: 'may terminate',
+          role: 'فعل الجواز والتصرف',
+          gram: 'أداة جواز (Modal) + فعل',
+          kind: 'idiom',
+          isIdiom: true,
+          isKey: true,
+          meaningHint: 'مصيدة إلزام/جواز',
+          literal: 'ربما ينهي',
+          intended: 'يحقّ له / يجوز له إنهاء (وليس يجب)',
+          metaphor: 'لا مجاز؛ قيد تشريعي دقيق',
+          intent: 'إثبات صلاحية اختيارية غير مُلزمة',
+          register: 'تشريعي وعقدي',
+          collocations: 'may terminate · shall terminate · is entitled to',
+          cultural: 'ترجمة «may» بـ «قد» تخلط الجواز بالاحتمال! الصواب القانوني «يجوز».',
+          context: 'أخطر نقطة خطأ في ترجمة العقود الإنجليزية إلى العربية.',
+          mapKey: 'may'
+        },
+        {
+          id: 'l-agr',
+          text: 'the agreement',
+          role: 'محل الفسخ',
+          gram: 'مفعول به مصطلحي',
+          kind: 'actor',
+          isIdiom: false,
+          isKey: false,
+          meaningHint: 'المسمّى العقدي',
+          literal: 'الاتفاقية',
+          intended: 'هذا العقد أو الاتفاق المبرم بين الأطراف',
+          metaphor: 'لا يوجد مجاز',
+          intent: 'الإحالة الدقيقة للوثيقة القانونية محل التنفيذ',
+          register: 'قانوني رسمي',
+          collocations: 'this agreement · terminate the contract · binding agreement',
+          cultural: 'يُوحّد المصطلح في الوثيقة كلها (اتفاقية أم عقد) ولا يُبدّل للأناقة.',
+          context: 'يوجب الاتّساق المصطلحي عبر النص الكامل.',
+          mapKey: 'agr'
+        },
+        {
+          id: 'l-prov',
+          text: 'provided that prior written notice is given',
+          role: 'الشرط الشكلي المعلّق',
+          gram: 'جملة شرطية مبنية للمجهول',
+          kind: 'idiom',
+          isIdiom: true,
+          isKey: true,
+          meaningHint: 'صيغة شرط عقدي',
+          literal: 'مقدّماً أن إشعاراً كتابياً سابقاً يُعطى',
+          intended: 'شريطة توجيه إشعار خطّي مسبق قبل الإنهاء',
+          metaphor: 'خلو من المجاز؛ بنية مبنية للمجهول مقصودة',
+          intent: 'إرساء شرط نفاذ لا يكتمل الفسخ إلا به',
+          register: 'قانوني صارم',
+          collocations: 'provided that · subject to · prior written notice',
+          cultural: 'المبني للمجهول يقبل التحويل إلى «توجيه إشعار خطي مسبق» في العربية القانونية.',
+          context: 'الركن الإجرائي الذي يحمي الطرف الآخر من المباغتة.',
+          mapKey: 'prov'
+        }
+      ],
+      options: [
+        {
+          id: 'l-opt-a',
+          label: 'أ — صياغة عقدية قياسية',
+          strategy: 'مقاربة قانونية دقيقة',
+          axisPos: 22,
+          tone: 'عقود رسمية · ملزمة',
+          naturalness: 'النموذج المعتمد في المذكرات ومكاتب الترجمة القانونية.',
+          preserves: 'يحسم دلالة الجواز («يجوز») والشرط الشكلي («شريطة») بدقة تامة.',
+          sacrifices: 'تبقى الصيغة جافة بطبيعتها؛ غير موجّهة للقارئ العام.',
+          text: 'يجوز لأي طرف إنهاء هذه الاتفاقية شريطة توجيه إشعار خطّي مسبق.',
+          scores: { metaphor: 50, natural: 88, pragmatic: 96, institutional: 98 },
+          segments: [
+            { text: 'يجوز', key: 'may', shift: true },
+            { text: 'لأي طرف', key: 'party' },
+            { text: 'إنهاء', key: 'may' },
+            { text: 'هذه الاتفاقية', key: 'agr' },
+            { text: 'شريطة توجيه إشعار خطّي مسبق.', key: 'prov', shift: true }
+          ]
+        },
+        {
+          id: 'l-opt-b',
+          label: 'ب — أسلوب تشريعي مكثّف',
+          strategy: 'مقاربة رسمية محافظة',
+          axisPos: 58,
+          tone: 'موسّع · محافظ',
+          naturalness: 'شائعة في الاتفاقيات التقليدية والعقود العربية الطويلة.',
+          preserves: 'تُبرز الصلاحية صراحةً («يحقّ») وتفصح عن فعل الإخطار.',
+          sacrifices: 'أطول لفظياً مما يقتضيه النص الأصلي المقتضب.',
+          text: 'يحقّ لأيّ من الطرفين فسخ الاتفاقية، بشرط أن يُسلَّم الطرفُ الآخر إشعاراً كتابياً مسبقاً.',
+          scores: { metaphor: 45, natural: 84, pragmatic: 91, institutional: 90 },
+          segments: [
+            { text: 'يحقّ', key: 'may', shift: true },
+            { text: 'لأيّ من الطرفين', key: 'party', shift: true },
+            { text: 'فسخ', key: 'may', shift: true },
+            { text: 'الاتفاقية،', key: 'agr' },
+            { text: 'بشرط أن يُسلَّم الطرفُ الآخر إشعاراً كتابياً مسبقاً.', key: 'prov', shift: true }
+          ]
+        },
+        {
+          id: 'l-opt-c',
+          label: 'ج — واضحة ومبسّطة',
+          strategy: 'مقاربة لغة قانونية واضحة',
+          axisPos: 86,
+          tone: 'شفّاف · موجّه لغير المختصّين',
+          naturalness: 'سهلة الفهم جداً في شروط الاستخدام والتطبيقات الرقمية.',
+          preserves: 'الشرط العملي والحق المتبادل بأقل قدر من التعقيد.',
+          sacrifices: 'تضعف درجة الصرامة التقليدية مقارنةً بلفظ «شريطة».',
+          text: 'يمكن لأي طرف إنهاء الاتفاقية، على أن يُرسل إشعاراً كتابياً قبل ذلك.',
+          scores: { metaphor: 35, natural: 95, pragmatic: 80, institutional: 65 },
+          segments: [
+            { text: 'يمكن', key: 'may', shift: true },
+            { text: 'لأي طرف', key: 'party' },
+            { text: 'إنهاء', key: 'may' },
+            { text: 'الاتفاقية،', key: 'agr' },
+            { text: 'على أن يُرسل إشعاراً كتابياً قبل ذلك.', key: 'prov', shift: true }
+          ]
+        }
+      ],
+      defaultRef: 'advanced'
+    }
+  ];
+
+  const SEMANTIC_LAYERS = [
+    { key: 'literal', label: 'المعنى الحرفي', short: 'حرفي', angle: -155, isTension: false },
+    { key: 'intended', label: 'المعنى المقصود', short: 'مقصود', angle: -115, isTension: false },
+    { key: 'metaphor', label: 'البُعد المجازي', short: 'مجاز', angle: -65, isTension: true },
+    { key: 'intent', label: 'القصد التواصلي', short: 'قصد', angle: -25, isTension: false },
+    { key: 'register', label: 'السجل اللغوي', short: 'سجل', angle: 28, isTension: false },
+    { key: 'collocations', label: 'التلازمات اللفظية', short: 'تلازمات', angle: 70, isTension: false },
+    { key: 'cultural', label: 'البُعد الثقافي', short: 'ثقافي', angle: 112, isTension: true },
+    { key: 'context', label: 'الدور السياقي', short: 'سياق', angle: 152, isTension: false }
+  ];
+
+  const TRACE_STEPS = [
+    { id: 'source', num: '01', name: 'النص المصدر' },
+    { id: 'interpret', num: '02', name: 'التأويل الدلالي' },
+    { id: 'alternatives', num: '03', name: 'البدائل المدروسة' },
+    { id: 'evidence', num: '04', name: 'المرجع والشاهد' },
+    { id: 'decision', num: '05', name: 'قرار المترجم' },
+    { id: 'final', num: '06', name: 'الصياغة النهائية' }
+  ];
+
+  /* ==========================================================================
+     3. STATE & PERSISTENCE
+     ========================================================================== */
+  function defaultState() {
+    return {
+      mode: 'discover',
+      specimenId: 'deadlock',
+      customSpecimen: null,
+      selectedTokenId: null,
+      activeLayerKey: 'intended',
+      deconFilter: 'all',
+      activeDeconTokenId: 'u-burn',
+      priorities: { metaphor: 50, natural: 80, pragmatic: 85, institutional: 75 },
+      activeOptionId: 'opt-b',
+      syncedMapKey: null,
+      editingTranslation: false,
+      editedDrafts: {},        // { `${specimenId}:${optionId}`: string }
+      activeTraceStep: 'decision',
+      decisionDraft: {},       // { [specimenId]: { text, rationale, refId } }
+      annotations: {           // { [specimenId]: [{ id, targetId, targetLabel, text, at }] }
+        deadlock: [
+          {
+            id: 'seed-note-1',
+            targetId: 'u-burn',
+            targetLabel: 'burning bridges',
+            text: 'في السياق الدبلوماسي يفضَّل توضيح الأثر العملي بدلاً من الاكتفاء بترجمة الاستعارة.',
+            at: '2026-12-19T00:00:00.000Z'
+          }
+        ]
+      },
+      revisions: {},           // { [specimenId]: [{ ver, text, rationale, refId, strategy, priorities, at }] }
+      compareRevVer: null
+    };
+  }
+
+  let state = loadState();
+
+  function loadState() {
+    const base = defaultState();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return base;
+      const saved = JSON.parse(raw);
+      return Object.assign(base, saved, {
+        priorities: Object.assign(base.priorities, saved.priorities || {}),
+        annotations: saved.annotations || base.annotations,
+        revisions: saved.revisions || {},
+        editedDrafts: saved.editedDrafts || {},
+        decisionDraft: saved.decisionDraft || {}
+      });
+    } catch (_) {
+      return base;
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) { /* ignore quota failures in private mode */ }
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function clipPreview(text, max) {
+    const clean = String(text || '').trim();
+    if (clean.length <= max) return clean;
+    const cut = clean.slice(0, max);
+    const sp = cut.lastIndexOf(' ');
+    return `${(sp > max * 0.55 ? cut.slice(0, sp) : cut).trim()}…`;
+  }
+
+  function isArabicText(s) {
+    return /[\u0600-\u06FF]/.test(s || '');
+  }
+
+  function buildCustomSpecimen(raw) {
+    const clean = raw.trim().replace(/\s+/g, ' ');
+    const ar = isArabicText(clean);
+    const words = clean.split(' ').filter(Boolean);
+    const tokens = words.map((w, i) => ({
+      id: `c-tok-${i}`,
+      text: w,
+      role: 'وحدة نصّية مخصّصة',
+      gram: ar ? 'مفردة عربية (تقطيع أولي)' : 'English token (manual exploration)',
+      kind: 'actor',
+      isIdiom: false,
+      isKey: false,
+      meaningHint: 'قابلة للحاشية والتأويل',
+      literal: 'أدخل المعنى الحرفي في حاشيتك أدناه لعدم اتصال محرّك آلي.',
+      intended: 'استخدم الحاشية لتوثيق المعنى المقصود بحسب مقام الجملة.',
+      metaphor: 'راجع ما إذا كانت الكلمة تحمل استخداماً مجازياً أو اصطلاحياً.',
+      intent: 'حدّد وظيفة هذه الكلمة في رسالة النص.',
+      register: 'حدّد السجل المناسب للجمهور المستهدف.',
+      collocations: 'دوّن التلازمات المألوفة المرتبطة بها.',
+      cultural: 'سجّل أي حساسية ثقافية أو فراغ معجمي.',
+      context: `الموقع ${i + 1} من أصل ${words.length} وحدة في الجملة.`,
+      mapKey: `ck-${i}`
+    }));
+
+    return {
+      id: 'custom',
+      label: 'جملة مخصّصة',
+      srcLang: ar ? 'ar' : 'en',
+      tgtLang: ar ? 'en' : 'ar',
+      srcDir: ar ? 'rtl' : 'ltr',
+      tgtDir: ar ? 'ltr' : 'rtl',
+      context: 'إدخال شخصي · تقطيع نصّي يدوي (لا يوجد محرّك ذكاء اصطناعي متّصل)',
+      register: 'يحدّده المترجم',
+      isCurated: false,
+      sentence: clean,
+      proposition: 'حرّر مسوداتك في وضع «تعدّد» وسجّل قرارك وحجّتك في «مسار القرار».',
+      pragmaticSummary: 'المحتوى هنا مخصّص لاستكشافك اليدوي؛ يمكنك ربطه بأي مرجع من مراجع تُرْجُمان.',
+      ambiguityNote: 'راقب المصطلحات متعدّدة المعاني والروابط الظرفية والضمائر.',
+      toneNote: 'قارن بين الصياغة الأمينة والصياغة التواصلية الحرّة.',
+      tokens,
+      options: [
+        {
+          id: 'c-opt-a',
+          label: 'أ — ترجمة أمينة / دلالية',
+          strategy: 'مسودة قابلة للتحرير',
+          axisPos: 20,
+          tone: 'أمين للنص المصدر',
+          naturalness: 'قابلة للتقييم بعد التحرير.',
+          preserves: 'البنية المعجمية وترتيب الفكرة في الأصل.',
+          sacrifices: 'قد تحتاج لتخفيف الحرفية لتحقيق السلاسة.',
+          text: ar ? '[Write your faithful English draft here]' : 'أكتب هنا صياغتك الأمينة القريبة من الأصل…',
+          scores: { metaphor: 80, natural: 65, pragmatic: 70, institutional: 75 },
+          segments: [{ text: ar ? '[Edit to compose faithful draft]' : 'أكتب هنا صياغتك الأمينة القريبة من الأصل…', key: 'ck-0' }]
+        },
+        {
+          id: 'c-opt-b',
+          label: 'ب — ترجمة تواصلية / وظيفية',
+          strategy: 'مسودة قابلة للتحرير',
+          axisPos: 54,
+          tone: 'متّزن وطبيعي للجمهور',
+          naturalness: 'قابلة للتقييم بعد التحرير.',
+          preserves: 'القصد التداولي وسلاسة التلقّي.',
+          sacrifices: 'تتجاوز التطابق اللفظي عند الضرورة.',
+          text: ar ? '[Write your natural communicative English draft here]' : 'أكتب هنا صياغتك التواصلية الطبيعية…',
+          scores: { metaphor: 45, natural: 92, pragmatic: 90, institutional: 88 },
+          segments: [{ text: ar ? '[Edit to compose communicative draft]' : 'أكتب هنا صياغتك التواصلية الطبيعية…', key: 'ck-0' }]
+        },
+        {
+          id: 'c-opt-c',
+          label: 'ج — ترجمة تأويلية / تفسيرية',
+          strategy: 'مسودة قابلة للتحرير',
+          axisPos: 85,
+          tone: 'تفسيري وتحليلي',
+          naturalness: 'قابلة للتقييم بعد التحرير.',
+          preserves: 'تجلية القصد الضمني للقارئ.',
+          sacrifices: 'تُضيف قدراً من التفسير خارج حرفية الأصل.',
+          text: ar ? '[Write your interpretive English draft here]' : 'أكتب هنا صياغتك التأويلية الموسّعة…',
+          scores: { metaphor: 35, natural: 85, pragmatic: 85, institutional: 72 },
+          segments: [{ text: ar ? '[Edit to compose interpretive draft]' : 'أكتب هنا صياغتك التأويلية الموسّعة…', key: 'ck-0' }]
+        }
+      ],
+      defaultRef: 'basics'
+    };
+  }
+
+  function currentSpecimen() {
+    if (state.specimenId === 'custom' && state.customSpecimen) return state.customSpecimen;
+    return SPECIMENS.find((s) => s.id === state.specimenId) || SPECIMENS[0];
+  }
+
+  function getOptionText(spec, opt) {
+    const key = `${spec.id}:${opt.id}`;
+    return Object.prototype.hasOwnProperty.call(state.editedDrafts, key) ? state.editedDrafts[key] : opt.text;
+  }
+
+  function computeWeightedScore(opt) {
+    const p = state.priorities;
+    const wSum = p.metaphor + p.natural + p.pragmatic + p.institutional;
+    if (wSum === 0) return 0;
+    const raw = (
+      opt.scores.metaphor * p.metaphor +
+      opt.scores.natural * p.natural +
+      opt.scores.pragmatic * p.pragmatic +
+      opt.scores.institutional * p.institutional
+    ) / wSum;
+    return Math.round(raw);
+  }
+
+  function rankedOptions(spec) {
+    return spec.options.map((opt) => ({
+      opt,
+      score: computeWeightedScore(opt)
+    })).sort((a, b) => b.score - a.score);
+  }
+
+  function getAnnotations(specId) {
+    return state.annotations[specId] || [];
+  }
+
+  function getRevisions(specId) {
+    return state.revisions[specId] || [];
+  }
+
+  function ensureDecisionDraft(spec) {
+    if (!state.decisionDraft[spec.id]) {
+      const activeOpt = spec.options.find((o) => o.id === state.activeOptionId) || spec.options[0];
+      state.decisionDraft[spec.id] = {
+        text: getOptionText(spec, activeOpt),
+        rationale: '',
+        refId: spec.defaultRef || 'basics'
+      };
+    }
+    return state.decisionDraft[spec.id];
+  }
+
+  function wordDiff(oldStr, newStr) {
+    const a = String(oldStr || '').trim().split(/\s+/).filter(Boolean);
+    const b = String(newStr || '').trim().split(/\s+/).filter(Boolean);
+    const n = a.length;
+    const m = b.length;
+    const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+    for (let i = n - 1; i >= 0; i -= 1) {
+      for (let j = m - 1; j >= 0; j -= 1) {
+        if (a[i] === b[j]) dp[i][j] = dp[i + 1][j + 1] + 1;
+        else dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+    const out = [];
+    let i = 0; let j = 0;
+    while (i < n && j < m) {
+      if (a[i] === b[j]) { out.push({ type: 'eq', text: a[i] }); i += 1; j += 1; }
+      else if (dp[i + 1][j] >= dp[i][j + 1]) { out.push({ type: 'del', text: a[i] }); i += 1; }
+      else { out.push({ type: 'add', text: b[j] }); j += 1; }
+    }
+    while (i < n) { out.push({ type: 'del', text: a[i] }); i += 1; }
+    while (j < m) { out.push({ type: 'add', text: b[j] }); j += 1; }
+    return out;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('statusToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('is-show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('is-show'), 2600);
+  }
+
+  /* ==========================================================================
+     4. RENDER HELPERS (Header, Specimen Strip, Modes A / B / C / D)
+     ========================================================================== */
+  function renderChrome() {
+    const spec = currentSpecimen();
+    document.querySelectorAll('.mode-tab').forEach((btn) => {
+      const on = btn.dataset.mode === state.mode;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+
+    const stage = document.getElementById('canvasStage');
+    stage.setAttribute('aria-labelledby', `tab-${state.mode}`);
+
+    const meta = document.getElementById('specimenMeta');
+    meta.innerHTML = `
+      <span>${esc(spec.context)}</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>السجل: ${esc(spec.register)}</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span class="demo-note">${spec.isCurated ? 'بيانات توضيحية مُنتقاة' : 'تحليل يدوي لنصّك المخصّص'}</span>
+    `;
+
+    const switchRow = document.getElementById('specimenSwitch');
+    const items = state.customSpecimen ? SPECIMENS.concat([state.customSpecimen]) : SPECIMENS;
+    switchRow.innerHTML = items.map((s) => `
+      <button type="button" class="spec-btn${s.id === spec.id ? ' is-active' : ''}" data-spec-id="${esc(s.id)}">${esc(s.label)}${s.dirBadge ? ` <span dir="ltr" class="mono-num" style="display:inline-block;direction:ltr;unicode-bidi:isolate;font-size:0.73rem;color:var(--c-ink-quiet);">${esc(s.dirBadge)}</span>` : ''}</button>
+    `).join('');
+  }
+
+  function renderSemanticSvg(spec, tok) {
+    const W = 920;
+    const H = 310;
+    const cx = W / 2;
+    const cy = H / 2;
+    const rx = 315;
+    const ry = 108;
+
+    const nodes = SEMANTIC_LAYERS.map((layer) => {
+      const rad = (layer.angle * Math.PI) / 180;
+      const nx = cx + Math.cos(rad) * rx;
+      const ny = cy + Math.sin(rad) * ry;
+      const active = state.activeLayerKey === layer.key;
+      const strokeColor = active
+        ? (layer.isTension ? '#E8B86A' : '#C8EC4A')
+        : (layer.isTension ? 'rgba(232,184,106,0.42)' : 'rgba(237,239,233,0.22)');
+      const edgeStroke = active
+        ? (layer.isTension ? '#E8B86A' : '#C8EC4A')
+        : (layer.isTension ? 'rgba(232,184,106,0.26)' : 'rgba(104,201,212,0.26)');
+
+      return { layer, nx, ny, active, strokeColor, edgeStroke };
+    });
+
+    const edgesSvg = nodes.map(({ layer, nx, ny, active, edgeStroke }) => `
+      <path class="sem-edge"
+        d="M ${cx} ${cy} Q ${(cx + nx) / 2} ${cy + (ny - cy) * 0.18} ${nx} ${ny}"
+        fill="none"
+        stroke="${edgeStroke}"
+        stroke-width="${active ? 2 : 1.1}"
+        stroke-dasharray="${layer.isTension ? '5 4' : 'none'}"
+      />
+    `).join('');
+
+    const nodeSvg = nodes.map(({ layer, nx, ny, active, strokeColor }) => {
+      const boxW = 168;
+      const boxH = 48;
+      const valPreview = String(tok[layer.key] || '');
+      const clipped = clipPreview(valPreview, layer.key === 'collocations' ? 20 : 22);
+      const isLatinPreview = layer.key === 'collocations' && !isArabicText(valPreview);
+      return `
+        <g class="sem-node-group${active ? ' is-active' : ''}${layer.isTension ? ' is-tension' : ''}"
+           data-layer-key="${layer.key}" role="button" tabindex="0"
+           aria-label="${esc(layer.label)}: ${esc(valPreview)}">
+          <rect class="sem-node-rect"
+            x="${nx - boxW / 2}" y="${ny - boxH / 2}"
+            width="${boxW}" height="${boxH}" rx="4"
+            fill="${active ? '#1b242e' : '#12171D'}"
+            stroke="${strokeColor}" stroke-width="${active ? 1.6 : 1}" />
+          <text x="${nx}" y="${ny - 5}" text-anchor="middle"
+            fill="${layer.isTension ? '#E8B86A' : '#68C9D4'}"
+            font-size="11.5" font-weight="600" font-family="IBM Plex Sans Arabic, sans-serif">${esc(layer.label)}</text>
+          <text x="${nx}" y="${ny + 14}" text-anchor="middle" ${isLatinPreview ? 'direction="ltr" font-family="IBM Plex Mono, monospace" font-size="9.5"' : 'font-family="IBM Plex Sans Arabic, sans-serif" font-size="10.5"'}
+            fill="#EDEFE9">${esc(clipped)}</text>
+        </g>
+      `;
+    }).join('');
+
+    const centerW = Math.min(260, Math.max(150, tok.text.length * 10 + 42));
+    return `
+      <svg class="semantic-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="خريطة العلاقات الدلالية لعبارة ${esc(tok.text)}">
+        ${edgesSvg}
+        ${nodeSvg}
+        <g>
+          <rect x="${cx - centerW / 2}" y="${cy - 26}" width="${centerW}" height="52" rx="4"
+            fill="#171E26" stroke="#C8EC4A" stroke-width="1.8" />
+          <text x="${cx}" y="${cy + 4}" text-anchor="middle"
+            fill="#C8EC4A" font-size="15" font-weight="600"
+            font-family="${spec.srcLang === 'en' ? 'Source Serif 4, Georgia, serif' : 'IBM Plex Sans Arabic, sans-serif'}">${esc(tok.text)}</text>
+          <text x="${cx}" y="${cy + 19}" text-anchor="middle"
+            fill="#8B95A1" font-size="9.5" font-family="IBM Plex Sans Arabic, sans-serif">${esc(tok.role)}</text>
+        </g>
+      </svg>
+    `;
+  }
+
+  function renderAnnotationsSection(spec, targetId, targetLabel) {
+    const all = getAnnotations(spec.id);
+    const filtered = targetId ? all.filter((n) => n.targetId === targetId) : all;
+
+    return `
+      <div class="inline-notes">
+        <div class="plane-kicker">
+          <strong>الحواشي الشخصية ${targetLabel ? `على «${esc(targetLabel)}»` : 'المرتبطة بهذا النص'}</strong>
+          <span class="mono-num">${filtered.length}</span>
+        </div>
+        ${filtered.length ? filtered.map((n) => `
+          <div class="note-item">
+            <div class="note-item-body">
+              <span class="note-item-target">${esc(n.targetLabel)}</span>
+              <span>${esc(n.text)}</span>
+            </div>
+            <button type="button" class="rev-link-btn" data-del-note="${esc(n.id)}" aria-label="حذف هذه الحاشية">حذف</button>
+          </div>
+        `).join('') : '<p style="margin:6px 0 0;font-size:0.86rem;color:var(--c-ink-quiet);">لا توجد حواشٍ محفوظة هنا بعد.</p>'}
+        <form class="note-compose" data-note-form="1" data-target-id="${esc(targetId || 'sentence')}" data-target-label="${esc(targetLabel || 'النص الكامل')}">
+          <input class="field-input" type="text" name="noteText" placeholder="أضف ملاحظة أو تعليلاً دلالياً…" required>
+          <button type="submit" class="ctx-action">حفظ الحاشية</button>
+        </form>
+      </div>
+    `;
+  }
+
+  function renderDiscoverMode(spec) {
+    const tok = spec.tokens.find((t) => t.id === state.selectedTokenId) || null;
+    const activeLayer = SEMANTIC_LAYERS.find((l) => l.key === state.activeLayerKey) || SEMANTIC_LAYERS[1];
+
+    const sentenceHtml = spec.tokens.map((t) => {
+      const sel = tok && tok.id === t.id;
+      const cls = [
+        'tok-btn',
+        t.isIdiom ? 'is-idiom' : '',
+        t.isKey && !t.isIdiom ? 'is-key-term' : '',
+        sel ? 'is-selected' : ''
+      ].filter(Boolean).join(' ');
+      return `
+        <button type="button" class="${cls}" data-token-id="${esc(t.id)}" aria-pressed="${sel ? 'true' : 'false'}">
+          ${t.isIdiom ? `<span class="tok-marker" aria-hidden="true">${esc(t.meaningHint)}</span>` : ''}
+          <span>${esc(t.text)}</span>
+        </button>
+      `;
+    }).join(' ');
+
+    if (!tok) {
+      return `
+        <section class="discover-hero">
+          <div class="semantic-sentence" lang="${spec.srcLang}" dir="${spec.srcDir}" role="group" aria-label="اختر وحدة لغوية للاستكشاف">
+            ${sentenceHtml}
+          </div>
+          <p class="discover-hint">
+            اختر أي كلمة أو عبارة لاستدعاء <strong>حقلها الدلالي وعلاقاتها السياقية</strong> — أو تنقّل بالأسهم ومفتاح <bdi dir="ltr" class="mono-num">Enter</bdi>
+          </p>
+          <div class="discover-quiet-legend">
+            <span class="legend-item"><span class="legend-dash" aria-hidden="true"></span><span>تعبير اصطلاحي / استعارة</span></span>
+            <span class="legend-item"><span class="legend-solid" aria-hidden="true"></span><span>مكوّن دلالي محوري</span></span>
+            <span class="legend-item"><span class="legend-plain" aria-hidden="true"></span><span>وحدة لغوية قابلة للفحص</span></span>
+          </div>
+        </section>
+      `;
+    }
+
+    return `
+      <section class="discover-hero has-selection">
+        <div class="semantic-sentence has-selection" lang="${spec.srcLang}" dir="${spec.srcDir}" role="group" aria-label="اختر وحدة لغوية للاستكشاف">
+          ${sentenceHtml}
+        </div>
+      </section>
+
+      <section class="emergence-zone" aria-label="الطبقة الدلالية للعبارة المختارة">
+        <div class="contextual-rail">
+          <div class="focus-summary">
+            <span class="focus-phrase" dir="${spec.srcDir}" lang="${spec.srcLang}">${esc(tok.text)}</span>
+            <span class="focus-role-tag">${esc(tok.role)} · ${esc(tok.gram)}</span>
+          </div>
+          <div class="contextual-actions">
+            <button type="button" class="ctx-action" data-jump-mode="deconstruct" data-jump-tok="${esc(tok.id)}">افتح في التفكيك</button>
+            <button type="button" class="ctx-action is-primary" data-jump-mode="multiverse" data-jump-map="${esc(tok.mapKey)}">قارن ترجماتها</button>
+            <button type="button" class="ctx-action" id="clearSelectionBtn">إلغاء التحديد</button>
+          </div>
+        </div>
+
+        <div class="semantic-field-wrap">
+          ${renderSemanticSvg(spec, tok)}
+        </div>
+
+        <div class="semantic-thread" role="list" aria-label="طبقات المعنى للعبارة المختارة">
+          ${SEMANTIC_LAYERS.map((layer) => {
+            const on = layer.key === activeLayer.key;
+            return `
+              <button type="button" class="thread-item${on ? ' is-active' : ''}${layer.isTension ? ' is-tension' : ''}" data-layer-key="${layer.key}">
+                <span class="thread-label">${esc(layer.label)}</span>
+                <span class="thread-val">${esc(tok[layer.key])}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="node-reading-note">
+          <div class="reading-note-main">
+            <h3>${esc(activeLayer.label)}</h3>
+            <p>${esc(tok[activeLayer.key])}</p>
+          </div>
+          <div class="reading-note-side">
+            <div class="note-meta-row">
+              <strong>مقابلة سريعة: الحرفي مقابل المقصود</strong>
+              <span>${esc(tok.literal)} ⟵ ${esc(tok.intended)}</span>
+            </div>
+            <div class="note-meta-row">
+              <strong>السجل والتلازمات الشائعة</strong>
+              <span dir="auto">${esc(tok.register)} · ${esc(tok.collocations)}</span>
+            </div>
+          </div>
+        </div>
+
+        ${renderAnnotationsSection(spec, tok.id, tok.text)}
+      </section>
+    `;
+  }
+
+  function renderDeconstructMode(spec) {
+    const filter = state.deconFilter;
+    const activeTok = spec.tokens.find((t) => t.id === state.activeDeconTokenId) || spec.tokens[0];
+
+    const filters = [
+      { id: 'all', label: 'كل المكوّنات' },
+      { id: 'idiom', label: 'التعابير الاصطلاحية والمجاز' },
+      { id: 'actor', label: 'الأطراف والمفعولات' },
+      { id: 'action', label: 'الأفعال والعلاقات' }
+    ];
+
+    const matchesFilter = (t) => {
+      if (filter === 'all') return true;
+      if (filter === 'idiom') return t.isIdiom;
+      if (filter === 'actor') return t.kind === 'actor';
+      if (filter === 'action') return t.kind === 'action' || t.kind === 'relation';
+      return true;
+    };
+
+    const idioms = spec.tokens.filter((t) => t.isIdiom);
+
+    return `
+      <div class="decon-controls">
+        <div class="filter-seg" role="group" aria-label="تصفية التوتّر الدلالي">
+          ${filters.map((f) => `
+            <button type="button" class="ctx-action${filter === f.id ? ' is-active' : ''}" data-decon-filter="${f.id}">${esc(f.label)}</button>
+          `).join('')}
+        </div>
+        <button type="button" class="ctx-action" data-jump-mode="multiverse" data-jump-map="${esc(activeTok.mapKey)}">انتقال لمقارنة البدائل ←</button>
+      </div>
+
+      <section class="plane-proposition">
+        <div class="plane-kicker"><strong>القضية المركزية للجملة</strong><span>المعنى المجرّد قبل اختيار الألفاظ</span></div>
+        <p class="prop-statement">${esc(spec.proposition)}</p>
+        <p class="prop-source-line" dir="${spec.srcDir}" lang="${spec.srcLang}">${esc(spec.sentence)}</p>
+      </section>
+
+      <section aria-label="الأدوار والوحدات البنيوية">
+        <div class="plane-kicker" style="padding-top:18px;">
+          <strong>التشريح التركيبي والدلالي</strong>
+          <span>اختر مكوّناً لعرض أبعاده وحواشيه</span>
+        </div>
+        <div class="topology-grid">
+          ${spec.tokens.map((t) => {
+            const on = t.id === activeTok.id;
+            const dim = !matchesFilter(t);
+            return `
+              <button type="button" class="topo-col${on ? ' is-active' : ''}${t.isIdiom ? ' is-idiom' : ''}${dim ? ' is-dimmed' : ''}" data-decon-tok="${esc(t.id)}">
+                <span class="topo-role">${esc(t.role)}</span>
+                <span class="topo-phrase" dir="${spec.srcDir}" lang="${spec.srcLang}">${esc(t.text)}</span>
+                <span class="topo-gram">${esc(t.gram)}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </section>
+
+      <section class="subtext-bands" aria-label="الطبقات الضمنية والتداولية">
+        <div class="tension-band${activeTok.isIdiom ? ' is-highlight' : ''}">
+          <h3><span>المكوّن المختار: <span dir="${spec.srcDir}" lang="${spec.srcLang}">${esc(activeTok.text)}</span></span><span class="band-kind">${activeTok.isIdiom ? 'بؤرة مجازية' : 'مكوّن بنيوي'}</span></h3>
+          <p>${esc(activeTok.intent)}</p>
+          <div class="surface-vs-deep">
+            <div class="svd-col"><small>السطح الحرفي</small><span>${esc(activeTok.literal)}</span></div>
+            <span class="svd-arrow" aria-hidden="true">⇄</span>
+            <div class="svd-col"><small>القصد الضمني</small><span>${esc(activeTok.intended)}</span></div>
+          </div>
+          <p style="margin-top:10px;font-size:0.86rem;color:var(--c-ink-muted);">${esc(activeTok.cultural)}</p>
+        </div>
+
+        <div class="tension-band">
+          <h3><span>الغموض والنبرة والقصد التداولي</span><span class="band-kind">قراءة شاملة للنص</span></h3>
+          <p><strong style="color:var(--c-ink);">القصد التداولي:</strong> ${esc(spec.pragmaticSummary)}</p>
+          <p style="margin-top:10px;"><strong style="color:var(--c-tension);">مناطق الغموض:</strong> ${esc(spec.ambiguityNote)}</p>
+          <p style="margin-top:10px;"><strong style="color:var(--c-rel);">النبرة:</strong> ${esc(spec.toneNote)}</p>
+          ${idioms.length ? `<p style="margin-top:10px;font-size:0.84rem;color:var(--c-ink-muted);">التعابير الاصطلاحية المكتشفة (${idioms.length}): <span dir="${spec.srcDir}" lang="${spec.srcLang}">${idioms.map((i) => esc(i.text)).join(' · ')}</span></p>` : ''}
+        </div>
+      </section>
+
+      ${renderAnnotationsSection(spec, activeTok.id, activeTok.text)}
+    `;
+  }
+
+  function renderMultiverseMode(spec) {
+    const ranked = rankedOptions(spec);
+    const bestOpt = ranked[0].opt;
+    const activeOpt = spec.options.find((o) => o.id === state.activeOptionId) || bestOpt;
+    const activeScore = computeWeightedScore(activeOpt);
+    const activeText = getOptionText(spec, activeOpt);
+    const edited = Object.prototype.hasOwnProperty.call(state.editedDrafts, `${spec.id}:${activeOpt.id}`);
+    const syncKey = state.syncedMapKey;
+
+    const prioDefs = [
+      { key: 'metaphor', label: 'أمانة المجاز والاستعارة' },
+      { key: 'natural', label: 'السلاسة الطبيعية' },
+      { key: 'pragmatic', label: 'الدقة التداولية' },
+      { key: 'institutional', label: 'الوضوح المؤسسي / الرسمي' }
+    ];
+
+    const sourceTokensHtml = spec.tokens.map((t) => {
+      const synced = syncKey && syncKey === t.mapKey;
+      return `<button type="button" class="sync-seg${t.isIdiom ? ' is-shift' : ''}${synced ? ' is-synced' : ''}" data-sync-key="${esc(t.mapKey)}">${esc(t.text)}</button>`;
+    }).join(' ');
+
+    const targetSegmentsHtml = edited
+      ? `<span dir="${spec.tgtDir}" lang="${spec.tgtLang}">${esc(activeText)}</span>`
+      : activeOpt.segments.map((seg) => {
+          const synced = syncKey && syncKey === seg.key;
+          return `<button type="button" class="sync-seg${seg.shift ? ' is-shift' : ''}${synced ? ' is-synced' : ''}" data-sync-key="${esc(seg.key)}">${esc(seg.text)}</button>`;
+        }).join(' ');
+
+    return `
+      <section aria-label="أولويات الترجمة">
+        <div class="plane-kicker">
+          <strong>موازنة أولويات الترجمة</strong>
+          <span>الأوزان توضيحية مُنتقاة — تحرّكها يعيد ترتيب الملاءمة فورياً</span>
+        </div>
+        <div class="priority-plane">
+          ${prioDefs.map((d) => `
+            <div class="prio-item">
+              <label for="prio-${d.key}">
+                <span>${esc(d.label)}</span>
+                <span class="prio-val" id="prio-val-${d.key}">${state.priorities[d.key]}%</span>
+              </label>
+              <input class="prio-slider" id="prio-${d.key}" type="range" min="0" max="100" step="5" value="${state.priorities[d.key]}" data-prio-key="${d.key}">
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <section class="spectrum-wrap" aria-label="طيف البدائل الترجمية">
+        <div class="spectrum-axis-labels">
+          <span>حرفي / محافظ على المجاز</span>
+          <span>تواصلي / وظيفي</span>
+          <span>تأويلي / تفسيري</span>
+        </div>
+        <div class="spectrum-track">
+          <div class="spectrum-rail" aria-hidden="true"></div>
+          ${spec.options.map((opt) => {
+            const sc = computeWeightedScore(opt);
+            const isActive = opt.id === activeOpt.id;
+            const isBest = opt.id === bestOpt.id;
+            return `
+              <button type="button"
+                class="spectrum-node${isActive ? ' is-active' : ''}${isBest ? ' is-best' : ''}"
+                style="right: ${opt.axisPos}%;"
+                data-opt-id="${esc(opt.id)}"
+                aria-pressed="${isActive ? 'true' : 'false'}">
+                <span class="spectrum-node-title"><span class="opt-long">${esc(opt.label)}</span><span class="opt-short">${esc(opt.label.split('—')[0].trim())} · ${esc((opt.label.split('—')[1] || '').trim().split(' ')[0])}</span></span>
+                <span class="spectrum-node-dot" aria-hidden="true"></span>
+                <span class="spectrum-node-score">${sc}%${isBest ? ' · الأنسب وفق أوزانك' : ''}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </section>
+
+      <section class="morph-stage" aria-label="المسرح المتزامن للمقارنة والتحرير">
+        <div class="morph-source-ref" dir="${spec.srcDir}" lang="${spec.srcLang}">
+          ${sourceTokensHtml}
+        </div>
+        ${state.editingTranslation ? `
+          <label for="morphEditor" class="sr-only">تحرير الصياغة المختارة</label>
+          <textarea class="field-textarea morph-editor" id="morphEditor" dir="${spec.tgtDir}" lang="${spec.tgtLang}">${esc(activeText)}</textarea>
+          <div class="morph-bar">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="ctx-action is-primary" id="saveMorphEditBtn">اعتماد التعديل</button>
+              <button type="button" class="ctx-action" id="cancelMorphEditBtn">إلغاء</button>
+              ${edited ? '<button type="button" class="ctx-action" id="restoreOptBtn">استرجاع الأصل المقترح</button>' : ''}
+            </div>
+            <span style="font-size:0.82rem;color:var(--c-ink-muted);">التعديل ينعكس مباشرة على مسار القرار</span>
+          </div>
+        ` : `
+          <div class="morph-output-line" dir="${spec.tgtDir}" lang="${spec.tgtLang}">
+            ${targetSegmentsHtml}
+          </div>
+          <div class="morph-bar">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="ctx-action" id="editMorphBtn">${edited ? 'مواصلة التحرير' : 'حرّر هذه الصياغة'}</button>
+              <button type="button" class="ctx-action is-primary" id="sendToTraceBtn">اعتمادها في مسار القرار ←</button>
+            </div>
+            <span style="font-size:0.82rem;color:var(--c-ink-muted);">
+              ${syncKey ? 'اضغط على العبارة نفسها لإزالة التزامن' : 'انقر أي عبارة في الأصل أو الترجمة لإظهار مقابلها المتزامن'}
+              ${edited ? ' · <strong style="color:var(--c-focus);">معدّلة يدوياً</strong>' : ''}
+            </span>
+          </div>
+        `}
+      </section>
+
+      <section class="tradeoff-ledger" aria-label="المكاسب والتضحيات والبدائل المتعايشة">
+        <div>
+          <div class="plane-kicker"><strong>تحليل البديل المختار: ${esc(activeOpt.label)}</strong><span class="mono-num">${activeScore}%</span></div>
+          <div class="ledger-row"><span class="ledger-key">الاستراتيجية</span><span class="ledger-val">${esc(activeOpt.strategy)}</span></div>
+          <div class="ledger-row"><span class="ledger-key">النبرة والسجل</span><span class="ledger-val">${esc(activeOpt.tone)}</span></div>
+          <div class="ledger-row"><span class="ledger-key">ما تحفظه</span><span class="ledger-val is-keep">${esc(activeOpt.preserves)}</span></div>
+          <div class="ledger-row"><span class="ledger-key">ما تضحّي به</span><span class="ledger-val is-loss">${esc(activeOpt.sacrifices)}</span></div>
+          <div class="ledger-row"><span class="ledger-key">الطبيعية الاصطلاحية</span><span class="ledger-val">${esc(activeOpt.naturalness)}</span></div>
+        </div>
+
+        <div>
+          <div class="plane-kicker"><strong>تعايش البدائل الثلاثة</strong><span>مرتّبة حسب أوزانك الحالية</span></div>
+          <div class="coexist-list">
+            ${ranked.map(({ opt, score }, idx) => `
+              <button type="button" class="coexist-item${opt.id === activeOpt.id ? ' is-active' : ''}${idx === 0 ? ' is-best' : ''}" data-opt-id="${esc(opt.id)}">
+                <div class="coexist-head">
+                  <strong>${esc(opt.label)}</strong>
+                  <span class="fit-score">${score}%${idx === 0 ? ' · أولوية' : ''}</span>
+                </div>
+                <div class="coexist-text" dir="${spec.tgtDir}" lang="${spec.tgtLang}">${esc(getOptionText(spec, opt))}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderTraceMode(spec) {
+    const draft = ensureDecisionDraft(spec);
+    const revs = getRevisions(spec.id);
+    const notes = getAnnotations(spec.id);
+    const activeOpt = spec.options.find((o) => o.id === state.activeOptionId) || spec.options[0];
+    const refObj = REFERENCES.find((r) => r.id === draft.refId) || REFERENCES[0];
+    const idioms = spec.tokens.filter((t) => t.isIdiom);
+    const compareRev = revs.find((r) => r.ver === state.compareRevVer) || null;
+
+    const stepSubtitles = {
+      source: spec.isCurated ? 'نص موثّق' : 'نص مخصّص',
+      interpret: idioms.length ? `${idioms.length} بؤرة مجازية` : `${spec.tokens.length} وحدة`,
+      alternatives: `${spec.options.length} بدائل`,
+      evidence: refObj.label.split('—')[0].trim(),
+      decision: draft.rationale ? 'تعليل مكتوب' : 'قيد التوثيق',
+      final: revs.length ? `ن${revs.length} محفوظة` : 'لم يُحفظ بعد'
+    };
+
+    let stageDetailHtml = '';
+    if (state.activeTraceStep === 'source') {
+      stageDetailHtml = `
+        <div class="plane-kicker"><strong>01 · النص المصدر وسياقه</strong><span>${esc(spec.register)}</span></div>
+        <p style="font-size:1.45rem;margin:8px 0 10px;color:var(--c-ink);" dir="${spec.srcDir}" lang="${spec.srcLang}">${esc(spec.sentence)}</p>
+        <p style="margin:0;color:var(--c-ink-muted);font-size:0.92rem;">${esc(spec.context)}</p>
+      `;
+    } else if (state.activeTraceStep === 'interpret') {
+      stageDetailHtml = `
+        <div class="plane-kicker"><strong>02 · التأويل الدلالي</strong><span>خلاصة الفهم قبل الصياغة</span></div>
+        <p style="margin:6px 0 12px;color:var(--c-ink);font-size:1.06rem;">${esc(spec.proposition)}</p>
+        <p style="margin:0;color:var(--c-ink-soft);font-size:0.92rem;">${esc(spec.pragmaticSummary)}</p>
+      `;
+    } else if (state.activeTraceStep === 'alternatives') {
+      stageDetailHtml = `
+        <div class="plane-kicker"><strong>03 · البدائل التي دُرست</strong><span>البديل النشط: ${esc(activeOpt.label)}</span></div>
+        ${rankedOptions(spec).map(({ opt, score }) => `
+          <div class="ledger-row">
+            <span class="ledger-key mono-num">${score}%</span>
+            <span class="ledger-val"><strong style="color:var(--c-ink);">${esc(opt.label)}:</strong> <span dir="${spec.tgtDir}" lang="${spec.tgtLang}">${esc(getOptionText(spec, opt))}</span></span>
+          </div>
+        `).join('')}
+      `;
+    } else if (state.activeTraceStep === 'evidence') {
+      stageDetailHtml = `
+        <div class="plane-kicker"><strong>04 · المرجع والشاهد والحواشي</strong><span>${notes.length} حاشية مرتبطة</span></div>
+        <p style="margin:6px 0 10px;color:var(--c-ink);font-size:0.98rem;">${esc(refObj.label)}</p>
+        <p style="margin:0;color:var(--c-ink-muted);font-size:0.88rem;">يمكنك تغيير المرجع أو إضافة حاشية من نموذج التوثيق أدناه.</p>
+      `;
+    } else if (state.activeTraceStep === 'final') {
+      stageDetailHtml = `
+        <div class="plane-kicker"><strong>06 · الصياغة النهائية المعتمدة</strong><span>${revs.length ? `آخر نسخة محفوظة: ن${revs[0].ver}` : 'مسودة حالية غير محفوظة'}</span></div>
+        <p style="font-size:1.45rem;margin:8px 0 10px;color:var(--c-focus);" dir="${spec.tgtDir}" lang="${spec.tgtLang}">${esc(revs.length ? revs[0].text : draft.text)}</p>
+        <p style="margin:0;color:var(--c-ink-soft);font-size:0.92rem;">${esc((revs.length ? revs[0].rationale : draft.rationale) || 'لم يُضف تعليل بعد.')}</p>
+      `;
+    } else {
+      stageDetailHtml = `
+        <div class="plane-kicker"><strong>05 · صياغة القرار والتعليل</strong><span>الخطوة الحالية</span></div>
+        <p style="margin:0;color:var(--c-ink-soft);font-size:0.92rem;">حرّر النص النهائي، وثّق تعليلك، اربط مرجعاً، ثم احفظ نسخة جديدة قابلة للمراجعة والمقارنة في السجل الزمني.</p>
+      `;
+    }
+
+    const diffHtml = compareRev ? (() => {
+      const tokens = wordDiff(compareRev.text, draft.text);
+      return `
+        <div class="diff-box" aria-label="مقارنة بين النسخة السابقة والمسودة الحالية">
+          <div class="plane-kicker" style="margin-bottom:8px;">
+            <strong>مقارنة: ن${compareRev.ver} ⟵ المسودة الحالية</strong>
+            <button type="button" class="rev-link-btn" id="closeDiffBtn">إغلاق المقارنة</button>
+          </div>
+          <div dir="${spec.tgtDir}" lang="${spec.tgtLang}">
+            ${tokens.map((t) => {
+              if (t.type === 'add') return `<span class="diff-add" title="مضاف">${esc(t.text)}</span>`;
+              if (t.type === 'del') return `<span class="diff-del" title="محذوف">${esc(t.text)}</span>`;
+              return `<span>${esc(t.text)}</span>`;
+            }).join(' ')}
+          </div>
+          <div class="diff-legend">
+            <span style="color:var(--c-add);">تحته خط: إضافة</span>
+            <span style="color:var(--c-del);">مشطوب: حذف</span>
+          </div>
+        </div>
+      `;
+    })() : '';
+
+    return `
+      <nav class="trace-ribbon" aria-label="سلسلة قرار المترجم">
+        ${TRACE_STEPS.map((st) => `
+          <button type="button" class="trace-step${state.activeTraceStep === st.id ? ' is-active' : ''}" data-trace-step="${st.id}">
+            <span class="trace-step-num">${st.num}</span>
+            <span class="trace-step-name">${esc(st.name)}</span>
+            <span class="trace-step-state">${esc(stepSubtitles[st.id])}</span>
+          </button>
+        `).join('')}
+      </nav>
+
+      <div class="trace-workspace">
+        <div>
+          <div style="padding-bottom:18px;margin-bottom:20px;border-bottom:1px solid var(--c-hair);">
+            ${stageDetailHtml}
+          </div>
+
+          <form id="decisionForm">
+            <div class="trace-field">
+              <label for="decTextInput">الترجمة المعتمدة</label>
+              <textarea class="field-textarea" id="decTextInput" rows="2" dir="${spec.tgtDir}" lang="${spec.tgtLang}" required>${esc(draft.text)}</textarea>
+            </div>
+            <div class="trace-field">
+              <label for="decRationaleInput">تعليل القرار (لماذا اخترت هذه الصياغة؟ وما الذي قبلتَ التضحية به؟)</label>
+              <textarea class="field-textarea" id="decRationaleInput" rows="3" placeholder="مثال: آثرتُ الوظيفة التواصلية على المجاز لأن الجمهور المستهدف مجلس إداري رسمي…">${esc(draft.rationale)}</textarea>
+            </div>
+            <div class="trace-field">
+              <label for="decRefSelect">المرجع الأكاديمي المرتبط</label>
+              <select class="field-select" id="decRefSelect">
+                ${REFERENCES.map((r) => `<option value="${esc(r.id)}"${draft.refId === r.id ? ' selected' : ''}>${esc(r.label)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="trace-save-row">
+              <button type="submit" class="ctx-action is-primary">اعتماد وحفظ القرار (نسخة جديدة)</button>
+              <button type="button" class="ctx-action" data-jump-mode="multiverse">العودة لتعديل البدائل</button>
+            </div>
+          </form>
+
+          ${diffHtml}
+          ${renderAnnotationsSection(spec, 'sentence', 'القرار الكامل')}
+        </div>
+
+        <aside class="trace-history-col" aria-label="سجل المراجعات الفعلي">
+          <div class="plane-kicker">
+            <strong>سجل النسخ والمراجعات</strong>
+            <span class="mono-num">${revs.length}</span>
+          </div>
+          ${revs.length ? `
+            <div class="rev-list">
+              ${revs.map((r) => `
+                <article class="rev-item">
+                  <div class="rev-head">
+                    <strong>ن${r.ver} · ${esc(r.strategy)}</strong>
+                    <span>${esc(formatTime(r.at))}</span>
+                  </div>
+                  <div class="rev-text" dir="${spec.tgtDir}" lang="${spec.tgtLang}">${esc(r.text)}</div>
+                  ${r.rationale ? `<div style="font-size:0.84rem;color:var(--c-ink-muted);">التعليل: ${esc(r.rationale)}</div>` : ''}
+                  <div class="rev-actions">
+                    <button type="button" class="rev-link-btn" data-load-rev="${r.ver}">إعادة فتح في المحرّر</button>
+                    <button type="button" class="rev-link-btn" data-diff-rev="${r.ver}">مقارنة مع المسودة الحالية</button>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          ` : `
+            <p style="font-size:0.9rem;color:var(--c-ink-muted);line-height:1.75;margin:8px 0 0;">
+              لم تُحفظ أي نسخة لهذا النص بعد. عند الضغط على <strong>اعتماد وحفظ القرار</strong> ستُسجّل نسخة فعلية بتوقيتها وأوزانها ومرجعها هنا، ويمكنك إعادة فتحها ومقارنتها لاحقاً.
+            </p>
+          `}
+        </aside>
+      </div>
+    `;
+  }
+
+  function formatTime(iso) {
+    try {
+      const d = new Date(iso);
+      return d.toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function render() {
+    renderChrome();
+    const spec = currentSpecimen();
+    const stage = document.getElementById('canvasStage');
+    if (state.mode === 'discover') stage.innerHTML = renderDiscoverMode(spec);
+    else if (state.mode === 'deconstruct') stage.innerHTML = renderDeconstructMode(spec);
+    else if (state.mode === 'multiverse') stage.innerHTML = renderMultiverseMode(spec);
+    else stage.innerHTML = renderTraceMode(spec);
+    bindStageEvents(spec);
+  }
+
+  /* ==========================================================================
+     5. INTERACTION BINDINGS
+     ========================================================================== */
+  function setMode(nextMode) {
+    state.mode = nextMode;
+    state.editingTranslation = false;
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function bindStageEvents(spec) {
+    const stage = document.getElementById('canvasStage');
+
+    // Discover tokens
+    stage.querySelectorAll('[data-token-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.tokenId;
+        state.selectedTokenId = state.selectedTokenId === id ? null : id;
+        saveState();
+        render();
+      });
+    });
+
+    const clearBtn = stage.querySelector('#clearSelectionBtn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        state.selectedTokenId = null;
+        saveState();
+        render();
+      });
+    }
+
+    // Semantic SVG nodes + mobile thread buttons
+    stage.querySelectorAll('[data-layer-key]').forEach((el) => {
+      const activate = () => {
+        state.activeLayerKey = el.dataset.layerKey;
+        saveState();
+        render();
+      };
+      el.addEventListener('click', activate);
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
+      });
+    });
+
+    // Cross-mode jumps
+    stage.querySelectorAll('[data-jump-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.jumpTok) state.activeDeconTokenId = btn.dataset.jumpTok;
+        if (btn.dataset.jumpMap) state.syncedMapKey = btn.dataset.jumpMap;
+        setMode(btn.dataset.jumpMode);
+      });
+    });
+
+    // Deconstruct filter + tokens
+    stage.querySelectorAll('[data-decon-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.deconFilter = btn.dataset.deconFilter;
+        saveState();
+        render();
+      });
+    });
+
+    stage.querySelectorAll('[data-decon-tok]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeDeconTokenId = btn.dataset.deconTok;
+        saveState();
+        render();
+      });
+    });
+
+    // Multiverse priorities (smooth live recalculation without losing slider focus)
+    stage.querySelectorAll('[data-prio-key]').forEach((input) => {
+      input.addEventListener('input', () => {
+        const key = input.dataset.prioKey;
+        state.priorities[key] = Number(input.value);
+        const valEl = document.getElementById(`prio-val-${key}`);
+        if (valEl) valEl.textContent = `${input.value}%`;
+        updateMultiverseScoresOnly(spec);
+      });
+      input.addEventListener('change', () => {
+        saveState();
+        render();
+      });
+    });
+
+    // Multiverse option selection
+    stage.querySelectorAll('[data-opt-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeOptionId = btn.dataset.optId;
+        state.editingTranslation = false;
+        saveState();
+        render();
+      });
+    });
+
+    // Synchronized phrase highlighting
+    stage.querySelectorAll('[data-sync-key]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.syncKey;
+        state.syncedMapKey = state.syncedMapKey === k ? null : k;
+        saveState();
+        render();
+      });
+    });
+
+    // Inline translation editor
+    const editBtn = stage.querySelector('#editMorphBtn');
+    if (editBtn) {
+      editBtn.addEventListener('click', () => {
+        state.editingTranslation = true;
+        render();
+        const ed = document.getElementById('morphEditor');
+        if (ed) ed.focus();
+      });
+    }
+
+    const cancelEditBtn = stage.querySelector('#cancelMorphEditBtn');
+    if (cancelEditBtn) {
+      cancelEditBtn.addEventListener('click', () => {
+        state.editingTranslation = false;
+        render();
+      });
+    }
+
+    const saveEditBtn = stage.querySelector('#saveMorphEditBtn');
+    if (saveEditBtn) {
+      saveEditBtn.addEventListener('click', () => {
+        const ed = document.getElementById('morphEditor');
+        if (!ed) return;
+        const val = ed.value.trim();
+        if (!val) return;
+        const activeOpt = spec.options.find((o) => o.id === state.activeOptionId) || spec.options[0];
+        state.editedDrafts[`${spec.id}:${activeOpt.id}`] = val;
+        const d = ensureDecisionDraft(spec);
+        d.text = val;
+        state.editingTranslation = false;
+        saveState();
+        render();
+        showToast('حُفظ تعديل الصياغة وربُط بمسار القرار');
+      });
+    }
+
+    const restoreOptBtn = stage.querySelector('#restoreOptBtn');
+    if (restoreOptBtn) {
+      restoreOptBtn.addEventListener('click', () => {
+        const activeOpt = spec.options.find((o) => o.id === state.activeOptionId) || spec.options[0];
+        delete state.editedDrafts[`${spec.id}:${activeOpt.id}`];
+        state.editingTranslation = false;
+        saveState();
+        render();
+        showToast('استُرجعت الصياغة المقترحة الأصلية');
+      });
+    }
+
+    const sendBtn = stage.querySelector('#sendToTraceBtn');
+    if (sendBtn) {
+      sendBtn.addEventListener('click', () => {
+        const activeOpt = spec.options.find((o) => o.id === state.activeOptionId) || spec.options[0];
+        const d = ensureDecisionDraft(spec);
+        d.text = getOptionText(spec, activeOpt);
+        state.activeTraceStep = 'decision';
+        setMode('trace');
+      });
+    }
+
+    // Trace steps
+    stage.querySelectorAll('[data-trace-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeTraceStep = btn.dataset.traceStep;
+        saveState();
+        render();
+      });
+    });
+
+    // Decision live draft fields
+    const decText = stage.querySelector('#decTextInput');
+    const decRat = stage.querySelector('#decRationaleInput');
+    const decRef = stage.querySelector('#decRefSelect');
+    if (decText) {
+      decText.addEventListener('input', () => {
+        ensureDecisionDraft(spec).text = decText.value;
+        saveState();
+      });
+    }
+    if (decRat) {
+      decRat.addEventListener('input', () => {
+        ensureDecisionDraft(spec).rationale = decRat.value;
+        saveState();
+      });
+    }
+    if (decRef) {
+      decRef.addEventListener('change', () => {
+        ensureDecisionDraft(spec).refId = decRef.value;
+        saveState();
+      });
+    }
+
+    const decForm = stage.querySelector('#decisionForm');
+    if (decForm) {
+      decForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = (decText ? decText.value : '').trim();
+        if (!text) return;
+        const rationale = decRat ? decRat.value.trim() : '';
+        const refId = decRef ? decRef.value : spec.defaultRef;
+        const activeOpt = spec.options.find((o) => o.id === state.activeOptionId) || spec.options[0];
+        const list = state.revisions[spec.id] || [];
+        const ver = list.length + 1;
+        list.unshift({
+          ver,
+          text,
+          rationale,
+          refId,
+          strategy: activeOpt.label,
+          priorities: Object.assign({}, state.priorities),
+          at: new Date().toISOString()
+        });
+        state.revisions[spec.id] = list;
+        state.decisionDraft[spec.id] = { text, rationale, refId };
+        state.activeTraceStep = 'final';
+        saveState();
+        render();
+        showToast(`حُفظ القرار كنسخة ن${ver} في السجل`);
+      });
+    }
+
+    stage.querySelectorAll('[data-load-rev]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ver = Number(btn.dataset.loadRev);
+        const rev = getRevisions(spec.id).find((r) => r.ver === ver);
+        if (!rev) return;
+        state.decisionDraft[spec.id] = { text: rev.text, rationale: rev.rationale, refId: rev.refId };
+        state.activeTraceStep = 'decision';
+        saveState();
+        render();
+        showToast(`أُعيد فتح النسخة ن${ver} داخل المحرّر`);
+      });
+    });
+
+    stage.querySelectorAll('[data-diff-rev]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.compareRevVer = Number(btn.dataset.diffRev);
+        saveState();
+        render();
+      });
+    });
+
+    const closeDiffBtn = stage.querySelector('#closeDiffBtn');
+    if (closeDiffBtn) {
+      closeDiffBtn.addEventListener('click', () => {
+        state.compareRevVer = null;
+        saveState();
+        render();
+      });
+    }
+
+    // Annotations add/remove
+    stage.querySelectorAll('[data-note-form]').forEach((form) => {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = form.querySelector('input[name="noteText"]');
+        const text = (inp ? inp.value : '').trim();
+        if (!text) return;
+        const arr = state.annotations[spec.id] || [];
+        arr.push({
+          id: `n-${Date.now()}`,
+          targetId: form.dataset.targetId,
+          targetLabel: form.dataset.targetLabel,
+          text,
+          at: new Date().toISOString()
+        });
+        state.annotations[spec.id] = arr;
+        saveState();
+        render();
+        showToast('أُضيفت الحاشية وحُفظت محلياً');
+      });
+    });
+
+    stage.querySelectorAll('[data-del-note]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.delNote;
+        state.annotations[spec.id] = (state.annotations[spec.id] || []).filter((n) => n.id !== id);
+        saveState();
+        render();
+        showToast('حُذفت الحاشية');
+      });
+    });
+  }
+
+  function updateMultiverseScoresOnly(spec) {
+    const ranked = rankedOptions(spec);
+    const bestId = ranked[0].opt.id;
+    document.querySelectorAll('.spectrum-node').forEach((node) => {
+      const opt = spec.options.find((o) => o.id === node.dataset.optId);
+      if (!opt) return;
+      const sc = computeWeightedScore(opt);
+      const isBest = opt.id === bestId;
+      node.classList.toggle('is-best', isBest);
+      const scEl = node.querySelector('.spectrum-node-score');
+      if (scEl) scEl.textContent = `${sc}%${isBest ? ' · الأنسب وفق أوزانك' : ''}`;
+    });
+    document.querySelectorAll('.coexist-item').forEach((item) => {
+      const opt = spec.options.find((o) => o.id === item.dataset.optId);
+      if (!opt) return;
+      const sc = computeWeightedScore(opt);
+      const isBest = opt.id === bestId;
+      item.classList.toggle('is-best', isBest);
+      const fs = item.querySelector('.fit-score');
+      if (fs) fs.textContent = `${sc}%${isBest ? ' · أولوية' : ''}`;
+    });
+  }
+
+  /* ==========================================================================
+     6. COMMAND PALETTE & GLOBAL EVENTS
+     ========================================================================== */
+  let cmdItems = [];
+  let cmdIndex = 0;
+
+  function buildCommands(query) {
+    const q = (query || '').trim().toLowerCase();
+    const spec = currentSpecimen();
+    const items = [
+      { group: 'الأوضاع الأربعة', label: '01 · اكتشاف البنية الدلالية', hint: 'Discover', run: () => setMode('discover') },
+      { group: 'الأوضاع الأربعة', label: '02 · تفكيك المعنى والتوتر', hint: 'Deconstruct', run: () => setMode('deconstruct') },
+      { group: 'الأوضاع الأربعة', label: '03 · تعدّد البدائل والمقارنة', hint: 'Multiverse', run: () => setMode('multiverse') },
+      { group: 'الأوضاع الأربعة', label: '04 · مسار القرار وسجل النسخ', hint: 'Decision Trace', run: () => setMode('trace') }
+    ];
+
+    SPECIMENS.forEach((s) => {
+      items.push({
+        group: 'النصوص التجريبية',
+        label: s.label,
+        hint: s.sentence,
+        run: () => switchSpecimen(s.id)
+      });
+    });
+
+    spec.tokens.forEach((t) => {
+      items.push({
+        group: 'وحدات الجملة الحالية',
+        label: t.text,
+        hint: t.role,
+        run: () => {
+          state.selectedTokenId = t.id;
+          state.activeDeconTokenId = t.id;
+          setMode('discover');
+        }
+      });
+    });
+
+    getAnnotations(spec.id).forEach((n) => {
+      items.push({
+        group: 'الحواشي المحفوظة',
+        label: n.text,
+        hint: n.targetLabel,
+        run: () => {
+          state.selectedTokenId = n.targetId === 'sentence' ? null : n.targetId;
+          setMode(n.targetId === 'sentence' ? 'trace' : 'discover');
+        }
+      });
+    });
+
+    items.push({
+      group: 'إجراءات',
+      label: 'إعادة ضبط النموذج التجريبي',
+      hint: 'مسح تعديلاتك المحلية فقط',
+      run: () => resetPrototype()
+    });
+
+    if (!q) return items;
+    return items.filter((it) => `${it.label} ${it.hint} ${it.group}`.toLowerCase().includes(q));
+  }
+
+  function renderCmdList(query) {
+    cmdItems = buildCommands(query);
+    cmdIndex = 0;
+    const host = document.getElementById('cmdList');
+    if (!cmdItems.length) {
+      host.innerHTML = '<div style="padding:18px;text-align:center;color:var(--c-ink-muted);font-size:0.9rem;">لا توجد نتائج مطابقة.</div>';
+      return;
+    }
+    let lastGroup = '';
+    host.innerHTML = cmdItems.map((it, i) => {
+      const hdr = it.group !== lastGroup ? `<div class="cmd-group-label">${esc(it.group)}</div>` : '';
+      lastGroup = it.group;
+      return `${hdr}<button type="button" class="cmd-item${i === 0 ? ' is-sel' : ''}" data-cmd-i="${i}"><span>${esc(it.label)}</span><small>${esc(it.hint.slice(0, 32))}</small></button>`;
+    }).join('');
+  }
+
+  function openCmd() {
+    const bd = document.getElementById('cmdBackdrop');
+    bd.hidden = false;
+    const inp = document.getElementById('cmdInput');
+    inp.value = '';
+    renderCmdList('');
+    setTimeout(() => inp.focus(), 10);
+  }
+
+  function closeCmd() {
+    document.getElementById('cmdBackdrop').hidden = true;
+  }
+
+  function switchSpecimen(specId) {
+    state.specimenId = specId;
+    const spec = currentSpecimen();
+    state.selectedTokenId = null;
+    state.activeDeconTokenId = spec.tokens[0].id;
+    state.activeOptionId = spec.options[1] ? spec.options[1].id : spec.options[0].id;
+    state.syncedMapKey = null;
+    state.editingTranslation = false;
+    state.compareRevVer = null;
+    saveState();
+    render();
+  }
+
+  function resetPrototype() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    state = defaultState();
+    render();
+    showToast('أُعيد ضبط النموذج التجريبي إلى حالته الابتدائية');
+  }
+
+  /* ==========================================================================
+     7. BOOTSTRAP GLOBAL LISTENERS
+     ========================================================================== */
+  document.querySelectorAll('.mode-tab').forEach((tab) => {
+    tab.addEventListener('click', () => setMode(tab.dataset.mode));
+  });
+
+  document.getElementById('specimenSwitch').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-spec-id]');
+    if (!btn) return;
+    switchSpecimen(btn.dataset.specId);
+  });
+
+  document.getElementById('brandHome').addEventListener('click', (e) => {
+    e.preventDefault();
+    state.selectedTokenId = null;
+    setMode('discover');
+  });
+
+  document.getElementById('cmdOpenBtn').addEventListener('click', openCmd);
+  document.getElementById('cmdCloseBtn').addEventListener('click', closeCmd);
+  document.getElementById('resetBtn').addEventListener('click', resetPrototype);
+
+  document.getElementById('cmdBackdrop').addEventListener('click', (e) => {
+    if (e.target.id === 'cmdBackdrop') closeCmd();
+  });
+
+  document.getElementById('cmdInput').addEventListener('input', (e) => {
+    renderCmdList(e.target.value);
+  });
+
+  document.getElementById('cmdInput').addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' && cmdItems.length) {
+      e.preventDefault();
+      cmdIndex = (cmdIndex + 1) % cmdItems.length;
+      document.querySelectorAll('.cmd-item').forEach((b, i) => b.classList.toggle('is-sel', i === cmdIndex));
+    } else if (e.key === 'ArrowUp' && cmdItems.length) {
+      e.preventDefault();
+      cmdIndex = (cmdIndex - 1 + cmdItems.length) % cmdItems.length;
+      document.querySelectorAll('.cmd-item').forEach((b, i) => b.classList.toggle('is-sel', i === cmdIndex));
+    } else if (e.key === 'Enter' && cmdItems[cmdIndex]) {
+      e.preventDefault();
+      cmdItems[cmdIndex].run();
+      closeCmd();
+    }
+  });
+
+  document.getElementById('cmdList').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-cmd-i]');
+    if (!btn) return;
+    const item = cmdItems[Number(btn.dataset.cmdI)];
+    if (item) { item.run(); closeCmd(); }
+  });
+
+  document.getElementById('customSentenceForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('customSentenceInput');
+    const text = inp.value.trim();
+    if (!text) return;
+    state.customSpecimen = buildCustomSpecimen(text);
+    state.specimenId = 'custom';
+    state.selectedTokenId = null;
+    state.activeDeconTokenId = state.customSpecimen.tokens[0].id;
+    state.activeOptionId = state.customSpecimen.options[1].id;
+    state.syncedMapKey = null;
+    state.compareRevVer = null;
+    inp.value = '';
+    saveState();
+    closeCmd();
+    setMode('discover');
+    showToast('تم تحميل جملتك المخصّصة في اللوح الدلالي');
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      const bd = document.getElementById('cmdBackdrop');
+      if (bd.hidden) openCmd(); else closeCmd();
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      const bd = document.getElementById('cmdBackdrop');
+      if (!bd.hidden) { closeCmd(); return; }
+      if (state.mode === 'discover' && state.selectedTokenId) {
+        state.selectedTokenId = null;
+        saveState();
+        render();
+      }
+      return;
+    }
+
+    if (typing) return;
+
+    if (e.key === '1') setMode('discover');
+    else if (e.key === '2') setMode('deconstruct');
+    else if (e.key === '3') setMode('multiverse');
+    else if (e.key === '4') setMode('trace');
+    else if (state.mode === 'discover' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      const spec = currentSpecimen();
+      if (!spec.tokens.length) return;
+      const curIdx = spec.tokens.findIndex((t) => t.id === state.selectedTokenId);
+      const step = spec.srcDir === 'rtl'
+        ? (e.key === 'ArrowLeft' ? 1 : -1)
+        : (e.key === 'ArrowRight' ? 1 : -1);
+      const nextIdx = curIdx === -1 ? 0 : (curIdx + step + spec.tokens.length) % spec.tokens.length;
+      e.preventDefault();
+      state.selectedTokenId = spec.tokens[nextIdx].id;
+      saveState();
+      render();
+    }
+  });
+
+  render();
+}());
+</script>
+</body>
+</html>
