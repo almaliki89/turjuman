@@ -377,6 +377,7 @@ function verifyScreenshotSet({
     comparisonSummary: {
       status: comparisonStatus,
       comparedCount: comparedItems.length,
+      structuralOnlyCount: skipBaselineComparison ? results.length : 0,
       failedCount: comparedItems.filter((r) => !r.comparison.ok).length,
       worstMeanDiff: comparedItems.reduce((m, r) => Math.max(m, r.comparison.metrics.meanChannelDiff), 0),
       worstGrid8Diff: comparedItems.reduce((m, r) => Math.max(m, r.comparison.metrics.grid8MeanDiff), 0),

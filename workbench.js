@@ -438,16 +438,18 @@
             ${axes.map((a) => `
               <div class="anat-kv">
                 <span>${esc(a.label)} (${esc(a.en)})</span>
-                <strong>${a.measured ? `${arNum(a.avgScore.toFixed(1))} / ٤ (${arNum(a.pct)}٪ · ${arNum(a.count)} تقييم)` : 'غير مقاس بعد'}</strong>
+                <strong>${a.measured ? `${arNum(a.avgScore.toFixed(1))} / ${arNum(4)} (${arNum(a.pct)}٪ · ${arNum(a.count)} تقييم)` : 'غير مقاس بعد'}</strong>
               </div>`).join('')}
           </div>
 
           <div class="anat-implication">
             <strong>شواهد داعمة من بقية أدوات المنصة</strong>
             <p>
-              متوسط اختبارات الفهم المقاسة: ${perfDims.quizCount ? `${arNum(perfDims.axes.find((x) => x.key === 'accuracy').pct)}٪ عبر ${arNum(perfDims.quizCount)} وحدة` : 'لا توجد اختبارات منجزة بعد'} ·
-              أعمال مفحوصة في مكتب الجودة QA: ${arNum(qaCount)} ·
-              دراسات حالة في ملف الأعمال: ${arNum(portfolio.length)}.
+              ${(() => {
+                const st = PF.stats();
+                const quizTxt = st.answered ? `${arNum(st.accuracy)}٪ عبر ${arNum(st.completed)} وحدة` : 'لا توجد اختبارات منجزة بعد';
+                return `متوسط اختبارات الفهم المقاسة: ${quizTxt} · أعمال مفحوصة في مكتب الجودة QA: ${arNum(qaCount)} · دراسات حالة في ملف الأعمال: ${arNum(portfolio.length)}.`;
+              })()}
             </p>
           </div>
         </div>
@@ -479,7 +481,7 @@
                 <div class="rubric-dim-row">
                   <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;">
                     <strong style="font-size:14px;">${esc(d.label)}</strong>
-                    <span class="v4-meta-line">${cur ? `المختار: ${arNum(cur)} / ٤` : 'غير محدّد (يُترك غير مقاس)'}</span>
+                    <span class="v4-meta-line">${cur ? `المختار: ${arNum(cur)} / ${arNum(4)}` : 'غير محدّد (يُترك غير مقاس)'}</span>
                   </div>
                   <p class="v4-meta-line" style="margin:0;">${esc(d.desc)}</p>
                   <div class="rubric-levels">
@@ -524,7 +526,7 @@
                     <button type="button" class="link-btn" data-del-rubric="${esc(r.id)}">حذف</button>
                   </div>
                   <div class="v4-meta-line">
-                    ${dims.filter((d) => r.scores && r.scores[d.key]).map((d) => `<span>${esc(d.label)}: <b>${arNum(r.scores[d.key])}/٤</b></span>`).join(' · ')}
+                    ${dims.filter((d) => r.scores && r.scores[d.key]).map((d) => `<span>${esc(d.label)}: <b>${arNum(r.scores[d.key])}/${arNum(4)}</b></span>`).join(' · ')}
                   </div>
                   ${r.notes ? `<p style="margin:0;font-size:13.5px;color:var(--body);">${esc(r.notes)}</p>` : ''}
                 </article>`;
@@ -533,6 +535,7 @@
         ` : `<p class="empty">لا توجد تقييمات محفوظة بعد. اختر المستويات التي تحقّقت منها في اللوحة المجاورة واضغط «حفظ التقييم في الرادار».</p>`}
       </div>
     `;
+    if (typeof PF.syncPageNumerals === 'function') PF.syncPageNumerals(undefined, stage);
 
     document.getElementById('rubricPortfolioSel').addEventListener('change', (e) => {
       const pid = e.target.value;
@@ -1420,6 +1423,7 @@
     else if (activeTool === 'simulator') renderSimulator();
     else if (activeTool === 'portfolio') renderPortfolio();
     else renderQaDesk();
+    if (typeof PF.syncPageNumerals === 'function') PF.syncPageNumerals(undefined, stage);
   }
 
   if (tabsWrap) {

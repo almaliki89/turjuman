@@ -853,16 +853,36 @@
 
 .const-grid {
   display: grid;
-  grid-template-columns: 1.35fr 0.95fr;
+  grid-template-columns: 1.5fr 0.88fr;
   gap: 18px;
   align-items: start;
 }
 
+.const-grid > * {
+  min-width: 0;
+}
+
 .const-canvas-wrap {
-  padding: 18px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 16px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   background: var(--specimen-bg);
+}
+
+.const-mobile-hint {
+  display: none;
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--specimen-muted);
+  text-align: center;
+}
+
+.const-canvas-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .const-svg {
@@ -879,101 +899,121 @@
 }
 
 .const-orbit.is-outer {
-  stroke: rgba(241, 243, 238, 0.1);
+  stroke: rgba(241, 243, 238, 0.12);
 }
 
 .const-edge {
-  stroke: rgba(241, 243, 238, 0.24);
+  stroke: rgba(241, 243, 238, 0.22);
   stroke-width: 1;
-  opacity: 0.45;
+  opacity: 0.42;
   transition: opacity 150ms var(--ease), stroke 150ms var(--ease), stroke-width 150ms var(--ease);
 }
 
 .const-edge.is-active {
-  stroke: var(--accent);
+  stroke: var(--specimen-accent);
   stroke-width: 2;
   opacity: 1;
 }
 
 .const-core circle {
   fill: #0B0E11;
-  stroke: var(--accent);
-  stroke-width: 1.5;
+  stroke: var(--specimen-accent);
+  stroke-width: 1.6;
 }
 
 .const-core-ar {
   fill: var(--specimen-ink);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
 }
 
 .const-core-sub {
   fill: var(--specimen-muted);
-  font-size: 8.5px;
+  font-size: 12px;
 }
 
 .const-node {
   cursor: pointer;
+  outline: none;
 }
 
-.const-concept circle {
+.const-focus-ring {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 2;
+  transition: stroke 120ms var(--ease);
+}
+
+.const-node:focus-visible .const-focus-ring {
+  stroke: var(--specimen-accent);
+}
+
+.const-concept .const-dot {
   fill: #151B22;
-  stroke: var(--accent-2);
-  stroke-width: 1.6;
+  stroke: var(--specimen-accent-2);
+  stroke-width: 1.7;
 }
 
-.const-concept.is-selected circle {
-  fill: var(--accent);
+.const-concept.is-selected .const-dot {
+  fill: var(--specimen-accent);
   stroke: #EDEAE1;
-  stroke-width: 1.8;
+  stroke-width: 2;
 }
 
 .const-node-count {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
-  font-size: 11px;
+  font-size: 13.5px;
   font-weight: 700;
-  fill: var(--accent-2);
+  fill: var(--specimen-accent-2);
 }
 
 .const-concept.is-selected .const-node-count {
-  fill: var(--accent-ink);
+  fill: #0B0E11;
 }
 
 .const-node-label {
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 700;
   fill: #EDEAE1;
+  paint-order: stroke;
+  stroke: var(--specimen-bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 
-.const-book circle {
+.const-book .const-dot {
   fill: #10151A;
   stroke: #858E94;
   stroke-width: 1.4;
 }
 
-.const-book.is-lit circle {
-  fill: rgba(103, 183, 178, 0.22);
-  stroke: var(--accent-2);
+.const-book.is-lit .const-dot {
+  fill: rgba(103, 183, 178, 0.25);
+  stroke: var(--specimen-accent-2);
 }
 
-.const-book.is-selected circle {
-  fill: var(--accent-2);
+.const-book.is-selected .const-dot {
+  fill: var(--specimen-accent-2);
   stroke: #EDEAE1;
-  stroke-width: 1.8;
+  stroke-width: 2;
 }
 
 .const-book .const-halo {
   fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.3;
+  stroke: var(--specimen-accent);
+  stroke-width: 1.4;
   stroke-dasharray: 2 2;
 }
 
 .const-book-label {
-  font-size: 9px;
-  font-weight: 600;
-  fill: #98A3AD;
+  font-size: 12px;
+  font-weight: 500;
+  fill: #A9B4BE;
+  paint-order: stroke;
+  stroke: var(--specimen-bg);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
 }
 
 .const-book.is-lit .const-book-label,
@@ -1006,9 +1046,18 @@
   border-radius: 50%;
 }
 
-.leg-concept { background: var(--accent-2); }
+.leg-concept { background: var(--specimen-accent-2); }
 .leg-book { background: #10151A; border: 1.5px solid #858E94; }
-.leg-active { background: rgba(103, 183, 178, 0.22); border: 1.5px dashed var(--accent); }
+.leg-active { background: rgba(103, 183, 178, 0.25); border: 1.5px dashed var(--specimen-accent); }
+
+@media (max-width: 760px) {
+  .const-mobile-hint {
+    display: block;
+  }
+  .const-svg {
+    min-width: 820px;
+  }
+}
 
 .const-inspector {
   padding: 20px;

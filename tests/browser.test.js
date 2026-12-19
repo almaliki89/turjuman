@@ -1,9 +1,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
 const express = require('express');
+const { PNG } = require('pngjs');
 
 const { chromium } = require('playwright');
 const { verifyScreenshotSet } = require('./visual-qa');
@@ -823,8 +825,519 @@ test('Glossary CRUD + TM tab, Error Notebook triage, Observatory & Backup round-
   }
 });
 
+test('Daily Challenge lifecycle: hidden initial state, draft typing, reveal, completion persistence, repeat toggle, reload & edge fallbacks', async () => {
+  // 1. Standard lifecycle on clean storage
+  const { context, page, collector } = await openIsolatedPage(VIEWPORTS[0], 'index.html');
+  try {
+    await page.waitForSelector('#dailyRevealBtn', { timeout: 5000 });
+    await page.waitForSelector('#dailyAnswerBox', { state: 'attached' });
+
+    const initial = await page.evaluate(() => {
+      const box = document.getElementById('dailyAnswerBox');
+      const btn = document.getElementById('dailyRevealBtn');
+      return {
+        hiddenAttr: box.hidden,
+        display: getComputedStyle(box).display,
+        rectHeight: box.getBoundingClientRect().height,
+        expanded: btn.getAttribute('aria-expanded'),
+        itemComm: (window.UNIT_DATA && window.UNIT_DATA.compare && window.UNIT_DATA.compare.items && window.UNIT_DATA.compare.items[0]?.comm) || '',
+        itemWhy: (window.UNIT_DATA && window.UNIT_DATA.compare && window.UNIT_DATA.compare.items && window.UNIT_DATA.compare.items[0]?.why) || ''
+      };
+    });
+    assert.equal(initial.hiddenAttr, true, 'Answer box must have hidden attribute initially');
+    assert.equal(initial.display, 'none', 'Answer box must compute display:none initially');
+    assert.equal(initial.rectHeight, 0, 'Answer box must not be visibly rendered initially');
+    assert.equal(initial.expanded, 'false', 'Reveal button must report aria-expanded="false" initially');
+    assert.ok(initial.itemComm.length > 0, 'Daily challenge must load a real compare item');
+
+    // Type draft without revealing
+    await page.locator('#dailyDraft').fill('مسودة اختبارية لتحدي اليوم');
+    assert.equal(await page.evaluate(() => document.getElementById('dailyAnswerBox').hidden), true);
+
+    // Reveal answer
+    await page.locator('#dailyRevealBtn').click();
+    const revealed = await page.evaluate(() => {
+      const box = document.getElementById('dailyAnswerBox');
+      const btn = document.getElementById('dailyRevealBtn');
+      const saved = JSON.parse(localStorage.getItem('mutarjim.dailyChallenge.v2') || 'null');
+      return {
+        hiddenAttr: box.hidden,
+        display: getComputedStyle(box).display,
+        text: box.innerText,
+        expanded: btn.getAttribute('aria-expanded'),
+        btnText: btn.textContent.trim(),
+        savedDone: !!(saved && saved.done)
+      };
+    });
+    assert.equal(revealed.hiddenAttr, false);
+    assert.notEqual(revealed.display, 'none');
+    assert.ok(revealed.text.includes(initial.itemComm), 'Revealed box must display communicative translation');
+    assert.ok(revealed.text.includes(initial.itemWhy), 'Revealed box must display reasoning');
+    assert.equal(revealed.expanded, 'true');
+    assert.equal(revealed.savedDone, true, 'Revealing must persist daily challenge completion');
+
+    // Hide again + repeat toggle
+    await page.locator('#dailyRevealBtn').click();
+    assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('dailyAnswerBox')).display), 'none');
+    assert.equal(await page.locator('#dailyRevealBtn').getAttribute('aria-expanded'), 'false');
+    await page.locator('#dailyRevealBtn').click();
+    assert.notEqual(await page.evaluate(() => getComputedStyle(document.getElementById('dailyAnswerBox')).display), 'none');
+
+    // Reload persistence: button reflects completed state while answer starts hidden again
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#dailyRevealBtn', { timeout: 5000 });
+    const afterReload = await page.evaluate(() => ({
+      btnText: document.getElementById('dailyRevealBtn').textContent.trim(),
+      hiddenAttr: document.getElementById('dailyAnswerBox').hidden,
+      display: getComputedStyle(document.getElementById('dailyAnswerBox')).display
+    }));
+    assert.ok(afterReload.btnText.includes('أُنجز'), `After reload button should show completed state (got "${afterReload.btnText}")`);
+    assert.equal(afterReload.hiddenAttr, true);
+    assert.equal(afterReload.display, 'none');
+
+    collector.assertClean('daily-challenge-lifecycle');
+  } finally {
+    await context.close();
+  }
+
+  // 2. Missing compare item fallback
+  const ctxNoItem = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  try {
+    const p = await ctxNoItem.newPage();
+    await p.route('**/data/units/*.js', (route) => route.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: 'window.UNIT_DATA = { compare: { items: [] } };'
+    }));
+    await p.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
+    await p.waitForSelector('#dailyChallengeCard .daily-actions a', { timeout: 5000 });
+    assert.equal(await p.locator('#dailyRevealBtn').count(), 0, 'Empty compare.items must render fallback link instead of broken reveal button');
+  } finally {
+    await ctxNoItem.close();
+  }
+
+  // 3. Unavailable unit script (HTTP 404) fallback
+  const ctx404 = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  try {
+    const p = await ctx404.newPage();
+    await p.route('**/data/units/*.js', (route) => route.fulfill({ status: 404, body: 'Not found' }));
+    await p.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
+    await p.waitForSelector('#dailyChallengeCard .daily-actions a', { timeout: 5000 });
+    assert.equal(await p.locator('#dailyRevealBtn').count(), 0, 'Unavailable unit script must render graceful fallback');
+  } finally {
+    await ctx404.close();
+  }
+});
+
+test('Numeral synchronization: bidirectional Arabic/Western sync across dynamic renders without corrupting inputs, code, or English text', async () => {
+  // Load in latin mode and switch dynamically
+  const { context, page, collector } = await openIsolatedPage(VIEWPORTS[0], 'index.html', {
+    'mutarjim.prefs.v2': { themeMode: 'dark', numerals: 'latin' }
+  });
+  try {
+    await page.waitForSelector('#dailyChallengeCard .daily-head', { timeout: 5000 });
+    await page.locator('#dailyDraft').fill('اختبار ١٢٣ و 456');
+
+    const checkCounts = () => page.evaluate(() => ({
+      streak: document.getElementById('streakNum').textContent.trim(),
+      statAr: (document.getElementById('statGrid').innerText.match(/[\u0660-\u0669]/g) || []).length,
+      statLat: (document.getElementById('statGrid').innerText.match(/[0-9]/g) || []).length,
+      draftVal: document.getElementById('dailyDraft').value,
+      dailyAr: (document.getElementById('dailyChallengeCard').innerText.match(/[\u0660-\u0669]/g) || []).length
+    }));
+
+    const initLat = await checkCounts();
+    assert.equal(initLat.streak, '0');
+    assert.equal(initLat.statAr, 0, 'Dashboard stats must have zero Arabic-Indic digits in latin mode');
+    assert.ok(initLat.statLat > 0, 'Dashboard stats must show Western digits in latin mode');
+    assert.equal(initLat.draftVal, 'اختبار ١٢٣ و 456', 'User input must never be mutated by numeral sync');
+    assert.equal(initLat.dailyAr, 0, 'Async Daily Challenge card must sync to latin mode');
+
+    // Toggle latin -> arabic -> latin -> arabic without reload
+    await page.evaluate(() => PF.setPrefs({ numerals: 'arabic' }));
+    await page.waitForTimeout(60);
+    const asAr = await checkCounts();
+    assert.equal(asAr.streak, '٠');
+    assert.equal(asAr.statLat, 0, 'Switching latin->arabic without reload must leave zero Western digits in #statGrid');
+    assert.ok(asAr.statAr > 0);
+    assert.equal(asAr.draftVal, 'اختبار ١٢٣ و 456', 'User input must stay untouched on switch');
+
+    // Theme switch must preserve numerals pref
+    await page.evaluate(() => PF.setPrefs({ themeMode: 'light' }));
+    await page.waitForTimeout(40);
+    assert.equal(await page.evaluate(() => PF.prefs().numerals), 'arabic');
+    await page.evaluate(() => PF.setPrefs({ numerals: 'latin' }));
+    await page.waitForTimeout(40);
+    assert.equal((await checkCounts()).statAr, 0);
+
+    // Workbench dynamic tab switch (diff -> radar) in latin mode
+    await page.goto(`${baseUrl}/workbench.html`, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#wbToolTabs');
+    await page.locator('#wbToolTabs [data-tool="radar"]').click();
+    await page.waitForTimeout(100);
+    const wbRadarAr = await page.evaluate(() => (document.getElementById('wbStage').innerText.match(/[\u0660-\u0669]/g) || []).length);
+    assert.equal(wbRadarAr, 0, 'Workbench radar tab must contain zero Arabic-Indic digits in latin mode');
+
+    // Glossary dynamic entry in latin mode
+    await page.goto(`${baseUrl}/glossary.html`, { waitUntil: 'domcontentloaded' });
+    await page.locator('#termEn').fill('ISO 9001');
+    await page.locator('#termAr').fill('معيار الجودة 2015');
+    await page.locator('#termForm button[type="submit"]').click();
+    await page.waitForTimeout(80);
+    const glCheck = await page.evaluate(() => ({
+      arInList: (document.getElementById('termList').innerText.match(/[\u0660-\u0669]/g) || []).length,
+      hasIso: document.getElementById('termList').innerText.includes('ISO 9001')
+    }));
+    assert.equal(glCheck.arInList, 0);
+    assert.equal(glCheck.hasIso, true, 'Embedded English codes/numbers must stay intact');
+
+    // Library dynamic toggle & English year preservation
+    await page.goto(`${baseUrl}/library.html?view=catalogue`, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#bookGrid.book-catalogue');
+    const libAr = await page.evaluate(() => (document.getElementById('statLine').innerText.match(/[\u0660-\u0669]/g) || []).length);
+    assert.equal(libAr, 0);
+
+    // Notebook switch without reload
+    await page.evaluate(() => {
+      localStorage.setItem('mutarjim.notebook.basics-01', JSON.stringify([
+        { q: 'اختبار رقم', chosen: 'أ', right: 'ب', why: 'سبب', at: '2026-01-02T00:00:00.000Z' }
+      ]));
+    });
+    await page.goto(`${baseUrl}/notebook.html`, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#nbSummaryStrip');
+    assert.equal(await page.evaluate(() => (document.getElementById('nbSummaryStrip').innerText.match(/[\u0660-\u0669]/g) || []).length), 0);
+    await page.evaluate(() => PF.setPrefs({ numerals: 'arabic' }));
+    await page.waitForTimeout(60);
+    assert.equal(await page.evaluate(() => (document.getElementById('nbSummaryStrip').innerText.match(/[0-9]/g) || []).length), 0);
+
+    collector.assertClean('numeral-synchronization');
+  } finally {
+    await context.close();
+  }
+});
+
+test('Knowledge Constellation: zero desktop collisions, zero clipping, keyboard navigation with focus restoration, ARIA states, and readable mobile scroll view', async () => {
+  const { context, page, collector } = await openIsolatedPage(VIEWPORTS[0], 'library.html?view=constellation');
+  try {
+    await page.waitForSelector('.const-svg');
+    const desk = await page.evaluate(() => {
+      const svg = document.querySelector('.const-svg');
+      const sr = svg.getBoundingClientRect();
+      const vb = svg.viewBox.baseVal;
+      const scale = sr.width / vb.width;
+      const texts = Array.from(svg.querySelectorAll('text')).map((t) => {
+        const r = t.getBoundingClientRect();
+        const cs = getComputedStyle(t);
+        return {
+          txt: t.textContent.trim(),
+          renFs: +(parseFloat(cs.fontSize) * scale).toFixed(2),
+          left: r.left - sr.left, right: r.right - sr.left,
+          top: r.top - sr.top, bottom: r.bottom - sr.top
+        };
+      });
+      const collisions = [];
+      for (let i = 0; i < texts.length; i += 1) {
+        for (let j = i + 1; j < texts.length; j += 1) {
+          const a = texts[i], b = texts[j];
+          const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+          const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (ox > 1 && oy > 1) collisions.push(`${a.txt} × ${b.txt}`);
+        }
+      }
+      const clipped = texts.filter((t) => t.left < -1 || t.top < -1 || t.right > sr.width + 1 || t.bottom > sr.height + 1);
+      const selected = svg.querySelector('.const-concept.is-selected');
+      return {
+        collisions,
+        clipped: clipped.map((x) => x.txt),
+        minRenPx: Math.min(...texts.map((t) => t.renFs)),
+        selectedNode: selected ? selected.getAttribute('data-node') : '',
+        selectedPressed: selected ? selected.getAttribute('aria-pressed') : '',
+        pageOverflow: document.documentElement.scrollWidth > window.innerWidth + 1
+      };
+    });
+    assert.deepEqual(desk.collisions, [], 'Desktop Knowledge Constellation must have zero overlapping labels');
+    assert.deepEqual(desk.clipped, [], 'Desktop Knowledge Constellation must have zero clipped labels');
+    assert.equal(desk.selectedPressed, 'true');
+    assert.equal(desk.pageOverflow, false);
+    assert.ok(desk.minRenPx >= 8.2, `Desktop SVG text must remain legible (got ${desk.minRenPx}px)`);
+
+    // Keyboard ArrowRight must move selection AND restore focus to the newly selected SVG node
+    const beforeNode = desk.selectedNode;
+    await page.locator(`.const-svg [data-node="${beforeNode}"]`).focus();
+    await page.keyboard.press('ArrowRight');
+    const afterKey = await page.evaluate(() => {
+      const ae = document.activeElement;
+      return {
+        activeNode: ae ? ae.getAttribute('data-node') : '',
+        activeInSvg: !!(ae && ae.closest('.const-svg')),
+        ariaPressed: ae ? ae.getAttribute('aria-pressed') : ''
+      };
+    });
+    assert.notEqual(afterKey.activeNode, beforeNode, 'ArrowRight must select the next concept node');
+    assert.equal(afterKey.activeInSvg, true, 'Focus must be restored to the newly selected SVG node after re-render');
+    assert.equal(afterKey.ariaPressed, 'true');
+
+    collector.assertClean('constellation-desktop');
+  } finally {
+    await context.close();
+  }
+
+  for (const mobVp of [VIEWPORTS[4], VIEWPORTS[5]]) {
+    const { context, page, collector } = await openIsolatedPage(mobVp, 'library.html?view=constellation');
+    try {
+      await page.waitForSelector('.const-svg');
+      const mob = await page.evaluate(() => {
+        const svg = document.querySelector('.const-svg');
+        const sr = svg.getBoundingClientRect();
+        const vb = svg.viewBox.baseVal;
+        const scale = sr.width / vb.width;
+        const minRenPx = Math.min(...Array.from(svg.querySelectorAll('text')).map((t) => parseFloat(getComputedStyle(t).fontSize) * scale));
+        const clipped = Array.from(svg.querySelectorAll('text')).filter((t) => {
+          const r = t.getBoundingClientRect();
+          return (r.left - sr.left) < -1 || (r.top - sr.top) < -1 || (r.right - sr.left) > sr.width + 1 || (r.bottom - sr.top) > sr.height + 1;
+        });
+        return {
+          minRenPx: +minRenPx.toFixed(2),
+          pageOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+          clippedCount: clipped.length
+        };
+      });
+      assert.equal(mob.pageOverflow, false, `Mobile Constellation @ ${mobVp.name} must not cause page-level horizontal overflow`);
+      assert.equal(mob.clippedCount, 0, `Mobile Constellation @ ${mobVp.name} must not clip SVG labels`);
+      assert.ok(mob.minRenPx >= 10, `Mobile Constellation @ ${mobVp.name} SVG text must be >= 10px inside scroll view (got ${mob.minRenPx}px)`);
+      collector.assertClean(`constellation-${mobVp.name}`);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test('WCAG 2.2 AA contrast audit (dark & light including SVG text), reduced-motion preference & DOM geometry assertions', async () => {
+  const routes = [
+    'index.html',
+    'library.html?view=editorial',
+    'library.html?view=constellation',
+    'unit.html?u=basics-01',
+    'lab.html',
+    'workbench.html?tool=diff',
+    'progress.html',
+    'glossary.html',
+    'notebook.html'
+  ];
+
+  for (const theme of ['dark', 'light']) {
+    const { context, page, collector } = await openIsolatedPage(VIEWPORTS[0], 'index.html', {
+      'mutarjim.prefs.v2': { themeMode: theme, numerals: 'arabic', motion: 'reduced' }
+    });
+    try {
+      const reducedOk = await page.evaluate(() => {
+        const btn = document.querySelector('.btn');
+        return document.documentElement.getAttribute('data-motion') === 'reduced' &&
+          (!btn || getComputedStyle(btn).transitionDuration === '0s');
+      });
+      assert.equal(reducedOk, true, `Reduced motion must disable transitions in ${theme} theme`);
+
+      for (const route of routes) {
+        await page.goto(`${baseUrl}/${route}`, { waitUntil: 'domcontentloaded' });
+        await waitForPageReady(page);
+        await page.waitForTimeout(160);
+
+        const audit = await page.evaluate(() => {
+          function parse(str) {
+            const m = (str || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+            return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] } : null;
+          }
+          function blend(fg, bg) {
+            const a = fg.a;
+            return { r: Math.round(fg.r * a + bg.r * (1 - a)), g: Math.round(fg.g * a + bg.g * (1 - a)), b: Math.round(fg.b * a + bg.b * (1 - a)), a: 1 };
+          }
+          function lum(c) {
+            const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+            return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+          }
+          function cr(c1, c2) {
+            const l1 = lum(c1), l2 = lum(c2);
+            return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+          }
+          function effBg(el) {
+            const layers = [];
+            let cur = el;
+            while (cur && cur.nodeType === 1) {
+              const bg = parse(getComputedStyle(cur).backgroundColor);
+              if (bg && bg.a > 0) layers.push(bg);
+              if (bg && bg.a >= 0.99) break;
+              cur = cur.parentElement;
+            }
+            let base = document.documentElement.dataset.theme === 'light'
+              ? { r: 243, g: 242, b: 238, a: 1 }
+              : { r: 11, g: 14, b: 17, a: 1 };
+            for (let i = layers.length - 1; i >= 0; i -= 1) base = blend(layers[i], base);
+            return base;
+          }
+
+          const failures = [];
+          for (const el of document.querySelectorAll('body *')) {
+            const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
+            const r = el.getBoundingClientRect();
+            if (!r.width || !r.height) continue;
+            const tag = el.tagName.toLowerCase();
+            if (['svg', 'g', 'path', 'circle', 'line', 'polygon', 'rect'].includes(tag)) continue;
+
+            if (tag === 'text') {
+              const fg = parse(cs.fill);
+              if (!fg) continue;
+              let bg = null;
+              if (el.classList.contains('const-node-count') && el.parentElement) {
+                const dot = el.parentElement.querySelector('circle.const-dot');
+                if (dot) bg = parse(getComputedStyle(dot).fill);
+              }
+              if (!bg) bg = effBg(el.closest('svg').parentElement || document.body);
+              const ratio = cr(blend(fg, bg), bg);
+              if (ratio < 4.5) failures.push(`svg.${el.getAttribute('class')}=${ratio.toFixed(2)}`);
+              continue;
+            }
+
+            const dt = Array.from(el.childNodes).filter((n) => n.nodeType === 3 && n.nodeValue.trim()).map((n) => n.nodeValue.trim()).join(' ');
+            if (!dt) continue;
+            const fg = parse(cs.color);
+            if (!fg) continue;
+            const bg = effBg(el);
+            const ratio = cr(blend(fg, bg), bg);
+            const fs = parseFloat(cs.fontSize);
+            const fw = parseInt(cs.fontWeight, 10) || 400;
+            const min = (fs >= 24 || (fs >= 18.66 && fw >= 700)) ? 3.0 : 4.5;
+            if (ratio < min) {
+              failures.push(`${tag}.${String(el.className || '').trim().split(/\s+/).slice(0, 2).join('.')}=${ratio.toFixed(2)}<${min}`);
+            }
+          }
+
+          // Geometry & overflow check
+          const h1 = document.querySelector('h1');
+          const h1Rect = h1 ? h1.getBoundingClientRect() : null;
+          return {
+            failures: Array.from(new Set(failures)),
+            overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+            h1Visible: !!(h1Rect && h1Rect.width > 0 && h1Rect.height > 0 && h1Rect.right <= window.innerWidth + 2)
+          };
+        });
+
+        assert.deepEqual(audit.failures, [], `Contrast failures in ${theme} theme on ${route}`);
+        assert.equal(audit.overflow, false, `Horizontal overflow on ${route} (${theme})`);
+        assert.equal(audit.h1Visible, true, `Primary heading geometry invalid on ${route} (${theme})`);
+      }
+
+      collector.assertClean(`wcag-audit-${theme}`);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test('Visual QA negative-control mutation suite: detects color change, position shift, missing component, dimension change, and altered region', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'turjuman-vqa-neg-'));
+  try {
+    const W = 256;
+    const H = 256;
+    const makePng = (painter) => {
+      const png = new PNG({ width: W, height: H });
+      for (let y = 0; y < H; y += 1) {
+        for (let x = 0; x < W; x += 1) {
+          const off = (y * W + x) * 4;
+          const [r, g, b] = painter(x, y);
+          png.data[off] = r;
+          png.data[off + 1] = g;
+          png.data[off + 2] = b;
+          png.data[off + 3] = 255;
+        }
+      }
+      return png;
+    };
+
+    const basePainter = (x, y) => {
+      if (y < 32) return [30, 38, 48];
+      if (x >= 24 && x < 120 && y >= 56 && y < 136) return [212, 168, 83]; // brass card
+      if (x >= 140 && x < 232 && y >= 56 && y < 136) return [103, 183, 178]; // teal card
+      if (x >= 24 && x < 232 && y >= 164 && y < 224) return [237, 234, 225]; // ivory band
+      return [11, 14, 17];
+    };
+
+    const baseFile = path.join(tmpDir, 'sample.png');
+    const baselinePath = path.join(tmpDir, 'baseline.json');
+    fs.writeFileSync(baseFile, PNG.sync.write(makePng(basePainter)));
+    verifyScreenshotSet({
+      screenshotDir: tmpDir,
+      baselinePath,
+      expectedItems: [{ file: 'sample.png', width: W, height: H }],
+      updateBaseline: true
+    });
+
+    const cases = [
+      {
+        name: 'color-change',
+        w: W,
+        h: H,
+        painter: (x, y) => {
+          const [r, g, b] = basePainter(x, y);
+          return [Math.min(255, r + 40), Math.max(0, g - 35), Math.min(255, b + 45)];
+        }
+      },
+      {
+        name: 'position-shift',
+        w: W,
+        h: H,
+        painter: (x, y) => basePainter(x, (y + 48) % H)
+      },
+      {
+        name: 'missing-component',
+        w: W,
+        h: H,
+        painter: (x, y) => (x >= 24 && x < 232 && y >= 164 && y < 224 ? [11, 14, 17] : basePainter(x, y))
+      },
+      {
+        name: 'dimension-change',
+        w: 240,
+        h: 240,
+        painter: (x, y) => basePainter(Math.min(W - 1, x), Math.min(H - 1, y))
+      },
+      {
+        name: 'altered-region',
+        w: W,
+        h: H,
+        painter: (x, y) => (x >= 24 && x < 120 && y >= 56 && y < 136 ? [220, 48, 48] : basePainter(x, y))
+      }
+    ];
+
+    for (const c of cases) {
+      const png = new PNG({ width: c.w, height: c.h });
+      for (let y = 0; y < c.h; y += 1) {
+        for (let x = 0; x < c.w; x += 1) {
+          const off = (y * c.w + x) * 4;
+          const [r, g, b] = c.painter(x, y);
+          png.data[off] = r;
+          png.data[off + 1] = g;
+          png.data[off + 2] = b;
+          png.data[off + 3] = 255;
+        }
+      }
+      fs.writeFileSync(baseFile, PNG.sync.write(png));
+      assert.throws(
+        () => verifyScreenshotSet({
+          screenshotDir: tmpDir,
+          baselinePath,
+          expectedItems: [{ file: 'sample.png', width: W, height: H }]
+        }),
+        /Visual QA failed/,
+        `Negative control "${c.name}" must be rejected by verifyScreenshotSet`
+      );
+    }
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
 if (CAPTURE_VISUALS) {
-  test('Capture & validate Desktop (1440x1000) and Mobile (390x844 & 360x800) screenshots against visual baseline', async () => {
+  test('Capture & validate Dark + Light Mode Desktop (1440x1000) and Mobile (390x844 & 360x800) screenshots against visual baseline', async () => {
     const shots = [
       { key: 'dashboard', url: 'index.html' },
       { key: 'library-editorial', url: 'library.html?view=editorial' },
@@ -859,6 +1372,19 @@ if (CAPTURE_VISUALS) {
       { key: 'notebook', url: 'notebook.html' }
     ];
 
+    const lightShots = [
+      { key: 'dashboard', url: 'index.html' },
+      { key: 'library-editorial', url: 'library.html?view=editorial' },
+      { key: 'library-catalogue', url: 'library.html?view=catalogue' },
+      { key: 'library-constellation', url: 'library.html?view=constellation' },
+      { key: 'unit-reading', url: 'unit.html?u=basics-01' },
+      { key: 'lab-anatomy', url: 'lab.html?tool=anatomy' },
+      { key: 'workbench-diff', url: 'workbench.html?tool=diff' },
+      { key: 'progress-observatory', url: 'progress.html' },
+      { key: 'glossary', url: 'glossary.html' },
+      { key: 'notebook', url: 'notebook.html' }
+    ];
+
     const seed = {
       'mutarjim.name': 'ليلى المترجمة',
       'mutarjim.glossary': [
@@ -868,6 +1394,10 @@ if (CAPTURE_VISUALS) {
       'mutarjim.notebook.basics-01': [
         { q: 'ترجمة Don’t mention it', chosen: 'لا تذكرها', right: 'العفو، لا شكر على واجب', why: 'رد مجاملة اصطلاحي', at: '2026-01-02T11:00:00.000Z' }
       ]
+    };
+    const lightSeed = {
+      ...seed,
+      'mutarjim.prefs.v2': { themeMode: 'light', numerals: 'arabic' }
     };
 
     const expectedItems = [];
@@ -892,6 +1422,29 @@ if (CAPTURE_VISUALS) {
       }
     } finally {
       await deskCtx.close();
+    }
+
+    // Light Mode (Daylight Reading Room) Desktop 1440x1000
+    const lightDeskCtx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    try {
+      await lightDeskCtx.addInitScript((entries) => {
+        for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+      }, lightSeed);
+      const lightDeskPage = await lightDeskCtx.newPage();
+
+      for (const s of lightShots) {
+        await lightDeskPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
+        await waitForPageReady(lightDeskPage);
+        await lightDeskPage.waitForTimeout(140);
+        const fileName = `${s.key}__light__desktop-1440.png`;
+        await lightDeskPage.screenshot({
+          path: path.join(SCREENSHOT_DIR, fileName),
+          fullPage: false
+        });
+        expectedItems.push({ file: fileName, width: 1440, height: 1000 });
+      }
+    } finally {
+      await lightDeskCtx.close();
     }
 
     for (const mobVp of [VIEWPORTS[4], VIEWPORTS[5]]) { // 390x844 and 360x800
@@ -934,6 +1487,33 @@ if (CAPTURE_VISUALS) {
       } finally {
         await mobCtx.close();
       }
+    }
+
+    // Light Mode (Daylight Reading Room) Mobile 390x844
+    const lightMobCtx = await browser.newContext({
+      viewport: { width: VIEWPORTS[4].width, height: VIEWPORTS[4].height },
+      hasTouch: true,
+      isMobile: true
+    });
+    try {
+      await lightMobCtx.addInitScript((entries) => {
+        for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+      }, lightSeed);
+      const lightMobPage = await lightMobCtx.newPage();
+
+      for (const s of lightShots) {
+        await lightMobPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
+        await waitForPageReady(lightMobPage);
+        await lightMobPage.waitForTimeout(140);
+        const fileName = `${s.key}__light__mobile-390.png`;
+        await lightMobPage.screenshot({
+          path: path.join(SCREENSHOT_DIR, fileName),
+          fullPage: false
+        });
+        expectedItems.push({ file: fileName, width: VIEWPORTS[4].width, height: VIEWPORTS[4].height });
+      }
+    } finally {
+      await lightMobCtx.close();
     }
 
     const report = verifyScreenshotSet({

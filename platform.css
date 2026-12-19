@@ -65,13 +65,14 @@
 
 .streak-num[data-is-zero="1"] {
   font-size: 26px;
-  min-width: 24px;
+  min-width: 36px;
   text-align: center;
   line-height: 1;
   padding: 6px 8px;
-  border: 1px solid var(--accent-line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  background: var(--accent-soft);
+  background: var(--bg-secondary);
+  color: var(--muted);
 }
 
 .streak-meta {
@@ -124,7 +125,7 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0;
-  color: var(--accent);
+  color: var(--specimen-accent);
 }
 
 .continue-card h2 {
@@ -146,7 +147,7 @@
 }
 
 .continue-card .bar > span {
-  background: var(--accent);
+  background: var(--specimen-accent);
 }
 
 .cont-pct {
@@ -170,7 +171,7 @@
 
 .cont-method {
   font-size: 12.5px;
-  color: var(--accent-2);
+  color: var(--specimen-accent-2);
   font-weight: 600;
 }
 
@@ -333,7 +334,14 @@
 }
 
 .stat b.is-zero {
+  font-size: clamp(24px, 2.4vw, 28px);
+  color: var(--body);
+}
+
+.stat b.is-unmeasured {
   font-size: clamp(22px, 2.2vw, 26px);
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .stat-unit {

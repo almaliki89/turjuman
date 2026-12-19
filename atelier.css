@@ -32,7 +32,7 @@
   --ink: #EDEAE1;
   --body: #BFC5C0;
   --muted: #858E94;
-  --stone: #525E69;
+  --stone: #7A8691;
 
   /* Structural Grid Lines */
   --line: #252E37;
@@ -71,7 +71,9 @@
   /* Specimen / Plate Contrasts */
   --specimen-bg: #07090C;
   --specimen-ink: #EDEAE1;
-  --specimen-muted: #858E94;
+  --specimen-muted: #9AA4AC;
+  --specimen-accent: #D4A853;
+  --specimen-accent-2: #67B7B2;
 
   /* Compatibility aliases */
   --paper: var(--bg);
@@ -121,7 +123,7 @@
   --ink: #111519;
   --body: #2B3137;
   --muted: #565E66;
-  --stone: #858D95;
+  --stone: #5A636C;
 
   --line: #CFCBC1;
   --line-strong: #111519;
@@ -134,8 +136,8 @@
   --accent-soft: rgba(140, 98, 24, 0.12);
   --accent-line: rgba(110, 75, 14, 0.38);
 
-  --accent-2: #1E6B66;
-  --accent-2-soft: rgba(30, 107, 102, 0.11);
+  --accent-2: #175955;
+  --accent-2-soft: rgba(23, 89, 85, 0.11);
 
   --copper: var(--accent-2);
   --copper-accent: var(--accent-2);
@@ -155,7 +157,9 @@
 
   --specimen-bg: #111519;
   --specimen-ink: #EDEAE1;
-  --specimen-muted: #A1ABB4;
+  --specimen-muted: #A9B3BC;
+  --specimen-accent: #D4A853;
+  --specimen-accent-2: #67B7B2;
 
   --vellum-edge: none;
   --shadow-1: none;

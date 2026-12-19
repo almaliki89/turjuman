@@ -944,6 +944,10 @@
     render();
   });
 
-  window.addEventListener('turjuman:prefs', render);
+  window.addEventListener('turjuman:prefs', () => {
+    render();
+    if (typeof PF.syncPageNumerals === 'function') PF.syncPageNumerals();
+  });
   render();
+  if (typeof PF.syncPageNumerals === 'function') PF.syncPageNumerals();
 }());

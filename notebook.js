@@ -252,5 +252,12 @@ document.getElementById('nbClear').addEventListener('click', (e) => {
   document.getElementById('nbMsg').textContent = 'مُسح دفتر الأخطاء.';
 });
 
+window.addEventListener('turjuman:prefs', () => {
+  fillFilter();
+  paint();
+  if (typeof PF.syncPageNumerals === 'function') PF.syncPageNumerals();
+});
+
 fillFilter();
 paint();
+if (typeof PF.syncPageNumerals === 'function') PF.syncPageNumerals();

@@ -132,7 +132,7 @@ function renderSkillRadar() {
       <p class="obs-axis-goal">${esc(sel.goal)}</p>
       <div class="obs-axis-metrics">
         <div><span>الوحدات المنجزة</span><b class="tabular">${arNum(sel.completedUnits)} / ${arNum(sel.totalUnits)}</b></div>
-        <div><span>إجابات الاختبار</span><b class="tabular">${sel.answered ? `${arNum(sel.correct)} من ${arNum(sel.answered)}` : '٠ بعد'}</b></div>
+        <div><span>إجابات الاختبار</span><b class="tabular">${sel.answered ? `${arNum(sel.correct)} من ${arNum(sel.answered)}` : 'لا محاولات بعد'}</b></div>
         ${sel.key === 'terminological' ? `<div><span>المصطلحات المحفوظة</span><b class="tabular">${arNum(sel.savedTerms)}</b></div>` : ''}
       </div>
     </div>`;
@@ -243,11 +243,31 @@ function paintObservatory() {
   const revs = PF.studioRevisions();
 
   document.getElementById('profStats').innerHTML = [
-    { n: arNum(S.completed), unit: S.completed === 0 ? 'وحدة' : '', isZero: S.completed === 0, l: 'وحدة منجزة', note: `من أصل ${arNum(S.units)} وحدة` },
-    { n: arNum(S.started), unit: S.started === 0 ? 'وحدة' : '', isZero: S.started === 0, l: 'وحدة مفتوحة', note: `المتبقي ${arNum(remaining)} وحدة` },
-    { n: S.answered ? arNum(S.accuracy) + '٪' : '—', unit: '', isZero: false, l: 'دقة الاختبارات', note: S.answered ? `${arNum(S.correct)} من ${arNum(S.answered)} إجابة صحيحة` : 'لم تجب عن اختبار بعد' },
-    { n: arNum(S.streak), unit: S.streak === 0 ? 'يوم' : '', isZero: S.streak === 0, l: 'يوم متواصل', note: S.bestStreak ? `أطول سلسلة: ${arNum(S.bestStreak)} يوماً` : 'يتجدّد بفتح أي وحدة يومياً' }
-  ].map((s) => `<article class="stat"><b class="${s.isZero ? 'is-zero' : ''}">${s.n}${s.unit ? ` <em class="stat-unit">${s.unit}</em>` : ''}</b><span>${s.l}</span><small>${s.note}</small></article>`).join('');
+    {
+      n: arNum(S.completed),
+      cls: S.completed === 0 ? 'is-zero' : '',
+      l: S.completed === 0 ? 'وحدات منجزة' : 'وحدة منجزة',
+      note: S.completed === 0 ? `لم تُنهِ وحدة بعد · من أصل ${arNum(S.units)}` : `من أصل ${arNum(S.units)} وحدة`
+    },
+    {
+      n: arNum(S.started),
+      cls: S.started === 0 ? 'is-zero' : '',
+      l: S.started === 0 ? 'وحدات مفتوحة' : 'وحدة مفتوحة',
+      note: S.started === 0 ? `لم تبدأ وحدة بعد · المتبقي ${arNum(remaining)}` : `المتبقي ${arNum(remaining)} وحدة`
+    },
+    {
+      n: S.answered ? arNum(S.accuracy) + '٪' : '—',
+      cls: S.answered ? '' : 'is-unmeasured',
+      l: 'دقة الاختبارات',
+      note: S.answered ? `${arNum(S.correct)} من ${arNum(S.answered)} إجابة صحيحة` : 'لا محاولات اختبار بعد'
+    },
+    {
+      n: arNum(S.streak),
+      cls: S.streak === 0 ? 'is-zero' : '',
+      l: S.streak === 0 ? 'أيام متواصلة' : 'يوم متواصل',
+      note: S.bestStreak ? `أطول سلسلة: ${arNum(S.bestStreak)} يوماً` : 'لا سلسلة نشطة · تُفعَّل بفتح أي وحدة'
+    }
+  ].map((s) => `<article class="stat"><b class="${s.cls}">${s.n}</b><span>${s.l}</span><small>${s.note}</small></article>`).join('');
 
   document.getElementById('obsWorkspaceStrip').innerHTML = `
     <a class="obs-ws-card" href="glossary.html">
@@ -279,7 +299,7 @@ function paintObservatory() {
   const activeCount = days.filter((d) => d.active).length;
   document.getElementById('obsActivity').innerHTML = `
     <div class="activity-head">
-      <h2>سجل النشاط (آخر ٣٠ يوماً)</h2>
+      <h2>سجل النشاط (آخر ${arNum(30)} يوماً)</h2>
       <span>${arNum(activeCount)} يوماً نشطاً خلال الشهر الماضي</span>
     </div>
     <div class="activity-strip is-30" role="list">
@@ -289,6 +309,7 @@ function paintObservatory() {
           <span class="act-day">${arNum(d.key.slice(8))}</span>
         </div>`).join('')}
     </div>`;
+  if (typeof PF.syncPageNumerals === 'function') PF.syncPageNumerals();
 
   /* الميادين */
   const domains = PF.domainStats().sort((a, b) => (b.completed - a.completed) || (b.units - a.units));

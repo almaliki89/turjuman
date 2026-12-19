@@ -556,7 +556,9 @@ if (modeTabs) {
 window.addEventListener('turjuman:prefs', () => {
   if (activeTab === 'memory') renderMemoryVisualizer();
   else paint();
+  if (typeof PF.syncPageNumerals === 'function') PF.syncPageNumerals();
 });
 
 fillFilters();
 switchTab(activeTab);
+if (typeof PF.syncPageNumerals === 'function') PF.syncPageNumerals();

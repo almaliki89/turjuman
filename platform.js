@@ -1026,17 +1026,30 @@
   }
 
   const NUM_ORIG_TEXT = typeof WeakMap === 'function' ? new WeakMap() : null;
-  function syncPageNumerals(numeralsMode) {
-    if (typeof document === 'undefined' || !document.body || typeof document.createTreeWalker !== 'function') return;
+  function shouldSkipNumeralNode(parent) {
+    let cur = parent;
+    while (cur && cur.nodeType === 1) {
+      const tag = String(cur.tagName || '').toUpperCase();
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'CODE' || tag === 'PRE') return true;
+      if (typeof cur.hasAttribute === 'function' && cur.hasAttribute('data-numerals-ignore')) return true;
+      if (typeof cur.getAttribute === 'function' && cur.getAttribute('contenteditable') === 'true') return true;
+      cur = cur.parentNode;
+    }
+    return false;
+  }
+
+  function syncPageNumerals(numeralsMode, rootEl) {
+    if (typeof document === 'undefined' || typeof document.createTreeWalker !== 'function') return;
     if (typeof NodeFilter === 'undefined') return;
-    const toLatin = numeralsMode === 'latin';
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    const target = rootEl || document.body;
+    if (!target) return;
+    const mode = numeralsMode || (prefs() && prefs().numerals) || 'arabic';
+    const toLatin = mode === 'latin';
+    const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT, null);
     let node;
     while ((node = walker.nextNode())) {
       const parent = node.parentNode;
-      if (!parent || !parent.tagName) continue;
-      const tag = String(parent.tagName).toUpperCase();
-      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'CODE' || tag === 'PRE') continue;
+      if (!parent || shouldSkipNumeralNode(parent)) continue;
       const cur = node.nodeValue || '';
       if (toLatin) {
         if (/[\u0660-\u0669]/.test(cur)) {
@@ -1453,7 +1466,7 @@
     qualityRubrics, saveQualityRubric, removeQualityRubric,
     analyzeSemanticDiff,
     name, setName,
-    prefs, setPrefs, applyPrefs, theme, setTheme, toggleTheme,
+    prefs, setPrefs, applyPrefs, syncPageNumerals, theme, setTheme, toggleTheme,
     isSidebarCollapsed, setSidebarCollapsed,
     libraryView, setLibraryView,
     exportBackup, importBackup
