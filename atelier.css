@@ -567,7 +567,7 @@ h1, h2, h3, h4 {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  color: var(--stone);
+  color: var(--muted);
   flex: 0 0 auto;
 }
 

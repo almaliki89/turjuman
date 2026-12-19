@@ -176,9 +176,10 @@
 
 .book-cover-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
+  gap: 2px 4px;
 }
 
 .book-cover-folio {
@@ -564,12 +565,26 @@
 
 @media (max-width: 480px) {
   .book-card {
-    grid-template-columns: 78px 1fr;
+    grid-template-columns: 104px 1fr;
     gap: 12px;
-    padding: 14px;
+    padding: 14px 10px;
   }
   .book-cover {
-    min-height: 114px;
+    min-height: 120px;
+    padding: 9px 8px 8px;
+  }
+  .book-cover-top {
+    flex-wrap: wrap;
+  }
+  .book-cover-code {
+    font-size: 8.5px;
+    letter-spacing: 0.04em;
+  }
+  .book-cover-folio {
+    font-size: 10px;
+  }
+  .book-cover-motif {
+    display: none;
   }
 }
 
