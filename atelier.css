@@ -445,18 +445,23 @@ h1, h2, h3, h4 {
 }
 
 .at-mark {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  background: var(--accent);
-  color: var(--accent-ink);
-  border: 1px solid var(--accent);
+  background: #090B0E;
+  color: var(--ink);
+  border: 0;
   border-radius: 0;
-  font-weight: 700;
-  font-size: 20px;
-  line-height: 1;
+  overflow: hidden;
+  padding: 0;
+}
+
+.at-logo-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .at-brand-copy {
