@@ -1,7 +1,8 @@
 const AR = ['١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '١٠', '١١', '١٢', '١٣', '١٤', '١٥', '١٦', '١٧', '١٨', '١٩', '٢٠'];
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 const arNum = (n) => String(n).replace(/\d/g, (d) => AR_DIGITS[d]);
-const unitId = new URLSearchParams(location.search).get('u');
+const _params = new URLSearchParams(location.search);
+const unitId = _params.get('u') || _params.get('id');
 const stage = document.getElementById('stage');
 
 let UNIT = null;
@@ -48,7 +49,7 @@ const PHASES = [
 function planHtml() {
   return `<nav class="lesson-plan" aria-label="خطة الدرس">
     <p class="plan-title">خطة الدرس</p>
-    <ol>${PHASES.map((p, i) => `<li><a href="#${p.id}"><b>${AR[i]}</b> ${p.name}<span>${p.hint}</span></a></li>`).join('')}</ol>
+    <ol>${PHASES.map((p, i) => `<li><a href="#${p.id}"><b aria-hidden="true">${AR[i]}</b> ${p.name}<span aria-hidden="true">${p.hint}</span></a></li>`).join('')}</ol>
   </nav>`;
 }
 
@@ -364,7 +365,7 @@ function deepSection() {
 
 function boot() {
   const book = window.BOOKS.find((b) => b.id === UNIT.bookId) || { title: '', id: '', parts: [] };
-  document.title = `تُرجُمان — ${UNIT.title}`;
+  document.title = `تُرْجُمان — ${UNIT.title}`;
   document.getElementById('backChip').textContent = book.title || 'المكتبة';
   document.getElementById('backChip').href = `book.html?b=${book.id}`;
   if (window.PF) { PF.markVisit(UNIT.id); PF.touchDay(); }

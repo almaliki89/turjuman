@@ -45,7 +45,7 @@ document.getElementById('statGrid').innerHTML = [
 
 /* الأدوات */
 const tools = [
-  { href: 'library.html', t: 'المكتبة', d: `${arNum(S.books)} كتاباً · ${arNum(S.units)} وحدة`, k: 'اقرأ واختر' },
+  { href: 'library.html', t: 'المكتبة', d: `${arNum(S.books)} كتاباً · ${arNum(S.units)} وحدة تفاعلية`, k: 'اقرأ واختر' },
   { href: 'progress.html', t: 'تقدّمي', d: `${arNum(S.completed)} وحدة مكتملة`, k: 'خطتك القادمة' },
   { href: 'glossary.html', t: 'قاموسي', d: `${arNum(PF.glossary().length)} مصطلحاً`, k: 'ابنِ معجمك' },
   { href: 'notebook.html', t: 'دفتر الأخطاء', d: `${arNum(PF.notebookAll().length)} خطأ مسجّل`, k: 'راجع قبل الاختبار' }

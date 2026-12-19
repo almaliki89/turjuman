@@ -25,7 +25,7 @@ if (!book) {
   const flat = book.parts.reduce((a, p) => a.concat(p.units.filter((u) => typeof u === 'object')), []);
   const nextU = flat.find((u) => !done[u.id]);
 
-  document.title = `تُرجُمان — ${book.title}`;
+  document.title = `تُرْجُمان — ${book.title}`;
   document.getElementById('bookHero').innerHTML = `
     <p class="eyebrow">${book.domain}</p>
     <h1>${book.title}</h1>
