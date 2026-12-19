@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تُرْجُمان — المختبر اللغوي التفاعلي</title>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme')||'dark';if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.lineHeight)document.documentElement.setAttribute('data-leading',p.lineHeight);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.numerals)document.documentElement.setAttribute('data-numerals',p.numerals);if(p.bilingualLayout)document.documentElement.setAttribute('data-bilingual',p.bilingualLayout);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.motion==='reduced')document.documentElement.setAttribute('data-motion','reduced');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="stylesheet" href="atelier.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="library.css">
+<link rel="stylesheet" href="platform.css">
+<link rel="stylesheet" href="lab-workbench.css">
+</head>
+<body>
+<div class="at-shell" id="atelierShell">
+  <div class="at-workspace">
+    <main class="wrap wrap-wide">
+      <section class="v4-hero">
+        <div>
+          <span class="hero-counterpoint" dir="ltr">03 / LINGUISTIC LABORATORY & PARALLEL CORPUS</span>
+          <p class="eyebrow">المختبر اللغوي والمدوّنة</p>
+          <h1>فكّك البنية، واستكشف طيف المعنى، وابحث في شواهد المنهج</h1>
+          <p class="lede">خمس بيئات تفاعلية مبنية على مراجع تُرْجُمان الـ ٢٣ ووحداتها الـ ١٨٢ لتحليل الجمل، وتبدّل المعاني السياقية، وتقلّب السجلات، والتلازمات، والمدوّنة المتوازية.</p>
+        </div>
+        <div class="v4-tool-tabs" id="labToolTabs" role="tablist" aria-label="أدوات المختبر اللغوي">
+          <button class="v4-tab-btn is-on" type="button" role="tab" aria-selected="true" data-tool="anatomy">٠١. تشريح الجملة</button>
+          <button class="v4-tab-btn" type="button" role="tab" aria-selected="false" data-tool="spectrum">٠٢. طيف المعنى</button>
+          <button class="v4-tab-btn" type="button" role="tab" aria-selected="false" data-tool="register">٠٣. مرسم الأسلوب</button>
+          <button class="v4-tab-btn" type="button" role="tab" aria-selected="false" data-tool="collocations">٠٤. التلازمات اللفظية</button>
+          <button class="v4-tab-btn" type="button" role="tab" aria-selected="false" data-tool="corpus">٠٥. المدوّنة المتوازية</button>
+        </div>
+      </section>
+
+      <section id="labStage" class="v4-stage" aria-live="polite"></section>
+
+      <footer class="foot">
+        <p>جميع الشواهد والمقارنات في المختبر مستمدة مباشرةً من وحدات المنهج ومصادره دون اختلاق إحصاءات أو إحالات.</p>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<script src="data/manifest.js"></script>
+<script src="data/methods.js"></script>
+<script src="data/corpus-index.js"></script>
+<script src="data/linguistic-lab.js"></script>
+<script src="platform.js"></script>
+<script src="shell.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>

@@ -3,40 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تُرْجُمَان — الكتاب</title>
+<title>تُرْجُمان — الكتاب</title>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme')||'dark';if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.lineHeight)document.documentElement.setAttribute('data-leading',p.lineHeight);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.numerals)document.documentElement.setAttribute('data-numerals',p.numerals);if(p.bilingualLayout)document.documentElement.setAttribute('data-bilingual',p.bilingualLayout);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.motion==='reduced')document.documentElement.setAttribute('data-motion','reduced');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="stylesheet" href="atelier.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="library.css">
-<link rel="stylesheet" href="platform.css">
 </head>
 <body>
-
-<header class="topbar">
-  <div class="wrap wrap-wide topbar-inner">
-    <a class="brand" href="index.html">
-      <span class="brand-mark" aria-hidden="true">ت</span>
-      <span class="brand-name">تُرْجُمَان</span>
-      <span class="brand-tag">من اللفظ إلى المعنى</span>
-    </a>
-    <nav class="topnav" aria-label="أقسام المنصة">
-      <a href="index.html">لوحتي</a>
-      <a href="library.html" class="on" aria-current="page">المكتبة</a>
-      <a href="progress.html">تقدّمي</a>
-      <a href="glossary.html">قاموسي</a>
-      <a href="notebook.html">أخطائي</a>
-    </nav>
+<div class="at-shell" id="atelierShell">
+  <div class="at-workspace">
+    <main class="wrap">
+      <section class="book-hero" id="bookHero"></section>
+      <div id="bookParts"></div>
+      <section class="research-desk" id="researchDesk" aria-label="مكتب المصدر والبحث والإسناد"></section>
+      <nav class="unit-nav"><a class="unit-link" href="library.html">→ رجوع إلى المكتبة</a></nav>
+      <footer class="foot" id="bookFoot"></footer>
+    </main>
   </div>
-</header>
-
-<main class="wrap">
-  <section class="hero" id="bookHero"></section>
-  <div id="bookParts"></div>
-  <nav class="unit-nav"><a class="unit-link" href="library.html">→ رجوع إلى المكتبة</a></nav>
-  <footer class="foot" id="bookFoot"></footer>
-</main>
+</div>
 
 <script src="data/manifest.js"></script>
 <script src="data/methods.js"></script>
 <script src="platform.js"></script>
+<script src="shell.js"></script>
 <script src="book.js"></script>
 </body>
 </html>

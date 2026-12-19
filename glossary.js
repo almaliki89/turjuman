@@ -4,68 +4,264 @@ const list = document.getElementById('termList');
 const empty = document.getElementById('termEmpty');
 const msg = document.getElementById('formMsg');
 const search = document.getElementById('termSearch');
+const bookFilter = document.getElementById('termBookFilter');
+const catFilter = document.getElementById('termCatFilter');
+const statusTabs = document.getElementById('termStatusTabs');
+const recallBox = document.getElementById('recallBox');
+const recallHost = document.getElementById('recallCardHost');
+const recallMeta = document.getElementById('recallMeta');
+
+let activeStatus = 'all';
+let recallQueue = [];
+let recallPos = 0;
+let recallFlipped = false;
+
+function termDomain(t) {
+  if (t.category) return t.category;
+  const u = t.unitId ? PF.unitById(t.unitId) : null;
+  if (u && u.domain) return u.domain;
+  if (t.bookId) {
+    const b = (window.BOOKS || []).find((x) => x.id === t.bookId);
+    if (b && b.domain) return b.domain;
+  }
+  return 'إضافة شخصية';
+}
 
 function sourceLabel(t) {
   const u = t.unitId ? PF.unitById(t.unitId) : null;
-  if (!u) return '';
-  return `<a href="unit.html?u=${esc(u.id)}">${esc(u.bookTitle)} · ${esc(u.title)}</a>`;
+  if (u) {
+    return `<a href="unit.html?u=${esc(u.id)}">${esc(u.bookTitle)} · ${esc(u.title)}</a>`;
+  }
+  if (t.bookId) {
+    const b = (window.BOOKS || []).find((x) => x.id === t.bookId);
+    if (b) return `<a href="book.html?b=${esc(b.id)}">${esc(b.title)}</a>`;
+  }
+  return esc(termDomain(t));
+}
+
+function fillFilters() {
+  const all = PF.glossary();
+  const bookIds = Array.from(new Set(all.map((t) => {
+    if (t.bookId) return t.bookId;
+    const u = t.unitId ? PF.unitById(t.unitId) : null;
+    return u ? u.bookId : '';
+  }).filter(Boolean)));
+
+  const prevBook = bookFilter.value || 'all';
+  bookFilter.innerHTML = `<option value="all">كل المصادر</option>` + bookIds.map((bid) => {
+    const b = (window.BOOKS || []).find((x) => x.id === bid);
+    return `<option value="${esc(bid)}">${esc(b ? b.title : bid)}</option>`;
+  }).join('') + `<option value="personal">إضافات شخصية</option>`;
+  bookFilter.value = (prevBook === 'personal' || bookIds.includes(prevBook)) ? prevBook : 'all';
+
+  const cats = Array.from(new Set(all.map((t) => termDomain(t)).filter(Boolean)));
+  const prevCat = catFilter.value || 'all';
+  catFilter.innerHTML = `<option value="all">كل المجالات</option>` + cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  catFilter.value = cats.includes(prevCat) ? prevCat : 'all';
+}
+
+function filteredTerms() {
+  const all = PF.glossary();
+  const q = search.value.trim().toLowerCase();
+  const bf = bookFilter.value;
+  const cf = catFilter.value;
+
+  return all.filter((t) => {
+    const u = t.unitId ? PF.unitById(t.unitId) : null;
+    const bid = t.bookId || (u ? u.bookId : '');
+    const okBook = bf === 'all' || (bf === 'personal' ? !bid : bid === bf);
+    const okCat = cf === 'all' || termDomain(t) === cf;
+    const st = PF.getTermStatus(t);
+    const okStatus = activeStatus === 'all' || st === activeStatus;
+    const okQuery = !q ||
+      t.en.toLowerCase().includes(q) ||
+      t.ar.toLowerCase().includes(q) ||
+      (t.note || '').toLowerCase().includes(q);
+    return okBook && okCat && okStatus && okQuery;
+  });
 }
 
 function paint() {
   const all = PF.glossary();
+  const mastered = all.filter((t) => PF.getTermStatus(t) === 'mastered').length;
   document.getElementById('termIntro').textContent =
-    `${arNum(all.length)} مصطلحاً محفوظاً — كل مصطلح تقرّره في درس يُحفظ هنا مع مصدره.`;
+    `${arNum(all.length)} مصطلحاً محفوظاً · ${arNum(mastered)} متقَن — كل مصطلح تقرّره في درس يُحفظ هنا مع مصدره وحالة مراجعته.`;
 
-  const q = search.value.trim().toLowerCase();
-  const shown = all.filter((t) => !q || t.en.toLowerCase().includes(q) || t.ar.includes(q) || (t.note || '').includes(q));
-
-  list.innerHTML = shown.map((t) => `
-    <article class="term">
-      <div class="term-pair">
-        <b dir="ltr">${esc(t.en)}</b>
-        <span aria-hidden="true">←</span>
-        <b>${esc(t.ar)}</b>
-      </div>
-      ${t.note ? `<p class="term-why">${esc(t.note)}</p>` : ''}
-      <div class="term-foot">
-        <small>${sourceLabel(t)}</small>
-        <button class="link-btn" type="button" data-at="${esc(t.at)}">حذف</button>
-      </div>
-    </article>`).join('');
+  const shown = filteredTerms();
+  list.innerHTML = shown.map((t, idx) => {
+    const st = PF.getTermStatus(t);
+    const dom = termDomain(t);
+    return `
+      <article class="term" data-term-at="${esc(t.at)}">
+        <div class="term-head-row">
+          <div class="term-pair">
+            <b dir="ltr">${esc(t.en)}</b>
+            <span aria-hidden="true">←</span>
+            <b>${esc(t.ar)}</b>
+          </div>
+          <div class="term-status-btns" role="group" aria-label="حالة حفظ المصطلح">
+            <button class="term-st-btn${st === 'new' ? ' is-on' : ''}" type="button" data-st="new" data-idx="${idx}">جديد</button>
+            <button class="term-st-btn${st === 'learning' ? ' is-on' : ''}" type="button" data-st="learning" data-idx="${idx}">قيد التثبيت</button>
+            <button class="term-st-btn${st === 'mastered' ? ' is-on' : ''}" type="button" data-st="mastered" data-idx="${idx}">متقَن</button>
+          </div>
+        </div>
+        ${t.note ? `<p class="term-why">${esc(t.note)}</p>` : ''}
+        <div class="term-foot">
+          <small>${sourceLabel(t)} · ${esc(dom)}</small>
+          <button class="link-btn" type="button" data-at="${esc(t.at)}">حذف</button>
+        </div>
+      </article>`;
+  }).join('');
 
   empty.hidden = shown.length > 0;
 }
+
+function renderRecall() {
+  if (!recallQueue.length) {
+    recallHost.innerHTML = `<p style="margin:0;">لا توجد مصطلحات متاحة للتمرين وفق التصفية الحالية.</p>`;
+    recallMeta.textContent = '';
+    return;
+  }
+  if (recallPos >= recallQueue.length) {
+    recallHost.innerHTML = `
+      <strong style="color:var(--good);font-size:17px;">أتممت مراجعة ${arNum(recallQueue.length)} مصطلحاً ✓</strong>
+      <div class="recall-controls">
+        <button class="btn btn-sm" id="recallRestartBtn" type="button">إعادة التمرين</button>
+      </div>`;
+    recallMeta.textContent = 'اكتملت الجلسة';
+    document.getElementById('recallRestartBtn').addEventListener('click', () => {
+      recallPos = 0;
+      recallFlipped = false;
+      renderRecall();
+    });
+    return;
+  }
+
+  const t = recallQueue[recallPos];
+  recallMeta.textContent = `بطاقة ${arNum(recallPos + 1)} من ${arNum(recallQueue.length)}`;
+  recallHost.innerHTML = `
+    <span style="font-size:12px;color:var(--muted);">${esc(termDomain(t))}</span>
+    <div class="recall-prompt" dir="ltr">${esc(t.en)}</div>
+    ${recallFlipped ? `
+      <div class="recall-answer">
+        <strong>${esc(t.ar)}</strong>
+        ${t.note ? `<span style="font-size:13.5px;color:var(--body);">${esc(t.note)}</span>` : ''}
+      </div>
+      <div class="recall-controls">
+        <button class="btn btn-sm" type="button" data-rate="mastered">أتقنته ✓</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-rate="learning">يحتاج تثبيتاً</button>
+      </div>
+    ` : `
+      <div class="recall-controls">
+        <button class="btn btn-sm" id="recallFlipBtn" type="button">استرجعته ذهنياً — اكشف المقابل</button>
+      </div>
+    `}
+  `;
+
+  const flipBtn = document.getElementById('recallFlipBtn');
+  if (flipBtn) {
+    flipBtn.addEventListener('click', () => {
+      recallFlipped = true;
+      renderRecall();
+    });
+  }
+
+  recallHost.querySelectorAll('[data-rate]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      PF.setTermStatus(t, btn.dataset.rate);
+      recallPos += 1;
+      recallFlipped = false;
+      paint();
+      renderRecall();
+    });
+  });
+}
+
+document.getElementById('recallStartBtn').addEventListener('click', () => {
+  const pool = filteredTerms();
+  const priority = pool.filter((t) => PF.getTermStatus(t) !== 'mastered');
+  recallQueue = priority.length ? priority : pool;
+  recallPos = 0;
+  recallFlipped = false;
+  recallBox.hidden = false;
+  renderRecall();
+});
+
+document.getElementById('recallCloseBtn').addEventListener('click', () => {
+  recallBox.hidden = true;
+});
+
+document.addEventListener('keydown', (e) => {
+  if (recallBox.hidden) return;
+  if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || '')) return;
+  if (e.code === 'Space' && !recallFlipped && recallPos < recallQueue.length) {
+    e.preventDefault();
+    recallFlipped = true;
+    renderRecall();
+  }
+});
 
 document.getElementById('termForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const en = document.getElementById('termEn');
   const ar = document.getElementById('termAr');
   const note = document.getElementById('termNote');
+  const cat = document.getElementById('termCatInput');
   if (!en.value.trim() || !ar.value.trim()) return;
-  const res = PF.addTerm({ en: en.value, ar: ar.value, note: note.value });
-  msg.textContent = res.added ? 'أُضيف المصطلح.' : 'المصطلح موجود؛ حُدِّثت ملاحظته ومصدره.';
+  const res = PF.addTerm({ en: en.value, ar: ar.value, note: note.value, category: cat.value });
+  msg.textContent = res.added ? 'أُضيف المصطلح إلى ذاكرتك.' : 'المصطلح موجود؛ حُدِّثت ملاحظته.';
   en.value = '';
   ar.value = '';
   note.value = '';
+  fillFilters();
   paint();
   en.focus();
 });
 
 search.addEventListener('input', paint);
+bookFilter.addEventListener('change', paint);
+catFilter.addEventListener('change', paint);
+
+statusTabs.addEventListener('click', (e) => {
+  const btn = e.target.closest('.chip');
+  if (!btn) return;
+  activeStatus = btn.dataset.st;
+  statusTabs.querySelectorAll('.chip').forEach((c) => c.classList.toggle('is-on', c === btn));
+  paint();
+});
 
 list.addEventListener('click', (e) => {
+  const stBtn = e.target.closest('.term-st-btn');
+  if (stBtn) {
+    const shown = filteredTerms();
+    const t = shown[Number(stBtn.dataset.idx)];
+    if (t) {
+      PF.setTermStatus(t, stBtn.dataset.st);
+      paint();
+    }
+    return;
+  }
+
   const btn = e.target.closest('.link-btn');
   if (!btn) return;
   PF.removeTerm(btn.dataset.at);
   msg.textContent = 'حُذف المصطلح.';
+  fillFilters();
   paint();
 });
 
 document.getElementById('exportBtn').addEventListener('click', () => {
-  const rows = [['English', 'Arabic', 'Note', 'Source']];
+  const rows = [['English', 'Arabic', 'Note', 'Category', 'Status', 'Source']];
   PF.glossary().forEach((t) => {
     const u = t.unitId ? PF.unitById(t.unitId) : null;
-    rows.push([t.en, t.ar, t.note || '', u ? u.bookTitle + ' — ' + u.title : '']);
+    rows.push([
+      t.en,
+      t.ar,
+      t.note || '',
+      termDomain(t),
+      PF.getTermStatus(t),
+      u ? u.bookTitle + ' — ' + u.title : 'إضافة شخصية'
+    ]);
   });
   const csv = rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
   const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
@@ -79,4 +275,288 @@ document.getElementById('exportBtn').addEventListener('click', () => {
   msg.textContent = 'صُدِّر القاموس كملف CSV.';
 });
 
-paint();
+const glossaryPane = document.getElementById('glossaryPane');
+const memoryPane = document.getElementById('memoryPane');
+const modeTabs = document.getElementById('glossaryModeTabs');
+const heroTitle = document.getElementById('glossaryHeroTitle');
+
+let activeTab = new URLSearchParams(location.search).get('tab') === 'memory' ? 'memory' : 'glossary';
+let tmQuery = '';
+let tmFilter = 'all'; /* 'all' | 'revisions' | 'decisions' */
+
+function switchTab(nextTab) {
+  activeTab = nextTab === 'memory' ? 'memory' : 'glossary';
+  if (modeTabs) {
+    modeTabs.querySelectorAll('[data-tab]').forEach((btn) => {
+      const on = btn.dataset.tab === activeTab;
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-selected', String(on));
+    });
+  }
+  if (glossaryPane) glossaryPane.hidden = activeTab !== 'glossary';
+  if (memoryPane) memoryPane.hidden = activeTab !== 'memory';
+  if (activeTab === 'memory') {
+    if (heroTitle) heroTitle.textContent = 'ذاكرة الترجمة وتطور المحاولات الشخصية';
+    renderMemoryVisualizer();
+  } else {
+    if (heroTitle) heroTitle.textContent = 'قاموسك الشخصي: ذاكرة قراراتك لا قوائم جاهزة';
+    paint();
+  }
+}
+
+function renderDiffInline(prevText, nextText) {
+  const tokens = PF.computeWordDiff(prevText, nextText);
+  return tokens.map((tok) => {
+    if (tok.type === 'del') return `<del class="diff-del">${esc(tok.text)}</del>`;
+    if (tok.type === 'add') return `<ins class="diff-add">${esc(tok.text)}</ins>`;
+    return `<span>${esc(tok.text)}</span>`;
+  }).join(' ');
+}
+
+function renderMemoryVisualizer() {
+  if (!memoryPane) return;
+  const revs = PF.studioRevisions();
+  const decs = PF.decisions();
+
+  document.getElementById('termIntro').textContent =
+    `${arNum(revs.length)} مسودة مراجعة محفوظة · ${arNum(decs.length)} قراراً في البوصلة — سجل شخصي لتطور محاولاتك ومقارنتها بمحاولة جديدة.`;
+
+  const q = tmQuery.trim().toLowerCase();
+
+  /* تجميع مسودات المرسم حسب (unitId, sentIdx) */
+  const groupsMap = new Map();
+  revs.forEach((rv) => {
+    const key = `${rv.unitId}::${rv.sentIdx}`;
+    if (!groupsMap.has(key)) groupsMap.set(key, []);
+    groupsMap.get(key).push(rv);
+  });
+
+  const revGroups = Array.from(groupsMap.entries()).map(([key, items]) => {
+    const sorted = [...items].sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+    const latest = sorted[0];
+    const earliest = sorted[sorted.length - 1];
+    const unit = PF.unitById(latest.unitId);
+    return { key, items: sorted, latest, earliest, unit };
+  }).filter((g) => {
+    if (tmFilter === 'decisions') return false;
+    if (!q) return true;
+    const hay = [
+      g.latest.sourceEn,
+      g.unit ? g.unit.title : '',
+      g.unit ? g.unit.bookTitle : '',
+      ...g.items.map((x) => `${x.translation} ${x.rationale} ${x.strategy}`)
+    ].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+
+  const shownDecs = decs.filter((d) => {
+    if (tmFilter === 'revisions') return false;
+    if (!q) return true;
+    const u = d.unitId ? PF.unitById(d.unitId) : null;
+    const hay = [d.source, d.chosen, d.strategy, d.note, u ? u.title : ''].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+
+  memoryPane.innerHTML = `
+    <div class="tm-epistemic-banner">
+      <strong>ملاحظة منهجية:</strong>
+      <span>يعرض هذا السجل محاولاتك ومسوداتك الشخصية المحفوظة من مرسم الدرس وبوصلة القرار؛ وهي سجلات تدريب ومراجعة ذاتية ولا تُعدّ ترجمات مرجعية معتمدة مهنياً.</span>
+    </div>
+
+    <div class="lib-tools">
+      <div class="lib-tools-row">
+        <label class="search">
+          <span>ابحث في ذاكرة الترجمة</span>
+          <input id="tmSearchInput" type="search" value="${esc(tmQuery)}" placeholder="ابحث في النص الإنجليزي أو ترجماتك أو التعليل…">
+        </label>
+        <div class="lib-status-tabs" id="tmTypeTabs" role="group" aria-label="تصفية سجل الذاكرة">
+          <button class="status-tab${tmFilter === 'all' ? ' is-on' : ''}" type="button" data-tmf="all">الكل</button>
+          <button class="status-tab${tmFilter === 'revisions' ? ' is-on' : ''}" type="button" data-tmf="revisions">سجل المسودات (${arNum(revGroups.length)})</button>
+          <button class="status-tab${tmFilter === 'decisions' ? ' is-on' : ''}" type="button" data-tmf="decisions">قرارات البوصلة (${arNum(decs.length)})</button>
+        </div>
+      </div>
+    </div>
+
+    ${revGroups.length ? `
+      <div class="tm-section-head">
+        <h2>تطور مسودات المرسم (${arNum(revGroups.length)} نص)</h2>
+      </div>
+      <div class="tm-groups">
+        ${revGroups.map((g, gi) => {
+          const allTerms = [];
+          const seenTerm = new Set();
+          g.items.forEach((it) => {
+            (it.termsUsed || []).forEach((t) => {
+              const k = `${t.en}::${t.ar}`;
+              if (!seenTerm.has(k)) { seenTerm.add(k); allTerms.push(t); }
+            });
+          });
+          return `
+            <article class="tm-card" data-tm-group="${esc(g.key)}">
+              <div class="tm-card-top">
+                <div>
+                  <span class="tm-card-tag">محاولة متدرّب محفوظة · ${arNum(g.items.length)} ${g.items.length === 1 ? 'إصدار' : 'إصدارات'}</span>
+                  <p class="tm-source-en" dir="ltr">${esc(g.latest.sourceEn || 'نص من المرسم')}</p>
+                </div>
+                ${g.unit ? `<a class="btn btn-sm btn-ghost" href="unit.html?u=${esc(g.unit.id)}#trStudio">افتح في المرسم ←</a>` : ''}
+              </div>
+              <p class="tm-card-meta">${g.unit ? `${esc(g.unit.bookTitle)} · ${esc(g.unit.title)}` : 'وحدة محذوفة'}${g.latest.strategy ? ' · الاستراتيجية: ' + esc(g.latest.strategy) : ''}</p>
+              ${allTerms.length ? `<p class="tm-terms-line">اختيارات المصطلح المستعملة: ${allTerms.map((t) => `<span dir="ltr" class="en-text">${esc(t.en)}</span> ← ${esc(t.ar)}`).join(' · ')}</p>` : ''}
+
+              ${g.items.length > 1 ? `
+                <div class="tm-evo-diff-box">
+                  <span>الفارق الإجمالي بين أول مسودة وآخر إصدار:</span>
+                  <div class="diff-line">${renderDiffInline(g.earliest.translation, g.latest.translation)}</div>
+                </div>` : ''}
+
+              <ol class="tm-rev-list">
+                ${g.items.map((rv, rIdx) => {
+                  const prevRv = g.items[rIdx + 1];
+                  const dStr = rv.at ? new Date(rv.at).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+                  return `
+                    <li class="tm-rev-row">
+                      <div class="tm-rev-head">
+                        <strong>الإصدار ${arNum(rv.versionNum || (g.items.length - rIdx))}</strong>
+                        <span>${esc(dStr)}</span>
+                        <button type="button" class="link-btn" data-tm-del-rev="${esc(rv.id)}">حذف</button>
+                      </div>
+                      <p class="tm-rev-txt">${esc(rv.translation)}</p>
+                      ${rv.rationale ? `<p class="tm-rev-why"><b>التعليل:</b> ${esc(rv.rationale)}</p>` : ''}
+                      ${prevRv ? `<div class="tm-rev-step-diff"><span>عن الإصدار ${arNum(prevRv.versionNum || (g.items.length - rIdx - 1))}:</span> ${renderDiffInline(prevRv.translation, rv.translation)}</div>` : ''}
+                    </li>`;
+                }).join('')}
+              </ol>
+
+              <div class="tm-reattempt-box">
+                <label>
+                  <span>جرّب صياغة جديدة الآن وقارنها مباشرةً بآخر إصدار لك:</span>
+                  <div class="tm-reattempt-row">
+                    <input type="text" class="tm-reattempt-inp" data-tm-idx="${gi}" placeholder="اكتب محاولة جديدة هنا للمقارنة الفورية…">
+                    <button type="button" class="btn btn-sm" data-tm-save-new="${esc(g.key)}">حفظ كإصدار جديد</button>
+                  </div>
+                </label>
+                <div class="tm-live-diff" id="tmLiveDiff-${gi}" hidden></div>
+              </div>
+            </article>`;
+        }).join('')}
+      </div>
+    ` : ''}
+
+    ${shownDecs.length ? `
+      <div class="tm-section-head">
+        <h2>قرارات بوصلة الترجمة (${arNum(shownDecs.length)})</h2>
+      </div>
+      <div class="tm-dec-grid">
+        ${shownDecs.map((d) => {
+          const u = d.unitId ? PF.unitById(d.unitId) : null;
+          return `
+            <article class="tm-dec-card">
+              <div class="tm-dec-top">
+                <span class="tm-card-tag">قرار بوصلة الترجمة</span>
+                <button type="button" class="link-btn" data-tm-del-dec="${esc(d.id)}">حذف</button>
+              </div>
+              <p class="tm-source-en" dir="ltr">${esc(d.source)}</p>
+              <p class="tm-dec-chosen"><b>القرار المختار (مسار المتدرّب):</b> ${esc(d.chosen)}</p>
+              ${d.strategy ? `<p class="tm-rev-why"><b>الاستراتيجية:</b> ${esc(d.strategy)}</p>` : ''}
+              ${d.note ? `<p class="tm-rev-why"><b>ملاحظتك:</b> ${esc(d.note)}</p>` : ''}
+              ${u ? `<a class="tm-dec-link" href="unit.html?u=${esc(u.id)}#decisionMap">${esc(u.bookTitle)} · ${esc(u.title)} ←</a>` : ''}
+            </article>`;
+        }).join('')}
+      </div>
+    ` : ''}
+
+    ${(!revGroups.length && !shownDecs.length) ? `
+      <p class="empty">لا توجد محاولات أو قرارات محفوظة تطابق بحثك بعد. افتح أي درس واحفظ إصداراً في «مرسم الترجمة» أو قراراً في «بوصلة القرار» لتتشكّل ذاكرتك هنا.</p>
+    ` : ''}
+  `;
+
+  const searchInp = document.getElementById('tmSearchInput');
+  if (searchInp) {
+    searchInp.addEventListener('input', () => {
+      tmQuery = searchInp.value;
+      const pos = searchInp.selectionStart;
+      renderMemoryVisualizer();
+      const restored = document.getElementById('tmSearchInput');
+      if (restored) {
+        restored.focus();
+        try { restored.setSelectionRange(pos, pos); } catch (e) { /* تجاهل */ }
+      }
+    });
+  }
+
+  memoryPane.querySelectorAll('[data-tmf]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tmFilter = btn.dataset.tmf;
+      renderMemoryVisualizer();
+    });
+  });
+
+  memoryPane.querySelectorAll('[data-tm-del-rev]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      PF.removeStudioRevision(btn.dataset.tmDelRev);
+      renderMemoryVisualizer();
+    });
+  });
+
+  memoryPane.querySelectorAll('[data-tm-del-dec]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      PF.removeDecision(btn.dataset.tmDelDec);
+      renderMemoryVisualizer();
+    });
+  });
+
+  memoryPane.querySelectorAll('.tm-reattempt-inp').forEach((inp) => {
+    inp.addEventListener('input', () => {
+      const idx = Number(inp.dataset.tmIdx);
+      const group = revGroups[idx];
+      const out = document.getElementById('tmLiveDiff-' + idx);
+      if (!group || !out) return;
+      const val = inp.value.trim();
+      if (!val) {
+        out.hidden = true;
+        out.innerHTML = '';
+        return;
+      }
+      out.hidden = false;
+      out.innerHTML = `<span>الفارق عن آخر إصدار محفوظ:</span> <div class="diff-line">${renderDiffInline(group.latest.translation, val)}</div>`;
+    });
+  });
+
+  memoryPane.querySelectorAll('[data-tm-save-new]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.tmSaveNew;
+      const group = revGroups.find((g) => g.key === key);
+      if (!group) return;
+      const card = btn.closest('.tm-card');
+      const inp = card ? card.querySelector('.tm-reattempt-inp') : null;
+      const txt = inp ? inp.value.trim() : '';
+      if (!txt) return;
+      PF.saveStudioRevision({
+        unitId: group.latest.unitId,
+        sentIdx: group.latest.sentIdx,
+        sourceEn: group.latest.sourceEn,
+        translation: txt,
+        rationale: 'مراجعة جديدة من ذاكرة الترجمة',
+        termsUsed: group.latest.termsUsed || [],
+        strategy: group.latest.strategy || ''
+      });
+      renderMemoryVisualizer();
+    });
+  });
+}
+
+if (modeTabs) {
+  modeTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-tab]');
+    if (!btn) return;
+    switchTab(btn.dataset.tab);
+  });
+}
+
+window.addEventListener('turjuman:prefs', () => {
+  if (activeTab === 'memory') renderMemoryVisualizer();
+  else paint();
+});
+
+fillFilters();
+switchTab(activeTab);

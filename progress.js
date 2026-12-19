@@ -1,10 +1,360 @@
 const { arNum, esc } = PF;
 
+const PREF_LABELS = {
+  themeMode: { light: 'نهاري', dark: 'ليلي', system: 'تلقائي (النظام)' },
+  fontSize: { sm: 'مضغوط', md: 'قياسي', lg: 'مريح', xl: 'كبير' },
+  lineHeight: { tight: 'متقارب', editorial: 'أكاديمي', spacious: 'رحب' },
+  readingWidth: { narrow: 'أكاديمي ضيق', standard: 'قياسي', wide: 'واسع' },
+  numerals: { arabic: 'أرقام عربية (٠١٢)', latin: 'أرقام لاتينية (012)' },
+  bilingualLayout: { stacked: 'متتابع', parallel: 'متوازي' },
+  density: { airy: 'رحب', balanced: 'متوازن', compact: 'مكثّف' }
+};
+
+let activeRadarKey = 'semantic';
+
 function paintProfile() {
   const n = PF.name();
-  document.getElementById('profName').textContent = n ? `${n} — مسارك في المنصة` : 'مسارك في المنصة';
+  document.getElementById('profName').textContent = n ? `${n} — مرصد التقدّم` : 'مسارك في المنصة';
   document.getElementById('nameInput').value = n;
 }
+
+function paintPrefsSummary() {
+  const p = PF.prefs();
+  const grid = document.getElementById('obsPrefsGrid');
+  if (!grid) return;
+  grid.innerHTML = [
+    { k: 'المظهر', v: PREF_LABELS.themeMode[p.themeMode] || 'ليلي' },
+    { k: 'حجم الخط', v: PREF_LABELS.fontSize[p.fontSize] || 'قياسي' },
+    { k: 'تباعد الأسطر', v: PREF_LABELS.lineHeight[p.lineHeight] || 'أكاديمي' },
+    { k: 'عرض القراءة', v: PREF_LABELS.readingWidth[p.readingWidth] || 'قياسي' },
+    { k: 'الأرقام', v: PREF_LABELS.numerals[p.numerals] || 'عربية' },
+    { k: 'العرض الثنائي', v: PREF_LABELS.bilingualLayout[p.bilingualLayout] || 'متتابع' }
+  ].map((item) => `
+    <div class="obs-pref-item">
+      <span>${esc(item.k)}</span>
+      <strong>${esc(item.v)}</strong>
+    </div>`).join('');
+}
+
+function renderSkillRadar() {
+  const dims = PF.performanceDimensions();
+  const wrap = document.getElementById('obsRadarSvgWrap');
+  const inspector = document.getElementById('obsRadarInspector');
+  const statusEl = document.getElementById('obsRadarStatus');
+  if (!wrap || !inspector) return;
+
+  const measuredCount = dims.filter((d) => d.measured).length;
+  if (statusEl) {
+    statusEl.textContent = measuredCount
+      ? `${arNum(measuredCount)} من ${arNum(dims.length)} محاور مقاسة فعلياً`
+      : 'لا محاور مقاسة بعد — تظهر القيم عند حلّ الاختبارات';
+  }
+
+  if (!dims.some((d) => d.key === activeRadarKey)) activeRadarKey = dims[0].key;
+
+  const cx = 175;
+  const cy = 152;
+  const R = 94;
+  const N = dims.length;
+  const pointAt = (idx, ratio) => {
+    const angle = (-Math.PI / 2) + (idx * 2 * Math.PI / N);
+    return {
+      x: +(cx + Math.cos(angle) * R * ratio).toFixed(2),
+      y: +(cy + Math.sin(angle) * R * ratio).toFixed(2),
+      lx: +(cx + Math.cos(angle) * (R + 28)).toFixed(2),
+      ly: +(cy + Math.sin(angle) * (R + 24)).toFixed(2)
+    };
+  };
+
+  const rings = [0.25, 0.5, 0.75, 1].map((r) => {
+    const pts = dims.map((_, i) => {
+      const p = pointAt(i, r);
+      return `${p.x},${p.y}`;
+    }).join(' ');
+    return `<polygon class="obs-radar-ring" points="${pts}"></polygon>`;
+  }).join('');
+
+  const spokes = dims.map((_, i) => {
+    const p = pointAt(i, 1);
+    return `<line class="obs-radar-spoke" x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}"></line>`;
+  }).join('');
+
+  const polyPoints = dims.map((d, i) => {
+    const ratio = d.measured ? Math.max(0.12, (d.accuracy || 0) / 100) : 0.08;
+    const p = pointAt(i, ratio);
+    return `${p.x},${p.y}`;
+  }).join(' ');
+
+  const vertices = dims.map((d, i) => {
+    const ratio = d.measured ? Math.max(0.12, (d.accuracy || 0) / 100) : 0.08;
+    const p = pointAt(i, ratio);
+    const labelPt = pointAt(i, 1);
+    const isOn = d.key === activeRadarKey;
+    let anchor = 'middle';
+    if (labelPt.lx < cx - 22) anchor = 'end';
+    else if (labelPt.lx > cx + 22) anchor = 'start';
+    const valStr = d.measured ? arNum(d.accuracy) + '٪' : '—';
+    return `
+      <g class="obs-radar-node ${d.measured ? 'is-measured' : 'is-unmeasured'} ${isOn ? 'is-active' : ''}" data-dim="${esc(d.key)}" tabindex="0" role="button" aria-label="${esc(d.label)}: ${esc(valStr)}">
+        <circle cx="${p.x}" cy="${p.y}" r="${isOn ? 6.5 : 5}"></circle>
+        <text class="obs-radar-label" x="${labelPt.lx}" y="${labelPt.ly}" text-anchor="${anchor}">${esc(d.label)}</text>
+      </g>`;
+  }).join('');
+
+  wrap.innerHTML = `
+    <svg class="obs-radar-svg" viewBox="0 0 350 304" role="img" aria-label="مخطط المحاور الخمسة للأداء الترجمي">
+      ${rings}
+      ${spokes}
+      ${measuredCount ? `<polygon class="obs-radar-area" points="${polyPoints}"></polygon>` : ''}
+      ${vertices}
+    </svg>
+    <p class="obs-radar-caption">تمثّل العقد المملوءة المحاور المقاسة باختبارات مكتملة، بينما تبقى العقد المفرغة غير مقاسة حتى تُختبر وحداتها.</p>`;
+
+  const sel = dims.find((d) => d.key === activeRadarKey) || dims[0];
+  inspector.innerHTML = `
+    <div class="obs-axis-tabs" role="tablist" aria-label="محاور المهارة">
+      ${dims.map((d) => `
+        <button type="button" class="obs-axis-btn ${d.key === sel.key ? 'is-on' : ''}" data-dim="${esc(d.key)}">
+          <span>${esc(d.label)}</span>
+          <b class="tabular">${d.measured ? arNum(d.accuracy) + '٪' : '—'}</b>
+        </button>`).join('')}
+    </div>
+    <div class="obs-axis-detail">
+      <div class="obs-axis-head">
+        <div>
+          <h3>${esc(sel.label)}</h3>
+          <span class="en-text">${esc(sel.en)}</span>
+        </div>
+        <strong class="obs-axis-score tabular ${sel.measured ? '' : 'is-unmeasured'}">
+          ${sel.measured ? arNum(sel.accuracy) + '٪' : 'غير مقاس بعد'}
+        </strong>
+      </div>
+      <p class="obs-axis-goal">${esc(sel.goal)}</p>
+      <div class="obs-axis-metrics">
+        <div><span>الوحدات المنجزة</span><b class="tabular">${arNum(sel.completedUnits)} / ${arNum(sel.totalUnits)}</b></div>
+        <div><span>إجابات الاختبار</span><b class="tabular">${sel.answered ? `${arNum(sel.correct)} من ${arNum(sel.answered)}` : '٠ بعد'}</b></div>
+        ${sel.key === 'terminological' ? `<div><span>المصطلحات المحفوظة</span><b class="tabular">${arNum(sel.savedTerms)}</b></div>` : ''}
+      </div>
+    </div>`;
+
+  const bindSelect = (el) => {
+    const key = el.getAttribute('data-dim');
+    if (!key) return;
+    activeRadarKey = key;
+    renderSkillRadar();
+  };
+  wrap.querySelectorAll('[data-dim]').forEach((el) => {
+    el.addEventListener('click', () => bindSelect(el));
+    el.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        bindSelect(el);
+      }
+    });
+  });
+  inspector.querySelectorAll('[data-dim]').forEach((el) => {
+    el.addEventListener('click', () => bindSelect(el));
+  });
+}
+
+function renderAcqAndMistakes() {
+  const host = document.getElementById('obsAcquisitionWrap');
+  if (!host) return;
+  const terms = PF.glossary();
+  const statusCounts = { new: 0, learning: 0, mastered: 0 };
+  const domainMap = new Map();
+  terms.forEach((t) => {
+    const st = PF.getTermStatus(t);
+    statusCounts[st] = (statusCounts[st] || 0) + 1;
+    const cat = t.category || 'عام';
+    domainMap.set(cat, (domainMap.get(cat) || 0) + 1);
+  });
+  const totalTerms = terms.length;
+  const pct = (n) => (totalTerms ? Math.round((n / totalTerms) * 100) : 0);
+  const topCats = Array.from(domainMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4);
+
+  const errs = PF.notebookAll();
+  const resolvedMap = PF.resolvedErrors();
+  const catBuckets = PF.ERROR_CATEGORIES.map((c) => ({ ...c, total: 0, resolved: 0 }));
+  const bucketByKey = new Map(catBuckets.map((b) => [b.key, b]));
+  errs.forEach((e) => {
+    const cat = PF.classifyError(e);
+    const b = bucketByKey.get(cat.key) || bucketByKey.get('unclassified');
+    if (b) {
+      b.total += 1;
+      if (resolvedMap[PF.errorEntryId(e)]) b.resolved += 1;
+    }
+  });
+  const activeBuckets = catBuckets.filter((b) => b.total > 0).sort((a, b) => b.total - a.total);
+  const maxErr = activeBuckets.length ? Math.max(...activeBuckets.map((b) => b.total)) : 1;
+
+  host.innerHTML = `
+    <div class="obs-acq-block">
+      <div class="obs-acq-head">
+        <h3>اكتساب المصطلحات</h3>
+        <a href="glossary.html">${totalTerms ? `${arNum(totalTerms)} مصطلح محفوظ ←` : 'افتح القاموس ←'}</a>
+      </div>
+      ${totalTerms ? `
+        <div class="obs-stacked-bar" aria-label="توزيع إتقان المصطلحات">
+          ${statusCounts.mastered ? `<span class="seg-mastered" style="width:${pct(statusCounts.mastered)}%" title="متقَن: ${arNum(statusCounts.mastered)}"></span>` : ''}
+          ${statusCounts.learning ? `<span class="seg-learning" style="width:${pct(statusCounts.learning)}%" title="قيد التثبيت: ${arNum(statusCounts.learning)}"></span>` : ''}
+          ${statusCounts.new ? `<span class="seg-new" style="width:${pct(statusCounts.new)}%" title="جديد: ${arNum(statusCounts.new)}"></span>` : ''}
+        </div>
+        <div class="obs-acq-legend">
+          <span><i class="dot-mastered"></i> متقَن: <b class="tabular">${arNum(statusCounts.mastered)}</b></span>
+          <span><i class="dot-learning"></i> قيد التثبيت: <b class="tabular">${arNum(statusCounts.learning)}</b></span>
+          <span><i class="dot-new"></i> جديد: <b class="tabular">${arNum(statusCounts.new)}</b></span>
+        </div>
+        ${topCats.length ? `<p class="obs-acq-cats">أبرز المجالات: ${topCats.map(([c, n]) => `${esc(c)} (${arNum(n)})`).join(' · ')}</p>` : ''}
+      ` : '<p class="obs-acq-empty">لم تضف مصطلحات بعد؛ كل مصطلح تحفظه من أي درس سيظهر توزيعه وإتقانه هنا.</p>'}
+    </div>
+
+    <div class="obs-acq-block">
+      <div class="obs-acq-head">
+        <h3>تصنيف الأخطاء المتكررة</h3>
+        <a href="notebook.html">${errs.length ? `${arNum(errs.length)} خطأ مسجّل ←` : 'مختبر الأخطاء ←'}</a>
+      </div>
+      ${activeBuckets.length ? `
+        <div class="obs-err-bars">
+          ${activeBuckets.map((b) => `
+            <div class="obs-err-row">
+              <div class="obs-err-meta">
+                <span>${esc(b.label)}</span>
+                <small class="tabular">${arNum(b.total)}${b.resolved ? ` (${arNum(b.resolved)} مستوعَب)` : ''}</small>
+              </div>
+              <div class="bar bar-sm"><span style="width:${Math.round((b.total / maxErr) * 100)}%"></span></div>
+            </div>`).join('')}
+        </div>
+      ` : '<p class="obs-acq-empty">لا توجد أخطاء مسجّلة حتى الآن؛ عند الإجابة في أي اختبار تُصنّف الأخطاء وفق شواهدها هنا.</p>'}
+    </div>`;
+}
+
+function paintObservatory() {
+  const S = PF.stats();
+  const remaining = Math.max(0, S.units - S.completed);
+  const decs = PF.decisions();
+  const terms = PF.glossary();
+  const masteredTerms = terms.filter((t) => PF.getTermStatus(t) === 'mastered').length;
+  const errs = PF.notebookAll();
+  const resolvedMap = PF.resolvedErrors();
+  const resolvedCount = errs.filter((e) => resolvedMap[PF.errorEntryId(e)]).length;
+  const bms = PF.bookmarks();
+  const anns = PF.annotations();
+  const revs = PF.studioRevisions();
+
+  document.getElementById('profStats').innerHTML = [
+    { n: arNum(S.completed), l: 'وحدة منجزة', note: `من أصل ${arNum(S.units)} وحدة` },
+    { n: arNum(S.started), l: 'وحدة مفتوحة', note: `المتبقي ${arNum(remaining)} وحدة` },
+    { n: S.answered ? arNum(S.accuracy) + '٪' : '—', l: 'دقة الاختبارات', note: S.answered ? `${arNum(S.correct)} من ${arNum(S.answered)} إجابة صحيحة` : 'لم تجب عن اختبار بعد' },
+    { n: arNum(S.streak), l: 'يوم متواصل', note: S.bestStreak ? `أطول سلسلة: ${arNum(S.bestStreak)} يوماً` : 'يتجدّد بفتح أي وحدة يومياً' }
+  ].map((s) => `<article class="stat"><b>${s.n}</b><span>${s.l}</span><small>${s.note}</small></article>`).join('');
+
+  document.getElementById('obsWorkspaceStrip').innerHTML = `
+    <a class="obs-ws-card" href="glossary.html">
+      <span>الذاكرة المصطلحية</span>
+      <b class="tabular">${arNum(terms.length)} مصطلح</b>
+      <small>${terms.length ? `${arNum(masteredTerms)} متقَن · افتح المراجعة ←` : 'أضف أول مصطلح ←'}</small>
+    </a>
+    <a class="obs-ws-card" href="notebook.html">
+      <span>مختبر الأخطاء الترجمية</span>
+      <b class="tabular">${arNum(errs.length)} خطأ مسجّل</b>
+      <small>${errs.length ? `${arNum(resolvedCount)} مستوعَب · راجع المختبر ←` : 'لا توجد أخطاء مسجّلة'}</small>
+    </a>
+    <a class="obs-ws-card" href="library.html?view=constellation">
+      <span>قرارات بوصلة الترجمة</span>
+      <b class="tabular">${arNum(decs.length)} قرار محفوظ</b>
+      <small>${decs.length ? `آخرها في ${esc(decs[0].strategy || 'درس تطبيقي')} ←` : 'استكشف كوكبة المعرفة ←'}</small>
+    </a>
+    <a class="obs-ws-card" href="glossary.html?tab=memory">
+      <span>القراءة وتطور المسودات</span>
+      <b class="tabular">${arNum(revs.length)} مسودة · ${arNum(anns.length + bms.length)} هامش</b>
+      <small>${revs.length || anns.length || bms.length ? `${arNum(bms.length)} علامة · ${arNum(anns.length)} حاشية ←` : 'تتشكّل أثناء القراءة والترجمة ←'}</small>
+    </a>`;
+
+  renderSkillRadar();
+  renderAcqAndMistakes();
+
+  /* سجل ٣٠ يوماً */
+  const days = PF.activityDays(30);
+  const activeCount = days.filter((d) => d.active).length;
+  document.getElementById('obsActivity').innerHTML = `
+    <div class="activity-head">
+      <h2>سجل النشاط (آخر ٣٠ يوماً)</h2>
+      <span>${arNum(activeCount)} يوماً نشطاً خلال الشهر الماضي</span>
+    </div>
+    <div class="activity-strip is-30" role="list">
+      ${days.map((d) => `
+        <div class="act-cell" role="listitem" title="${esc(d.label)}${d.visits ? ' · فتح ' + arNum(d.visits) : ''}${d.quizzes ? ' · اختبار ' + arNum(d.quizzes) : ''}">
+          <span class="act-box lvl-${d.level}"></span>
+          <span class="act-day">${arNum(d.key.slice(8))}</span>
+        </div>`).join('')}
+    </div>`;
+
+  /* الميادين */
+  const domains = PF.domainStats().sort((a, b) => (b.completed - a.completed) || (b.units - a.units));
+  document.getElementById('domainBars').innerHTML = domains.map((d) => `
+    <div class="domain-row">
+      <div class="domain-row-top">
+        <strong>${esc(d.domain)}</strong>
+        <span>${arNum(d.completed)}/${arNum(d.units)} وحدة${d.accuracy !== null ? ' · دقة ' + arNum(d.accuracy) + '٪' : ''}</span>
+      </div>
+      <div class="bar bar-sm"><span style="width:${d.pct}%"></span></div>
+    </div>`).join('');
+
+  /* مواضع الضعف */
+  const weak = PF.weakAreas().slice(0, 6);
+  document.getElementById('weakAreas').innerHTML = weak.length
+    ? weak.map((w) => `
+        <a class="weak-row" href="unit.html?u=${esc(w.unitId)}">
+          <div>
+            <strong>${esc(w.unit.title)}</strong>
+            <small>${esc(w.unit.bookTitle)}${w.accuracy !== null ? ' · دقة الاختبار ' + arNum(w.accuracy) + '٪' : ''}</small>
+          </div>
+          <span class="weak-badge">${w.mistakes ? arNum(w.mistakes) + ' خطأ' : 'تحتاج إعادة'}</span>
+        </a>`).join('')
+    : `<p class="empty">لا توجد مواضع ضعف مسجّلة حالياً. عند تسجيل أخطاء في اختبارات الوحدات ستظهر هنا مرتّبةً حسب الأولوية.</p>`;
+
+  /* الخطوة التالية */
+  const next = PF.nextUnit();
+  document.getElementById('nextCard').innerHTML = next
+    ? `<div class="cont-main">
+        <p class="cont-eyebrow">${PF.unitState(next.id).key === 'new' ? 'الخطوة المقترحة' : 'أكمل ما بدأته'}</p>
+        <h2>${esc(next.title)}</h2>
+        <p class="cont-meta">${esc(next.bookTitle)} · الوحدة ${arNum(next.num)}</p>
+      </div>
+      <a class="btn" href="unit.html?u=${esc(next.id)}">افتح الدرس ←</a>`
+    : `<div class="cont-main"><h2>أنهيت كل الوحدات</h2><p class="cont-meta">أعد وحدة صعبة أو راجع مختبر الأخطاء.</p></div>
+       <a class="btn" href="notebook.html">مختبر الأخطاء ←</a>`;
+
+  /* تقدّم كل كتاب */
+  document.getElementById('bookProgress').innerHTML = (window.BOOKS || []).map((b) => {
+    const st = PF.bookStats(b.id);
+    if (!st.total) {
+      return `<a class="bp-row is-idle" href="book.html?b=${esc(b.id)}">
+        <span class="bp-title">${esc(b.title)}</span>
+        <span class="bp-meta">قيد الإعداد</span>
+      </a>`;
+    }
+    return `<a class="bp-row" href="book.html?b=${esc(b.id)}">
+      <div class="bp-top">
+        <span class="bp-title">${esc(b.title)}</span>
+        <span class="bp-meta">${arNum(st.done)}/${arNum(st.total)} · ${st.pct ? arNum(st.pct) + '٪' : 'لم تبدأ'}</span>
+      </div>
+      <div class="bar bar-sm"><span style="width:${st.pct}%"></span></div>
+    </a>`;
+  }).join('');
+}
+
+document.getElementById('openPrefsFromObs').addEventListener('click', () => {
+  if (window.ATELIER && typeof window.ATELIER.openPrefsModal === 'function') {
+    window.ATELIER.openPrefsModal();
+  }
+});
+
+window.addEventListener('turjuman:prefs', () => {
+  paintPrefsSummary();
+  paintObservatory();
+});
 
 document.getElementById('nameForm').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -12,43 +362,6 @@ document.getElementById('nameForm').addEventListener('submit', (e) => {
   document.getElementById('nameMsg').textContent = 'حُفظ الاسم.';
   paintProfile();
 });
-
-const S = PF.stats();
-
-document.getElementById('profStats').innerHTML = [
-  { n: arNum(S.completed), l: 'وحدة أنهيتها', note: `من ${arNum(S.units)}` },
-  { n: arNum(S.started), l: 'وحدة بدأتها', note: `${arNum(S.units - S.started)} لم تُفتح` },
-  { n: S.answered ? arNum(S.accuracy) + '٪' : '—', l: 'دقة الاختبارات', note: S.answered ? `${arNum(S.correct)} من ${arNum(S.answered)}` : 'لم تجب بعد' },
-  { n: arNum(S.streak), l: 'يوم متواصل', note: 'افتح أي درس لتُبقي السلسلة' }
-].map((s) => `<article class="stat"><b>${s.n}</b><span>${s.l}</span><small>${s.note}</small></article>`).join('');
-
-const next = PF.nextUnit();
-document.getElementById('nextCard').innerHTML = next
-  ? `<div class="cont-main">
-      <p class="cont-eyebrow">${PF.unitState(next.id).key === 'new' ? 'البداية' : 'أكملها'}</p>
-      <h2>${esc(next.title)}</h2>
-      <p class="cont-meta">${esc(next.bookTitle)} · الوحدة ${arNum(next.num)}</p>
-    </div>
-    <a class="btn" href="unit.html?u=${next.id}">افتح الدرس ←</a>`
-  : `<div class="cont-main"><h2>أنهيت كل الوحدات</h2><p class="cont-meta">أعد وحدة صعبة أو راجع دفتر الأخطاء.</p></div>
-     <a class="btn" href="notebook.html">دفتر الأخطاء ←</a>`;
-
-document.getElementById('bookProgress').innerHTML = (window.BOOKS || []).map((b) => {
-  const st = PF.bookStats(b.id);
-  if (!st.total) {
-    return `<a class="bp-row is-idle" href="book.html?b=${b.id}">
-      <span class="bp-title">${esc(b.title)}</span>
-      <span class="bp-meta">قيد الإعداد</span>
-    </a>`;
-  }
-  return `<a class="bp-row" href="book.html?b=${b.id}">
-    <div class="bp-top">
-      <span class="bp-title">${esc(b.title)}</span>
-      <span class="bp-meta">${arNum(st.done)}/${arNum(st.total)} · ${st.pct ? arNum(st.pct) + '٪' : 'لم تبدأ'}</span>
-    </div>
-    <div class="bar bar-sm"><span style="width:${st.pct}%"></span></div>
-  </a>`;
-}).join('');
 
 document.getElementById('backupBtn').addEventListener('click', () => {
   const data = PF.exportBackup();
@@ -73,11 +386,18 @@ document.getElementById('restoreInput').addEventListener('change', (e) => {
     try { payload = JSON.parse(reader.result); } catch (err) { payload = null; }
     const res = PF.importBackup(payload);
     document.getElementById('backupMsg').textContent = res.ok
-      ? 'استُعيدت النسخة — سيتحدث التقدّم في كل الصفحات.'
+      ? 'استُعيدت النسخة بنجاح — حُدّثت البيانات في كل الصفحات.'
       : 'الملف غير صالح: اختر ملف نسخة احتياطية نزّلتها من المنصة.';
     e.target.value = '';
+    if (res.ok) {
+      paintProfile();
+      paintPrefsSummary();
+      paintObservatory();
+    }
   };
   reader.readAsText(file);
 });
 
 paintProfile();
+paintPrefsSummary();
+paintObservatory();

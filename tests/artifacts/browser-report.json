@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-12-18T17:10:00.676Z",
+  "platform": "linux",
+  "arch": "x64",
+  "matrixRoutes": 12,
+  "matrixViewports": 6,
+  "matrixChecks": 72,
+  "visualCaptureEnabled": true,
+  "visualCaptureOnly": false,
+  "finishedAt": "2026-12-18T17:11:04.404Z",
+  "baseUrlMode": "ephemeral-express",
+  "baseUrlOrigin": "http://127.0.0.1:38396"
+}

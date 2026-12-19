@@ -3,54 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تُرْجُمان — المكتبة</title>
+<title>تُرْجُمان — المكتبة الأكاديمية</title>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme')||'dark';if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.lineHeight)document.documentElement.setAttribute('data-leading',p.lineHeight);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.numerals)document.documentElement.setAttribute('data-numerals',p.numerals);if(p.bilingualLayout)document.documentElement.setAttribute('data-bilingual',p.bilingualLayout);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.motion==='reduced')document.documentElement.setAttribute('data-motion','reduced');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="stylesheet" href="atelier.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="library.css">
-<link rel="stylesheet" href="platform.css">
 </head>
 <body>
+<div class="at-shell" id="atelierShell">
+  <div class="at-workspace">
+    <main class="wrap wrap-wide">
+      <section class="page-hero">
+        <span class="hero-counterpoint" dir="ltr">02 / MONOGRAPHS & KNOWLEDGE CONSTELLATION</span>
+        <p class="eyebrow">المكتبة الأكاديمية</p>
+        <h1>مكتبة المترجم — ٢٣ مرجعاً في الترجمة واللغة</h1>
+        <p class="lede" id="statLine">جارٍ التحميل…</p>
+      </section>
 
-<header class="topbar">
-  <div class="wrap wrap-wide topbar-inner">
-    <a class="brand" href="index.html">
-      <span class="brand-mark" aria-hidden="true">ت</span>
-      <span class="brand-name">تُرْجُمان</span>
-      <span class="brand-tag">من اللفظ إلى المعنى</span>
-    </a>
-    <nav class="topnav" aria-label="أقسام المنصة">
-      <a href="index.html">لوحتي</a>
-      <a href="library.html" class="on" aria-current="page">المكتبة</a>
-      <a href="progress.html">تقدّمي</a>
-      <a href="glossary.html">قاموسي</a>
-      <a href="notebook.html">أخطائي</a>
-    </nav>
+      <section class="recent-opened-wrap" id="recentOpenedWrap" hidden>
+        <div class="recent-opened-head">
+          <h2>مراجع فتحتها مؤخراً</h2>
+        </div>
+        <div class="recent-opened-strip" id="recentOpenedStrip"></div>
+      </section>
+
+      <div class="lib-tools">
+        <div class="lib-tools-row">
+          <label class="search">
+            <span>بحث المكتبة</span>
+            <input id="libSearch" type="search" placeholder="ابحث باسم الكتاب أو المؤلف أو الميدان — مثال: الترجمة القانونية، غزالة، لاندرز…">
+          </label>
+          <div class="lib-status-tabs" id="statusTabs" role="group" aria-label="تصفية بحالة الدراسة">
+            <button class="status-tab is-on" type="button" data-status="all">الكل</button>
+            <button class="status-tab" type="button" data-status="active">قيد الدراسة</button>
+            <button class="status-tab" type="button" data-status="done">مكتمل</button>
+            <button class="status-tab" type="button" data-status="new">لم يبدأ</button>
+          </div>
+        </div>
+        <div class="chips" id="domainChips" aria-label="تصفية بالميدان"></div>
+      </div>
+
+      <div class="lib-view-bar">
+        <span class="lib-count-note" id="libCountNote"></span>
+        <div class="lib-status-tabs" id="viewModeTabs" role="group" aria-label="طريقة عرض المكتبة">
+          <button class="status-tab is-on" type="button" data-view="editorial">عرض المجلة</button>
+          <button class="status-tab" type="button" data-view="catalogue">الفهرس المختصر</button>
+          <button class="status-tab" type="button" data-view="constellation">كوكبة المعرفة</button>
+        </div>
+      </div>
+
+      <section class="constellation-shell" id="constellationShell" hidden aria-label="كوكبة المعرفة والعلاقات المنهجية"></section>
+      <div class="book-grid" id="bookGrid"></div>
+      <p class="empty" id="noBooks" hidden>لا كتاب يطابق بحثك الحالي. جرّب كلمة أخرى أو أعد التصفية إلى «الكل».</p>
+
+      <footer class="foot">
+        <p>كل كتاب يُدرَّس بمنهجه الأصلي: أقسام الوحدة وأسماء الدروس تتبع طريقة مؤلفه، لا قالباً واحداً مفروضاً.</p>
+      </footer>
+    </main>
   </div>
-</header>
-
-<main class="wrap wrap-wide">
-  <section class="page-hero">
-    <p class="eyebrow">المكتبة</p>
-    <h1>اختر كتاباً وابدأ التدريب</h1>
-    <p class="lede" id="statLine">جارٍ التحميل…</p>
-  </section>
-
-  <div class="lib-tools">
-    <label class="search">
-      <span>بحث المكتبة</span>
-      <input id="libSearch" type="search" placeholder="ابحث باسم الكتاب أو المؤلف — مثال: الترجمة القانونية، لاندرز…">
-    </label>
-    <div class="chips" id="domainChips" aria-label="تصفية بالميدان"></div>
-  </div>
-
-  <div class="book-grid" id="bookGrid"></div>
-  <p class="empty" id="noBooks" hidden>لا كتاب يطابق بحثك. جرّب كلمة أخرى أو أعد التصفية إلى «الكل».</p>
-
-  <footer class="foot"><p>كل كتاب يُدرَّس بمنهجه: أقسام الوحدة وأسماء الدروس تتبع طريقة مؤلفه، لا قالباً واحداً.</p></footer>
-</main>
+</div>
 
 <script src="data/manifest.js"></script>
 <script src="data/methods.js"></script>
 <script src="platform.js"></script>
+<script src="shell.js"></script>
 <script src="home.js"></script>
 </body>
 </html>

@@ -3,72 +3,134 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تُرْجُمان — تقدّمي</title>
+<title>تُرْجُمان — مرصد التقدّم</title>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme')||'dark';if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.lineHeight)document.documentElement.setAttribute('data-leading',p.lineHeight);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.numerals)document.documentElement.setAttribute('data-numerals',p.numerals);if(p.bilingualLayout)document.documentElement.setAttribute('data-bilingual',p.bilingualLayout);if(p.motion==='reduced')document.documentElement.setAttribute('data-motion','reduced');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="stylesheet" href="atelier.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="library.css">
 <link rel="stylesheet" href="platform.css">
 </head>
 <body>
+<div class="at-shell" id="atelierShell">
+  <div class="at-workspace">
+    <main class="wrap wrap-wide">
+      <section class="page-hero">
+        <span class="hero-counterpoint" dir="ltr">07 / LINGUISTIC OBSERVATORY & PROGRESS METRICS</span>
+        <p class="eyebrow">مرصد التقدّم</p>
+        <h1 id="profName">مسارك في المنصة</h1>
+        <p class="lede">رصد حقيقي لوحداتك المنجزة، ودقة قراراتك في الاختبارات، وإيقاع تدريبك اليومي، وإعدادات قراءتك — محفوظ محلياً في متصفحك.</p>
+      </section>
 
-<header class="topbar">
-  <div class="wrap wrap-wide topbar-inner">
-    <a class="brand" href="index.html">
-      <span class="brand-mark" aria-hidden="true">ت</span>
-      <span class="brand-name">تُرْجُمان</span>
-      <span class="brand-tag">من اللفظ إلى المعنى</span>
-    </a>
-    <nav class="topnav" aria-label="أقسام المنصة">
-      <a href="index.html">لوحتي</a>
-      <a href="library.html">المكتبة</a>
-      <a href="progress.html" class="on" aria-current="page">تقدّمي</a>
-      <a href="glossary.html">قاموسي</a>
-      <a href="notebook.html">أخطائي</a>
-    </nav>
+      <div class="obs-top-split">
+        <form class="name-form" id="nameForm">
+          <label>
+            <span>اسمك في المرسم</span>
+            <input id="nameInput" placeholder="مثال: أحمد المالكي">
+          </label>
+          <button class="btn" type="submit">حفظ الهوية</button>
+          <span class="form-msg" id="nameMsg" role="status"></span>
+        </form>
+
+        <section class="obs-prefs-card" aria-label="تخصيص تجربة المرسم">
+          <div class="obs-prefs-head">
+            <h2>إعدادات المرسم الحالية</h2>
+            <button class="btn btn-sm btn-ghost" type="button" id="openPrefsFromObs">تخصيص الواجهة</button>
+          </div>
+          <div class="obs-prefs-grid" id="obsPrefsGrid"></div>
+        </section>
+      </div>
+
+      <section class="stat-grid" id="profStats" aria-label="ملخص التقدّم"></section>
+
+      <section class="obs-workspace-strip" id="obsWorkspaceStrip" aria-label="حصيلة المرسم الشخصي"></section>
+
+      <section class="obs-observatory-grid" aria-label="خريطة المهارات والمرصد اللغوي">
+        <article class="ed-section obs-radar-panel">
+          <div class="ed-section-head">
+            <div class="ed-section-title">
+              <span class="ed-idx">01</span>
+              <h2>بوصلة المهارات اللغوية والترجمية</h2>
+            </div>
+            <div class="obs-head-links">
+              <small id="obsRadarStatus" class="obs-head-note"></small>
+              <a class="ed-section-link" href="workbench.html?tool=radar">رادار الجودة السداسي ←</a>
+            </div>
+          </div>
+          <div class="obs-radar-layout">
+            <div id="obsRadarSvgWrap" class="obs-radar-svg-wrap"></div>
+            <div class="obs-radar-inspector" id="obsRadarInspector"></div>
+          </div>
+        </article>
+
+        <article class="ed-section obs-taxonomy-panel">
+          <div class="ed-section-head">
+            <div class="ed-section-title">
+              <span class="ed-idx">02</span>
+              <h2>اكتساب المصطلحات وأنماط الأخطاء</h2>
+            </div>
+            <div class="obs-head-links">
+              <a class="ed-section-link" href="glossary.html?tab=memory">ذاكرة الترجمة ←</a>
+              <a class="ed-section-link" href="workbench.html?tool=portfolio">ملف الأعمال ←</a>
+            </div>
+          </div>
+          <div id="obsAcquisitionWrap" class="obs-acq-wrap"></div>
+        </article>
+      </section>
+
+      <section class="activity-panel" id="obsActivity" aria-label="سجل ٣٠ يوماً"></section>
+
+      <div class="obs-split">
+        <section class="ed-section">
+          <div class="ed-section-head">
+            <div class="ed-section-title">
+              <span class="ed-idx">03</span>
+              <h2>التقدّم بحسب الميدان</h2>
+            </div>
+          </div>
+          <div id="domainBars" class="domain-bars"></div>
+        </section>
+
+        <section class="ed-section">
+          <div class="ed-section-head">
+            <div class="ed-section-title">
+              <span class="ed-idx">04</span>
+              <h2>مواضع تحتاج مراجعة</h2>
+            </div>
+            <a class="ed-section-link" href="notebook.html">مختبر الأخطاء ←</a>
+          </div>
+          <div id="weakAreas" class="weak-list"></div>
+        </section>
+      </div>
+
+      <h2 class="sec-title">الخطوة التالية المقترحة</h2>
+      <div id="nextCard" class="continue-card continue-card-sm"></div>
+
+      <h2 class="sec-title">تقدّمك في كل كتاب</h2>
+      <div class="book-progress" id="bookProgress"></div>
+
+      <h2 class="sec-title">النسخ الاحتياطي والاستعادة</h2>
+      <section class="backup-box">
+        <p class="backup-lede">تقدّمك محفوظ في هذا المتصفح فقط. نزّل ملف JSON يحفظ كل شيء (الوحدات، الاختبارات، القاموس، دفتر الأخطاء، قرارات البوصلة، وتفضيلات المرسم)، واستعده في أي وقت أو على جهاز آخر.</p>
+        <div class="backup-actions">
+          <button class="btn" type="button" id="backupBtn">تنزيل النسخة الاحتياطية</button>
+          <label class="btn btn-ghost backup-import">
+            <input type="file" id="restoreInput" accept="application/json,.json" hidden>
+            استعادة من ملف
+          </label>
+          <span class="form-msg" id="backupMsg" role="status"></span>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <p>تُحتسب الوحدة «مكتملة» بعد حلّ اختبارها؛ وفتح الدرس وحده يُسجَّل بوصفه «بدأت».</p>
+      </footer>
+    </main>
   </div>
-</header>
-
-<main class="wrap wrap-wide">
-  <section class="page-hero">
-    <p class="eyebrow">تقدّمي</p>
-    <h1 id="profName">مسارك في المنصة</h1>
-    <p class="lede">كل وحدة تفتحها أو تختبرها تُحتسب هنا؛ التقدّم محفوظ في متصفحك.</p>
-  </section>
-
-  <form class="name-form" id="nameForm">
-    <label>
-      <span>اسمك في المنصة</span>
-      <input id="nameInput" placeholder="اسم المترجم">
-    </label>
-    <button class="btn" type="submit">حفظ</button>
-    <span class="form-msg" id="nameMsg" role="status"></span>
-  </form>
-
-  <section class="stat-grid" id="profStats"></section>
-
-  <h2 class="sec-title">الخطوة التالية</h2>
-  <div id="nextCard" class="continue-card continue-card-sm"></div>
-
-  <h2 class="sec-title">تقدّمك في كل كتاب</h2>
-  <div class="book-progress" id="bookProgress"></div>
-
-  <h2 class="sec-title">نسخة احتياطية</h2>
-  <section class="backup-box">
-    <p class="backup-lede">تقدّمك محفوظ في هذا المتصفح فقط. نزّل ملفاً يحفظ كل شيء (الوحدات، الاختبارات، القاموس، دفتر الأخطاء)، وارجع به في أي وقت أو على جهاز آخر.</p>
-    <div class="backup-actions">
-      <button class="btn" type="button" id="backupBtn">تنزيل النسخة الاحتياطية</button>
-      <label class="btn btn-ghost backup-import">
-        <input type="file" id="restoreInput" accept="application/json,.json" hidden>
-        استعادة من ملف
-      </label>
-      <span class="form-msg" id="backupMsg" role="status"></span>
-    </div>
-  </section>
-
-  <footer class="foot"><p>الوحدات المكتملة هي التي اختبرتها؛ فتح الدرس وحده يُحتسب «بدأت».</p></footer>
-</main>
+</div>
 
 <script src="data/manifest.js"></script>
 <script src="platform.js"></script>
+<script src="shell.js"></script>
 <script src="progress.js"></script>
 </body>
 </html>
