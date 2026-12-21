@@ -44,7 +44,7 @@
   gap: 6px;
   padding: 5px 10px;
   min-height: 34px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   color: var(--ink);
@@ -681,7 +681,7 @@
 
 .ex-toggle {
   background: transparent;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
   padding: 5px 12px;
   min-height: 34px;
@@ -704,7 +704,7 @@
   font-weight: 700;
   padding: 5px 12px;
   min-height: 34px;
-  border: 1px solid var(--accent-line);
+  border: 1px solid var(--accent-text);
   border-radius: var(--radius-sm);
   background: var(--accent-soft);
   color: var(--accent-text);
@@ -724,7 +724,7 @@
 .ex-save.is-saved {
   background: var(--good-soft);
   color: var(--good);
-  border-color: var(--good-line);
+  border-color: var(--good);
 }
 
 /* ---------- بوصلة القرار الترجمي | TRANSLATION DECISION MAP ---------- */
@@ -789,7 +789,7 @@
   gap: 6px;
   padding: 6px 12px;
   min-height: 36px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--ink);
@@ -819,7 +819,7 @@
   font-weight: 600;
   padding: 6px 12px;
   min-height: 34px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   color: var(--body);
@@ -995,7 +995,7 @@
 textarea,
 .field input[type="text"] {
   width: 100%;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
   background: var(--bg);
   padding: 12px 14px;
@@ -1099,7 +1099,7 @@ textarea:focus,
   font: inherit;
   font-size: 15px;
   background: var(--bg);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
   padding: 11px 14px;
   min-height: 44px;
@@ -1158,7 +1158,7 @@ textarea:focus,
 }
 
 .quiz-result b {
-  color: var(--accent);
+  color: var(--specimen-accent);
 }
 
 /* Phase 5: Embedded Notebook & Flashcards */
@@ -1257,7 +1257,7 @@ textarea:focus,
   text-decoration: none;
   font-size: 14px;
   font-weight: 700;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   background: var(--bg-secondary);
   color: var(--ink);
   border-radius: var(--radius-sm);
@@ -1370,8 +1370,9 @@ textarea:focus,
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 9px;
-  border: 1px solid var(--line);
+  padding: 5px 10px;
+  min-height: 28px;
+  border: 1px solid var(--line-control);
   border-radius: 0;
   background: var(--bg);
   color: var(--body);
@@ -1405,7 +1406,8 @@ textarea:focus,
 .dm-strat-btn {
   text-align: start;
   padding: 9px 12px;
-  border: 1px solid var(--line);
+  min-height: 36px;
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--ink);
@@ -1426,7 +1428,7 @@ textarea:focus,
   min-height: 58px;
   margin-top: 8px;
   padding: 9px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--ink);
@@ -1572,12 +1574,17 @@ textarea:focus,
 }
 
 .duel-tok {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  min-height: 26px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--ink);
   font: inherit;
   font-size: 15.5px;
-  padding: 1px 4px;
+  padding: 1px 5px;
   border-radius: 0;
   cursor: pointer;
 }
@@ -1606,7 +1613,7 @@ textarea:focus,
   width: 100%;
   min-height: 54px;
   padding: 9px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--ink);
@@ -1691,8 +1698,13 @@ textarea:focus,
 }
 
 .tr-para-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: 30px;
   padding: 4px 9px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: 0;
   background: var(--bg-secondary);
   color: var(--body);
@@ -1744,8 +1756,9 @@ textarea:focus,
 }
 
 .tr-insight-tab {
+  min-height: 28px;
   padding: 5px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: 0;
   background: var(--bg-secondary);
   color: var(--body);
@@ -1791,6 +1804,12 @@ textarea:focus,
   color: var(--accent-2);
 }
 
+.tr-glossary-head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+}
+
 .tr-glossary-list {
   display: flex;
   flex-wrap: wrap;
@@ -1801,8 +1820,9 @@ textarea:focus,
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 28px;
   padding: 4px 9px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: 0;
   background: var(--bg);
   color: var(--ink);
@@ -1932,8 +1952,9 @@ textarea:focus,
 }
 
 .sub-tool-btn {
+  min-height: 28px;
   padding: 4px 9px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: 0;
   background: var(--bg-secondary);
   color: var(--muted);
@@ -2002,7 +2023,7 @@ textarea:focus,
   font: inherit;
   font-size: 13px;
   padding: 7px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--ink);
@@ -2207,8 +2228,11 @@ textarea:focus,
 }
 
 .unit-prov-siblings a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
   padding: 3px 9px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: 0;
   background: var(--bg);
   color: var(--ink);
@@ -2251,6 +2275,9 @@ textarea:focus,
 }
 
 .tr-evo-head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
   font-size: 12px;
   font-weight: 700;
   color: var(--accent-text);
@@ -2342,4 +2369,161 @@ textarea:focus,
   font-weight: 600;
   padding: 1px 4px;
   border-radius: 0;
+}
+
+/* ---------- Phase 5: Lesson Desk V5 Folio & Active Recall ---------- */
+.unit-quick-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+
+.unit-quick-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.unit-quick-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent-text);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.unit-quick-link:hover {
+  border-bottom-color: var(--accent-text);
+}
+
+.sec-folio-idx {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 5px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+.sub-head h3 {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.duel-helper {
+  margin: 0;
+}
+
+.duel-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.duel-verdict-tag {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.duel-actions-row,
+.tr-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+}
+
+.tr-field-tight {
+  margin: 0;
+}
+
+.cards-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+}
+
+.cards-toolbar-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.card-foot-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.card-foot-bar[hidden] {
+  display: none;
+}
+
+.cards.is-self-test .card:not(.is-revealed) .card-a {
+  filter: blur(6px);
+  opacity: 0.42;
+  user-select: none;
+  pointer-events: none;
+  transition: filter var(--dur-med) var(--ease), opacity var(--dur-med) var(--ease);
+}
+
+.cards .card {
+  transition: border-top-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.cards.is-self-test .card.is-revealed {
+  border-top-color: var(--good);
+  background: var(--good-soft);
+  padding-inline: 12px;
+}
+
+[data-bilingual="parallel"] .ex-row {
+  align-items: stretch;
+}
+
+[data-bilingual="parallel"] .ex-item {
+  border: 1px solid var(--line);
+  border-inline-start-width: 3px;
+}
+
+[data-theme="reading"] .tr-source-card,
+[data-theme="reading"] .dm-source-box,
+[data-theme="reading"] .duel-source,
+[data-theme="reading"] .task-en,
+[data-theme="reading"] .notice {
+  box-shadow: inset 0 0 0 1px rgba(209, 174, 112, 0.22);
+}
+
+@media (max-width: 640px) {
+  .unit-quick-strip {
+    gap: 6px 12px;
+  }
+  .cards-toolbar {
+    padding: 10px 12px;
+  }
 }

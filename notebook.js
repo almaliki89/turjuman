@@ -7,6 +7,8 @@ const searchInp = document.getElementById('nbSearch');
 const selfTestBtn = document.getElementById('nbSelfTestBtn');
 const catChips = document.getElementById('nbCatChips');
 const summaryStrip = document.getElementById('nbSummaryStrip');
+const sortSel = document.getElementById('nbSort');
+const taxVisual = document.getElementById('nbTaxonomyVisual');
 
 let selfTestMode = false;
 let activeCat = 'all';
@@ -57,13 +59,73 @@ function paint() {
   });
   const topCat = Object.entries(catCounts).sort((a, b) => b[1] - a[1])[0];
 
+  const resolvedPct = all.length ? Math.round((resolvedTotal / all.length) * 100) : 0;
   summaryStrip.innerHTML = all.length
-    ? `<span>الإجمالي: <strong>${arNum(all.length)}</strong> · قيد المراجعة: <strong>${arNum(all.length - resolvedTotal)}</strong> · تم الاستيعاب: <strong>${arNum(resolvedTotal)}</strong>${topCat ? ` · الغالب: <strong>${esc(topCat[0])}</strong>` : ''}</span>
+    ? `<span>الإجمالي: <strong>${arNum(all.length)}</strong> · قيد المراجعة: <strong>${arNum(all.length - resolvedTotal)}</strong> · تم الاستيعاب: <strong>${arNum(resolvedTotal)}</strong> (${arNum(resolvedPct)}٪)${topCat ? ` · الغالب: <strong>${esc(topCat[0])}</strong>` : ''}</span>
        <span>يُحتفظ بالسجلات الأصلية كاملة حتى بعد تأكيد الاستيعاب</span>`
     : '';
 
+  if (taxVisual) {
+    if (!all.length) {
+      taxVisual.innerHTML = `
+        <div class="nb-tax-empty-guide">
+          <div class="nb-tax-head">
+            <strong>معايير التصنيف التشخيصي في المختبر</strong>
+            <span>تُصنَّف الأخطاء تلقائياً بالشاهد اللغوي فقط أو باختيارك اليدوي</span>
+          </div>
+          <div class="nb-tax-guide-grid">
+            ${PF.ERROR_CATEGORIES.map((c) => `
+              <div class="nb-tax-guide-cell">
+                <strong>${esc(c.label)}</strong>
+                <span>متاح لتصنيف أخطاء الاختبارات التفاعلية</span>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    } else {
+      const catBreakdown = PF.ERROR_CATEGORIES.map((c) => {
+        const count = all.filter((e) => PF.classifyError(e).key === c.key).length;
+        return { key: c.key, label: c.label, count, pct: Math.round((count / all.length) * 100) };
+      }).filter((x) => x.count > 0).sort((a, b) => b.count - a.count);
+
+      taxVisual.innerHTML = `
+        <div class="nb-tax-grid">
+          <div class="nb-tax-card">
+            <div class="nb-tax-head">
+              <strong>مؤشر استيعاب القواعد</strong>
+              <span class="tabular">${arNum(resolvedTotal)} / ${arNum(all.length)} (${arNum(resolvedPct)}٪)</span>
+            </div>
+            <div class="obs-stacked-bar" aria-hidden="true">
+              ${resolvedTotal ? `<span class="seg-mastered" style="width:${resolvedPct}%"></span>` : ''}
+              ${all.length - resolvedTotal ? `<span class="seg-bad" style="width:${Math.max(0, 100 - resolvedPct)}%"></span>` : ''}
+            </div>
+            <div class="obs-acq-legend">
+              <span><i class="dot-mastered"></i> تم الاستيعاب: <strong>${arNum(resolvedTotal)}</strong></span>
+              <span><i class="dot-bad"></i> بانتظار المراجعة: <strong>${arNum(all.length - resolvedTotal)}</strong></span>
+            </div>
+          </div>
+          <div class="nb-tax-card">
+            <div class="nb-tax-head">
+              <strong>توزيع أنماط الأخطاء (انقر للتصفية)</strong>
+              <span>${arNum(catBreakdown.length)} ${catBreakdown.length === 1 ? 'تصنيف' : 'تصنيفات'}</span>
+            </div>
+            <div class="nb-tax-bars">
+              ${catBreakdown.map((c) => `
+                <button type="button" class="nb-tax-row${activeCat === c.key ? ' is-on' : ''}" data-tax-cat="${esc(c.key)}" aria-pressed="${activeCat === c.key ? 'true' : 'false'}">
+                  <div class="nb-tax-row-meta">
+                    <span>${esc(c.label)}</span>
+                    <b class="tabular">${arNum(c.count)} (${arNum(c.pct)}٪)</b>
+                  </div>
+                  <div class="nb-tax-track" aria-hidden="true"><span class="nb-tax-fill" style="width:${Math.max(4, c.pct)}%"></span></div>
+                </button>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+  }
+
   const filter = bookSel.value;
   const q = searchInp.value.trim().toLowerCase();
+  const sortMode = sortSel ? sortSel.value : 'recent';
 
   const shown = all.filter((e) => {
     const u = PF.unitById(e.unitId);
@@ -72,6 +134,17 @@ function paint() {
     const okCat = activeCat === 'all' || cat.key === activeCat;
     const hay = [e.q, e.chosen, e.right, e.why, cat.label, u ? u.title : '', u ? u.bookTitle : ''].join(' ').toLowerCase();
     return okBook && okCat && (!q || hay.includes(q));
+  }).sort((a, b) => {
+    if (sortMode === 'unresolved') {
+      const ra = resolvedMap[PF.errorEntryId(a)] ? 1 : 0;
+      const rb = resolvedMap[PF.errorEntryId(b)] ? 1 : 0;
+      if (ra !== rb) return ra - rb;
+    } else if (sortMode === 'repeat') {
+      const ca = unitCounts[a.unitId] || 0;
+      const cb = unitCounts[b.unitId] || 0;
+      if (cb !== ca) return cb - ca;
+    }
+    return String(b.at || '').localeCompare(String(a.at || ''));
   });
 
   const groups = new Map();
@@ -135,6 +208,17 @@ function paint() {
 
 bookSel.addEventListener('change', paint);
 searchInp.addEventListener('input', paint);
+if (sortSel) sortSel.addEventListener('change', paint);
+
+if (taxVisual) {
+  taxVisual.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-tax-cat]');
+    if (!btn) return;
+    const k = btn.dataset.taxCat;
+    activeCat = activeCat === k ? 'all' : k;
+    paint();
+  });
+}
 
 catChips.addEventListener('click', (e) => {
   const btn = e.target.closest('.chip');

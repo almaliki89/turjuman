@@ -38,9 +38,10 @@ function section(n, title, inner) {
   const name = label(n, title);
   const sub = name !== title ? `<small>${title}</small>` : '';
   const bmOn = window.PF && UNIT ? PF.isBookmarked(UNIT.id, n) : false;
+  const idxNum = arNum(String(n).padStart(2, '0'));
   return `<section class="sub" id="sec-${n}" data-sec-idx="${n}" data-sec-title="${window.PF ? PF.esc(name) : name}" data-track>
     <div class="sub-head">
-      <h3>${name}${sub}</h3>
+      <h3><span class="sec-folio-idx" aria-hidden="true">${idxNum}</span>${name}${sub}</h3>
       <div class="sub-tools">
         <button class="sub-tool-btn sec-bm-btn${bmOn ? ' is-on' : ''}" type="button" data-bm-sec="${n}" aria-pressed="${bmOn}">${bmOn ? '✓ علامة محفوظة' : 'حفظ علامة'}</button>
         <button class="sub-tool-btn sec-ann-btn" type="button" data-ann-sec="${n}">＋ حاشية</button>
@@ -108,6 +109,13 @@ function hero(book) {
       <li>${UNIT.level}</li>
       <li>${UNIT.skill}</li>
     </ul>
+    <div class="unit-quick-strip" aria-label="وصول سريع داخل الوحدة">
+      <span class="unit-quick-label">محطات العمل:</span>
+      <a class="unit-quick-link" href="#decisionMap">بوصلة القرار</a>
+      <a class="unit-quick-link" href="#trStudio">مرسم الترجمة</a>
+      <a class="unit-quick-link" href="#quiz">الاختبار التفاعلي</a>
+      <a class="unit-quick-link" href="#sec-8">بطاقات التثبيت</a>
+    </div>
   </section>`;
 }
 
@@ -228,7 +236,7 @@ function wireTranslationDuel() {
     const body = document.getElementById('duelBody');
     body.innerHTML = `
       <div class="duel-source" dir="ltr">${esc(ex.en)}</div>
-      <p class="helper" style="margin:0;">اضغط على أي لفظة ترى فيها مشكلة لتمييزها، ثم اختر الترجمة الأقوى، وعلّل اختيارك قبل الكشف.</p>
+      <p class="helper duel-helper">اضغط على أي لفظة ترى فيها مشكلة لتمييزها، ثم اختر الترجمة الأقوى، وعلّل اختيارك قبل الكشف.</p>
       <div class="duel-variants">
         ${variants.map((v, vi) => {
           const words = String(v.text).split(/\s+/);
@@ -237,9 +245,9 @@ function wireTranslationDuel() {
             : (pickedSide === v.id ? 'is-picked' : '');
           return `
             <article class="duel-card ${stateCls}">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="duel-card-head">
                 <strong>النسخة ${vi === 0 ? 'الأولى' : 'الثانية'}</strong>
-                ${revealed ? `<span style="font-size:12px;font-weight:700;">${v.isWinner ? '✓ الأنسب (' + esc(v.label) + ')' : '✕ أضعف (' + esc(v.label) + ')'}</span>` : ''}
+                ${revealed ? `<span class="duel-verdict-tag">${v.isWinner ? '✓ الأنسب (' + esc(v.label) + ')' : '✕ أضعف (' + esc(v.label) + ')'}</span>` : ''}
               </div>
               <div class="duel-tokens">
                 ${words.map((w, wi) => {
@@ -255,11 +263,11 @@ function wireTranslationDuel() {
             </article>`;
         }).join('')}
       </div>
-      <label class="field" style="margin:0;">
+      <label class="field tr-field-tight">
         <span>علّل اختيارك في سطر (ما الفرق الجوهري بين النسختين؟)</span>
         <textarea class="duel-reason-input" id="duelReason" placeholder="مثال: النسخة الأخرى تنقل اللفظ حرفياً وتُخلّ بالتلازم…">${esc(reasonText)}</textarea>
       </label>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+      <div class="duel-actions-row">
         <button class="btn btn-sm" id="duelRevealBtn" type="button">${revealed ? 'إعادة الجولة' : 'كشف التحليل التعليمي'}</button>
         <span class="draft-status">${flaggedTokens.size ? arNum(flaggedTokens.size) + ' موضعاً محدداً للمراجعة' : ''}</span>
       </div>
@@ -545,9 +553,8 @@ function wireDecisionMap(book) {
     renderCase();
   });
 
-  document.getElementById('dmTabs').addEventListener('click', (e) => {
-    const tab = e.target.closest('.dm-tab');
-    if (!tab) return;
+  const dmTabsEl = document.getElementById('dmTabs');
+  const activateDmTab = (tab) => {
     activeIdx = Number(tab.dataset.dmIdx);
     revealed = !predictMode;
     host.querySelectorAll('#dmTabs .dm-tab').forEach((t) => {
@@ -556,6 +563,28 @@ function wireDecisionMap(book) {
       t.setAttribute('aria-selected', String(on));
     });
     renderCase();
+  };
+  dmTabsEl.addEventListener('click', (e) => {
+    const tab = e.target.closest('.dm-tab');
+    if (!tab) return;
+    activateDmTab(tab);
+  });
+  dmTabsEl.addEventListener('keydown', (e) => {
+    const btns = Array.from(dmTabsEl.querySelectorAll('.dm-tab'));
+    const cur = e.target.closest('.dm-tab');
+    if (!cur || !btns.length) return;
+    const idx = btns.indexOf(cur);
+    if (idx === -1) return;
+    let nextIdx = -1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % btns.length;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + btns.length) % btns.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = btns.length - 1;
+    if (nextIdx >= 0) {
+      e.preventDefault();
+      activateDmTab(btns[nextIdx]);
+      btns[nextIdx].focus();
+    }
   });
 
   document.getElementById('dmPredictBtn').addEventListener('click', (e) => {
@@ -784,10 +813,11 @@ function wireTranslationStudio(book) {
     }).slice(0, 5);
   }
 
-  function paintStudio() {
+  function paintStudio(focusOpts) {
     const s = sentences[activeSent];
     const grid = document.getElementById('trStudioGrid');
     const matches = findGlossaryMatches(s.en);
+    const insightOrder = ['meaning', 'grammar', 'style', 'strategy'];
     grid.innerHTML = `
       <div class="tr-pane tr-pane-source">
         <div class="tr-para-nav">
@@ -800,13 +830,13 @@ function wireTranslationStudio(book) {
           <p class="tr-source-txt" dir="ltr">${esc(s.en)}</p>
           <span class="tr-source-meta">${esc(s.kind)} · ${esc(book.domain || 'ترجمة')} · ${esc(UNIT.level)}</span>
         </div>
-        <div class="tr-insight-tabs" role="tablist">
-          <button class="tr-insight-tab${activeInsight === 'meaning' ? ' is-on' : ''}" type="button" data-ins="meaning">الدلالة</button>
-          <button class="tr-insight-tab${activeInsight === 'grammar' ? ' is-on' : ''}" type="button" data-ins="grammar">القواعد</button>
-          <button class="tr-insight-tab${activeInsight === 'style' ? ' is-on' : ''}" type="button" data-ins="style">السجل والأسلوب</button>
-          <button class="tr-insight-tab${activeInsight === 'strategy' ? ' is-on' : ''}" type="button" data-ins="strategy">الاستراتيجية</button>
+        <div class="tr-insight-tabs" role="tablist" aria-label="مستويات تحليل الجملة">
+          <button class="tr-insight-tab${activeInsight === 'meaning' ? ' is-on' : ''}" id="trInsightTab-meaning" type="button" role="tab" aria-selected="${activeInsight === 'meaning' ? 'true' : 'false'}" aria-controls="trInsightPanel" data-ins="meaning">الدلالة</button>
+          <button class="tr-insight-tab${activeInsight === 'grammar' ? ' is-on' : ''}" id="trInsightTab-grammar" type="button" role="tab" aria-selected="${activeInsight === 'grammar' ? 'true' : 'false'}" aria-controls="trInsightPanel" data-ins="grammar">القواعد</button>
+          <button class="tr-insight-tab${activeInsight === 'style' ? ' is-on' : ''}" id="trInsightTab-style" type="button" role="tab" aria-selected="${activeInsight === 'style' ? 'true' : 'false'}" aria-controls="trInsightPanel" data-ins="style">السجل والأسلوب</button>
+          <button class="tr-insight-tab${activeInsight === 'strategy' ? ' is-on' : ''}" id="trInsightTab-strategy" type="button" role="tab" aria-selected="${activeInsight === 'strategy' ? 'true' : 'false'}" aria-controls="trInsightPanel" data-ins="strategy">الاستراتيجية</button>
         </div>
-        <div class="tr-insight-panel">${esc(insightsData[activeInsight])}</div>
+        <div class="tr-insight-panel" id="trInsightPanel" role="tabpanel" aria-labelledby="trInsightTab-${esc(activeInsight)}">${esc(insightsData[activeInsight])}</div>
         <div class="tr-glossary-box">
           <div class="tr-glossary-head">
             <span>الذاكرة المصطلحية السياقية</span>
@@ -827,15 +857,15 @@ function wireTranslationStudio(book) {
           </div>
         </div>
         <textarea id="studioEditorTa" dir="${userDir}" rows="4" placeholder="صُغ ترجمتك هنا مع مراقبة السياق والأسلوب…">${esc(translationVal)}</textarea>
-        <label class="field" style="margin:0;">
+        <label class="field tr-field-tight">
           <span>ملاحظات المترجم الشخصية (سبب الاختيار أو الإشكال)</span>
           <textarea id="studioNotesTa" rows="2" placeholder="سجّل ملاحظتك حول التلازم أو الصياغة…">${esc(notesVal)}</textarea>
         </label>
-        <label class="field" style="margin:0;">
+        <label class="field tr-field-tight">
           <span>تعليل هذا الإصدار عند حفظه في سجل التطور (اختياري)</span>
           <input id="studioRationaleInput" type="text" value="${esc(rationaleVal)}" placeholder="مثال: عدّلت الفعل ليتسق مع التلازم العربي…">
         </label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <div class="tr-actions-row">
           <button class="btn btn-sm" id="studioSaveRevBtn" type="button">حفظ إصدار في السجل</button>
           <button class="btn btn-ghost btn-sm" id="studioSaveBtn" type="button">حفظ المسودة السريعة</button>
           <button class="btn btn-ghost btn-sm" id="studioToGlossaryBtn" type="button">＋ حفظ كقرار مصطلحي</button>
@@ -850,16 +880,38 @@ function wireTranslationStudio(book) {
       btn.addEventListener('click', () => {
         activeSent = Number(btn.dataset.sent);
         persistStudio();
-        paintStudio();
+        paintStudio({ sentIdx: activeSent });
       });
     });
 
     grid.querySelectorAll('[data-ins]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeInsight = btn.dataset.ins;
-        paintStudio();
+        paintStudio({ insightKey: activeInsight });
+      });
+      btn.addEventListener('keydown', (e) => {
+        const idx = insightOrder.indexOf(btn.dataset.ins);
+        if (idx === -1) return;
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % insightOrder.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + insightOrder.length) % insightOrder.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = insightOrder.length - 1;
+        if (nextIdx >= 0) {
+          e.preventDefault();
+          activeInsight = insightOrder[nextIdx];
+          paintStudio({ insightKey: activeInsight });
+        }
       });
     });
+
+    if (focusOpts && focusOpts.insightKey) {
+      const targetTab = grid.querySelector(`[data-ins="${focusOpts.insightKey}"]`);
+      if (targetTab && typeof targetTab.focus === 'function') targetTab.focus({ preventScroll: true });
+    } else if (focusOpts && typeof focusOpts.sentIdx === 'number') {
+      const targetSent = grid.querySelector(`[data-sent="${focusOpts.sentIdx}"]`);
+      if (targetSent && typeof targetSent.focus === 'function') targetSent.focus({ preventScroll: true });
+    }
 
     grid.querySelectorAll('[data-insert-term]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1008,13 +1060,60 @@ function notebookSection() {
 
 function cardsSection() {
   return section(8, label(8, 'التثبيت'), `
-    <div class="cards">
-      ${UNIT.cards.map((c) => `<div class="card">
+    <div class="cards-toolbar">
+      <span class="cards-toolbar-meta">${arNum(UNIT.cards.length)} بطاقات تثبيت — فعّل الاختبار الذاتي لإخفاء الخلاصات واختبار استرجاعك.</span>
+      <button class="btn btn-ghost btn-sm" id="cardsSelfTestBtn" type="button" aria-pressed="false">اختبار ذاتي: إخفاء الخلاصة</button>
+    </div>
+    <div class="cards" id="unitCardsGrid">
+      ${UNIT.cards.map((c, idx) => `<article class="card" data-card-idx="${idx}">
         <p class="card-label">${c.label}</p>
         <p class="card-q">${c.q}</p>
         <p class="card-a">${c.a}</p>
-      </div>`).join('')}
+        <div class="card-foot-bar" hidden>
+          <button class="sub-tool-btn card-reveal-btn" type="button" aria-expanded="false">اكشف الخلاصة</button>
+        </div>
+      </article>`).join('')}
     </div>`);
+}
+
+function wireCards() {
+  const grid = document.getElementById('unitCardsGrid');
+  const toggleBtn = document.getElementById('cardsSelfTestBtn');
+  if (!grid || !toggleBtn) return;
+
+  let selfTest = false;
+  const syncCards = () => {
+    grid.classList.toggle('is-self-test', selfTest);
+    toggleBtn.setAttribute('aria-pressed', String(selfTest));
+    toggleBtn.textContent = selfTest ? 'إظهار كل الخلاصات' : 'اختبار ذاتي: إخفاء الخلاصة';
+    grid.querySelectorAll('.card').forEach((card) => {
+      const foot = card.querySelector('.card-foot-bar');
+      const revBtn = card.querySelector('.card-reveal-btn');
+      if (foot) foot.hidden = !selfTest;
+      if (!selfTest) {
+        card.classList.remove('is-revealed');
+        if (revBtn) {
+          revBtn.setAttribute('aria-expanded', 'false');
+          revBtn.textContent = 'اكشف الخلاصة';
+        }
+      }
+    });
+  };
+
+  toggleBtn.addEventListener('click', () => {
+    selfTest = !selfTest;
+    syncCards();
+  });
+
+  grid.addEventListener('click', (e) => {
+    const btn = e.target.closest('.card-reveal-btn');
+    if (!btn || !selfTest) return;
+    const card = btn.closest('.card');
+    if (!card) return;
+    const open = card.classList.toggle('is-revealed');
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? 'أخفِ للمراجعة' : 'اكشف الخلاصة';
+  });
 }
 
 function navHtml(book) {
@@ -1177,6 +1276,18 @@ function wireProgress() {
     });
   }, { rootMargin: '-20% 0px -65% 0px' });
   phaseEls.forEach((el) => phaseIo.observe(el));
+
+  document.addEventListener('keydown', (e) => {
+    if (!e.altKey || e.ctrlKey || e.metaKey) return;
+    if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || '')) return;
+    const idx = ['1', '2', '3', '4', '5'].indexOf(e.key);
+    if (idx === -1 || !phaseEls[idx]) return;
+    e.preventDefault();
+    if (typeof phaseEls[idx].scrollIntoView === 'function') {
+      phaseEls[idx].scrollIntoView({ behavior: document.documentElement.getAttribute('data-motion') ? 'auto' : 'smooth', block: 'start' });
+    }
+    phaseLinks.forEach((a) => a.classList.toggle('is-current', a.dataset.phase === phaseEls[idx].id));
+  });
 }
 
 function wireReadingAndFocusControls() {
@@ -1192,8 +1303,16 @@ function wireReadingAndFocusControls() {
   const syncLabels = () => {
     if (!window.PF) return;
     const p = PF.prefs();
-    if (leadBtn) leadBtn.textContent = `تباعد: ${leadingNames[p.lineHeight] || 'أكاديمي'}`;
-    if (biBtn) biBtn.textContent = p.bilingualLayout === 'parallel' ? 'عرض: متوازي' : 'عرض: متتابع';
+    if (leadBtn) {
+      const txt = `تباعد: ${leadingNames[p.lineHeight] || 'أكاديمي'}`;
+      leadBtn.removeAttribute('aria-label');
+      leadBtn.innerHTML = `${PF.esc(txt)}<span class="sr-only"> — تبديل تباعد الأسطر</span>`;
+    }
+    if (biBtn) {
+      const txt = p.bilingualLayout === 'parallel' ? 'عرض: متوازي' : 'عرض: متتابع';
+      biBtn.removeAttribute('aria-label');
+      biBtn.innerHTML = `${PF.esc(txt)}<span class="sr-only"> — تبديل عرض النصوص الثنائية</span>`;
+    }
   };
   syncLabels();
   window.addEventListener('turjuman:prefs', syncLabels);
@@ -1609,6 +1728,7 @@ function boot() {
   wireTranslationStudio(book);
   wirePracticeDrafts();
   wireQuiz();
+  wireCards();
   renderNotebook();
   wireProgress();
   wireReadingAndFocusControls();

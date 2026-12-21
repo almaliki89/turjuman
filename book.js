@@ -78,6 +78,9 @@ function renderBookMain(book) {
   const folioIdx = (window.BOOKS || []).findIndex((b) => b.id === book.id);
   const folioLabel = folioIdx > -1 ? `المرجع ${arNum(folioIdx + 1)} من ${arNum((window.BOOKS || []).length)}` : '';
 
+  const methodMeta = (window.BOOK_METHODS || {})[book.id];
+  const pctText = st.pct ? `${arNum(st.pct)}٪` : `${arNum(0)}٪`;
+
   document.getElementById('bookHero').innerHTML = `
     <div class="book-hero-grid">
       <div class="book-cover book-cover-lg ${tone}" aria-hidden="true">
@@ -98,6 +101,12 @@ function renderBookMain(book) {
         <p class="book-en-hero" dir="ltr">${esc(book.en || '')}</p>
         <p class="lede">${esc(book.blurb)}</p>
         <ul class="meta">${metaItems.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
+        <div class="book-folio-strip" aria-label="ملخص المرجع">
+          <div class="book-folio-cell"><span>الفصول</span><b class="tabular">${arNum(book.parts.length)}</b></div>
+          <div class="book-folio-cell"><span>الوحدات الجاهزة</span><b class="tabular">${arNum(ready)}</b></div>
+          <div class="book-folio-cell"><span>نسبة الإنجاز</span><b class="tabular">${pctText}</b></div>
+          <div class="book-folio-cell"><span>المنهج</span><b>${esc((methodMeta && methodMeta.tag) || 'تطبيق تحليلي')}</b></div>
+        </div>
         ${ready ? `<div class="book-progress-hero">
           <div class="book-progress-top">
             <p><strong>${arNum(st.done)}/${arNum(st.total)}</strong> وحدة أنهيتها${st.pct ? ' · ' + arNum(st.pct) + '٪' : ''}</p>
@@ -110,24 +119,35 @@ function renderBookMain(book) {
     ${renderMethod(book)}`;
 
   const chapterNav = book.parts.length > 1
-    ? `<nav class="chapter-nav" aria-label="فصول الكتاب">
-        ${book.parts.map((part, pi) => `<a class="chapter-link" href="#part-${pi}"><b>٠${arNum(pi + 1)}</b><span>${esc(part.title)}</span></a>`).join('')}
+    ? `<nav class="chapter-nav" id="chapterNav" aria-label="فصول الكتاب">
+        ${book.parts.map((part, pi) => `<a class="chapter-link${pi === 0 ? ' is-active' : ''}" href="#part-${pi}" data-chapter-idx="${pi}"><b>${arNum(String(pi + 1).padStart(2, '0'))}</b><span>${esc(part.title)}</span></a>`).join('')}
       </nav>`
     : '';
 
-  document.getElementById('bookParts').innerHTML = chapterNav + book.parts.map((part, pi) => {
+  const tocFilterBar = ready >= 6
+    ? `<div class="book-toc-filter">
+        <label class="search book-toc-search">
+          <span>ابحث داخل فهرس الوحدات</span>
+          <input id="bookUnitFilter" type="search" placeholder="مثال: استراتيجية، نصوص، مراجعة، مصطلح…">
+        </label>
+        <span class="book-toc-count tabular" id="bookUnitFilterCount">${arNum(ready)} وحدة في ${arNum(book.parts.length)} فصل</span>
+      </div>`
+    : '';
+
+  const partsHost = document.getElementById('bookParts');
+  partsHost.innerHTML = chapterNav + tocFilterBar + book.parts.map((part, pi) => {
     const start = book.parts.slice(0, pi).reduce((n, p) => n + p.units.length, 0);
     const list = part.units.length
       ? part.units.map((u, i) => {
           if (typeof u === 'string') {
-            return `<div class="unit-row is-planned">
+            return `<div class="unit-row is-planned" data-unit-title="${esc(u.toLowerCase())}">
               <span class="unit-no">${arNum(start + i + 1)}</span>
               <span class="unit-title">${esc(u)}</span>
               <span class="unit-go">قريباً</span>
             </div>`;
           }
           const state = PF.unitState(u.id);
-          return `<a class="unit-row ${state.key === 'done' ? 'is-done' : state.key === 'started' ? 'is-started' : ''}" href="unit.html?u=${esc(u.id)}">
+          return `<a class="unit-row ${state.key === 'done' ? 'is-done' : state.key === 'started' ? 'is-started' : ''}" data-unit-title="${esc((u.title || '').toLowerCase())}" href="unit.html?u=${esc(u.id)}">
               <span class="unit-no">${arNum(start + i + 1)}</span>
               <span class="unit-title">${esc(u.title)}</span>
               ${state.label ? `<span class="unit-state">${esc(state.label)}</span>` : ''}
@@ -137,11 +157,51 @@ function renderBookMain(book) {
       : '<p class="unit-empty">لم تُخطَّط وحدات هذا الفصل بعد.</p>';
 
     return `
-      <section class="block" id="part-${pi}">
+      <section class="block book-part-section" id="part-${pi}">
         <h2><span class="num">${arNum(pi + 1)}</span>${esc(part.title)}</h2>
         <div class="unit-list">${list}</div>
       </section>`;
-  }).join('');
+  }).join('') + '<p class="empty" id="bookFilterEmpty" hidden>لا وحدة تطابق عبارة البحث داخل هذا الكتاب.</p>';
+
+  const chNavEl = partsHost.querySelector('#chapterNav');
+  if (chNavEl) {
+    chNavEl.addEventListener('click', (ev) => {
+      const link = ev.target.closest('.chapter-link');
+      if (!link) return;
+      chNavEl.querySelectorAll('.chapter-link').forEach((a) => a.classList.toggle('is-active', a === link));
+    });
+  }
+
+  const filterInput = partsHost.querySelector('#bookUnitFilter');
+  const filterCount = partsHost.querySelector('#bookUnitFilterCount');
+  const filterEmpty = partsHost.querySelector('#bookFilterEmpty');
+  if (filterInput) {
+    filterInput.addEventListener('input', () => {
+      const q = filterInput.value.trim().toLowerCase();
+      let matchedTotal = 0;
+      let visibleChapters = 0;
+      partsHost.querySelectorAll('.book-part-section').forEach((sec) => {
+        let secMatches = 0;
+        sec.querySelectorAll('.unit-row').forEach((row) => {
+          const title = row.getAttribute('data-unit-title') || '';
+          const ok = !q || title.includes(q);
+          row.hidden = !ok;
+          if (ok) {
+            secMatches += 1;
+            matchedTotal += 1;
+          }
+        });
+        sec.hidden = q ? secMatches === 0 : false;
+        if (!sec.hidden) visibleChapters += 1;
+      });
+      if (filterCount) {
+        filterCount.textContent = q
+          ? `يعرض ${arNum(matchedTotal)} وحدة مطابقة في ${arNum(visibleChapters)} فصل`
+          : `${arNum(ready)} وحدة في ${arNum(book.parts.length)} فصل`;
+      }
+      if (filterEmpty) filterEmpty.hidden = matchedTotal > 0;
+    });
+  }
 }
 
 function renderResearchDesk(book, ready, planned) {
@@ -178,14 +238,27 @@ function renderResearchDesk(book, ready, planned) {
   const anns = PF.annotations().filter((an) => unitSet.has(an.unitId));
   const revs = PF.studioRevisions().filter((rv) => unitSet.has(rv.unitId));
 
+  const citationText = [
+    book.author || 'مرجع جماعي',
+    book.year ? `(${book.year}).` : '',
+    `«${book.title}»`,
+    book.en ? `(${book.en}).` : '',
+    'منصة تُرْجُمان — مرصد المعنى.',
+    `[معرّف المرجع: ${book.id}]`
+  ].filter(Boolean).join(' ');
+
   host.innerHTML = `
     <div class="rd-head">
       <div>
         <p class="eyebrow">مكتب المصدر والبحث</p>
         <h2>بطاقة الإسناد الببليوغرافي والتقاطع المنهجي</h2>
       </div>
-      <a class="btn btn-sm btn-ghost" href="library.html?view=constellation">استكشف في كوكبة المعرفة ←</a>
+      <div class="rd-head-actions">
+        <button type="button" class="btn btn-sm" id="copyCitationBtn">نسخ الإسناد المرجعي</button>
+        <a class="btn btn-sm btn-ghost" href="library.html?view=constellation">استكشف في كوكبة المعرفة ←</a>
+      </div>
     </div>
+    <p class="rd-copy-msg" id="copyCitationMsg" aria-live="polite" hidden></p>
 
     <div class="rd-meta-grid">
       <div class="rd-meta-cell">
@@ -204,7 +277,7 @@ function renderResearchDesk(book, ready, planned) {
         <span>المنهج التربوي</span>
         <strong>${esc((m && m.tag) || 'تطبيق تحليلي')}</strong>
       </div>
-      <div class="rd-meta-cell rd-meta-wide">
+      <div class="rd-meta-cell">
         <span>العنوان الأصلي للمرجع</span>
         <strong dir="ltr" class="en-text">${esc(book.en || '—')}</strong>
       </div>
@@ -284,6 +357,41 @@ function renderResearchDesk(book, ready, planned) {
         ` : '<p class="rd-empty">كل مصطلح تقرّره، أو حاشية تدوّنها، أو علامة قراءة تحفظها داخل وحدات هذا الكتاب ستتجمّع هنا تلقائياً في ملف بحثك.</p>'}
       </article>
     </div>`;
+
+  const copyBtn = host.querySelector('#copyCitationBtn');
+  const copyMsg = host.querySelector('#copyCitationMsg');
+  if (copyBtn && copyMsg) {
+    copyBtn.addEventListener('click', () => {
+      const done = (ok) => {
+        copyMsg.hidden = false;
+        copyMsg.textContent = ok
+          ? `تم نسخ الإسناد المرجعي: ${citationText}`
+          : `انسخ الإسناد يدوياً: ${citationText}`;
+        copyBtn.textContent = ok ? 'تم النسخ ✓' : 'أُظهر الإسناد أدناه';
+        setTimeout(() => {
+          copyBtn.textContent = 'نسخ الإسناد المرجعي';
+        }, 2400);
+      };
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(citationText).then(() => done(true)).catch(() => done(false));
+      } else {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = citationText;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand && document.execCommand('copy');
+          ta.remove();
+          done(!!ok);
+        } catch (e) {
+          done(false);
+        }
+      }
+    });
+  }
 }
 
 if (!book) {

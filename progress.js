@@ -1,7 +1,7 @@
 const { arNum, esc } = PF;
 
 const PREF_LABELS = {
-  themeMode: { light: 'نهاري', dark: 'ليلي', system: 'تلقائي (النظام)' },
+  themeMode: { light: 'نهاري', dark: 'ليلي', reading: 'ورق أكاديمي', system: 'تلقائي (النظام)' },
   fontSize: { sm: 'مضغوط', md: 'قياسي', lg: 'مريح', xl: 'كبير' },
   lineHeight: { tight: 'متقارب', editorial: 'أكاديمي', spacious: 'رحب' },
   readingWidth: { narrow: 'أكاديمي ضيق', standard: 'قياسي', wide: 'واسع' },
@@ -36,7 +36,7 @@ function paintPrefsSummary() {
     </div>`).join('');
 }
 
-function renderSkillRadar() {
+function renderSkillRadar(focusTarget) {
   const dims = PF.performanceDimensions();
   const wrap = document.getElementById('obsRadarSvgWrap');
   const inspector = document.getElementById('obsRadarInspector');
@@ -71,12 +71,12 @@ function renderSkillRadar() {
       const p = pointAt(i, r);
       return `${p.x},${p.y}`;
     }).join(' ');
-    return `<polygon class="obs-radar-ring" points="${pts}"></polygon>`;
+    return `<polygon class="obs-radar-ring" points="${pts}" aria-hidden="true"></polygon>`;
   }).join('');
 
   const spokes = dims.map((_, i) => {
     const p = pointAt(i, 1);
-    return `<line class="obs-radar-spoke" x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}"></line>`;
+    return `<line class="obs-radar-spoke" x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" aria-hidden="true"></line>`;
   }).join('');
 
   const polyPoints = dims.map((d, i) => {
@@ -93,19 +93,21 @@ function renderSkillRadar() {
     let anchor = 'middle';
     if (labelPt.lx < cx - 22) anchor = 'end';
     else if (labelPt.lx > cx + 22) anchor = 'start';
-    const valStr = d.measured ? arNum(d.accuracy) + '٪' : '—';
+    const valStr = d.measured ? arNum(d.accuracy) + '٪' : 'غير مقاس بعد';
     return `
-      <g class="obs-radar-node ${d.measured ? 'is-measured' : 'is-unmeasured'} ${isOn ? 'is-active' : ''}" data-dim="${esc(d.key)}" tabindex="0" role="button" aria-label="${esc(d.label)}: ${esc(valStr)}">
-        <circle cx="${p.x}" cy="${p.y}" r="${isOn ? 6.5 : 5}"></circle>
-        <text class="obs-radar-label" x="${labelPt.lx}" y="${labelPt.ly}" text-anchor="${anchor}">${esc(d.label)}</text>
+      <g class="obs-radar-node ${d.measured ? 'is-measured' : 'is-unmeasured'} ${isOn ? 'is-active' : ''}" data-dim="${esc(d.key)}" tabindex="0" role="button" aria-pressed="${isOn ? 'true' : 'false'}" aria-label="${esc(d.label)}: ${esc(valStr)}">
+        <circle class="obs-radar-hit" cx="${p.x}" cy="${p.y}" r="18" aria-hidden="true"></circle>
+        <circle class="obs-radar-focus-ring" cx="${p.x}" cy="${p.y}" r="11" aria-hidden="true"></circle>
+        <circle class="obs-radar-dot" cx="${p.x}" cy="${p.y}" r="${isOn ? 6.5 : 5}" aria-hidden="true"></circle>
+        <text class="obs-radar-label" x="${labelPt.lx}" y="${labelPt.ly}" text-anchor="${anchor}" aria-hidden="true">${esc(d.label)}</text>
       </g>`;
   }).join('');
 
   wrap.innerHTML = `
-    <svg class="obs-radar-svg" viewBox="0 0 350 304" role="img" aria-label="مخطط المحاور الخمسة للأداء الترجمي">
+    <svg class="obs-radar-svg" viewBox="0 0 350 304" role="group" aria-label="مخطط المحاور الخمسة للأداء الترجمي" aria-describedby="obsRadarStatus">
       ${rings}
       ${spokes}
-      ${measuredCount ? `<polygon class="obs-radar-area" points="${polyPoints}"></polygon>` : ''}
+      ${measuredCount ? `<polygon class="obs-radar-area" points="${polyPoints}" aria-hidden="true"></polygon>` : ''}
       ${vertices}
     </svg>
     <p class="obs-radar-caption">تمثّل العقد المملوءة المحاور المقاسة باختبارات مكتملة، بينما تبقى العقد المفرغة غير مقاسة حتى تُختبر وحداتها.</p>`;
@@ -114,12 +116,12 @@ function renderSkillRadar() {
   inspector.innerHTML = `
     <div class="obs-axis-tabs" role="tablist" aria-label="محاور المهارة">
       ${dims.map((d) => `
-        <button type="button" class="obs-axis-btn ${d.key === sel.key ? 'is-on' : ''}" data-dim="${esc(d.key)}">
+        <button type="button" role="tab" id="obsTab-${esc(d.key)}" aria-selected="${d.key === sel.key ? 'true' : 'false'}" aria-controls="obsAxisPanel" class="obs-axis-btn ${d.key === sel.key ? 'is-on' : ''}" data-dim="${esc(d.key)}">
           <span>${esc(d.label)}</span>
           <b class="tabular">${d.measured ? arNum(d.accuracy) + '٪' : '—'}</b>
         </button>`).join('')}
     </div>
-    <div class="obs-axis-detail">
+    <div class="obs-axis-detail" id="obsAxisPanel" role="tabpanel" aria-labelledby="obsTab-${esc(sel.key)}">
       <div class="obs-axis-head">
         <div>
           <h3>${esc(sel.label)}</h3>
@@ -137,24 +139,54 @@ function renderSkillRadar() {
       </div>
     </div>`;
 
-  const bindSelect = (el) => {
-    const key = el.getAttribute('data-dim');
+  const dimKeys = dims.map((d) => d.key);
+  const selectDim = (key, source) => {
     if (!key) return;
     activeRadarKey = key;
-    renderSkillRadar();
+    renderSkillRadar({ key, source });
   };
+  const handleAxisKey = (ev, curKey, source) => {
+    if (ev.key === 'Enter' || ev.key === ' ') {
+      ev.preventDefault();
+      selectDim(curKey, source);
+      return;
+    }
+    const idx = dimKeys.indexOf(curKey);
+    if (idx === -1) return;
+    if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') {
+      ev.preventDefault();
+      selectDim(dimKeys[(idx + 1) % dimKeys.length], source);
+    } else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') {
+      ev.preventDefault();
+      selectDim(dimKeys[(idx - 1 + dimKeys.length) % dimKeys.length], source);
+    } else if (ev.key === 'Home') {
+      ev.preventDefault();
+      selectDim(dimKeys[0], source);
+    } else if (ev.key === 'End') {
+      ev.preventDefault();
+      selectDim(dimKeys[dimKeys.length - 1], source);
+    }
+  };
+
   wrap.querySelectorAll('[data-dim]').forEach((el) => {
-    el.addEventListener('click', () => bindSelect(el));
-    el.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Enter' || ev.key === ' ') {
-        ev.preventDefault();
-        bindSelect(el);
-      }
-    });
+    const key = el.getAttribute('data-dim');
+    el.addEventListener('click', () => selectDim(key, 'svg'));
+    el.addEventListener('keydown', (ev) => handleAxisKey(ev, key, 'svg'));
   });
   inspector.querySelectorAll('[data-dim]').forEach((el) => {
-    el.addEventListener('click', () => bindSelect(el));
+    const key = el.getAttribute('data-dim');
+    el.addEventListener('click', () => selectDim(key, 'tab'));
+    el.addEventListener('keydown', (ev) => handleAxisKey(ev, key, 'tab'));
   });
+
+  if (focusTarget && focusTarget.key) {
+    const selector = focusTarget.source === 'tab'
+      ? `.obs-axis-tabs [data-dim="${focusTarget.key}"]`
+      : `.obs-radar-svg [data-dim="${focusTarget.key}"]`;
+    const hostEl = focusTarget.source === 'tab' ? inspector : wrap;
+    const targetEl = hostEl.querySelector(selector);
+    if (targetEl && typeof targetEl.focus === 'function') targetEl.focus({ preventScroll: true });
+  }
 }
 
 function renderAcqAndMistakes() {

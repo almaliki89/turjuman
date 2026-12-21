@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T17:59:16.216Z",
+  "generatedAt": "2026-12-20T07:12:55.848Z",
   "platform": "linux",
   "arch": "x64",
   "comparisonStatus": "compared",
@@ -13,40 +13,48 @@
     "maxGrid8BlockDiff": 48,
     "maxGrid4MeanDiff": 9,
     "maxRegionMeanDiff": 22,
-    "maxElevatedCellsRatio": 0.14
+    "maxElevatedCellsRatio": 0.14,
+    "maxCropMae": 10,
+    "minCropSsim": 0.88,
+    "maxFullPageHeightDriftRatio": 0.05
   },
-  "totalScreenshots": 67,
-  "passedCount": 67,
+  "totalScreenshots": 90,
+  "fullPageCount": 12,
+  "passedCount": 90,
   "failedCount": 0,
   "structuralSummary": {
-    "total": 67,
-    "passed": 67,
+    "total": 90,
+    "passed": 90,
     "failed": 0
   },
   "comparisonSummary": {
     "status": "compared",
-    "comparedCount": 67,
+    "comparedCount": 90,
     "structuralOnlyCount": 0,
     "failedCount": 0,
+    "cropEvaluationsCount": 27,
     "worstMeanDiff": 0,
     "worstGrid8Diff": 0,
-    "worstRegionDiff": 0
+    "worstRegionDiff": 0,
+    "worstCropMae": 0,
+    "minCropSsim": 1
   },
   "failures": [],
   "items": [
     {
       "file": "dashboard__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 30.36,
-      "nonBgRatio": 0.086,
+      "lumaStdDev": 30.78,
+      "nonBgRatio": 0.0856,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 30.36,
-        "nonBgRatio": 0.086
+        "lumaStdDev": 30.78,
+        "nonBgRatio": 0.0856
       },
       "comparison": {
         "status": "compared",
@@ -69,6 +77,29 @@
             "lowerContent": 0,
             "bottomBar": 0,
             "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {
+          "at-topbar": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 1176,
+            "height": 58
+          },
+          "statGrid": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 1112,
+            "height": 132
+          },
+          "dailyChallengeCard": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 438,
+            "height": 289
           }
         }
       },
@@ -95,17 +126,18 @@
     },
     {
       "file": "library-editorial__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 29.92,
-      "nonBgRatio": 0.0909,
+      "lumaStdDev": 31.17,
+      "nonBgRatio": 0.0913,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 29.92,
-        "nonBgRatio": 0.0909
+        "lumaStdDev": 31.17,
+        "nonBgRatio": 0.0913
       },
       "comparison": {
         "status": "compared",
@@ -128,6 +160,22 @@
             "lowerContent": 0,
             "bottomBar": 0,
             "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {
+          "at-topbar": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 1176,
+            "height": 58
+          },
+          "bookGrid": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 1112,
+            "height": 445
           }
         }
       },
@@ -154,17 +202,18 @@
     },
     {
       "file": "library-catalogue__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 28.65,
-      "nonBgRatio": 0.085,
+      "lumaStdDev": 29.82,
+      "nonBgRatio": 0.0854,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 28.65,
-        "nonBgRatio": 0.085
+        "lumaStdDev": 29.82,
+        "nonBgRatio": 0.0854
       },
       "comparison": {
         "status": "compared",
@@ -188,7 +237,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -213,17 +263,18 @@
     },
     {
       "file": "library-constellation__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 29.58,
-      "nonBgRatio": 0.0959,
+      "lumaStdDev": 30.59,
+      "nonBgRatio": 0.0958,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 29.58,
-        "nonBgRatio": 0.0959
+        "lumaStdDev": 30.59,
+        "nonBgRatio": 0.0958
       },
       "comparison": {
         "status": "compared",
@@ -246,6 +297,15 @@
             "lowerContent": 0,
             "bottomBar": 0,
             "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {
+          "const-svg": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 656,
+            "height": 377
           }
         }
       },
@@ -272,17 +332,18 @@
     },
     {
       "file": "unit-reading__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 26.53,
-      "nonBgRatio": 0.9744,
+      "lumaStdDev": 27.07,
+      "nonBgRatio": 0.9952,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 26.53,
-        "nonBgRatio": 0.9744
+        "lumaStdDev": 27.07,
+        "nonBgRatio": 0.9952
       },
       "comparison": {
         "status": "compared",
@@ -305,6 +366,15 @@
             "lowerContent": 0,
             "bottomBar": 0,
             "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {
+          "at-topbar": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 1176,
+            "height": 58
           }
         }
       },
@@ -331,17 +401,18 @@
     },
     {
       "file": "unit-parallel-studio__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 24.3,
-      "nonBgRatio": 0.937,
+      "lumaStdDev": 25.32,
+      "nonBgRatio": 0.9953,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 24.3,
-        "nonBgRatio": 0.937
+        "lumaStdDev": 25.32,
+        "nonBgRatio": 0.9953
       },
       "comparison": {
         "status": "compared",
@@ -364,6 +435,15 @@
             "lowerContent": 0,
             "bottomBar": 0,
             "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {
+          "trStudio": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 776,
+            "height": 1000
           }
         }
       },
@@ -390,17 +470,18 @@
     },
     {
       "file": "unit-margin-drawer__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 26.22,
-      "nonBgRatio": 0.5577,
+      "lumaStdDev": 26.65,
+      "nonBgRatio": 0.5592,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 26.22,
-        "nonBgRatio": 0.5577
+        "lumaStdDev": 26.65,
+        "nonBgRatio": 0.5592
       },
       "comparison": {
         "status": "compared",
@@ -423,6 +504,15 @@
             "lowerContent": 0,
             "bottomBar": 0,
             "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {
+          "marginDrawer": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 360,
+            "height": 1000
           }
         }
       },
@@ -449,17 +539,18 @@
     },
     {
       "file": "unit-02__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 27.86,
-      "nonBgRatio": 0.9734,
+      "lumaStdDev": 28.21,
+      "nonBgRatio": 0.9942,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 27.86,
-        "nonBgRatio": 0.9734
+        "lumaStdDev": 28.21,
+        "nonBgRatio": 0.9942
       },
       "comparison": {
         "status": "compared",
@@ -483,7 +574,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -508,17 +600,18 @@
     },
     {
       "file": "lab-anatomy__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 34.57,
-      "nonBgRatio": 0.111,
+      "lumaStdDev": 35.44,
+      "nonBgRatio": 0.1111,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 34.57,
-        "nonBgRatio": 0.111
+        "lumaStdDev": 35.44,
+        "nonBgRatio": 0.1111
       },
       "comparison": {
         "status": "compared",
@@ -542,7 +635,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -567,17 +661,18 @@
     },
     {
       "file": "lab-corpus__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 32.19,
-      "nonBgRatio": 0.0934,
+      "lumaStdDev": 33.02,
+      "nonBgRatio": 0.0935,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 32.19,
-        "nonBgRatio": 0.0934
+        "lumaStdDev": 33.02,
+        "nonBgRatio": 0.0935
       },
       "comparison": {
         "status": "compared",
@@ -601,7 +696,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -626,17 +722,18 @@
     },
     {
       "file": "workbench-diff__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 32.01,
-      "nonBgRatio": 0.1371,
+      "lumaStdDev": 33.43,
+      "nonBgRatio": 0.1372,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 32.01,
-        "nonBgRatio": 0.1371
+        "lumaStdDev": 33.43,
+        "nonBgRatio": 0.1372
       },
       "comparison": {
         "status": "compared",
@@ -659,6 +756,22 @@
             "lowerContent": 0,
             "bottomBar": 0,
             "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {
+          "at-topbar": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 1176,
+            "height": 58
+          },
+          "wbStage": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 1112,
+            "height": 558
           }
         }
       },
@@ -685,17 +798,18 @@
     },
     {
       "file": "workbench-qa__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 31.56,
-      "nonBgRatio": 0.1752,
+      "lumaStdDev": 32.68,
+      "nonBgRatio": 0.1753,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 31.56,
-        "nonBgRatio": 0.1752
+        "lumaStdDev": 32.68,
+        "nonBgRatio": 0.1753
       },
       "comparison": {
         "status": "compared",
@@ -719,7 +833,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -744,17 +859,18 @@
     },
     {
       "file": "progress-observatory__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 29.86,
-      "nonBgRatio": 0.0746,
+      "lumaStdDev": 30.43,
+      "nonBgRatio": 0.0747,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 29.86,
-        "nonBgRatio": 0.0746
+        "lumaStdDev": 30.43,
+        "nonBgRatio": 0.0747
       },
       "comparison": {
         "status": "compared",
@@ -778,7 +894,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -803,17 +920,18 @@
     },
     {
       "file": "glossary__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 33.67,
-      "nonBgRatio": 0.1003,
+      "lumaStdDev": 34.87,
+      "nonBgRatio": 0.1008,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 33.67,
-        "nonBgRatio": 0.1003
+        "lumaStdDev": 34.87,
+        "nonBgRatio": 0.1008
       },
       "comparison": {
         "status": "compared",
@@ -837,7 +955,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -862,16 +981,17 @@
     },
     {
       "file": "notebook__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 29.09,
+      "lumaStdDev": 30.2,
       "nonBgRatio": 0.1345,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 29.09,
+        "lumaStdDev": 30.2,
         "nonBgRatio": 0.1345
       },
       "comparison": {
@@ -896,7 +1016,496 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
         }
+      }
+    },
+    {
+      "file": "fullpage__dashboard__desktop-1440.png",
+      "fullPage": true,
+      "ok": true,
+      "width": 1440,
+      "height": 2185,
+      "lumaStdDev": 26.68,
+      "nonBgRatio": 0.0623,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 2185,
+        "lumaStdDev": 26.68,
+        "nonBgRatio": 0.0623
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "fullpage__library-editorial__desktop-1440.png",
+      "fullPage": true,
+      "ok": true,
+      "width": 1440,
+      "height": 3460,
+      "lumaStdDev": 26.38,
+      "nonBgRatio": 0.0619,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 3460,
+        "lumaStdDev": 26.38,
+        "nonBgRatio": 0.0619
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "fullpage__library-constellation__desktop-1440.png",
+      "fullPage": true,
+      "ok": true,
+      "width": 1440,
+      "height": 1596,
+      "lumaStdDev": 26.3,
+      "nonBgRatio": 0.0647,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1596,
+        "lumaStdDev": 26.3,
+        "nonBgRatio": 0.0647
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "fullpage__unit-reading__desktop-1440.png",
+      "fullPage": true,
+      "ok": true,
+      "width": 1440,
+      "height": 9848,
+      "lumaStdDev": 23.01,
+      "nonBgRatio": 0.9578,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 9848,
+        "lumaStdDev": 23.01,
+        "nonBgRatio": 0.9578
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "fullpage__progress-observatory__desktop-1440.png",
+      "fullPage": true,
+      "ok": true,
+      "width": 1440,
+      "height": 3966,
+      "lumaStdDev": 25.58,
+      "nonBgRatio": 0.0554,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 3966,
+        "lumaStdDev": 25.58,
+        "nonBgRatio": 0.0554
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "fullpage__glossary__desktop-1440.png",
+      "fullPage": true,
+      "ok": true,
+      "width": 1440,
+      "height": 1158,
+      "lumaStdDev": 32.73,
+      "nonBgRatio": 0.0904,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1158,
+        "lumaStdDev": 32.73,
+        "nonBgRatio": 0.0904
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "fullpage__notebook__desktop-1440.png",
+      "fullPage": true,
+      "ok": true,
+      "width": 1440,
+      "height": 1062,
+      "lumaStdDev": 29.55,
+      "nonBgRatio": 0.1281,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1062,
+        "lumaStdDev": 29.55,
+        "nonBgRatio": 0.1281
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "fullpage__workbench-diff__desktop-1440.png",
+      "fullPage": true,
+      "ok": true,
+      "width": 1440,
+      "height": 1615,
+      "lumaStdDev": 28.81,
+      "nonBgRatio": 0.102,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1615,
+        "lumaStdDev": 28.81,
+        "nonBgRatio": 0.102
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -921,17 +1530,18 @@
     },
     {
       "file": "dashboard__light__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 79.52,
-      "nonBgRatio": 0.4112,
+      "lumaStdDev": 79.74,
+      "nonBgRatio": 0.4113,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 79.52,
-        "nonBgRatio": 0.4112
+        "lumaStdDev": 79.74,
+        "nonBgRatio": 0.4113
       },
       "comparison": {
         "status": "compared",
@@ -954,6 +1564,29 @@
             "lowerContent": 0,
             "bottomBar": 0,
             "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {
+          "at-topbar": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 1176,
+            "height": 58
+          },
+          "statGrid": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 1112,
+            "height": 132
+          },
+          "dailyChallengeCard": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 438,
+            "height": 289
           }
         }
       },
@@ -980,17 +1613,18 @@
     },
     {
       "file": "library-editorial__light__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 56.08,
-      "nonBgRatio": 0.2931,
+      "lumaStdDev": 56.67,
+      "nonBgRatio": 0.2934,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 56.08,
-        "nonBgRatio": 0.2931
+        "lumaStdDev": 56.67,
+        "nonBgRatio": 0.2934
       },
       "comparison": {
         "status": "compared",
@@ -1013,6 +1647,22 @@
             "lowerContent": 0,
             "bottomBar": 0,
             "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {
+          "at-topbar": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 1176,
+            "height": 58
+          },
+          "bookGrid": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 1112,
+            "height": 445
           }
         }
       },
@@ -1039,17 +1689,18 @@
     },
     {
       "file": "library-catalogue__light__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 38.4,
-      "nonBgRatio": 0.2544,
+      "lumaStdDev": 39.29,
+      "nonBgRatio": 0.2546,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 38.4,
-        "nonBgRatio": 0.2544
+        "lumaStdDev": 39.29,
+        "nonBgRatio": 0.2546
       },
       "comparison": {
         "status": "compared",
@@ -1073,7 +1724,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -1098,17 +1750,18 @@
     },
     {
       "file": "library-constellation__light__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 87.3,
-      "nonBgRatio": 0.5133,
+      "lumaStdDev": 87.4,
+      "nonBgRatio": 0.5122,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 87.3,
-        "nonBgRatio": 0.5133
+        "lumaStdDev": 87.4,
+        "nonBgRatio": 0.5122
       },
       "comparison": {
         "status": "compared",
@@ -1131,6 +1784,15 @@
             "lowerContent": 0,
             "bottomBar": 0,
             "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {
+          "const-svg": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 656,
+            "height": 377
           }
         }
       },
@@ -1157,16 +1819,17 @@
     },
     {
       "file": "unit-reading__light__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 60.6,
+      "lumaStdDev": 60.79,
       "nonBgRatio": 0.9952,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 60.6,
+        "lumaStdDev": 60.79,
         "nonBgRatio": 0.9952
       },
       "comparison": {
@@ -1190,6 +1853,15 @@
             "lowerContent": 0,
             "bottomBar": 0,
             "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {
+          "at-topbar": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 1176,
+            "height": 58
           }
         }
       },
@@ -1216,16 +1888,17 @@
     },
     {
       "file": "lab-anatomy__light__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 36.3,
+      "lumaStdDev": 37.02,
       "nonBgRatio": 0.3262,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 36.3,
+        "lumaStdDev": 37.02,
         "nonBgRatio": 0.3262
       },
       "comparison": {
@@ -1250,7 +1923,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -1275,17 +1949,18 @@
     },
     {
       "file": "workbench-diff__light__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 34.44,
-      "nonBgRatio": 0.3008,
+      "lumaStdDev": 35.83,
+      "nonBgRatio": 0.3009,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 34.44,
-        "nonBgRatio": 0.3008
+        "lumaStdDev": 35.83,
+        "nonBgRatio": 0.3009
       },
       "comparison": {
         "status": "compared",
@@ -1309,7 +1984,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -1334,17 +2010,18 @@
     },
     {
       "file": "progress-observatory__light__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 33.87,
-      "nonBgRatio": 0.2351,
+      "lumaStdDev": 34.27,
+      "nonBgRatio": 0.2348,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 33.87,
-        "nonBgRatio": 0.2351
+        "lumaStdDev": 34.27,
+        "nonBgRatio": 0.2348
       },
       "comparison": {
         "status": "compared",
@@ -1368,7 +2045,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -1393,17 +2071,18 @@
     },
     {
       "file": "glossary__light__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 35.66,
-      "nonBgRatio": 0.2608,
+      "lumaStdDev": 37.03,
+      "nonBgRatio": 0.2612,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 35.66,
-        "nonBgRatio": 0.2608
+        "lumaStdDev": 37.03,
+        "nonBgRatio": 0.2612
       },
       "comparison": {
         "status": "compared",
@@ -1426,6 +2105,137 @@
             "lowerContent": 0,
             "bottomBar": 0,
             "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "notebook__light__desktop-1440.png",
+      "fullPage": false,
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 33.45,
+      "nonBgRatio": 0.3292,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 33.45,
+        "nonBgRatio": 0.3292
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "unit-parallel-studio__light__desktop-1440.png",
+      "fullPage": false,
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 41.47,
+      "nonBgRatio": 0.9953,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 41.47,
+        "nonBgRatio": 0.9953
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {
+          "trStudio": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 776,
+            "height": 1000
           }
         }
       },
@@ -1451,18 +2261,19 @@
       }
     },
     {
-      "file": "notebook__light__desktop-1440.png",
+      "file": "unit-margin-drawer__light__desktop-1440.png",
+      "fullPage": false,
       "ok": true,
       "width": 1440,
       "height": 1000,
-      "lumaStdDev": 32.1,
-      "nonBgRatio": 0.3292,
+      "lumaStdDev": 55.53,
+      "nonBgRatio": 0.9653,
       "structural": {
         "ok": true,
         "width": 1440,
         "height": 1000,
-        "lumaStdDev": 32.1,
-        "nonBgRatio": 0.3292
+        "lumaStdDev": 55.53,
+        "nonBgRatio": 0.9653
       },
       "comparison": {
         "status": "compared",
@@ -1485,6 +2296,717 @@
             "lowerContent": 0,
             "bottomBar": 0,
             "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {
+          "marginDrawer": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 360,
+            "height": 1000
+          }
+        }
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "constellation-selected__light__desktop-1440.png",
+      "fullPage": false,
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 82.27,
+      "nonBgRatio": 0.4685,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 82.27,
+        "nonBgRatio": 0.4685
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {
+          "const-svg": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 656,
+            "height": 315
+          }
+        }
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "library-search-results__light__desktop-1440.png",
+      "fullPage": false,
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 39.93,
+      "nonBgRatio": 0.2593,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 39.93,
+        "nonBgRatio": 0.2593
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "library-filters-active__light__desktop-1440.png",
+      "fullPage": false,
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 48.95,
+      "nonBgRatio": 0.2817,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 48.95,
+        "nonBgRatio": 0.2817
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "glossary-memory__light__desktop-1440.png",
+      "fullPage": false,
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 33.86,
+      "nonBgRatio": 0.2766,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 33.86,
+        "nonBgRatio": 0.2766
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "notebook-self-test__light__desktop-1440.png",
+      "fullPage": false,
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 33.83,
+      "nonBgRatio": 0.3212,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 33.83,
+        "nonBgRatio": 0.3212
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "unit-quiz-error__light__desktop-1440.png",
+      "fullPage": false,
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 28.72,
+      "nonBgRatio": 0.9466,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 28.72,
+        "nonBgRatio": 0.9466
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {
+          "quiz": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 776,
+            "height": 916
+          }
+        }
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "fullpage__dashboard__light__desktop-1440.png",
+      "fullPage": true,
+      "ok": true,
+      "width": 1440,
+      "height": 2185,
+      "lumaStdDev": 59.38,
+      "nonBgRatio": 0.2088,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 2185,
+        "lumaStdDev": 59.38,
+        "nonBgRatio": 0.2088
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "fullpage__library-editorial__light__desktop-1440.png",
+      "fullPage": true,
+      "ok": true,
+      "width": 1440,
+      "height": 3460,
+      "lumaStdDev": 64.36,
+      "nonBgRatio": 0.1826,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 3460,
+        "lumaStdDev": 64.36,
+        "nonBgRatio": 0.1826
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "fullpage__library-constellation__light__desktop-1440.png",
+      "fullPage": true,
+      "ok": true,
+      "width": 1440,
+      "height": 1596,
+      "lumaStdDev": 83.26,
+      "nonBgRatio": 0.4303,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1596,
+        "lumaStdDev": 83.26,
+        "nonBgRatio": 0.4303
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "fullpage__unit-reading__light__desktop-1440.png",
+      "fullPage": true,
+      "ok": true,
+      "width": 1440,
+      "height": 9848,
+      "lumaStdDev": 39,
+      "nonBgRatio": 0.9692,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 9848,
+        "lumaStdDev": 39,
+        "nonBgRatio": 0.9692
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "dashboard-zero-challenge__light__desktop-1440.png",
+      "fullPage": false,
+      "ok": true,
+      "width": 1440,
+      "height": 1000,
+      "lumaStdDev": 86.88,
+      "nonBgRatio": 0.4745,
+      "structural": {
+        "ok": true,
+        "width": 1440,
+        "height": 1000,
+        "lumaStdDev": 86.88,
+        "nonBgRatio": 0.4745
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {
+          "dailyChallengeCard": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 438,
+            "height": 379
+          },
+          "statGrid": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 1112,
+            "height": 125
           }
         }
       },
@@ -1511,17 +3033,18 @@
     },
     {
       "file": "dashboard__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 39.09,
-      "nonBgRatio": 0.1199,
+      "lumaStdDev": 39.62,
+      "nonBgRatio": 0.1211,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 39.09,
-        "nonBgRatio": 0.1199
+        "lumaStdDev": 39.62,
+        "nonBgRatio": 0.1211
       },
       "comparison": {
         "status": "compared",
@@ -1545,7 +3068,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -1570,17 +3094,18 @@
     },
     {
       "file": "library-editorial__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 32.4,
-      "nonBgRatio": 0.1235,
+      "lumaStdDev": 34.65,
+      "nonBgRatio": 0.1259,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 32.4,
-        "nonBgRatio": 0.1235
+        "lumaStdDev": 34.65,
+        "nonBgRatio": 0.1259
       },
       "comparison": {
         "status": "compared",
@@ -1604,7 +3129,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -1629,17 +3155,18 @@
     },
     {
       "file": "library-catalogue__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 30.98,
-      "nonBgRatio": 0.1208,
+      "lumaStdDev": 33.36,
+      "nonBgRatio": 0.1237,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 30.98,
-        "nonBgRatio": 0.1208
+        "lumaStdDev": 33.36,
+        "nonBgRatio": 0.1237
       },
       "comparison": {
         "status": "compared",
@@ -1663,7 +3190,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -1688,17 +3216,18 @@
     },
     {
       "file": "library-constellation__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 32.22,
-      "nonBgRatio": 0.1382,
+      "lumaStdDev": 35.22,
+      "nonBgRatio": 0.1409,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 32.22,
-        "nonBgRatio": 0.1382
+        "lumaStdDev": 35.22,
+        "nonBgRatio": 0.1409
       },
       "comparison": {
         "status": "compared",
@@ -1722,7 +3251,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -1747,17 +3277,18 @@
     },
     {
       "file": "unit-reading__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 34.5,
-      "nonBgRatio": 0.9629,
+      "lumaStdDev": 35.51,
+      "nonBgRatio": 0.9925,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 34.5,
-        "nonBgRatio": 0.9629
+        "lumaStdDev": 35.51,
+        "nonBgRatio": 0.9925
       },
       "comparison": {
         "status": "compared",
@@ -1781,7 +3312,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -1806,17 +3338,18 @@
     },
     {
       "file": "unit-parallel-studio__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 34.64,
-      "nonBgRatio": 0.9161,
+      "lumaStdDev": 36.35,
+      "nonBgRatio": 0.9921,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 34.64,
-        "nonBgRatio": 0.9161
+        "lumaStdDev": 36.35,
+        "nonBgRatio": 0.9921
       },
       "comparison": {
         "status": "compared",
@@ -1840,7 +3373,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -1865,17 +3399,18 @@
     },
     {
       "file": "unit-margin-drawer__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 16.81,
-      "nonBgRatio": 0.1691,
+      "lumaStdDev": 17.62,
+      "nonBgRatio": 0.1694,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 16.81,
-        "nonBgRatio": 0.1691
+        "lumaStdDev": 17.62,
+        "nonBgRatio": 0.1694
       },
       "comparison": {
         "status": "compared",
@@ -1899,7 +3434,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -1924,17 +3460,18 @@
     },
     {
       "file": "unit-02__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 36.45,
-      "nonBgRatio": 0.9608,
+      "lumaStdDev": 37.01,
+      "nonBgRatio": 0.9905,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 36.45,
-        "nonBgRatio": 0.9608
+        "lumaStdDev": 37.01,
+        "nonBgRatio": 0.9905
       },
       "comparison": {
         "status": "compared",
@@ -1958,7 +3495,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -1983,17 +3521,18 @@
     },
     {
       "file": "lab-anatomy__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 41.42,
-      "nonBgRatio": 0.1615,
+      "lumaStdDev": 42.52,
+      "nonBgRatio": 0.1627,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 41.42,
-        "nonBgRatio": 0.1615
+        "lumaStdDev": 42.52,
+        "nonBgRatio": 0.1627
       },
       "comparison": {
         "status": "compared",
@@ -2017,7 +3556,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -2042,17 +3582,18 @@
     },
     {
       "file": "lab-corpus__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 38.85,
-      "nonBgRatio": 0.1164,
+      "lumaStdDev": 40.05,
+      "nonBgRatio": 0.1177,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 38.85,
-        "nonBgRatio": 0.1164
+        "lumaStdDev": 40.05,
+        "nonBgRatio": 0.1177
       },
       "comparison": {
         "status": "compared",
@@ -2076,7 +3617,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -2101,17 +3643,18 @@
     },
     {
       "file": "workbench-diff__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 39.6,
-      "nonBgRatio": 0.1207,
+      "lumaStdDev": 40.74,
+      "nonBgRatio": 0.122,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 39.6,
-        "nonBgRatio": 0.1207
+        "lumaStdDev": 40.74,
+        "nonBgRatio": 0.122
       },
       "comparison": {
         "status": "compared",
@@ -2135,7 +3678,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -2160,17 +3704,18 @@
     },
     {
       "file": "workbench-qa__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 39.05,
-      "nonBgRatio": 0.1123,
+      "lumaStdDev": 39.97,
+      "nonBgRatio": 0.1136,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 39.05,
-        "nonBgRatio": 0.1123
+        "lumaStdDev": 39.97,
+        "nonBgRatio": 0.1136
       },
       "comparison": {
         "status": "compared",
@@ -2194,7 +3739,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -2219,17 +3765,18 @@
     },
     {
       "file": "progress-observatory__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 34.95,
-      "nonBgRatio": 0.1102,
+      "lumaStdDev": 35.75,
+      "nonBgRatio": 0.1114,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 34.95,
-        "nonBgRatio": 0.1102
+        "lumaStdDev": 35.75,
+        "nonBgRatio": 0.1114
       },
       "comparison": {
         "status": "compared",
@@ -2253,7 +3800,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -2278,17 +3826,18 @@
     },
     {
       "file": "glossary__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 35.51,
-      "nonBgRatio": 0.1239,
+      "lumaStdDev": 36.53,
+      "nonBgRatio": 0.122,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 35.51,
-        "nonBgRatio": 0.1239
+        "lumaStdDev": 36.53,
+        "nonBgRatio": 0.122
       },
       "comparison": {
         "status": "compared",
@@ -2312,7 +3861,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -2337,17 +3887,18 @@
     },
     {
       "file": "notebook__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 32.59,
-      "nonBgRatio": 0.1498,
+      "lumaStdDev": 34.67,
+      "nonBgRatio": 0.1512,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 32.59,
-        "nonBgRatio": 0.1498
+        "lumaStdDev": 34.67,
+        "nonBgRatio": 0.1512
       },
       "comparison": {
         "status": "compared",
@@ -2371,7 +3922,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -2396,17 +3948,18 @@
     },
     {
       "file": "mobile-more-sheet__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 18.45,
-      "nonBgRatio": 0.3557,
+      "lumaStdDev": 22.01,
+      "nonBgRatio": 0.3561,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 18.45,
-        "nonBgRatio": 0.3557
+        "lumaStdDev": 22.01,
+        "nonBgRatio": 0.3561
       },
       "comparison": {
         "status": "compared",
@@ -2429,6 +3982,15 @@
             "lowerContent": 0,
             "bottomBar": 0,
             "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {
+          "atMobSheet": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 366,
+            "height": 357
           }
         }
       },
@@ -2455,17 +4017,18 @@
     },
     {
       "file": "dashboard__mobile-360.png",
+      "fullPage": false,
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 40.03,
-      "nonBgRatio": 0.1267,
+      "lumaStdDev": 40.55,
+      "nonBgRatio": 0.1281,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 40.03,
-        "nonBgRatio": 0.1267
+        "lumaStdDev": 40.55,
+        "nonBgRatio": 0.1281
       },
       "comparison": {
         "status": "compared",
@@ -2489,7 +4052,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -2514,17 +4078,18 @@
     },
     {
       "file": "library-editorial__mobile-360.png",
+      "fullPage": false,
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 32.68,
-      "nonBgRatio": 0.1301,
+      "lumaStdDev": 35.09,
+      "nonBgRatio": 0.1332,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 32.68,
-        "nonBgRatio": 0.1301
+        "lumaStdDev": 35.09,
+        "nonBgRatio": 0.1332
       },
       "comparison": {
         "status": "compared",
@@ -2548,7 +4113,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -2573,17 +4139,18 @@
     },
     {
       "file": "library-catalogue__mobile-360.png",
+      "fullPage": false,
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 31.77,
-      "nonBgRatio": 0.1283,
+      "lumaStdDev": 34.22,
+      "nonBgRatio": 0.1313,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 31.77,
-        "nonBgRatio": 0.1283
+        "lumaStdDev": 34.22,
+        "nonBgRatio": 0.1313
       },
       "comparison": {
         "status": "compared",
@@ -2607,7 +4174,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -2632,17 +4200,18 @@
     },
     {
       "file": "library-constellation__mobile-360.png",
+      "fullPage": false,
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 32.06,
-      "nonBgRatio": 0.1421,
+      "lumaStdDev": 34.92,
+      "nonBgRatio": 0.1447,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 32.06,
-        "nonBgRatio": 0.1421
+        "lumaStdDev": 34.92,
+        "nonBgRatio": 0.1447
       },
       "comparison": {
         "status": "compared",
@@ -2666,7 +4235,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -2691,17 +4261,18 @@
     },
     {
       "file": "unit-reading__mobile-360.png",
+      "fullPage": false,
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 34.25,
-      "nonBgRatio": 0.9595,
+      "lumaStdDev": 35.26,
+      "nonBgRatio": 0.9923,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 34.25,
-        "nonBgRatio": 0.9595
+        "lumaStdDev": 35.26,
+        "nonBgRatio": 0.9923
       },
       "comparison": {
         "status": "compared",
@@ -2725,7 +4296,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -2750,17 +4322,18 @@
     },
     {
       "file": "unit-parallel-studio__mobile-360.png",
+      "fullPage": false,
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 35,
-      "nonBgRatio": 0.9071,
+      "lumaStdDev": 36.78,
+      "nonBgRatio": 0.9922,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 35,
-        "nonBgRatio": 0.9071
+        "lumaStdDev": 36.78,
+        "nonBgRatio": 0.9922
       },
       "comparison": {
         "status": "compared",
@@ -2784,7 +4357,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -2809,17 +4383,18 @@
     },
     {
       "file": "unit-margin-drawer__mobile-360.png",
+      "fullPage": false,
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 17.5,
-      "nonBgRatio": 0.1757,
+      "lumaStdDev": 18.21,
+      "nonBgRatio": 0.1758,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 17.5,
-        "nonBgRatio": 0.1757
+        "lumaStdDev": 18.21,
+        "nonBgRatio": 0.1758
       },
       "comparison": {
         "status": "compared",
@@ -2843,7 +4418,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -2868,17 +4444,18 @@
     },
     {
       "file": "unit-02__mobile-360.png",
+      "fullPage": false,
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 36.24,
-      "nonBgRatio": 0.9577,
+      "lumaStdDev": 36.88,
+      "nonBgRatio": 0.9903,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 36.24,
-        "nonBgRatio": 0.9577
+        "lumaStdDev": 36.88,
+        "nonBgRatio": 0.9903
       },
       "comparison": {
         "status": "compared",
@@ -2902,7 +4479,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -2927,17 +4505,18 @@
     },
     {
       "file": "lab-anatomy__mobile-360.png",
+      "fullPage": false,
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 42.58,
-      "nonBgRatio": 0.1868,
+      "lumaStdDev": 43.37,
+      "nonBgRatio": 0.1881,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 42.58,
-        "nonBgRatio": 0.1868
+        "lumaStdDev": 43.37,
+        "nonBgRatio": 0.1881
       },
       "comparison": {
         "status": "compared",
@@ -2961,7 +4540,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -2986,17 +4566,18 @@
     },
     {
       "file": "lab-corpus__mobile-360.png",
+      "fullPage": false,
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 41.11,
-      "nonBgRatio": 0.1273,
+      "lumaStdDev": 42.11,
+      "nonBgRatio": 0.1287,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 41.11,
-        "nonBgRatio": 0.1273
+        "lumaStdDev": 42.11,
+        "nonBgRatio": 0.1287
       },
       "comparison": {
         "status": "compared",
@@ -3020,7 +4601,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -3045,17 +4627,18 @@
     },
     {
       "file": "workbench-diff__mobile-360.png",
+      "fullPage": false,
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 41.74,
-      "nonBgRatio": 0.1298,
+      "lumaStdDev": 42.64,
+      "nonBgRatio": 0.1313,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 41.74,
-        "nonBgRatio": 0.1298
+        "lumaStdDev": 42.64,
+        "nonBgRatio": 0.1313
       },
       "comparison": {
         "status": "compared",
@@ -3079,7 +4662,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -3104,17 +4688,18 @@
     },
     {
       "file": "workbench-qa__mobile-360.png",
+      "fullPage": false,
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 41.29,
-      "nonBgRatio": 0.1235,
+      "lumaStdDev": 42.1,
+      "nonBgRatio": 0.125,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 41.29,
-        "nonBgRatio": 0.1235
+        "lumaStdDev": 42.1,
+        "nonBgRatio": 0.125
       },
       "comparison": {
         "status": "compared",
@@ -3138,7 +4723,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -3163,17 +4749,18 @@
     },
     {
       "file": "progress-observatory__mobile-360.png",
+      "fullPage": false,
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 36.38,
-      "nonBgRatio": 0.1209,
+      "lumaStdDev": 37.22,
+      "nonBgRatio": 0.1222,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 36.38,
-        "nonBgRatio": 0.1209
+        "lumaStdDev": 37.22,
+        "nonBgRatio": 0.1222
       },
       "comparison": {
         "status": "compared",
@@ -3197,7 +4784,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -3222,17 +4810,18 @@
     },
     {
       "file": "glossary__mobile-360.png",
+      "fullPage": false,
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 34.83,
-      "nonBgRatio": 0.1294,
+      "lumaStdDev": 37.17,
+      "nonBgRatio": 0.1319,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 34.83,
-        "nonBgRatio": 0.1294
+        "lumaStdDev": 37.17,
+        "nonBgRatio": 0.1319
       },
       "comparison": {
         "status": "compared",
@@ -3256,7 +4845,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -3281,17 +4871,18 @@
     },
     {
       "file": "notebook__mobile-360.png",
+      "fullPage": false,
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 33.63,
-      "nonBgRatio": 0.1626,
+      "lumaStdDev": 35.75,
+      "nonBgRatio": 0.1641,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 33.63,
-        "nonBgRatio": 0.1626
+        "lumaStdDev": 35.75,
+        "nonBgRatio": 0.1641
       },
       "comparison": {
         "status": "compared",
@@ -3315,7 +4906,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -3340,17 +4932,18 @@
     },
     {
       "file": "mobile-more-sheet__mobile-360.png",
+      "fullPage": false,
       "ok": true,
       "width": 360,
       "height": 800,
-      "lumaStdDev": 19.42,
-      "nonBgRatio": 0.3754,
+      "lumaStdDev": 22.98,
+      "nonBgRatio": 0.3758,
       "structural": {
         "ok": true,
         "width": 360,
         "height": 800,
-        "lumaStdDev": 19.42,
-        "nonBgRatio": 0.3754
+        "lumaStdDev": 22.98,
+        "nonBgRatio": 0.3758
       },
       "comparison": {
         "status": "compared",
@@ -3373,6 +4966,15 @@
             "lowerContent": 0,
             "bottomBar": 0,
             "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {
+          "atMobSheet": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 336,
+            "height": 357
           }
         }
       },
@@ -3399,17 +5001,18 @@
     },
     {
       "file": "dashboard__light__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 97.76,
-      "nonBgRatio": 0.4953,
+      "lumaStdDev": 97.81,
+      "nonBgRatio": 0.4965,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 97.76,
-        "nonBgRatio": 0.4953
+        "lumaStdDev": 97.81,
+        "nonBgRatio": 0.4965
       },
       "comparison": {
         "status": "compared",
@@ -3433,7 +5036,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -3458,17 +5062,18 @@
     },
     {
       "file": "library-editorial__light__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 56.28,
-      "nonBgRatio": 0.2152,
+      "lumaStdDev": 57.19,
+      "nonBgRatio": 0.2165,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 56.28,
-        "nonBgRatio": 0.2152
+        "lumaStdDev": 57.19,
+        "nonBgRatio": 0.2165
       },
       "comparison": {
         "status": "compared",
@@ -3492,7 +5097,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -3517,17 +5123,18 @@
     },
     {
       "file": "library-catalogue__light__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 42.5,
-      "nonBgRatio": 0.1834,
+      "lumaStdDev": 44.02,
+      "nonBgRatio": 0.1853,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 42.5,
-        "nonBgRatio": 0.1834
+        "lumaStdDev": 44.02,
+        "nonBgRatio": 0.1853
       },
       "comparison": {
         "status": "compared",
@@ -3551,7 +5158,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -3576,17 +5184,18 @@
     },
     {
       "file": "library-constellation__light__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 46.98,
-      "nonBgRatio": 0.2091,
+      "lumaStdDev": 47.61,
+      "nonBgRatio": 0.2075,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 46.98,
-        "nonBgRatio": 0.2091
+        "lumaStdDev": 47.61,
+        "nonBgRatio": 0.2075
       },
       "comparison": {
         "status": "compared",
@@ -3610,7 +5219,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -3635,16 +5245,17 @@
     },
     {
       "file": "unit-reading__light__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 38.48,
+      "lumaStdDev": 39.52,
       "nonBgRatio": 0.9923,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 38.48,
+        "lumaStdDev": 39.52,
         "nonBgRatio": 0.9923
       },
       "comparison": {
@@ -3669,7 +5280,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -3694,17 +5306,18 @@
     },
     {
       "file": "lab-anatomy__light__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 44.89,
-      "nonBgRatio": 0.2273,
+      "lumaStdDev": 45.99,
+      "nonBgRatio": 0.2285,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 44.89,
-        "nonBgRatio": 0.2273
+        "lumaStdDev": 45.99,
+        "nonBgRatio": 0.2285
       },
       "comparison": {
         "status": "compared",
@@ -3728,7 +5341,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -3753,17 +5367,18 @@
     },
     {
       "file": "workbench-diff__light__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 43.19,
-      "nonBgRatio": 0.1869,
+      "lumaStdDev": 43.95,
+      "nonBgRatio": 0.1881,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 43.19,
-        "nonBgRatio": 0.1869
+        "lumaStdDev": 43.95,
+        "nonBgRatio": 0.1881
       },
       "comparison": {
         "status": "compared",
@@ -3787,7 +5402,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -3812,17 +5428,18 @@
     },
     {
       "file": "progress-observatory__light__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 38.06,
-      "nonBgRatio": 0.1637,
+      "lumaStdDev": 38.89,
+      "nonBgRatio": 0.1649,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 38.06,
-        "nonBgRatio": 0.1637
+        "lumaStdDev": 38.89,
+        "nonBgRatio": 0.1649
       },
       "comparison": {
         "status": "compared",
@@ -3846,7 +5463,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,
@@ -3871,17 +5489,18 @@
     },
     {
       "file": "glossary__light__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 39.72,
-      "nonBgRatio": 0.1774,
+      "lumaStdDev": 41.24,
+      "nonBgRatio": 0.1753,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 39.72,
-        "nonBgRatio": 0.1774
+        "lumaStdDev": 41.24,
+        "nonBgRatio": 0.1753
       },
       "comparison": {
         "status": "compared",
@@ -3904,6 +5523,137 @@
             "lowerContent": 0,
             "bottomBar": 0,
             "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "notebook__light__mobile-390.png",
+      "fullPage": false,
+      "ok": true,
+      "width": 390,
+      "height": 844,
+      "lumaStdDev": 40.2,
+      "nonBgRatio": 0.2042,
+      "structural": {
+        "ok": true,
+        "width": 390,
+        "height": 844,
+        "lumaStdDev": 40.2,
+        "nonBgRatio": 0.2042
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {}
+      },
+      "diff": {
+        "meanChannelDiff": 0,
+        "maxBlockDiff": 0,
+        "elevatedCellsRatio": 0,
+        "grid8MeanDiff": 0,
+        "grid8MaxDiff": 0,
+        "grid4MeanDiff": 0,
+        "grid4MaxDiff": 0,
+        "worstRegion": {
+          "name": "topbar",
+          "meanDiff": 0
+        },
+        "regionMeans": {
+          "topbar": 0,
+          "upperContent": 0,
+          "lowerContent": 0,
+          "bottomBar": 0,
+          "rtlSidebarEdge": 0
+        }
+      }
+    },
+    {
+      "file": "mobile-more-sheet__light__mobile-390.png",
+      "fullPage": false,
+      "ok": true,
+      "width": 390,
+      "height": 844,
+      "lumaStdDev": 84.5,
+      "nonBgRatio": 0.4492,
+      "structural": {
+        "ok": true,
+        "width": 390,
+        "height": 844,
+        "lumaStdDev": 84.5,
+        "nonBgRatio": 0.4492
+      },
+      "comparison": {
+        "status": "compared",
+        "ok": true,
+        "metrics": {
+          "meanChannelDiff": 0,
+          "maxBlockDiff": 0,
+          "elevatedCellsRatio": 0,
+          "grid8MeanDiff": 0,
+          "grid8MaxDiff": 0,
+          "grid4MeanDiff": 0,
+          "grid4MaxDiff": 0,
+          "worstRegion": {
+            "name": "topbar",
+            "meanDiff": 0
+          },
+          "regionMeans": {
+            "topbar": 0,
+            "upperContent": 0,
+            "lowerContent": 0,
+            "bottomBar": 0,
+            "rtlSidebarEdge": 0
+          }
+        },
+        "crops": {
+          "atMobSheet": {
+            "mae": 0,
+            "maxChannelDiff": 0,
+            "ssim": 1,
+            "width": 366,
+            "height": 357
           }
         }
       },
@@ -3929,18 +5679,19 @@
       }
     },
     {
-      "file": "notebook__light__mobile-390.png",
+      "file": "secondary-nav-progress__light__mobile-390.png",
+      "fullPage": false,
       "ok": true,
       "width": 390,
       "height": 844,
-      "lumaStdDev": 37.92,
-      "nonBgRatio": 0.203,
+      "lumaStdDev": 38.89,
+      "nonBgRatio": 0.1649,
       "structural": {
         "ok": true,
         "width": 390,
         "height": 844,
-        "lumaStdDev": 37.92,
-        "nonBgRatio": 0.203
+        "lumaStdDev": 38.89,
+        "nonBgRatio": 0.1649
       },
       "comparison": {
         "status": "compared",
@@ -3964,7 +5715,8 @@
             "bottomBar": 0,
             "rtlSidebarEdge": 0
           }
-        }
+        },
+        "crops": {}
       },
       "diff": {
         "meanChannelDiff": 0,

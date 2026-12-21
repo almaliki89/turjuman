@@ -53,6 +53,13 @@
   const RUBRICS_KEY = 'mutarjim.rubrics.v4';
   const STUDIO_PREFIX = 'mutarjim.studio.';
   const PRACTICE_PREFIX = 'mutarjim.practice.';
+  /* مفاتيح تفضيلات V5 (المخطوط الحيّ) — معزولة ولا تغيّر بنية بيانات المتعلم */
+  const V5_THEME_KEY = 'mutarjim.theme.v5';
+  const V5_MOTION_KEY = 'mutarjim.motion.v5';
+  const V5_PREFS_KEY = 'mutarjim.preferences.v5';
+  const V5_WORKSPACE_KEY = 'mutarjim.workspace.v5';
+  const V5_READING_MODE_KEY = 'mutarjim.readingMode.v5';
+  const V5_A11Y_KEY = 'mutarjim.accessibility.v5';
 
   function arNum(n) {
     const cfg = read(PREFS_KEY, null);
@@ -995,20 +1002,22 @@
     write(NAME_KEY, String(n || '').trim());
   }
 
-  /* التفضيلات الموحدة ومختبر الطباعة العربية (السمة، الخط، السطر، العرض، الأرقام، العرض الثنائي، الكثافة، الحركة) */
+  /* التفضيلات الموحدة ومختبر الطباعة العربية (السمة، الخط، السطر، العرض، الأرقام، العرض الثنائي، الكثافة، الحركة، ثلاثي الأبعاد) */
   const DEFAULT_PREFS = {
-    themeMode: 'dark',        /* 'dark' | 'light' | 'system' */
-    fontSize: 'md',           /* 'sm' | 'md' | 'lg' | 'xl' */
-    lineHeight: 'editorial',  /* 'tight' | 'editorial' | 'spacious' */
-    readingWidth: 'standard', /* 'narrow' | 'standard' | 'wide' */
-    numerals: 'arabic',       /* 'arabic' | 'latin' */
+    themeMode: 'dark',          /* 'dark' | 'light' | 'reading' | 'system' */
+    fontSize: 'md',             /* 'sm' | 'md' | 'lg' | 'xl' */
+    lineHeight: 'editorial',    /* 'tight' | 'editorial' | 'spacious' */
+    readingWidth: 'standard',   /* 'narrow' | 'standard' | 'wide' */
+    numerals: 'arabic',         /* 'arabic' | 'latin' */
     bilingualLayout: 'stacked', /* 'stacked' | 'parallel' */
-    density: 'balanced',      /* 'airy' | 'balanced' | 'compact' */
-    motion: 'system'          /* 'system' | 'reduced' */
+    density: 'balanced',        /* 'airy' | 'balanced' | 'compact' */
+    motion: 'system',           /* 'system' | 'reduced' | 'static' */
+    experience3d: 'on'          /* 'on' | 'off' */
   };
 
   function resolveTheme(mode) {
     if (mode === 'light') return 'light';
+    if (mode === 'reading') return 'reading';
     if (mode === 'dark') return 'dark';
     try {
       return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -1066,7 +1075,7 @@
     const cfg = p || prefs();
     const resolved = resolveTheme(cfg.themeMode);
     const root = document.documentElement;
-    root.setAttribute('data-theme', resolved === 'light' ? 'light' : 'dark');
+    root.setAttribute('data-theme', (resolved === 'light' || resolved === 'reading') ? resolved : 'dark');
 
     root.setAttribute('data-font', cfg.fontSize || 'md');
     root.setAttribute('data-leading', cfg.lineHeight || 'editorial');
@@ -1074,10 +1083,20 @@
     root.setAttribute('data-numerals', cfg.numerals || 'arabic');
     root.setAttribute('data-bilingual', cfg.bilingualLayout || 'stacked');
     root.setAttribute('data-density', cfg.density || 'balanced');
-    if (cfg.motion === 'reduced') root.setAttribute('data-motion', 'reduced');
+    root.setAttribute('data-3d', cfg.experience3d === 'off' ? 'off' : 'on');
+    if (cfg.motion === 'reduced' || cfg.motion === 'static') root.setAttribute('data-motion', cfg.motion);
     else root.removeAttribute('data-motion');
 
-    try { localStorage.setItem(THEME_KEY, resolved); } catch (e) { /* تجاهل */ }
+    try {
+      localStorage.setItem(THEME_KEY, resolved);
+      localStorage.setItem(V5_THEME_KEY, resolved);
+      localStorage.setItem(V5_MOTION_KEY, cfg.motion || 'system');
+      localStorage.setItem(V5_PREFS_KEY, JSON.stringify({
+        themeMode: cfg.themeMode,
+        motion: cfg.motion,
+        experience3d: cfg.experience3d === 'off' ? 'off' : 'on'
+      }));
+    } catch (e) { /* تجاهل */ }
     window.dispatchEvent(new CustomEvent('turjuman:theme', { detail: resolved }));
     window.dispatchEvent(new CustomEvent('turjuman:prefs', { detail: cfg }));
     syncPageNumerals(cfg.numerals || 'arabic');
@@ -1102,7 +1121,7 @@
   }
 
   function setTheme(t) {
-    const mode = t === 'light' ? 'light' : (t === 'system' ? 'system' : 'dark');
+    const mode = (t === 'light' || t === 'reading' || t === 'system') ? t : 'dark';
     setPrefs({ themeMode: mode });
     return resolveTheme(mode);
   }
@@ -1125,7 +1144,7 @@
   function libraryView() {
     try {
       const val = localStorage.getItem(LIB_VIEW_KEY);
-      if (val === 'catalogue' || val === 'constellation') return val;
+      if (val === 'catalogue' || val === 'constellation' || val === 'shelf') return val;
       return 'editorial';
     } catch (e) {
       return 'editorial';
@@ -1133,7 +1152,7 @@
   }
 
   function setLibraryView(v) {
-    const safe = (v === 'catalogue' || v === 'constellation') ? v : 'editorial';
+    const safe = (v === 'catalogue' || v === 'constellation' || v === 'shelf') ? v : 'editorial';
     try { localStorage.setItem(LIB_VIEW_KEY, safe); } catch (e) { /* تجاهل */ }
   }
 
@@ -1406,22 +1425,44 @@
     };
   }
 
+  const PROGRESS_PREFIX = 'mutarjim.progress.';
   const BACKUP_KEYS = [
     VISITS_KEY, QUIZ_KEY, PCT_KEY, DAYS_KEY, GLOSSARY_KEY, NAME_KEY,
     PREFS_KEY, DECISIONS_KEY, GLOSSARY_REV_KEY, ERR_RESOLVED_KEY, ERR_META_KEY,
     DAILY_KEY, BOOKMARKS_KEY, ANNOTATIONS_KEY, STUDIO_REV_KEY,
-    COLLOCATIONS_KEY, CORPUS_SAVED_KEY, SCENARIOS_KEY, PORTFOLIO_KEY, QA_KEY, RUBRICS_KEY
+    COLLOCATIONS_KEY, CORPUS_SAVED_KEY, SCENARIOS_KEY, PORTFOLIO_KEY, QA_KEY, RUBRICS_KEY,
+    V5_THEME_KEY, V5_MOTION_KEY, V5_PREFS_KEY, V5_WORKSPACE_KEY, V5_READING_MODE_KEY, V5_A11Y_KEY
   ];
+
+  function isPrefixedBackupKey(k) {
+    return (
+      k.indexOf(NOTEBOOK_PREFIX) === 0 ||
+      k.indexOf(STUDIO_PREFIX) === 0 ||
+      k.indexOf(PRACTICE_PREFIX) === 0 ||
+      k.indexOf(PROGRESS_PREFIX) === 0
+    );
+  }
 
   function exportBackup() {
     const data = { app: 'turjuman', version: 1, exportedAt: new Date().toISOString(), data: {} };
     BACKUP_KEYS.forEach((k) => {
       const raw = localStorage.getItem(k);
-      if (raw !== null) data.data[k] = JSON.parse(raw);
+      if (raw !== null) {
+        try { data.data[k] = JSON.parse(raw); } catch (e) { data.data[k] = raw; }
+      }
     });
-    Object.keys(localStorage).forEach((k) => {
-      if (k.indexOf(NOTEBOOK_PREFIX) === 0 || k.indexOf(STUDIO_PREFIX) === 0 || k.indexOf(PRACTICE_PREFIX) === 0) {
-        data.data[k] = JSON.parse(localStorage.getItem(k));
+    const keys = [];
+    if (typeof localStorage.length === 'number' && typeof localStorage.key === 'function') {
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const k = localStorage.key(i);
+        if (k !== null) keys.push(k);
+      }
+    } else {
+      Object.keys(localStorage).forEach((k) => keys.push(k));
+    }
+    keys.forEach((k) => {
+      if (isPrefixedBackupKey(k)) {
+        try { data.data[k] = JSON.parse(localStorage.getItem(k)); } catch (e) { /* تجاهل البيانات التالفة */ }
       }
     });
     return data;
@@ -1432,12 +1473,7 @@
       return { ok: false };
     }
     Object.keys(payload.data).forEach((k) => {
-      if (
-        BACKUP_KEYS.indexOf(k) > -1 ||
-        k.indexOf(NOTEBOOK_PREFIX) === 0 ||
-        k.indexOf(STUDIO_PREFIX) === 0 ||
-        k.indexOf(PRACTICE_PREFIX) === 0
-      ) {
+      if (BACKUP_KEYS.indexOf(k) > -1 || isPrefixedBackupKey(k)) {
         try { localStorage.setItem(k, JSON.stringify(payload.data[k])); } catch (e) { /* تجاهل */ }
       }
     });

@@ -3,31 +3,31 @@
   const { arNum, esc } = PF;
 
   const ICONS = {
-    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>',
-    library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h6"/></svg>',
-    progress: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg>',
-    glossary: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 6h18"/><path d="M6 12c2.5 0 4.5-2 4.5-6"/><path d="M13.5 6c0 4 2 6 4.5 6"/><path d="M6 18h6"/><path d="M14 18h4"/></svg>',
-    notebook: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9.5 14.5 5-5"/><path d="m9.5 9.5 5 5"/></svg>',
-    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>',
-    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
-    collapse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/><path d="m10 9 2 3-2 3"/></svg>',
-    arrowLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>',
-    compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
-    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
-    sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.5" fill="var(--surface)"/><circle cx="15" cy="17" r="2.5" fill="var(--surface)"/></svg>',
-    focus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>',
-    lab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6l-5 8.5A2 2 0 0 0 6.7 20h10.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M8.5 14h7"/></svg>',
-    workbench: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/><path d="M7 9h2"/><path d="M7 13h2"/><path d="M15 9h2"/><path d="M15 13h2"/></svg>',
-    more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>'
+    home: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>',
+    library: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h6"/></svg>',
+    progress: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg>',
+    glossary: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 6h18"/><path d="M6 12c2.5 0 4.5-2 4.5-6"/><path d="M13.5 6c0 4 2 6 4.5 6"/><path d="M6 18h6"/><path d="M14 18h4"/></svg>',
+    notebook: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9.5 14.5 5-5"/><path d="m9.5 9.5 5 5"/></svg>',
+    sun: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>',
+    moon: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    collapse: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/><path d="m10 9 2 3-2 3"/></svg>',
+    arrowLeft: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>',
+    compass: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+    search: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    sliders: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.5" fill="var(--surface)"/><circle cx="15" cy="17" r="2.5" fill="var(--surface)"/></svg>',
+    focus: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>',
+    lab: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6l-5 8.5A2 2 0 0 0 6.7 20h10.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M8.5 14h7"/></svg>',
+    workbench: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/><path d="M7 9h2"/><path d="M7 13h2"/><path d="M15 9h2"/><path d="M15 13h2"/></svg>',
+    more: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>'
   };
 
   const LOGO_MARK_SVG = '<svg class="at-logo-svg" viewBox="0 0 128 128" fill="none" aria-hidden="true">'
-    + '<rect x="8" y="8" width="112" height="112" stroke="#EDEAE1" stroke-width="3" stroke-opacity="0.9"/>'
-    + '<rect x="27.25" y="31.25" width="73.5" height="7.5" fill="#EDEAE1"/>'
-    + '<rect x="60.25" y="35" width="7.5" height="57.5" fill="#EDEAE1"/>'
-    + '<path d="M 31 64 L 31 74 C 31 87.5 43.5 92.5 64 92.5 C 84.5 92.5 97 87.5 97 74 L 97 64" stroke="#EDEAE1" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="round"/>'
-    + '<circle cx="47.5" cy="61.5" r="5.6" fill="#D4A853"/>'
-    + '<circle cx="80.5" cy="61.5" r="5.6" fill="#EDEAE1"/>'
+    + '<rect x="8" y="8" width="112" height="112" stroke="#F0EBDD" stroke-width="3" stroke-opacity="0.9"/>'
+    + '<rect x="27.25" y="31.25" width="73.5" height="7.5" fill="#F0EBDD"/>'
+    + '<rect x="60.25" y="35" width="7.5" height="57.5" fill="#F0EBDD"/>'
+    + '<path d="M 31 64 L 31 74 C 31 87.5 43.5 92.5 64 92.5 C 84.5 92.5 97 87.5 97 74 L 97 64" stroke="#F0EBDD" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="round"/>'
+    + '<circle cx="47.5" cy="61.5" r="5.6" fill="#D1AE70"/>'
+    + '<circle cx="80.5" cy="61.5" r="5.6" fill="#8FC5A5"/>'
     + '</svg>';
 
   function currentPage() {
@@ -223,11 +223,12 @@
       {
         key: 'themeMode',
         label: 'مظهر المرسم',
-        hint: 'دراسة داكنة أو إضاءة نهارية',
+        hint: 'الليل الزمردي، المخطوط العاجي، أو الورق الأكاديمي',
         opts: [
-          { val: 'dark', text: 'ليلي داكن' },
-          { val: 'light', text: 'نهاري' },
-          { val: 'system', text: 'تلقائي (النظام)' }
+          { val: 'dark', text: 'الليل الزمردي' },
+          { val: 'light', text: 'المخطوط العاجي' },
+          { val: 'reading', text: 'الورق الأكاديمي' },
+          { val: 'system', text: 'النظام' }
         ]
       },
       {
@@ -291,11 +292,21 @@
       },
       {
         key: 'motion',
-        label: 'تفضيل الحركة',
-        hint: 'هدوء الانتقالات',
+        label: 'مستوى الحركة والمؤثرات',
+        hint: 'يتوافق مع إعداد النظام',
         opts: [
-          { val: 'system', text: 'طبيعي' },
-          { val: 'reduced', text: 'تقليل الحركة' }
+          { val: 'system', text: 'تجربة كاملة' },
+          { val: 'reduced', text: 'حركة محدودة' },
+          { val: 'static', text: 'ساكن' }
+        ]
+      },
+      {
+        key: 'experience3d',
+        label: 'المخطوط ثلاثي الأبعاد',
+        hint: 'الكتاب التفاعلي في لوحة البداية',
+        opts: [
+          { val: 'on', text: 'مفعّل' },
+          { val: 'off', text: 'مبسّط (ثابت)' }
         ]
       }
     ];
@@ -415,7 +426,8 @@
   }
 
   function syncThemeBtn() {
-    const dark = PF.theme() === 'dark';
+    const t = PF.theme();
+    const dark = t === 'dark';
     const ico = document.getElementById('themeIco');
     const lbl = document.getElementById('themeLbl');
     if (ico) ico.innerHTML = dark ? ICONS.sun : ICONS.moon;
@@ -452,7 +464,7 @@
           <span class="at-mark" aria-hidden="true">${LOGO_MARK_SVG}</span>
           <span class="at-brand-copy">
             <strong class="at-brand-name">تُرْجُمان</strong>
-            <span class="at-brand-sub" dir="ltr">Observatory of Meaning</span>
+            <span class="at-brand-sub" dir="ltr">The Translator’s Atelier</span>
           </span>
         </a>
         <button class="at-collapse-btn" id="sidebarCollapseBtn" type="button" aria-label="طي أو توسيع القائمة الجانبية" title="طي أو توسيع القائمة">
@@ -499,10 +511,11 @@
           </div>
         </div>
         <div class="at-topbar-end">
-          <button class="at-cmd-trigger" id="cmdOpenBtn" type="button" aria-label="فتح لوحة البحث والأوامر">
+          <button class="at-cmd-trigger" id="cmdOpenBtn" type="button" title="بحث سريع — لوحة البحث والأوامر (Ctrl+K)" aria-keyshortcuts="Control+K Meta+K">
             ${ICONS.search}
-            <span>بحث سريع</span>
-            <kbd class="at-kbd">Ctrl+K</kbd>
+            <span class="at-cmd-txt">بحث سريع</span>
+            <span class="sr-only"> لوحة البحث والأوامر</span>
+            <kbd class="at-kbd" aria-hidden="true">Ctrl+K</kbd>
           </button>
           ${!isUnitPage && nextU ? `
             <a class="at-quick-resume" href="unit.html?u=${esc(nextU.id)}">
@@ -512,9 +525,10 @@
           <button class="at-icon-btn" id="prefsOpenBtn" type="button" aria-label="مركز التخصيص والقراءة" title="تخصيص الخط والقراءة">
             ${ICONS.sliders}
           </button>
-          <button class="at-theme-btn" id="themeToggleBtn" type="button" aria-label="تبديل المظهر الفاتح والداكن">
+          <button class="at-theme-btn" id="themeToggleBtn" type="button" title="تبديل المظهر الفاتح والداكن">
             <span class="at-theme-ico" id="themeIco" aria-hidden="true"></span>
             <span class="at-theme-lbl" id="themeLbl"></span>
+            <span class="sr-only"> — تبديل المظهر الفاتح والداكن</span>
           </button>
         </div>
       </div>
@@ -798,14 +812,30 @@
     });
   }
 
+  let themeSyncBound = false;
+  let syncingThemeBtn = false;
+  function bindThemeSync() {
+    if (themeSyncBound || typeof window.addEventListener !== 'function') return;
+    themeSyncBound = true;
+    const onExternalTheme = () => {
+      if (syncingThemeBtn) return;
+      syncingThemeBtn = true;
+      try { syncThemeBtn(); } finally { syncingThemeBtn = false; }
+    };
+    window.addEventListener('turjuman:theme', onExternalTheme);
+    window.addEventListener('turjuman:prefs', onExternalTheme);
+  }
+
   window.ATELIER = {
     ICONS,
     buildShell,
+    syncThemeBtn,
     openCmdPalette,
     closeCmdPalette,
     openPrefsModal,
     closePrefsModal,
     setFocusMode
   };
+  bindThemeSync();
   buildShell();
 }());

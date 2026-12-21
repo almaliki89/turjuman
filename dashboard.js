@@ -31,11 +31,40 @@ function renderDashboard() {
     : 'أتممت وحدات المنهج كلها — «المعنى لا يُنقل، بل يُكتشف.»';
 
   const streakEl = document.getElementById('streakNum');
-  streakEl.textContent = arNum(S.streak);
+  streakEl.textContent = S.streak > 0 ? arNum(S.streak) : '—';
   streakEl.setAttribute('data-is-zero', S.streak === 0 ? '1' : '0');
+  streakEl.setAttribute('aria-label', S.streak === 0 ? 'لا سلسلة نشطة بعد' : `${arNum(S.streak)} يوم متواصل`);
   document.getElementById('streakSub').textContent = S.streak > 0
     ? `سلسلة نشطة${S.bestStreak > S.streak ? ' · الأعلى ' + arNum(S.bestStreak) : ''}`
     : 'لا سلسلة نشطة · افتح درساً اليوم';
+
+  const heroCta = document.getElementById('heroPrimaryCta');
+  if (heroCta) {
+    if (!next) {
+      heroCta.href = 'notebook.html';
+      heroCta.textContent = 'مختبر الأخطاء ←';
+    } else {
+      const nState = PF.unitState(next.id);
+      heroCta.href = `unit.html?u=${encodeURIComponent(next.id)}`;
+      heroCta.textContent = nState.key === 'new' && S.started === 0
+        ? 'ابدأ رحلتك ←'
+        : 'استئناف التعلّم ←';
+    }
+    if (window.TURJUMAN_MOTION && typeof window.TURJUMAN_MOTION.tagTransitionName === 'function') {
+      window.TURJUMAN_MOTION.tagTransitionName(heroCta, 'hero-primary-cta');
+    }
+    if (!heroCta.dataset.bookBound) {
+      heroCta.dataset.bookBound = '1';
+      heroCta.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        const book = window.TURJUMAN_BOOK;
+        if (book && typeof book.openAndNavigate === 'function') {
+          e.preventDefault();
+          book.openAndNavigate(heroCta.getAttribute('href'));
+        }
+      });
+    }
+  }
 
   /* ١. بطاقة المتابعة الغامرة */
   const cont = document.getElementById('continueCard');
@@ -54,10 +83,12 @@ function renderDashboard() {
     const st = PF.unitState(next.id);
     const pct = PF.unitPct(next.id);
     const method = (window.BOOK_METHODS || {})[next.bookId];
+    const focusLine = method && method.focus ? `<p class="cont-focus">${esc(method.focus)}</p>` : '';
     cont.innerHTML = `<div class="cont-main">
         <p class="cont-eyebrow">${st.key === 'new' ? 'الخطوة المقترحة الآن' : 'تابع من حيث توقفت'}</p>
         <h2>${esc(next.title)}</h2>
         <p class="cont-meta">${esc(next.bookTitle)} · ${esc(next.chapter)} · الوحدة ${arNum(next.num)}</p>
+        ${focusLine}
         <div class="bar"><span style="width:${pct}%"></span></div>
         <p class="cont-pct">${pct ? arNum(pct) + '٪ من الدرس مقروء' : 'وحدة جديدة بانتظارك'}</p>
       </div>
@@ -284,6 +315,12 @@ function loadDailyChallenge() {
         <a class="btn btn-ghost btn-sm" href="unit.html?u=${esc(uMeta.id)}">الدرس الكامل ←</a>
       </div>`;
 
+    try {
+      window.dispatchEvent(new CustomEvent('turjuman:daily-loaded', {
+        detail: { unitMeta: uMeta, item, revealed: false }
+      }));
+    } catch { /* ignore */ }
+
     const revealBtn = document.getElementById('dailyRevealBtn');
     const ansBox = document.getElementById('dailyAnswerBox');
     if (meta.done) {
@@ -299,13 +336,95 @@ function loadDailyChallenge() {
       } else {
         revealBtn.textContent = 'كشف التحليل والمقارنة';
       }
+      try {
+        window.dispatchEvent(new CustomEvent('turjuman:daily-revealed', {
+          detail: { revealed: open }
+        }));
+      } catch { /* ignore */ }
     });
     if (typeof PF.syncPageNumerals === 'function') PF.syncPageNumerals(undefined, host);
   };
   document.body.appendChild(s);
 }
 
-window.addEventListener('turjuman:prefs', renderDashboard);
+/* Sync semantic HTML readout & contextual actions alongside the 3D Living Manuscript */
+function renderManuscriptMeta(detail) {
+  const metaEl = document.getElementById('lbSpreadMeta');
+  const actionsEl = document.getElementById('lbContextActions');
+  if (!metaEl || !actionsEl) return;
+
+  const next = PF.nextUnit();
+  const isOpen = Boolean(detail && detail.isOpen);
+  const idx = detail && typeof detail.activeSpread === 'number' ? detail.activeSpread : 0;
+  const count = detail && typeof detail.spreadCount === 'number' ? detail.spreadCount : 3;
+  const spMeta = detail && detail.spread && detail.spread.meta ? detail.spread.meta : null;
+
+  const label = spMeta && spMeta.label
+    ? spMeta.label
+    : (next ? 'الوحدة الحالية' : 'مخطوط تُرْجُمان');
+  const title = spMeta && spMeta.title
+    ? spMeta.title
+    : (next ? next.title : 'من اللفظ إلى المعنى.');
+  const folioTag = isOpen
+    ? `ورقة ${arNum(idx + 1)} من ${arNum(count)}`
+    : 'مخطوط مغلق · انقر للاستكشاف';
+
+  metaEl.innerHTML = `<span class="lb-meta-folio">${esc(folioTag)}</span><span class="lb-meta-sep" aria-hidden="true">·</span><span class="lb-meta-title">${esc(label)}: ${esc(title)}</span>`;
+
+  const primary = spMeta && spMeta.primaryAction
+    ? spMeta.primaryAction
+    : (next ? { label: 'افتح الوحدة ←', href: `unit.html?u=${encodeURIComponent(next.id)}` } : null);
+  const secondary = spMeta && spMeta.secondaryAction
+    ? spMeta.secondaryAction
+    : { label: 'جرّب تحدّي اليوم', scrollTo: 'dailyChallengeCard', focusId: 'dailyDraft' };
+
+  const renderAction = (act, cls) => {
+    if (!act || !act.label) return '';
+    if (act.href) {
+      return `<a class="lb-ctx-link ${cls}" href="${esc(act.href)}">${esc(act.label)}</a>`;
+    }
+    if (act.scrollTo) {
+      return `<button type="button" class="lb-ctx-link ${cls}" data-scroll-target="${esc(act.scrollTo)}" data-focus-target="${esc(act.focusId || '')}">${esc(act.label)}</button>`;
+    }
+    return '';
+  };
+
+  actionsEl.innerHTML = [
+    renderAction(primary, 'is-primary'),
+    secondary && primary ? '<span class="lb-ctrl-sep" aria-hidden="true">·</span>' : '',
+    renderAction(secondary, '')
+  ].join('');
+
+  actionsEl.querySelectorAll('[data-scroll-target]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.getAttribute('data-scroll-target'));
+      if (target && typeof target.scrollIntoView === 'function') {
+        const reduced = window.TURJUMAN_MOTION && !window.TURJUMAN_MOTION.canAnimate();
+        target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+      }
+      const focusEl = btn.getAttribute('data-focus-target') && document.getElementById(btn.getAttribute('data-focus-target'));
+      if (focusEl && typeof focusEl.focus === 'function') {
+        window.setTimeout(() => focusEl.focus({ preventScroll: true }), 260);
+      }
+    });
+  });
+
+  if (typeof PF.syncPageNumerals === 'function') PF.syncPageNumerals(undefined, metaEl);
+}
+
+function initDashboardMotion() {
+  if (!window.TURJUMAN_MOTION || typeof window.TURJUMAN_MOTION.revealElements !== 'function') return;
+  const targets = document.querySelectorAll('.dash-perf-split .ed-section, .dash-split .ed-section, .mini-books');
+  window.TURJUMAN_MOTION.revealElements(targets, { stagger: 48, maxDelay: 220 });
+}
+
+window.addEventListener('turjuman:book-spread', (e) => renderManuscriptMeta(e && e.detail));
+window.addEventListener('turjuman:prefs', () => {
+  renderDashboard();
+  renderManuscriptMeta();
+});
 
 renderDashboard();
+renderManuscriptMeta();
+initDashboardMotion();
 loadDailyChallenge();

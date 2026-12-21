@@ -943,6 +943,26 @@
     syncUrlTool();
     render();
   });
+  tabsWrap.addEventListener('keydown', (e) => {
+    const btns = Array.from(tabsWrap.querySelectorAll('[data-tool]'));
+    const cur = e.target.closest('[data-tool]');
+    if (!cur || !btns.length) return;
+    const idx = btns.indexOf(cur);
+    if (idx === -1) return;
+    let nextIdx = -1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % btns.length;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + btns.length) % btns.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = btns.length - 1;
+    if (nextIdx >= 0) {
+      e.preventDefault();
+      const target = btns[nextIdx];
+      activeTool = target.dataset.tool;
+      syncUrlTool();
+      render();
+      target.focus();
+    }
+  });
 
   window.addEventListener('turjuman:prefs', () => {
     render();

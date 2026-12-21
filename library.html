@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تُرْجُمان — المكتبة الأكاديمية</title>
 <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
-<script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme')||'dark';if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.lineHeight)document.documentElement.setAttribute('data-leading',p.lineHeight);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.numerals)document.documentElement.setAttribute('data-numerals',p.numerals);if(p.bilingualLayout)document.documentElement.setAttribute('data-bilingual',p.bilingualLayout);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.motion==='reduced')document.documentElement.setAttribute('data-motion','reduced');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme.v5')||localStorage.getItem('mutarjim.theme')||'dark';if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',(t==='light'||t==='reading')?t:'dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.lineHeight)document.documentElement.setAttribute('data-leading',p.lineHeight);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.numerals)document.documentElement.setAttribute('data-numerals',p.numerals);if(p.bilingualLayout)document.documentElement.setAttribute('data-bilingual',p.bilingualLayout);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.motion==='reduced'||p.motion==='static')document.documentElement.setAttribute('data-motion',p.motion);if(p.experience3d==='off')document.documentElement.setAttribute('data-3d','off');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
 <link rel="stylesheet" href="atelier.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="library.css">
@@ -46,15 +46,20 @@
       </div>
 
       <div class="lib-view-bar">
-        <span class="lib-count-note" id="libCountNote"></span>
+        <div class="lib-view-meta">
+          <span class="lib-count-note" id="libCountNote"></span>
+          <button class="lib-reset-btn" id="libResetFilters" type="button" hidden>مسح التصفية</button>
+        </div>
         <div class="lib-status-tabs" id="viewModeTabs" role="group" aria-label="طريقة عرض المكتبة">
           <button class="status-tab is-on" type="button" data-view="editorial">عرض المجلة</button>
+          <button class="status-tab" type="button" data-view="shelf">رف المجلدات</button>
           <button class="status-tab" type="button" data-view="catalogue">الفهرس المختصر</button>
           <button class="status-tab" type="button" data-view="constellation">كوكبة المعرفة</button>
         </div>
       </div>
       </div>
 
+      <section class="shelf-shell" id="shelfShell" hidden aria-label="رف المجلدات ومعاينة المراجع"></section>
       <section class="constellation-shell" id="constellationShell" hidden aria-label="كوكبة المعرفة والعلاقات المنهجية"></section>
       <div class="book-grid" id="bookGrid"></div>
       <p class="empty" id="noBooks" hidden>لا كتاب يطابق بحثك الحالي. جرّب كلمة أخرى أو أعد التصفية إلى «الكل».</p>
@@ -70,6 +75,8 @@
 <script src="data/methods.js"></script>
 <script src="platform.js"></script>
 <script src="shell.js"></script>
+<script src="js/motion/motion-core.js"></script>
+<script src="js/spatial/astrolabe-math.js"></script>
 <script src="home.js"></script>
 </body>
 </html>

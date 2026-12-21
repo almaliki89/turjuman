@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تُرْجُمان — مختبر الأخطاء</title>
 <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
-<script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme')||'dark';if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.lineHeight)document.documentElement.setAttribute('data-leading',p.lineHeight);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.numerals)document.documentElement.setAttribute('data-numerals',p.numerals);if(p.bilingualLayout)document.documentElement.setAttribute('data-bilingual',p.bilingualLayout);if(p.motion==='reduced')document.documentElement.setAttribute('data-motion','reduced');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme.v5')||localStorage.getItem('mutarjim.theme')||'dark';if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',(t==='light'||t==='reading')?t:'dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.lineHeight)document.documentElement.setAttribute('data-leading',p.lineHeight);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.numerals)document.documentElement.setAttribute('data-numerals',p.numerals);if(p.bilingualLayout)document.documentElement.setAttribute('data-bilingual',p.bilingualLayout);if(p.motion==='reduced'||p.motion==='static')document.documentElement.setAttribute('data-motion',p.motion);if(p.experience3d==='off')document.documentElement.setAttribute('data-3d','off');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
 <link rel="stylesheet" href="atelier.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="library.css">
@@ -32,6 +32,14 @@
             <span>صفِّ حسب الكتاب</span>
             <select id="nbBook"></select>
           </label>
+          <label class="search search-sm">
+            <span>الترتيب</span>
+            <select id="nbSort">
+              <option value="recent">الأحدث أولاً</option>
+              <option value="unresolved">غير المستوعب أولاً</option>
+              <option value="repeat">الأكثر تكراراً بالوحدة</option>
+            </select>
+          </label>
           <div class="nb-actions-group">
             <button class="btn btn-ghost" id="nbSelfTestBtn" type="button" aria-pressed="false">وضع المراجعة: إخفاء الصواب</button>
             <button class="btn btn-ghost" id="nbExport" type="button">تصدير CSV</button>
@@ -42,6 +50,7 @@
       </div>
 
       <div class="nb-summary-strip" id="nbSummaryStrip"></div>
+      <section class="nb-taxonomy-visual" id="nbTaxonomyVisual" aria-label="التوزيع التشخيصي لأنماط الأخطاء"></section>
       <p class="form-msg" id="nbMsg" role="status"></p>
       <div id="nbList" class="nb-list"></div>
       <p class="empty" id="nbEmpty" hidden>لا أخطاء مطابقة هنا. جرّب اختبار أي وحدة؛ أي خطأ يُسجَّل تلقائياً هنا مع تعليله.</p>

@@ -360,12 +360,12 @@
 
     const ringPolys = rings.map((pct) => {
       const pts = axes.map((_, i) => pt(i, pct).map((v) => v.toFixed(1)).join(',')).join(' ');
-      return `<polygon class="rad-ring" points="${pts}"/>`;
+      return `<polygon class="rad-ring" points="${pts}" aria-hidden="true"/>`;
     }).join('');
 
     const spokes = axes.map((_, i) => {
       const [x2, y2] = pt(i, 100);
-      return `<line class="rad-spoke" x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+      return `<line class="rad-spoke" x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" aria-hidden="true"/>`;
     }).join('');
 
     const measuredAxes = axes.filter((a) => a.measured);
@@ -377,7 +377,7 @@
       const anchor = Math.abs(lx - cx) < 12 ? 'middle' : (lx > cx ? 'start' : 'end');
       const valText = a.measured ? `${arNum(a.pct)}٪` : 'غير مقاس';
       return `
-        <g class="rad-node${a.measured ? ' is-measured' : ''}">
+        <g class="rad-node${a.measured ? ' is-measured' : ''}" aria-hidden="true">
           <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/>
           <text class="rad-label" x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="${anchor}">${esc(a.label)}</text>
           <text x="${lx.toFixed(1)}" y="${(ly + 14).toFixed(1)}" text-anchor="${anchor}" style="font-size:11px;fill:var(--muted);">${esc(valText)}</text>
@@ -388,7 +388,7 @@
       <svg class="rad-svg" viewBox="0 0 390 370" role="img" aria-label="رادار جودة الترجمة السداسي">
         ${ringPolys}
         ${spokes}
-        ${measuredAxes.length >= 2 ? `<polygon class="rad-area" points="${polyPts}"/>` : ''}
+        ${measuredAxes.length >= 2 ? `<polygon class="rad-area" points="${polyPts}" aria-hidden="true"/>` : ''}
         ${nodes}
       </svg>`;
   }
@@ -1434,6 +1434,27 @@
       syncUrlTool();
       updateTabsUi();
       renderStage();
+    });
+    tabsWrap.addEventListener('keydown', (e) => {
+      const btns = Array.from(tabsWrap.querySelectorAll('[data-tool]'));
+      const cur = e.target.closest('[data-tool]');
+      if (!cur || !btns.length) return;
+      const idx = btns.indexOf(cur);
+      if (idx === -1) return;
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % btns.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + btns.length) % btns.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = btns.length - 1;
+      if (nextIdx >= 0) {
+        e.preventDefault();
+        const target = btns[nextIdx];
+        activeTool = target.dataset.tool;
+        syncUrlTool();
+        updateTabsUi();
+        renderStage();
+        target.focus();
+      }
     });
   }
 

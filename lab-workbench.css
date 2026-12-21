@@ -31,7 +31,7 @@
   gap: 4px;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-control);
   border-radius: 0;
   background: transparent;
 }
@@ -130,7 +130,7 @@
 }
 
 .v4-choice-btn {
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: 0;
   background: var(--bg);
   color: var(--body);
@@ -201,7 +201,7 @@
   gap: 3px;
   text-align: start;
   padding: 9px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: 0;
   background: var(--bg);
   color: var(--ink);
@@ -372,7 +372,7 @@
 .reg-card-head select {
   min-height: 36px;
   padding: 4px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   color: var(--ink);
@@ -483,7 +483,7 @@
   width: 100%;
   min-height: 40px;
   padding: 8px 11px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--ink);
@@ -586,7 +586,7 @@
 
 .diff-epistemic-box {
   padding: 12px 16px;
-  border: 1px solid rgba(103, 183, 178, 0.35);
+  border: 1px solid var(--accent-2);
   border-radius: var(--radius-sm);
   background: var(--accent-2-soft);
   color: var(--ink);
@@ -630,12 +630,13 @@
 
 .rad-ring {
   fill: none;
-  stroke: var(--line);
+  stroke: var(--line-control);
   stroke-width: 1;
 }
 
 .rad-spoke {
-  stroke: var(--line);
+  stroke: var(--line-control);
+  stroke-opacity: 0.72;
   stroke-width: 1;
   stroke-dasharray: 2 3;
 }
@@ -682,7 +683,8 @@
 
 .rubric-lvl-btn {
   padding: 7px 8px;
-  border: 1px solid var(--line);
+  min-height: 34px;
+  border: 1px solid var(--line-control);
   border-radius: 0;
   background: var(--bg-secondary);
   color: var(--body);
@@ -710,7 +712,7 @@
 
 .scen-step-ind {
   padding: 7px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: 0;
   background: var(--bg);
   font-size: 12px;
@@ -738,7 +740,7 @@
   width: 100%;
   text-align: start;
   padding: 12px 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--ink);
@@ -832,7 +834,7 @@
 .qa-st-btn {
   padding: 5px 10px;
   min-height: 34px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: 0;
   background: var(--bg-secondary);
   color: var(--body);

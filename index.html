@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تُرْجُمان — مرصد المعنى</title>
+<title>تُرْجُمان — المخطوط الحيّ | مرصد المعنى</title>
 <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
-<script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme')||'dark';if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.lineHeight)document.documentElement.setAttribute('data-leading',p.lineHeight);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.numerals)document.documentElement.setAttribute('data-numerals',p.numerals);if(p.bilingualLayout)document.documentElement.setAttribute('data-bilingual',p.bilingualLayout);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.motion==='reduced')document.documentElement.setAttribute('data-motion','reduced');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme.v5')||localStorage.getItem('mutarjim.theme')||'dark';if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',(t==='light'||t==='reading')?t:'dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.lineHeight)document.documentElement.setAttribute('data-leading',p.lineHeight);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.numerals)document.documentElement.setAttribute('data-numerals',p.numerals);if(p.bilingualLayout)document.documentElement.setAttribute('data-bilingual',p.bilingualLayout);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.motion==='reduced'||p.motion==='static')document.documentElement.setAttribute('data-motion',p.motion);if(p.experience3d==='off')document.documentElement.setAttribute('data-3d','off');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
 <link rel="stylesheet" href="atelier.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="library.css">
@@ -16,21 +16,56 @@
   <div class="at-workspace">
     <main class="wrap wrap-wide">
 
-      <section class="dash-hero">
+      <section class="dash-hero living-hero">
         <div class="dash-hero-text">
-          <span class="hero-counterpoint" dir="ltr">Observatory of Meaning</span>
-          <p class="eyebrow">تُرْجُمان · مَرْصَد المَعْنى</p>
+          <div class="hero-masthead">
+            <p class="eyebrow">تُرْجُمان · المخطوط الحيّ</p>
+            <span class="masthead-rule" aria-hidden="true"></span>
+            <span class="hero-counterpoint" dir="ltr">The Translator’s Atelier</span>
+          </div>
           <h1 id="greet">مساحتك الهادئة لممارسة الترجمة</h1>
           <p class="lede">اقرأ الفصل، قابل بين الترجمتين، حرّر قرارك، اختبر فهمك، ثم اجمع مصطلحاتك وأخطاءك في مكان واحد.</p>
           <p class="dash-context" id="dashContext">«المعنى لا يُنقل، بل يُكتشف.»</p>
-        </div>
-        <aside class="streak-card" aria-label="سلسلة التعلّم اليومية">
-          <span class="streak-num" id="streakNum">٠</span>
-          <div class="streak-meta">
-            <span class="streak-label">يوم متواصل</span>
-            <span class="streak-sub" id="streakSub">استمرارية التدريب</span>
+          <div class="hero-action-bar">
+            <div class="hero-actions">
+              <a class="btn" id="heroPrimaryCta" href="library.html">ابدأ رحلتك ←</a>
+              <a class="btn btn-ghost" href="library.html">استكشف المكتبة</a>
+            </div>
+            <aside class="streak-card hero-streak" aria-label="سلسلة التعلّم اليومية">
+              <span class="streak-num" id="streakNum">٠</span>
+              <div class="streak-meta">
+                <span class="streak-label">يوم متواصل</span>
+                <span class="streak-sub" id="streakSub">استمرارية التدريب</span>
+              </div>
+            </aside>
           </div>
-        </aside>
+        </div>
+
+        <div class="living-book-stage" id="livingBookStage" aria-label="مخطوط تُرْجُمان ثلاثي الأبعاد التفاعلي">
+          <div class="living-book-mount" id="livingBookCanvasMount" tabindex="0" role="button" aria-label="انقر أو اضغط Enter لفتح أو إغلاق مخطوط تُرْجُمان"></div>
+
+          <div class="living-book-fallback" id="livingBookFallback" hidden>
+            <div class="lb-fallback-book" aria-hidden="true">
+              <span class="lb-fb-spine"></span>
+              <div class="lb-fb-frame">
+                <span class="lb-fb-kicker">المخطوط الحيّ</span>
+                <strong class="lb-fb-title">تُرْجُمان</strong>
+                <span class="lb-fb-rule"></span>
+                <span class="lb-fb-motto">من اللفظ إلى المعنى.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="living-book-controls">
+            <button type="button" class="lb-action-btn" id="bookToggleBtn" aria-pressed="false">فتح المخطوط</button>
+            <span class="lb-ctrl-sep" aria-hidden="true">·</span>
+            <button type="button" class="lb-action-btn" id="bookFlipBtn">تقليب صفحة</button>
+            <span class="lb-ctrl-sep" aria-hidden="true">·</span>
+            <button type="button" class="lb-action-btn" id="bookResetBtn">إعادة الزاوية</button>
+          </div>
+          <div class="lb-spread-meta" id="lbSpreadMeta" aria-live="polite"></div>
+          <div class="lb-context-actions" id="lbContextActions"></div>
+        </div>
       </section>
 
       <section class="dash-hero-split">
@@ -102,6 +137,8 @@
 <script src="data/methods.js"></script>
 <script src="platform.js"></script>
 <script src="shell.js"></script>
+<script src="js/motion/motion-core.js"></script>
 <script src="dashboard.js"></script>
+<script type="module" src="js/immersive/book-loader.js"></script>
 </body>
 </html>

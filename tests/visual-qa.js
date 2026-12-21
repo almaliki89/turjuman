@@ -3,6 +3,7 @@ const path = require('node:path');
 const { PNG } = require('pngjs');
 
 const GRID_SIZE = 16;
+const CROP_PATCH_SIZE = 32;
 
 function computeGrid16(png) {
   const { width, height, data } = png;
@@ -81,7 +82,7 @@ function computeGrid16(png) {
   };
 }
 
-function analyzePng(filePath) {
+function readPngFile(filePath) {
   let buf;
   try {
     buf = fs.readFileSync(filePath);
@@ -97,7 +98,192 @@ function analyzePng(filePath) {
   if (!png || !png.width || !png.height || !png.data) {
     throw new Error(`Decoded PNG at "${filePath}" has invalid dimensions or empty pixel buffer.`);
   }
+  return png;
+}
+
+function analyzePng(filePath) {
+  const png = readPngFile(filePath);
   return computeGrid16(png);
+}
+
+function extractCropSignature(png, rect, patchSize = CROP_PATCH_SIZE) {
+  const x0 = Math.max(0, Math.min(png.width - 1, Math.floor(rect.x || 0)));
+  const y0 = Math.max(0, Math.min(png.height - 1, Math.floor(rect.y || 0)));
+  const x1 = Math.max(x0 + 1, Math.min(png.width, Math.ceil((rect.x || 0) + (rect.width || 1))));
+  const y1 = Math.max(y0 + 1, Math.min(png.height, Math.ceil((rect.y || 0) + (rect.height || 1))));
+  const cw = x1 - x0;
+  const ch = y1 - y0;
+
+  const pixels = [];
+  for (let py = 0; py < patchSize; py += 1) {
+    const sy0 = y0 + Math.floor((py * ch) / patchSize);
+    const sy1 = Math.max(sy0 + 1, y0 + Math.floor(((py + 1) * ch) / patchSize));
+    for (let px = 0; px < patchSize; px += 1) {
+      const sx0 = x0 + Math.floor((px * cw) / patchSize);
+      const sx1 = Math.max(sx0 + 1, x0 + Math.floor(((px + 1) * cw) / patchSize));
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      let cnt = 0;
+      for (let y = sy0; y < sy1; y += 1) {
+        for (let x = sx0; x < sx1; x += 1) {
+          const off = (y * png.width + x) * 4;
+          r += png.data[off];
+          g += png.data[off + 1];
+          b += png.data[off + 2];
+          cnt += 1;
+        }
+      }
+      pixels.push(
+        Math.round(r / cnt),
+        Math.round(g / cnt),
+        Math.round(b / cnt)
+      );
+    }
+  }
+
+  return {
+    x: x0,
+    y: y0,
+    width: cw,
+    height: ch,
+    patchSize,
+    pixels
+  };
+}
+
+function computeSsimFromLumaArrays(lumaA, lumaB, width, height, winSize = 8) {
+  const C1 = 6.5025; // (0.01 * 255)^2
+  const C2 = 58.5225; // (0.03 * 255)^2
+  const step = Math.max(2, Math.floor(winSize / 2));
+  let ssimSum = 0;
+  let winCount = 0;
+
+  const w = Math.min(width, winSize);
+  const h = Math.min(height, winSize);
+  for (let y0 = 0; y0 <= height - h; y0 += step) {
+    for (let x0 = 0; x0 <= width - w; x0 += step) {
+      let meanA = 0;
+      let meanB = 0;
+      const n = w * h;
+      for (let dy = 0; dy < h; dy += 1) {
+        for (let dx = 0; dx < w; dx += 1) {
+          const idx = (y0 + dy) * width + (x0 + dx);
+          meanA += lumaA[idx];
+          meanB += lumaB[idx];
+        }
+      }
+      meanA /= n;
+      meanB /= n;
+
+      let varA = 0;
+      let varB = 0;
+      let cov = 0;
+      for (let dy = 0; dy < h; dy += 1) {
+        for (let dx = 0; dx < w; dx += 1) {
+          const idx = (y0 + dy) * width + (x0 + dx);
+          const da = lumaA[idx] - meanA;
+          const db = lumaB[idx] - meanB;
+          varA += da * da;
+          varB += db * db;
+          cov += da * db;
+        }
+      }
+      varA /= Math.max(1, n - 1);
+      varB /= Math.max(1, n - 1);
+      cov /= Math.max(1, n - 1);
+
+      const num = (2 * meanA * meanB + C1) * (2 * cov + C2);
+      const den = (meanA * meanA + meanB * meanB + C1) * (varA + varB + C2);
+      ssimSum += den === 0 ? 1 : (num / den);
+      winCount += 1;
+    }
+  }
+
+  return Number((winCount ? ssimSum / winCount : 1).toFixed(4));
+}
+
+function compareCropSignatures(actualCrop, expectedCrop) {
+  if (!actualCrop || !expectedCrop || !actualCrop.pixels || !expectedCrop.pixels) {
+    throw new Error('Both crop signatures must contain pixel arrays');
+  }
+  if (actualCrop.pixels.length !== expectedCrop.pixels.length || actualCrop.patchSize !== expectedCrop.patchSize) {
+    throw new Error('Crop signature patch dimensions must match');
+  }
+  const nPixels = actualCrop.pixels.length / 3;
+  const lumaA = new Float64Array(nPixels);
+  const lumaB = new Float64Array(nPixels);
+  let sumAbs = 0;
+  let maxChannelDiff = 0;
+
+  for (let i = 0; i < nPixels; i += 1) {
+    const off = i * 3;
+    const ar = actualCrop.pixels[off];
+    const ag = actualCrop.pixels[off + 1];
+    const ab = actualCrop.pixels[off + 2];
+    const er = expectedCrop.pixels[off];
+    const eg = expectedCrop.pixels[off + 1];
+    const eb = expectedCrop.pixels[off + 2];
+    const dr = Math.abs(ar - er);
+    const dg = Math.abs(ag - eg);
+    const db = Math.abs(ab - eb);
+    sumAbs += dr + dg + db;
+    maxChannelDiff = Math.max(maxChannelDiff, dr, dg, db);
+    lumaA[i] = 0.2126 * ar + 0.7152 * ag + 0.0722 * ab;
+    lumaB[i] = 0.2126 * er + 0.7152 * eg + 0.0722 * eb;
+  }
+
+  const mae = Number((sumAbs / Math.max(1, actualCrop.pixels.length)).toFixed(2));
+  const ssim = computeSsimFromLumaArrays(lumaA, lumaB, actualCrop.patchSize, actualCrop.patchSize, 8);
+  return {
+    mae,
+    maxChannelDiff,
+    ssim,
+    width: actualCrop.width,
+    height: actualCrop.height
+  };
+}
+
+function computePixelMaeAndSsim(pngA, pngB, rect = null) {
+  const x0 = rect ? Math.max(0, Math.floor(rect.x || 0)) : 0;
+  const y0 = rect ? Math.max(0, Math.floor(rect.y || 0)) : 0;
+  const w = rect
+    ? Math.max(1, Math.min(pngA.width - x0, pngB.width - x0, Math.ceil(rect.width)))
+    : Math.min(pngA.width, pngB.width);
+  const h = rect
+    ? Math.max(1, Math.min(pngA.height - y0, pngB.height - y0, Math.ceil(rect.height)))
+    : Math.min(pngA.height, pngB.height);
+
+  const n = w * h;
+  const lumaA = new Float64Array(n);
+  const lumaB = new Float64Array(n);
+  let sumAbs = 0;
+  let maxChannelDiff = 0;
+
+  for (let dy = 0; dy < h; dy += 1) {
+    const y = y0 + dy;
+    for (let dx = 0; dx < w; dx += 1) {
+      const x = x0 + dx;
+      const offA = (y * pngA.width + x) * 4;
+      const offB = (y * pngB.width + x) * 4;
+      const dr = Math.abs(pngA.data[offA] - pngB.data[offB]);
+      const dg = Math.abs(pngA.data[offA + 1] - pngB.data[offB + 1]);
+      const db = Math.abs(pngA.data[offA + 2] - pngB.data[offB + 2]);
+      sumAbs += dr + dg + db;
+      maxChannelDiff = Math.max(maxChannelDiff, dr, dg, db);
+      const li = dy * w + dx;
+      lumaA[li] = 0.2126 * pngA.data[offA] + 0.7152 * pngA.data[offA + 1] + 0.0722 * pngA.data[offA + 2];
+      lumaB[li] = 0.2126 * pngB.data[offB] + 0.7152 * pngB.data[offB + 1] + 0.0722 * pngB.data[offB + 2];
+    }
+  }
+
+  return {
+    mae: Number((sumAbs / Math.max(1, n * 3)).toFixed(2)),
+    maxChannelDiff,
+    ssim: computeSsimFromLumaArrays(lumaA, lumaB, w, h, 8),
+    width: w,
+    height: h
+  };
 }
 
 function downsampleGrid(grid16, factor) {
@@ -216,7 +402,10 @@ function verifyScreenshotSet({
   maxGrid8BlockDiff = 48,
   maxGrid4MeanDiff = 9,
   maxRegionMeanDiff = 22,
-  maxElevatedCellsRatio = 0.14
+  maxElevatedCellsRatio = 0.14,
+  maxCropMae = 10,
+  minCropSsim = 0.88,
+  maxFullPageHeightDriftRatio = 0.05
 }) {
   if (updateBaseline && skipBaselineComparison) {
     throw new Error('Cannot simultaneously set updateBaseline and skipBaselineComparison.');
@@ -225,9 +414,10 @@ function verifyScreenshotSet({
   const results = [];
   const failures = [];
   const nextBaseline = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     gridSize: GRID_SIZE,
-    tolerances: { maxMeanDiff, maxBlockChannelDiff },
+    cropPatchSize: CROP_PATCH_SIZE,
+    tolerances: { maxMeanDiff, maxBlockChannelDiff, maxCropMae, minCropSsim },
     items: {}
   };
 
@@ -255,9 +445,11 @@ function verifyScreenshotSet({
       continue;
     }
 
+    let png;
     let analysis;
     try {
-      analysis = analyzePng(filePath);
+      png = readPngFile(filePath);
+      analysis = computeGrid16(png);
     } catch (err) {
       failures.push(err.message);
       results.push({
@@ -269,23 +461,44 @@ function verifyScreenshotSet({
       continue;
     }
 
-    const dimOk = analysis.width === item.width && analysis.height === item.height;
+    const widthOk = item.width ? analysis.width === item.width : analysis.width > 0;
+    const heightOk = item.fullPage
+      ? analysis.height >= (item.minHeight || 800)
+      : (item.height ? analysis.height === item.height : analysis.height > 0);
+    const dimOk = widthOk && heightOk;
     const contentOk = analysis.lumaStdDev >= 6 && analysis.nonBgRatio >= 0.02;
     const structuralOk = dimOk && contentOk;
 
     if (!dimOk) {
-      failures.push(`${item.file} [structural]: expected ${item.width}x${item.height}, got ${analysis.width}x${analysis.height}`);
+      failures.push(
+        item.fullPage
+          ? `${item.file} [structural]: expected full-page ${item.width}x(>=${item.minHeight || 800}), got ${analysis.width}x${analysis.height}`
+          : `${item.file} [structural]: expected ${item.width}x${item.height}, got ${analysis.width}x${analysis.height}`
+      );
     }
     if (!contentOk) {
       failures.push(`${item.file} [structural]: blank or low-variance render (lumaStdDev=${analysis.lumaStdDev}, nonBgRatio=${analysis.nonBgRatio})`);
     }
 
-    nextBaseline.items[item.file] = analysis;
+    const cropSignatures = {};
+    if (Array.isArray(item.crops)) {
+      for (const cropSpec of item.crops) {
+        if (!cropSpec || !cropSpec.name) continue;
+        cropSignatures[cropSpec.name] = extractCropSignature(png, cropSpec);
+      }
+    }
+
+    nextBaseline.items[item.file] = {
+      ...analysis,
+      fullPage: !!item.fullPage,
+      ...(Object.keys(cropSignatures).length ? { crops: cropSignatures } : {})
+    };
 
     let comparisonObj = {
       status: updateBaseline ? 'baseline-updated' : (skipBaselineComparison ? 'skipped-platform-capture-only' : 'compared'),
       ok: true,
-      metrics: null
+      metrics: null,
+      crops: {}
     };
 
     if (!updateBaseline && !skipBaselineComparison && existingBaseline && existingBaseline.items) {
@@ -293,33 +506,58 @@ function verifyScreenshotSet({
       if (!base) {
         comparisonObj.ok = false;
         failures.push(`${item.file} [signature]: missing from visual baseline (${path.basename(baselinePath)})`);
-      } else if (base.width !== analysis.width || base.height !== analysis.height) {
-        comparisonObj.ok = false;
-        failures.push(`${item.file} [signature]: baseline dimension mismatch (${base.width}x${base.height} vs ${analysis.width}x${analysis.height})`);
       } else {
-        const diff = compareGrids(analysis.grid16, base.grid16);
-        comparisonObj.metrics = diff;
-        const reasons = [];
-        if (diff.meanChannelDiff > maxMeanDiff) reasons.push(`16x16 mean=${diff.meanChannelDiff} > ${maxMeanDiff}`);
-        if (diff.maxBlockDiff > maxBlockChannelDiff) reasons.push(`16x16 maxBlock=${diff.maxBlockDiff} > ${maxBlockChannelDiff}`);
-        if (diff.grid8MeanDiff > maxGrid8MeanDiff) reasons.push(`8x8 mean=${diff.grid8MeanDiff} > ${maxGrid8MeanDiff}`);
-        if (diff.grid8MaxDiff > maxGrid8BlockDiff) reasons.push(`8x8 maxBlock=${diff.grid8MaxDiff} > ${maxGrid8BlockDiff}`);
-        if (diff.grid4MeanDiff > maxGrid4MeanDiff) reasons.push(`4x4 mean=${diff.grid4MeanDiff} > ${maxGrid4MeanDiff}`);
-        if (diff.worstRegion.meanDiff > maxRegionMeanDiff) {
-          reasons.push(`region "${diff.worstRegion.name}" mean=${diff.worstRegion.meanDiff} > ${maxRegionMeanDiff}`);
-        }
-        if (diff.elevatedCellsRatio > maxElevatedCellsRatio) {
-          reasons.push(`elevatedCells=${(diff.elevatedCellsRatio * 100).toFixed(1)}% > ${(maxElevatedCellsRatio * 100).toFixed(1)}%`);
-        }
-        if (reasons.length) {
+        const widthMismatch = base.width !== analysis.width;
+        const heightDrift = Math.abs(base.height - analysis.height);
+        const heightDriftRatio = heightDrift / Math.max(1, base.height);
+        const heightMismatch = item.fullPage
+          ? heightDriftRatio > maxFullPageHeightDriftRatio
+          : base.height !== analysis.height;
+
+        if (widthMismatch || heightMismatch) {
           comparisonObj.ok = false;
-          failures.push(`${item.file} [signature]: visual drift in ${diff.worstRegion.name} (${reasons.join(', ')})`);
+          failures.push(`${item.file} [signature]: baseline dimension mismatch (${base.width}x${base.height} vs ${analysis.width}x${analysis.height})`);
+        } else {
+          const diff = compareGrids(analysis.grid16, base.grid16);
+          comparisonObj.metrics = diff;
+          const reasons = [];
+          if (diff.meanChannelDiff > maxMeanDiff) reasons.push(`16x16 mean=${diff.meanChannelDiff} > ${maxMeanDiff}`);
+          if (diff.maxBlockDiff > maxBlockChannelDiff) reasons.push(`16x16 maxBlock=${diff.maxBlockDiff} > ${maxBlockChannelDiff}`);
+          if (diff.grid8MeanDiff > maxGrid8MeanDiff) reasons.push(`8x8 mean=${diff.grid8MeanDiff} > ${maxGrid8MeanDiff}`);
+          if (diff.grid8MaxDiff > maxGrid8BlockDiff) reasons.push(`8x8 maxBlock=${diff.grid8MaxDiff} > ${maxGrid8BlockDiff}`);
+          if (diff.grid4MeanDiff > maxGrid4MeanDiff) reasons.push(`4x4 mean=${diff.grid4MeanDiff} > ${maxGrid4MeanDiff}`);
+          if (diff.worstRegion.meanDiff > maxRegionMeanDiff) {
+            reasons.push(`region "${diff.worstRegion.name}" mean=${diff.worstRegion.meanDiff} > ${maxRegionMeanDiff}`);
+          }
+          if (diff.elevatedCellsRatio > maxElevatedCellsRatio) {
+            reasons.push(`elevatedCells=${(diff.elevatedCellsRatio * 100).toFixed(1)}% > ${(maxElevatedCellsRatio * 100).toFixed(1)}%`);
+          }
+
+          if (base.crops && Object.keys(base.crops).length) {
+            for (const [cropName, expectedCrop] of Object.entries(base.crops)) {
+              const actualCrop = cropSignatures[cropName] || extractCropSignature(png, expectedCrop, expectedCrop.patchSize || CROP_PATCH_SIZE);
+              const cropDiff = compareCropSignatures(actualCrop, expectedCrop);
+              comparisonObj.crops[cropName] = cropDiff;
+              if (cropDiff.mae > maxCropMae) {
+                reasons.push(`crop "${cropName}" MAE=${cropDiff.mae} > ${maxCropMae}`);
+              }
+              if (cropDiff.ssim < minCropSsim) {
+                reasons.push(`crop "${cropName}" SSIM=${cropDiff.ssim} < ${minCropSsim}`);
+              }
+            }
+          }
+
+          if (reasons.length) {
+            comparisonObj.ok = false;
+            failures.push(`${item.file} [signature]: visual drift in ${diff.worstRegion.name} (${reasons.join(', ')})`);
+          }
         }
       }
     }
 
     results.push({
       file: item.file,
+      fullPage: !!item.fullPage,
       ok: structuralOk && comparisonObj.ok,
       width: analysis.width,
       height: analysis.height,
@@ -347,6 +585,8 @@ function verifyScreenshotSet({
     : (skipBaselineComparison ? 'skipped-platform-capture-only' : 'compared');
 
   const comparedItems = results.filter((r) => r.comparison && r.comparison.metrics);
+  const allCropMetrics = comparedItems.flatMap((r) => Object.values((r.comparison && r.comparison.crops) || {}));
+
   const report = {
     generatedAt: new Date().toISOString(),
     platform: process.platform,
@@ -364,9 +604,13 @@ function verifyScreenshotSet({
       maxGrid8BlockDiff,
       maxGrid4MeanDiff,
       maxRegionMeanDiff,
-      maxElevatedCellsRatio
+      maxElevatedCellsRatio,
+      maxCropMae,
+      minCropSsim,
+      maxFullPageHeightDriftRatio
     },
     totalScreenshots: expectedItems.length,
+    fullPageCount: expectedItems.filter((x) => x.fullPage).length,
     passedCount: results.filter((r) => r.ok).length,
     failedCount: results.filter((r) => !r.ok).length,
     structuralSummary: {
@@ -379,9 +623,12 @@ function verifyScreenshotSet({
       comparedCount: comparedItems.length,
       structuralOnlyCount: skipBaselineComparison ? results.length : 0,
       failedCount: comparedItems.filter((r) => !r.comparison.ok).length,
+      cropEvaluationsCount: allCropMetrics.length,
       worstMeanDiff: comparedItems.reduce((m, r) => Math.max(m, r.comparison.metrics.meanChannelDiff), 0),
       worstGrid8Diff: comparedItems.reduce((m, r) => Math.max(m, r.comparison.metrics.grid8MeanDiff), 0),
-      worstRegionDiff: comparedItems.reduce((m, r) => Math.max(m, r.comparison.metrics.worstRegion.meanDiff), 0)
+      worstRegionDiff: comparedItems.reduce((m, r) => Math.max(m, r.comparison.metrics.worstRegion.meanDiff), 0),
+      worstCropMae: allCropMetrics.reduce((m, c) => Math.max(m, c.mae), 0),
+      minCropSsim: allCropMetrics.length ? allCropMetrics.reduce((m, c) => Math.min(m, c.ssim), 1) : null
     },
     failures,
     items: results
@@ -401,6 +648,9 @@ function verifyScreenshotSet({
 
 module.exports = {
   analyzePng,
+  extractCropSignature,
+  compareCropSignatures,
+  computePixelMaeAndSsim,
   downsampleGrid,
   computeRegionDiffs,
   compareGrids,

@@ -1,0 +1,411 @@
+{
+  "generatedAt": "2026-12-20T07:11:13.769Z",
+  "wcagTags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "desktopRoutesCount": 13,
+  "mobileRoutesCount": 4,
+  "themes": {
+    "dark": {
+      "routesAudited": 13,
+      "violations": 0
+    },
+    "light": {
+      "routesAudited": 13,
+      "violations": 0
+    }
+  },
+  "interactiveStates": [
+    "margin-drawer-dark",
+    "mobile-more-sheet-dark",
+    "margin-drawer-light",
+    "mobile-more-sheet-light"
+  ],
+  "totalViolations": 0,
+  "checks": [
+    {
+      "route": "index.html",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "axePasses": 23,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "library.html?view=editorial",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "axePasses": 23,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "library.html?view=constellation",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "axePasses": 26,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "book.html?b=basics",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "axePasses": 20,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "unit.html?u=basics-01",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "axePasses": 29,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "unit-02.html",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "axePasses": 23,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "lab.html?tool=anatomy",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "axePasses": 24,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "workbench.html?tool=diff",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "axePasses": 29,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "workbench.html?tool=radar",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "axePasses": 28,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "progress.html",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "axePasses": 27,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "glossary.html",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "axePasses": 26,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "glossary.html?tab=memory",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "axePasses": 25,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "notebook.html",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "axePasses": 24,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "unit.html?u=basics-01#marginDrawer-open",
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "axePasses": 29,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "index.html",
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "axePasses": 23,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "library.html?view=editorial",
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "axePasses": 24,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "unit.html?u=basics-01",
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "axePasses": 30,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "progress.html",
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "axePasses": 27,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "index.html#mobile-more-sheet",
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "axePasses": 21,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "index.html",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "axePasses": 23,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "library.html?view=editorial",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "axePasses": 23,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "library.html?view=constellation",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "axePasses": 26,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "book.html?b=basics",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "axePasses": 20,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "unit.html?u=basics-01",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "axePasses": 29,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "unit-02.html",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "axePasses": 23,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "lab.html?tool=anatomy",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "axePasses": 24,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "workbench.html?tool=diff",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "axePasses": 29,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "workbench.html?tool=radar",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "axePasses": 28,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "progress.html",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "axePasses": 27,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "glossary.html",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "axePasses": 26,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "glossary.html?tab=memory",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "axePasses": 25,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "notebook.html",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "axePasses": 24,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "unit.html?u=basics-01#marginDrawer-open",
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "axePasses": 29,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "index.html",
+      "theme": "light",
+      "viewport": "mobile-390",
+      "axePasses": 23,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "library.html?view=editorial",
+      "theme": "light",
+      "viewport": "mobile-390",
+      "axePasses": 24,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "unit.html?u=basics-01",
+      "theme": "light",
+      "viewport": "mobile-390",
+      "axePasses": 30,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "progress.html",
+      "theme": "light",
+      "viewport": "mobile-390",
+      "axePasses": 27,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    },
+    {
+      "route": "index.html#mobile-more-sheet",
+      "theme": "light",
+      "viewport": "mobile-390",
+      "axePasses": 21,
+      "axeViolations": 0,
+      "loadedArabicFont": true,
+      "bodyLineRatio": 1.82,
+      "h1LineRatio": 1.18
+    }
+  ]
+}

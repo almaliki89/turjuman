@@ -84,8 +84,39 @@ function filteredTerms() {
 function paint() {
   const all = PF.glossary();
   const mastered = all.filter((t) => PF.getTermStatus(t) === 'mastered').length;
+  const learning = all.filter((t) => PF.getTermStatus(t) === 'learning').length;
+  const fresh = Math.max(0, all.length - mastered - learning);
+
   document.getElementById('termIntro').textContent =
     `${arNum(all.length)} مصطلحاً محفوظاً · ${arNum(mastered)} متقَن — كل مصطلح تقرّره في درس يُحفظ هنا مع مصدره وحالة مراجعته.`;
+
+  const masteryStrip = document.getElementById('termMasteryStrip');
+  if (masteryStrip) {
+    if (!all.length) {
+      masteryStrip.innerHTML = '';
+      masteryStrip.hidden = true;
+    } else {
+      const tot = all.length;
+      const pM = Math.round((mastered / tot) * 100);
+      const pL = Math.round((learning / tot) * 100);
+      const pN = Math.max(0, 100 - pM - pL);
+      masteryStrip.hidden = false;
+      masteryStrip.innerHTML = `
+        <div class="term-mastery-head">
+          <span>توزيع الإتقان في القاموس</span>
+          <div class="obs-acq-legend">
+            <span><i class="dot-mastered"></i> متقَن: <strong>${arNum(mastered)}</strong></span>
+            <span><i class="dot-learning"></i> قيد التثبيت: <strong>${arNum(learning)}</strong></span>
+            <span><i class="dot-new"></i> جديد: <strong>${arNum(fresh)}</strong></span>
+          </div>
+        </div>
+        <div class="obs-stacked-bar" aria-hidden="true">
+          ${mastered ? `<span class="seg-mastered" style="width:${pM}%"></span>` : ''}
+          ${learning ? `<span class="seg-learning" style="width:${pL}%"></span>` : ''}
+          ${fresh ? `<span class="seg-new" style="width:${pN}%"></span>` : ''}
+        </div>`;
+    }
+  }
 
   const shown = filteredTerms();
   list.innerHTML = shown.map((t, idx) => {
@@ -118,13 +149,13 @@ function paint() {
 
 function renderRecall() {
   if (!recallQueue.length) {
-    recallHost.innerHTML = `<p style="margin:0;">لا توجد مصطلحات متاحة للتمرين وفق التصفية الحالية.</p>`;
+    recallHost.innerHTML = `<p class="recall-empty">لا توجد مصطلحات متاحة للتمرين وفق التصفية الحالية.</p>`;
     recallMeta.textContent = '';
     return;
   }
   if (recallPos >= recallQueue.length) {
     recallHost.innerHTML = `
-      <strong style="color:var(--good);font-size:17px;">أتممت مراجعة ${arNum(recallQueue.length)} مصطلحاً ✓</strong>
+      <strong class="recall-done-title">أتممت مراجعة ${arNum(recallQueue.length)} مصطلحاً ✓</strong>
       <div class="recall-controls">
         <button class="btn btn-sm" id="recallRestartBtn" type="button">إعادة التمرين</button>
       </div>`;
@@ -140,12 +171,12 @@ function renderRecall() {
   const t = recallQueue[recallPos];
   recallMeta.textContent = `بطاقة ${arNum(recallPos + 1)} من ${arNum(recallQueue.length)}`;
   recallHost.innerHTML = `
-    <span style="font-size:12px;color:var(--muted);">${esc(termDomain(t))}</span>
+    <span class="recall-domain">${esc(termDomain(t))}</span>
     <div class="recall-prompt" dir="ltr">${esc(t.en)}</div>
     ${recallFlipped ? `
       <div class="recall-answer">
         <strong>${esc(t.ar)}</strong>
-        ${t.note ? `<span style="font-size:13.5px;color:var(--body);">${esc(t.note)}</span>` : ''}
+        ${t.note ? `<span class="recall-note">${esc(t.note)}</span>` : ''}
       </div>
       <div class="recall-controls">
         <button class="btn btn-sm" type="button" data-rate="mastered">أتقنته ✓</button>
@@ -276,16 +307,18 @@ document.getElementById('exportBtn').addEventListener('click', () => {
 });
 
 const glossaryPane = document.getElementById('glossaryPane');
+const clustersPane = document.getElementById('clustersPane');
 const memoryPane = document.getElementById('memoryPane');
 const modeTabs = document.getElementById('glossaryModeTabs');
 const heroTitle = document.getElementById('glossaryHeroTitle');
 
-let activeTab = new URLSearchParams(location.search).get('tab') === 'memory' ? 'memory' : 'glossary';
+const urlTab = new URLSearchParams(location.search).get('tab');
+let activeTab = urlTab === 'memory' ? 'memory' : (urlTab === 'clusters' ? 'clusters' : 'glossary');
 let tmQuery = '';
 let tmFilter = 'all'; /* 'all' | 'revisions' | 'decisions' */
 
 function switchTab(nextTab) {
-  activeTab = nextTab === 'memory' ? 'memory' : 'glossary';
+  activeTab = nextTab === 'memory' ? 'memory' : (nextTab === 'clusters' ? 'clusters' : 'glossary');
   if (modeTabs) {
     modeTabs.querySelectorAll('[data-tab]').forEach((btn) => {
       const on = btn.dataset.tab === activeTab;
@@ -294,14 +327,150 @@ function switchTab(nextTab) {
     });
   }
   if (glossaryPane) glossaryPane.hidden = activeTab !== 'glossary';
+  if (clustersPane) clustersPane.hidden = activeTab !== 'clusters';
   if (memoryPane) memoryPane.hidden = activeTab !== 'memory';
+
   if (activeTab === 'memory') {
     if (heroTitle) heroTitle.textContent = 'ذاكرة الترجمة وتطور المحاولات الشخصية';
     renderMemoryVisualizer();
+  } else if (activeTab === 'clusters') {
+    if (heroTitle) heroTitle.textContent = 'خريطة الحقول الدلالية وترابط المصطلحات';
+    renderClusterMap();
   } else {
     if (heroTitle) heroTitle.textContent = 'قاموسك الشخصي: ذاكرة قراراتك لا قوائم جاهزة';
     paint();
   }
+}
+
+function buildClusterGroups(terms) {
+  const map = new Map();
+  terms.forEach((t) => {
+    const dom = termDomain(t);
+    if (!map.has(dom)) {
+      map.set(dom, { domain: dom, items: [], newCount: 0, learningCount: 0, masteredCount: 0, books: new Set() });
+    }
+    const g = map.get(dom);
+    g.items.push(t);
+    const st = PF.getTermStatus(t);
+    if (st === 'mastered') g.masteredCount += 1;
+    else if (st === 'learning') g.learningCount += 1;
+    else g.newCount += 1;
+    if (t.bookId) {
+      const b = (window.BOOKS || []).find((x) => x.id === t.bookId);
+      if (b) g.books.add(b.title);
+    }
+  });
+  return Array.from(map.values()).sort((a, b) => b.items.length - a.items.length);
+}
+
+function renderClusterMap() {
+  if (!clustersPane) return;
+  const terms = PF.glossary();
+  const groups = buildClusterGroups(terms);
+
+  document.getElementById('termIntro').textContent = terms.length
+    ? `${arNum(terms.length)} مصطلحاً موزّعة على ${arNum(groups.length)} حقلاً دلالياً — تتبّع إتقان كل حقل وابدأ مراجعته مباشرة.`
+    : 'تتشكّل خريطة الحقول الدلالية تلقائياً عند حفظ مصطلحاتك من الدروس أو القاموس؛ وتظهر أدناه الحقول العلمية للمكتبة.';
+
+  const domainAtlas = (() => {
+    const dMap = new Map();
+    (window.BOOKS || []).forEach((b) => {
+      const dom = b.domain || 'عام';
+      if (!dMap.has(dom)) dMap.set(dom, { domain: dom, books: [], unitCount: 0 });
+      const d = dMap.get(dom);
+      d.books.push(b);
+      d.unitCount += (b.parts || []).reduce((acc, p) => acc + p.units.length, 0);
+    });
+    return Array.from(dMap.values());
+  })();
+
+  clustersPane.innerHTML = groups.length ? `
+    <div class="tm-epistemic-banner">
+      <strong>الحقول الدلالية المكتسبة:</strong>
+      <span>يجمع هذا العرض مصطلحاتك المحفوظة حسب حقولها المعرفية لتكشف الفجوات بين الحفظ والإتقان عبر التخصصات.</span>
+    </div>
+    <div class="cl-grid">
+      ${groups.map((g, gi) => {
+        const tot = g.items.length;
+        const mPct = Math.round((g.masteredCount / tot) * 100);
+        const lPct = Math.round((g.learningCount / tot) * 100);
+        const nPct = Math.max(0, 100 - mPct - lPct);
+        const booksArr = Array.from(g.books);
+        return `
+          <article class="cl-card">
+            <div class="cl-card-head">
+              <div>
+                <span class="cl-idx">${arNum(String(gi + 1).padStart(2, '0'))}</span>
+                <h3>${esc(g.domain)}</h3>
+              </div>
+              <span class="cl-total">${arNum(tot)} ${tot === 1 ? 'مصطلح' : 'مصطلحات'}</span>
+            </div>
+            <div class="obs-stacked-bar" aria-hidden="true">
+              ${g.masteredCount ? `<span class="seg-mastered" style="width:${mPct}%"></span>` : ''}
+              ${g.learningCount ? `<span class="seg-learning" style="width:${lPct}%"></span>` : ''}
+              ${g.newCount ? `<span class="seg-new" style="width:${nPct}%"></span>` : ''}
+            </div>
+            <div class="cl-metrics">
+              <span>متقَن: <b>${arNum(g.masteredCount)}</b></span>
+              <span>تثبيت: <b>${arNum(g.learningCount)}</b></span>
+              <span>جديد: <b>${arNum(g.newCount)}</b></span>
+              <span>الإتقان: <b>${arNum(mPct)}٪</b></span>
+            </div>
+            ${booksArr.length ? `<p class="cl-books">المراجع المرتبطة: ${esc(booksArr.slice(0, 3).join(' · '))}</p>` : ''}
+            <ul class="cl-term-samples">
+              ${g.items.slice(0, 4).map((t) => `
+                <li><b dir="ltr">${esc(t.en)}</b><span>← ${esc(t.ar)}</span></li>
+              `).join('')}
+            </ul>
+            <div class="cl-actions">
+              <button class="btn btn-sm btn-ghost" type="button" data-cluster-filter="${esc(g.domain)}">تصفية القاموس بهذا المجال</button>
+              <button class="btn btn-sm" type="button" data-cluster-recall="${esc(g.domain)}">استدعاء نشط للمجال</button>
+            </div>
+          </article>`;
+      }).join('')}
+    </div>
+  ` : `
+    <div class="tm-epistemic-banner">
+      <strong>أطلس الحقول العلمية في المكتبة:</strong>
+      <span>قاموسك الشخصي ما زال خالياً؛ أضف مصطلحات من الدروس أو التبويب الأول لتتحول هذه الحقول إلى خريطة إتقان شخصية.</span>
+    </div>
+    <div class="cl-grid">
+      ${domainAtlas.map((d, di) => `
+        <article class="cl-card">
+          <div class="cl-card-head">
+            <div>
+              <span class="cl-idx">${arNum(String(di + 1).padStart(2, '0'))}</span>
+              <h3>${esc(d.domain)}</h3>
+            </div>
+            <span class="cl-total">${arNum(d.books.length)} كتب · ${arNum(d.unitCount)} وحدة</span>
+          </div>
+          <p class="cl-books">أبرز المراجع: ${esc(d.books.slice(0, 3).map((b) => b.title).join(' · '))}</p>
+          <div class="cl-actions">
+            <a class="btn btn-sm btn-ghost" href="library.html">استكشف كتب الحقل ←</a>
+          </div>
+        </article>`).join('')}
+    </div>
+  `;
+
+  clustersPane.querySelectorAll('[data-cluster-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const dom = btn.dataset.clusterFilter;
+      fillFilters();
+      if (catFilter) catFilter.value = dom;
+      switchTab('glossary');
+    });
+  });
+
+  clustersPane.querySelectorAll('[data-cluster-recall]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const dom = btn.dataset.clusterRecall;
+      fillFilters();
+      if (catFilter) catFilter.value = dom;
+      switchTab('glossary');
+      const startBtn = document.getElementById('recallStartBtn');
+      if (startBtn) startBtn.click();
+    });
+  });
 }
 
 function renderDiffInline(prevText, nextText) {
@@ -551,10 +720,29 @@ if (modeTabs) {
     if (!btn) return;
     switchTab(btn.dataset.tab);
   });
+  modeTabs.addEventListener('keydown', (e) => {
+    const btns = Array.from(modeTabs.querySelectorAll('[role="tab"]'));
+    const cur = e.target.closest('[role="tab"]');
+    if (!cur || !btns.length) return;
+    const idx = btns.indexOf(cur);
+    if (idx === -1) return;
+    let nextIdx = -1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % btns.length;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + btns.length) % btns.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = btns.length - 1;
+    if (nextIdx >= 0) {
+      e.preventDefault();
+      const target = btns[nextIdx];
+      switchTab(target.dataset.tab);
+      target.focus();
+    }
+  });
 }
 
 window.addEventListener('turjuman:prefs', () => {
   if (activeTab === 'memory') renderMemoryVisualizer();
+  else if (activeTab === 'clusters') renderClusterMap();
   else paint();
   if (typeof PF.syncPageNumerals === 'function') PF.syncPageNumerals();
 });

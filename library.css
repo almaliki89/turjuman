@@ -2,12 +2,26 @@
    المكتبة وصفحة المرجع — Observatory Monograph Plates
    ========================================================================== */
 
+.lib-intro .page-hero {
+  padding: 18px 0 14px;
+}
+
+.lib-intro .page-hero h1 {
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  margin: 4px 0 6px;
+}
+
+.lib-intro .page-hero .lede {
+  font-size: 14px;
+  margin: 0;
+}
+
 .lib-tools {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin: 0 0 22px;
-  padding: 0 0 18px;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 0 0 12px;
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--line-strong);
@@ -18,7 +32,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 14px;
+  gap: 12px;
 }
 
 .search {
@@ -40,7 +54,7 @@
   font-size: 15px;
   padding: 9px 12px;
   min-height: 42px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--ink);
@@ -61,7 +75,7 @@
 .lib-status-tabs {
   display: inline-flex;
   background: var(--bg);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
   padding: 3px;
   gap: 3px;
@@ -74,7 +88,7 @@
   font-weight: 700;
   padding: 6px 12px;
   min-height: 34px;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 0;
   background: transparent;
   color: var(--muted);
@@ -90,24 +104,24 @@
 .status-tab.is-on {
   background: var(--accent-soft);
   color: var(--accent-text);
-  box-shadow: inset 0 0 0 1px var(--accent-line);
+  border-color: var(--accent-text);
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding-top: 12px;
+  gap: 5px;
+  padding-top: 10px;
   border-top: 1px solid var(--line-subtle);
 }
 
 .chip {
   font: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
-  padding: 5px 11px;
-  min-height: 32px;
-  border: 1px solid var(--line);
+  padding: 4px 9px;
+  min-height: 30px;
+  border: 1px solid var(--line-control);
   border-radius: 0;
   background: var(--bg);
   color: var(--body);
@@ -123,7 +137,7 @@
 
 .chip.is-on {
   background: var(--accent-soft);
-  border-color: var(--accent-line);
+  border-color: var(--accent-text);
   color: var(--accent-text);
   font-weight: 700;
 }
@@ -158,23 +172,61 @@
 }
 
 .book-card.is-idle {
-  opacity: 0.72;
+  border-top-style: solid;
+  border-top-color: var(--line);
 }
 
-/* Architectural Dark Monograph Plate (Direction B) */
+.book-card.is-idle .book-cover {
+  opacity: 0.92;
+}
+
+/* Tactile Living Manuscript Monograph Plate (V5) */
 .book-cover {
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 11px 11px 10px;
-  min-height: 146px;
-  border-radius: 0;
-  background: var(--plate-bg, #0B0E11);
-  color: #EDEAE1;
-  border: 1px solid var(--line-strong);
+  padding: 13px 15px 11px 11px;
+  min-height: 152px;
+  border-radius: 2px 3px 3px 2px;
+  background: radial-gradient(circle at 46% 36%, rgba(209, 174, 112, 0.14) 0%, transparent 48%), linear-gradient(155deg, var(--plate-bg-top, var(--plate-bg, #0F382E)) 0%, var(--plate-bg, #0B2821) 100%);
+  color: #F0EBDD;
+  border: 1px solid rgba(209, 174, 112, 0.28);
   border-top: 2px solid var(--plate-accent, var(--accent));
+  border-right: 5px solid rgba(0, 0, 0, 0.36);
+  box-shadow: inset -7px 0 12px rgba(0, 0, 0, 0.3), 0 8px 18px rgba(0, 0, 0, 0.24);
   overflow: hidden;
+  transition: transform var(--dur-med, 240ms) var(--ease-standard, ease), box-shadow var(--dur-med, 240ms) var(--ease-standard, ease), border-color var(--dur-fast, 160ms) var(--ease-standard, ease);
+}
+
+.book-cover::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 7px;
+  width: 1px;
+  background: rgba(209, 174, 112, 0.34);
+  pointer-events: none;
+}
+
+.book-cover::after {
+  content: "";
+  position: absolute;
+  inset: 6px 12px 6px 6px;
+  border: 1px solid rgba(209, 174, 112, 0.18);
+  pointer-events: none;
+}
+
+.book-card:hover .book-cover {
+  transform: perspective(640px) translateY(-3px) rotateY(-5deg);
+  border-color: rgba(209, 174, 112, 0.62);
+  box-shadow: inset -7px 0 12px rgba(0, 0, 0, 0.34), -8px 14px 24px rgba(0, 0, 0, 0.36);
+}
+
+[data-motion="reduced"] .book-card:hover .book-cover,
+[data-motion="static"] .book-card:hover .book-cover {
+  transform: none;
 }
 
 .book-cover-top {
@@ -220,19 +272,43 @@
 }
 
 .book-cover-motif {
+  display: none;
+}
+
+.book-cover-lg .book-cover-motif {
+  display: block;
   position: absolute;
-  inset-inline-end: 8px;
-  top: 26px;
-  width: 44px;
-  height: 44px;
-  opacity: 0.11;
-  color: var(--plate-accent, #EDEAE1);
+  inset-inline-start: 50%;
+  top: 40%;
+  transform: translate(50%, -50%);
+  width: 66px;
+  height: 66px;
+  border: 1px solid rgba(209, 174, 112, 0.28);
+  border-radius: 50%;
   pointer-events: none;
 }
 
+.book-cover-lg .book-cover-motif::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(209, 174, 112, 0.16);
+  border-radius: 50%;
+}
+
+.book-cover-lg .book-cover-motif::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border: 1px solid rgba(209, 174, 112, 0.34);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
 .book-cover-motif svg {
-  width: 100%;
-  height: 100%;
+  display: none;
 }
 
 .book-cover-en {
@@ -248,13 +324,13 @@
   overflow: hidden;
 }
 
-/* Plate Accent Families (Muted Museum-Grade Mineral Hues) */
-.tone-teal   { --plate-bg: #0D1417; --plate-accent: #67B7B2; }
-.tone-ink    { --plate-bg: #0B0E11; --plate-accent: #D4A853; }
-.tone-copper { --plate-bg: #15120D; --plate-accent: #C79A5A; }
-.tone-slate  { --plate-bg: #10151B; --plate-accent: #8FA3B5; }
-.tone-olive  { --plate-bg: #0F1612; --plate-accent: #6FA988; }
-.tone-plum   { --plate-bg: #161115; --plate-accent: #BC8FA6; }
+/* Living Manuscript Binding Families (Emerald, Burgundy, Navy, Bronze, Olive, Charcoal) */
+.tone-teal   { --plate-bg-top: #134639; --plate-bg: #0C2E25; --plate-accent: #8FC5A5; }
+.tone-ink    { --plate-bg-top: #162235; --plate-bg: #0E1725; --plate-accent: #D1AE70; }
+.tone-copper { --plate-bg-top: #4A3621; --plate-bg: #2C2014; --plate-accent: #DFBA78; }
+.tone-slate  { --plate-bg-top: #262E2B; --plate-bg: #171D1B; --plate-accent: #B3C2B9; }
+.tone-olive  { --plate-bg-top: #293A2B; --plate-bg: #18241A; --plate-accent: #8CC09B; }
+.tone-plum   { --plate-bg-top: #4A2129; --plate-bg: #2C1217; --plate-accent: #DC9EA8; }
 
 .book-body {
   display: flex;
@@ -288,6 +364,11 @@
   font-weight: 700;
   color: var(--ink);
   line-height: 1.32;
+  transition: color 160ms var(--ease);
+}
+
+.book-card:hover .book-title {
+  color: var(--accent-text);
 }
 
 .book-en {
@@ -354,9 +435,10 @@
 }
 
 .book-cover-lg {
-  min-height: 224px;
-  padding: 18px 16px;
-  border-radius: 0;
+  min-height: 236px;
+  padding: 20px 22px 18px 16px;
+  border-radius: 2px 4px 4px 2px;
+  border-right-width: 7px;
 }
 
 .book-cover-lg .book-cover-title {
@@ -434,7 +516,7 @@
   gap: 8px;
   padding: 6px 12px;
   min-height: 36px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   color: var(--body);
@@ -536,7 +618,6 @@
 }
 
 .unit-row.is-planned {
-  opacity: 0.65;
   background: transparent;
   border-style: dashed;
 }
@@ -547,6 +628,7 @@
 
 .unit-row.is-planned .unit-title {
   font-weight: 400;
+  color: var(--body);
 }
 
 .unit-empty {
@@ -661,7 +743,7 @@
   gap: 10px;
   padding: 10px 12px;
   background: var(--bg-secondary);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
   text-decoration: none;
   color: var(--ink);
@@ -677,7 +759,7 @@
   height: 44px;
   flex: 0 0 auto;
   border-radius: 0;
-  background: var(--plate-bg, #0B0E11);
+  background: var(--plate-bg, #0B1411);
   color: var(--plate-accent, var(--accent));
   border: 1px solid var(--line-strong);
   border-top: 1px solid var(--plate-accent, var(--accent));
@@ -713,7 +795,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
+}
+
+.lib-view-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .lib-count-note {
@@ -721,6 +809,29 @@
   font-variant-numeric: tabular-nums;
   font-size: 12.5px;
   color: var(--muted);
+}
+
+.lib-reset-btn {
+  appearance: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-text);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--accent-line);
+  padding: 2px 1px;
+  min-height: 26px;
+  cursor: pointer;
+}
+
+.lib-reset-btn:hover {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.lib-reset-btn[hidden] {
+  display: none;
 }
 
 /* Compact Bibliographic Catalogue Mode */
@@ -751,7 +862,11 @@
 }
 
 .cat-row.is-idle {
-  opacity: 0.7;
+  border-bottom-style: dashed;
+}
+
+.cat-row.is-idle .cat-code {
+  opacity: 0.8;
 }
 
 .cat-code {
@@ -761,7 +876,7 @@
   text-transform: uppercase;
   padding: 5px 8px;
   border-radius: 0;
-  background: var(--plate-bg, #0B0E11);
+  background: var(--plate-bg, #0B1411);
   color: var(--plate-accent, var(--accent));
   border: 1px solid var(--line-strong);
   text-align: center;
@@ -841,7 +956,7 @@
 
 .constellation-shell {
   display: grid;
-  gap: 16px;
+  gap: 10px;
   margin-bottom: 24px;
 }
 
@@ -888,6 +1003,7 @@
 .const-svg {
   width: 100%;
   height: auto;
+  max-height: 520px;
   display: block;
 }
 
@@ -916,25 +1032,30 @@
 }
 
 .const-core circle {
-  fill: #0B0E11;
+  fill: #0B1E19;
   stroke: var(--specimen-accent);
   stroke-width: 1.6;
 }
 
 .const-core-ar {
   fill: var(--specimen-ink);
-  font-size: 16px;
+  font-size: 17.5px;
   font-weight: 700;
 }
 
 .const-core-sub {
   fill: var(--specimen-muted);
-  font-size: 12px;
+  font-size: 10.5px;
 }
 
 .const-node {
   cursor: pointer;
   outline: none;
+}
+
+.const-hit {
+  fill: transparent;
+  pointer-events: all;
 }
 
 .const-focus-ring {
@@ -949,14 +1070,14 @@
 }
 
 .const-concept .const-dot {
-  fill: #151B22;
+  fill: #102820;
   stroke: var(--specimen-accent-2);
   stroke-width: 1.7;
 }
 
 .const-concept.is-selected .const-dot {
   fill: var(--specimen-accent);
-  stroke: #EDEAE1;
+  stroke: #F0EBDD;
   stroke-width: 2;
 }
 
@@ -969,33 +1090,33 @@
 }
 
 .const-concept.is-selected .const-node-count {
-  fill: #0B0E11;
+  fill: #091713;
 }
 
 .const-node-label {
   font-size: 13px;
   font-weight: 700;
-  fill: #EDEAE1;
+  fill: #F0EBDD;
   paint-order: stroke;
-  stroke: var(--specimen-bg);
-  stroke-width: 4px;
+  stroke: #0B1411;
+  stroke-width: 5.5px;
   stroke-linejoin: round;
 }
 
 .const-book .const-dot {
-  fill: #10151A;
-  stroke: #858E94;
+  fill: #0B1E19;
+  stroke: #7E968C;
   stroke-width: 1.4;
 }
 
 .const-book.is-lit .const-dot {
-  fill: rgba(103, 183, 178, 0.25);
+  fill: rgba(143, 197, 165, 0.24);
   stroke: var(--specimen-accent-2);
 }
 
 .const-book.is-selected .const-dot {
   fill: var(--specimen-accent-2);
-  stroke: #EDEAE1;
+  stroke: #F0EBDD;
   stroke-width: 2;
 }
 
@@ -1009,16 +1130,16 @@
 .const-book-label {
   font-size: 12px;
   font-weight: 500;
-  fill: #A9B4BE;
+  fill: #9CB0A6;
   paint-order: stroke;
-  stroke: var(--specimen-bg);
-  stroke-width: 3.5px;
+  stroke: #0B1411;
+  stroke-width: 4.5px;
   stroke-linejoin: round;
 }
 
 .const-book.is-lit .const-book-label,
 .const-book.is-selected .const-book-label {
-  fill: #EDEAE1;
+  fill: #F0EBDD;
   font-weight: 700;
 }
 
@@ -1047,8 +1168,8 @@
 }
 
 .leg-concept { background: var(--specimen-accent-2); }
-.leg-book { background: #10151A; border: 1.5px solid #858E94; }
-.leg-active { background: rgba(103, 183, 178, 0.25); border: 1.5px dashed var(--specimen-accent); }
+.leg-book { background: #0B1E19; border: 1.5px solid #7E968C; }
+.leg-active { background: rgba(143, 197, 165, 0.24); border: 1.5px dashed var(--specimen-accent); }
 
 @media (max-width: 760px) {
   .const-mobile-hint {
@@ -1098,8 +1219,8 @@
 }
 
 .const-insp-stats {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px 14px;
   padding: 10px 12px;
   border: 1px solid var(--line-subtle);
@@ -1155,6 +1276,9 @@
 }
 
 .const-rel-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
   font-size: 12px;
   font-weight: 700;
   color: var(--accent-text);
@@ -1175,9 +1299,12 @@
 }
 
 .const-unit-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
   font-size: 12px;
   padding: 3px 8px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: 0;
   background: var(--bg-secondary);
   color: var(--body);
@@ -1206,7 +1333,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 8px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--ink);
@@ -1327,6 +1454,9 @@
 }
 
 .rd-panel-head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
   font-size: 12.5px;
   font-weight: 700;
   color: var(--accent-text);
@@ -1457,3 +1587,959 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ==========================================================================
+   Phase 3 — Collector's Spine Shelf View & Quick-Inspect Monograph Panel
+   ========================================================================== */
+.shelf-shell[hidden] {
+  display: none;
+}
+
+.shelf-stage {
+  display: grid;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.shelf-rail-wrap {
+  position: relative;
+  padding: 14px 16px 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, rgba(11, 32, 26, 0.32) 0%, var(--bg-secondary) 100%);
+  overflow: hidden;
+}
+
+[data-theme="light"] .shelf-rail-wrap,
+[data-theme="reading"] .shelf-rail-wrap {
+  background: linear-gradient(180deg, rgba(20, 62, 50, 0.04) 0%, var(--bg-secondary) 100%);
+}
+
+.shelf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+
+.shelf-head-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+}
+
+.shelf-nav-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shelf-step-btn {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line-control);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--body);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 140ms var(--ease), color 140ms var(--ease);
+}
+
+.shelf-step-btn:hover {
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+}
+
+.shelf-pos {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-2);
+  min-width: 44px;
+  text-align: center;
+}
+
+.shelf-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-text);
+  letter-spacing: 0;
+}
+
+.shelf-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.shelf-rail {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 14px 4px 0;
+  overflow-x: auto;
+  overflow-y: visible;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-control) transparent;
+}
+
+.shelf-ledge {
+  height: 12px;
+  margin: 0 -16px;
+  border-top: 2px solid rgba(209, 174, 112, 0.42);
+  background: linear-gradient(180deg, #1E1712 0%, #100C09 100%);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="light"] .shelf-ledge,
+[data-theme="reading"] .shelf-ledge {
+  border-top-color: rgba(145, 108, 48, 0.45);
+  background: linear-gradient(180deg, #4B3A2B 0%, #2F2319 100%);
+}
+
+.shelf-spine {
+  position: relative;
+  flex: 0 0 var(--spine-w, 40px);
+  min-width: 38px;
+  max-width: 50px;
+  height: var(--spine-h, 184px);
+  padding: 8px 3px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  scroll-snap-align: center;
+  cursor: pointer;
+  color: #F0EBDD;
+  border: 1px solid rgba(209, 174, 112, 0.24);
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.36) 0%, rgba(255, 255, 255, 0.06) 24%, transparent 50%, rgba(0, 0, 0, 0.22) 86%, rgba(0, 0, 0, 0.42) 100%),
+    linear-gradient(180deg, var(--plate-bg-top, #134639) 0%, var(--plate-bg, #0C2E25) 100%);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.16);
+  transition: transform 210ms var(--ease), border-color 160ms var(--ease), box-shadow 210ms var(--ease);
+  font: inherit;
+}
+
+.shelf-spine:hover {
+  transform: translateY(-6px);
+  border-color: rgba(209, 174, 112, 0.62);
+}
+
+.shelf-spine:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.shelf-spine.is-selected {
+  transform: translateY(-12px);
+  border-color: rgba(223, 186, 120, 0.9);
+  box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(223, 186, 120, 0.45);
+  z-index: 2;
+}
+
+[data-motion="reduced"] .shelf-spine:hover,
+[data-motion="reduced"] .shelf-spine.is-selected,
+[data-motion="static"] .shelf-spine:hover,
+[data-motion="static"] .shelf-spine.is-selected {
+  transform: none;
+}
+
+.spine-band {
+  width: 100%;
+  height: 3px;
+  border-top: 1px solid rgba(209, 174, 112, 0.48);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.45);
+  flex: 0 0 auto;
+}
+
+.spine-folio {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--plate-accent, #D1AE70);
+  line-height: 1;
+}
+
+.spine-title {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 122px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0;
+  color: #EDEAE1;
+  text-align: center;
+}
+
+.spine-progress {
+  position: absolute;
+  inset-inline-start: 2px;
+  bottom: 0;
+  width: 3px;
+  height: 32px;
+  background: rgba(0, 0, 0, 0.34);
+  overflow: hidden;
+}
+
+.spine-progress i {
+  display: block;
+  width: 100%;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  background: var(--plate-accent, #DFBA78);
+}
+
+.shelf-spine.is-complete .spine-folio {
+  color: #DFBA78;
+}
+
+/* Quick-Inspect Monograph Panel */
+.shelf-inspector {
+  display: grid;
+  grid-template-columns: 186px minmax(0, 1fr);
+  gap: 28px;
+  padding: 24px;
+  border: 1px solid var(--line-strong);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  align-items: start;
+}
+
+.shelf-insp-cover-col .book-cover-lg {
+  min-height: 246px;
+  text-decoration: none;
+  transition: transform 220ms var(--ease), box-shadow 220ms var(--ease);
+}
+
+.shelf-insp-cover-col .book-cover-lg:hover {
+  transform: translateY(-3px);
+  box-shadow: inset -7px 0 12px rgba(0, 0, 0, 0.34), 0 14px 28px rgba(0, 0, 0, 0.34);
+}
+
+[data-motion="reduced"] .shelf-insp-cover-col .book-cover-lg:hover,
+[data-motion="static"] .shelf-insp-cover-col .book-cover-lg:hover {
+  transform: none;
+}
+
+.shelf-insp-body {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.shelf-insp-title {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.shelf-insp-en {
+  margin: 0;
+  font-family: var(--font-latin);
+  font-size: 14px;
+  color: var(--accent-2);
+  text-align: left;
+  justify-self: start;
+}
+
+.shelf-insp-author {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.shelf-insp-blurb {
+  margin: 4px 0 0;
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--body);
+  max-width: 68ch;
+}
+
+.shelf-insp-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.shelf-insp-metrics span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.shelf-insp-metrics b {
+  font-size: 15.5px;
+  color: var(--ink);
+}
+
+.shelf-insp-bar {
+  margin-top: 2px;
+}
+
+.shelf-insp-units {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.shelf-insp-units-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.shelf-insp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 10px;
+}
+
+.shelf-insp-desk-link {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-text);
+  text-decoration: none;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.shelf-insp-desk-link:hover {
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Phase 4 — Book Desk Monograph Spread, TOC Filter & Citation Copy
+   ========================================================================== */
+.book-folio-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 16px 0 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.book-folio-cell {
+  padding: 10px 12px;
+  border-inline-end: 1px solid var(--line);
+  display: grid;
+  gap: 2px;
+}
+
+.book-folio-cell:last-child {
+  border-inline-end: 0;
+}
+
+.book-folio-cell span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.book-folio-cell b {
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.chapter-link.is-active {
+  border-color: var(--accent-text);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.book-toc-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 18px;
+  margin: 16px 0 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.book-toc-search {
+  flex: 1 1 260px;
+  max-width: 460px;
+}
+
+.book-toc-count {
+  font-size: 12.5px;
+  color: var(--muted);
+  padding-bottom: 10px;
+}
+
+.book-part-section[hidden],
+.unit-row[hidden] {
+  display: none;
+}
+
+.rd-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rd-copy-msg {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--accent-text);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 780px) {
+  .shelf-inspector {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 18px;
+  }
+  .shelf-insp-cover-col .book-cover-lg {
+    max-width: 176px;
+    min-height: 220px;
+  }
+  .shelf-insp-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+  }
+  .book-folio-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .book-folio-cell:nth-child(2n) {
+    border-inline-end: 0;
+  }
+  .book-folio-cell:nth-child(-n+2) {
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 480px) {
+  #viewModeTabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  #viewModeTabs .status-tab {
+    text-align: center;
+    min-height: 40px;
+  }
+  .shelf-rail-wrap {
+    padding: 14px 12px 0;
+  }
+  .shelf-ledge {
+    margin: 0 -12px;
+  }
+  .shelf-rail {
+    justify-content: flex-start;
+  }
+  .shelf-spine {
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    height: min(var(--spine-h, 184px), 196px);
+  }
+  .shelf-insp-actions .btn {
+    min-height: 44px;
+  }
+  .rd-head-actions .btn {
+    min-height: 44px;
+  }
+  .chapter-link {
+    min-height: 40px;
+  }
+}
+
+/* ---------- Ω3: Compositor-Only View Mode Panel Transition ---------- */
+@keyframes omPanelIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.om-panel-enter {
+  animation: omPanelIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .om-panel-enter {
+    animation: none;
+  }
+}
+
+[data-motion="reduced"] .om-panel-enter,
+[data-motion="static"] .om-panel-enter {
+  animation: none;
+}
+
+/* ---------- Ω3+ Signature: Translator's Astrolabe & Methodological Field ---------- */
+.const-lens-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 7px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-soft);
+}
+
+.const-lens-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.const-lens-btn {
+  padding: 7px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+}
+
+.const-lens-btn:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.const-lens-btn.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.const-cam-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.const-hud-readout {
+  margin-inline-end: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+
+.const-cam-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 130ms var(--ease), color 130ms var(--ease), background-color 130ms var(--ease);
+}
+
+.const-cam-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+
+.const-svg.is-zoomed {
+  cursor: grab;
+  touch-action: none;
+}
+
+.const-svg.is-zoomed:active {
+  cursor: grabbing;
+}
+
+/* Astrolabe brass bezel, vernier ticks & active meridian needle */
+.const-bezel-ring {
+  fill: none;
+  stroke: rgba(209, 174, 112, 0.34);
+  stroke-width: 1.25;
+}
+
+.const-crosshair {
+  stroke: rgba(209, 174, 112, 0.1);
+  stroke-width: 0.9;
+  stroke-dasharray: 2 6;
+}
+
+.const-tick {
+  stroke: rgba(209, 174, 112, 0.28);
+  stroke-width: 1;
+}
+
+.const-tick.is-major {
+  stroke: rgba(209, 174, 112, 0.62);
+  stroke-width: 1.5;
+}
+
+.const-meridian-needle line {
+  stroke: rgba(209, 174, 112, 0.56);
+  stroke-width: 1.3;
+  stroke-dasharray: 4 3;
+}
+
+.const-meridian-needle circle {
+  fill: var(--specimen-accent);
+  stroke: #0B1411;
+  stroke-width: 1.5;
+}
+
+.const-meridian-needle {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 2D Methodological Field (Concept 07-C Reticle Aesthetic) */
+.const-field-frame {
+  fill: rgba(16, 40, 32, 0.42);
+  stroke: rgba(209, 174, 112, 0.44);
+  stroke-width: 1.2;
+}
+
+.const-field-grid {
+  stroke: rgba(240, 235, 221, 0.08);
+  stroke-width: 1;
+}
+
+.const-field-grid.is-mid {
+  stroke: rgba(209, 174, 112, 0.22);
+  stroke-dasharray: 5 5;
+}
+
+.const-field-axis {
+  stroke: rgba(209, 174, 112, 0.42);
+  stroke-width: 1.1;
+}
+
+.const-axis-label {
+  fill: #DFC38C;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.const-quad-label {
+  fill: rgba(156, 176, 166, 0.72);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.const-reticle-tether {
+  stroke: #8FC5A5;
+  stroke-width: 1.4;
+  stroke-dasharray: 4 4;
+  opacity: 0.85;
+}
+
+.const-reticle {
+  cursor: move;
+  touch-action: none;
+  outline: none;
+}
+
+.const-reticle-hair {
+  stroke: #DFBA78;
+  stroke-width: 1.3;
+  opacity: 0.9;
+}
+
+.const-reticle-ring {
+  fill: rgba(209, 174, 112, 0.08);
+  stroke: #DFBA78;
+  stroke-width: 1.7;
+}
+
+.const-reticle-core {
+  fill: #F0EBDD;
+}
+
+.const-reticle:focus-visible .const-reticle-ring {
+  stroke-width: 2.6;
+  stroke: #F0EBDD;
+}
+
+/* Geodesic Bridge Arc between Book A & Book B */
+.const-bridge-glow {
+  stroke: rgba(143, 197, 165, 0.26);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.const-bridge-arc {
+  stroke: #DFBA78;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.const-book.is-bridge-peer .const-dot {
+  fill: #8FC5A5;
+  stroke: #F0EBDD;
+  stroke-width: 2.2;
+}
+
+.const-progress-arc {
+  fill: none;
+  stroke: #8FC5A5;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.leg-bridge {
+  display: inline-block;
+  width: 16px;
+  height: 2.5px;
+  border-radius: 1px;
+  background: #DFBA78;
+  vertical-align: middle;
+}
+
+/* Inspector Bridge Controls & Comparison Layout */
+.const-bridge-picker {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-soft);
+}
+
+.const-bridge-picker label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.const-bridge-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.const-bridge-row select {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.const-mini-btn {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms var(--ease), color 140ms var(--ease), background-color 140ms var(--ease);
+}
+
+.const-mini-btn:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.const-mini-btn.is-gold {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.const-bridge-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 17px;
+}
+
+.const-bridge-x {
+  color: var(--accent-text);
+  font-weight: 400;
+}
+
+.const-bridge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.const-bridge-methods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.const-bridge-col {
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-soft);
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+
+.const-bridge-col small {
+  font-size: 11px;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.const-bridge-col strong {
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.const-bridge-col p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.const-rel-chip.is-shared {
+  border-color: rgba(143, 197, 165, 0.55);
+  background: rgba(143, 197, 165, 0.08);
+}
+
+@keyframes omNodeGlide {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.om-node-glide {
+  animation: omNodeGlide 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Magnetic neighbor fan on Shelf Spines */
+.shelf-spine[data-neighbor="prev"] {
+  transform: translateY(-4px) rotate(1.8deg);
+}
+
+.shelf-spine[data-neighbor="next"] {
+  transform: translateY(-4px) rotate(-1.8deg);
+}
+
+.shelf-spine.is-selected {
+  transform: translateY(-16px) scale(1.03);
+}
+
+@media (max-width: 720px) {
+  .const-lens-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .const-cam-controls {
+    justify-content: space-between;
+  }
+  .const-bridge-methods {
+    grid-template-columns: 1fr;
+  }
+  .const-bridge-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .const-meridian-needle,
+  .om-node-glide {
+    transition: none;
+    animation: none;
+  }
+  .shelf-spine[data-neighbor="prev"],
+  .shelf-spine[data-neighbor="next"] {
+    transform: none;
+  }
+}
+
+[data-motion="reduced"] .const-meridian-needle,
+[data-motion="static"] .const-meridian-needle,
+[data-motion="reduced"] .om-node-glide,
+[data-motion="static"] .om-node-glide {
+  transition: none;
+  animation: none;
+}
+
+[data-motion="reduced"] .shelf-spine[data-neighbor="prev"],
+[data-motion="reduced"] .shelf-spine[data-neighbor="next"],
+[data-motion="static"] .shelf-spine[data-neighbor="prev"],
+[data-motion="static"] .shelf-spine[data-neighbor="next"] {
+  transform: none;
+}
+
+
+

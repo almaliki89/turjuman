@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-19T17:57:59.349Z",
+  "startedAt": "2026-12-20T07:10:21.538Z",
   "platform": "linux",
   "arch": "x64",
   "matrixRoutes": 12,
@@ -7,7 +7,8 @@
   "matrixChecks": 72,
   "visualCaptureEnabled": true,
   "visualCaptureOnly": false,
-  "finishedAt": "2026-12-19T17:59:16.266Z",
+  "accessibilityChecks": 38,
+  "finishedAt": "2026-12-20T07:12:56.050Z",
   "baseUrlMode": "ephemeral-express",
-  "baseUrlOrigin": "http://127.0.0.1:63959"
+  "baseUrlOrigin": "http://127.0.0.1:57881"
 }

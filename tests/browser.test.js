@@ -16,11 +16,25 @@ const ARTIFACTS_DIR = path.join(ROOT, 'tests', 'artifacts');
 const SCREENSHOT_DIR = path.join(ARTIFACTS_DIR, 'screenshots');
 const BASELINE_PATH = path.join(ROOT, 'tests', 'visual-baseline.json');
 const BROWSER_REPORT_PATH = path.join(ARTIFACTS_DIR, 'browser-report.json');
+const ACCESSIBILITY_REPORT_PATH = path.join(ARTIFACTS_DIR, 'accessibility-report.json');
 const VISUAL_REPORT_PATH = path.join(ARTIFACTS_DIR, 'visual-report.json');
 const VISUAL_CAPTURE_REPORT_PATH = path.join(ARTIFACTS_DIR, 'visual-capture-report.json');
+const AXE_SOURCE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const CAPTURE_VISUALS = process.env.CAPTURE_VISUALS === '1' || process.argv.includes('--visual');
 const UPDATE_BASELINE = process.env.UPDATE_VISUAL_BASELINE === '1';
 const VISUAL_CAPTURE_ONLY = process.env.VISUAL_CAPTURE_ONLY === '1';
+
+function resolveChromiumExecutable() {
+  const candidates = [
+    process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+    typeof chromium.executablePath === 'function' ? chromium.executablePath() : '',
+    '/ms-playwright/chrome-headless-shell-linux64/chrome-headless-shell'
+  ].filter(Boolean);
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return candidates[0] || '';
+}
 
 const ALL_PAGES = [
   {
@@ -279,7 +293,7 @@ test.before(async () => {
   baseUrl = target.url;
   serverMode = target.mode;
 
-  const execPath = chromium.executablePath();
+  const execPath = resolveChromiumExecutable();
   if (!execPath || !fs.existsSync(execPath)) {
     throw new Error(
       `Playwright Chromium executable not found at "${execPath}". Run "npm run test:setup" (or "npx playwright install --with-deps chromium" on Linux CI) before running browser tests.`
@@ -287,7 +301,7 @@ test.before(async () => {
   }
 
   try {
-    browser = await chromium.launch();
+    browser = await chromium.launch({ executablePath: execPath });
   } catch (err) {
     throw new Error(
       `Failed to launch Playwright Chromium (${execPath}): ${err.message}. Ensure browser binaries and system dependencies are installed via "npm run test:setup".`
@@ -1112,20 +1126,359 @@ test('Knowledge Constellation: zero desktop collisions, zero clipping, keyboard 
   }
 });
 
-test('WCAG 2.2 AA contrast audit (dark & light including SVG text), reduced-motion preference & DOM geometry assertions', async () => {
-  const routes = [
+test('Interactive SVG & ARIA tablist keyboard navigation: Skill Radar, Constellation, Lab/Workbench/Glossary/Studio tabs', async () => {
+  // 1. Skill Radar SVG + axis tablist on progress.html
+  {
+    const { context, page, collector } = await openIsolatedPage(VIEWPORTS[0], 'progress.html');
+    try {
+      await page.waitForSelector('.obs-radar-svg .obs-radar-node');
+      const initRadar = await page.evaluate(() => {
+        const svg = document.querySelector('.obs-radar-svg');
+        const nodes = Array.from(svg.querySelectorAll('.obs-radar-node'));
+        const statusEl = document.getElementById('obsRadarStatus');
+        const panelEl = document.getElementById('obsAxisPanel');
+        const dimKeys = nodes.map((n) => n.getAttribute('data-dim'));
+        const tab0 = document.querySelector(`.obs-axis-btn[data-dim="${dimKeys[0]}"]`);
+        return {
+          svgRole: svg.getAttribute('role'),
+          describedBy: svg.getAttribute('aria-describedby'),
+          dimKeys,
+          statusLen: statusEl ? statusEl.textContent.trim().length : 0,
+          panelRole: panelEl ? panelEl.getAttribute('role') : '',
+          tab0Selected: tab0 ? tab0.getAttribute('aria-selected') : ''
+        };
+      });
+      assert.equal(initRadar.svgRole, 'group');
+      assert.equal(initRadar.describedBy, 'obsRadarStatus');
+      assert.ok(initRadar.dimKeys.length >= 4);
+      assert.ok(initRadar.statusLen > 20);
+      assert.equal(initRadar.panelRole, 'tabpanel');
+      assert.equal(initRadar.tab0Selected, 'true');
+
+      // Keyboard navigation on SVG radar node (ArrowRight -> End -> Home)
+      await page.locator(`.obs-radar-svg .obs-radar-node[data-dim="${initRadar.dimKeys[0]}"]`).focus();
+      await page.keyboard.press('ArrowRight');
+      const afterSvgRight = await page.evaluate((nextDim) => ({
+        dim: document.activeElement?.getAttribute('data-dim'),
+        inSvg: !!document.activeElement?.closest('.obs-radar-svg'),
+        pressed: document.activeElement?.getAttribute('aria-pressed'),
+        tab1Selected: document.querySelector(`.obs-axis-btn[data-dim="${nextDim}"]`)?.getAttribute('aria-selected'),
+        statusText: document.getElementById('obsRadarStatus')?.textContent || ''
+      }), initRadar.dimKeys[1]);
+      assert.equal(afterSvgRight.dim, initRadar.dimKeys[1]);
+      assert.equal(afterSvgRight.inSvg, true, 'Focus must restore to active SVG radar node');
+      assert.equal(afterSvgRight.pressed, 'true');
+      assert.equal(afterSvgRight.tab1Selected, 'true');
+
+      await page.keyboard.press('End');
+      const afterSvgEnd = await page.evaluate(() => document.activeElement?.getAttribute('data-dim'));
+      assert.equal(afterSvgEnd, initRadar.dimKeys[initRadar.dimKeys.length - 1]);
+
+      await page.keyboard.press('Home');
+      const afterSvgHome = await page.evaluate(() => document.activeElement?.getAttribute('data-dim'));
+      assert.equal(afterSvgHome, initRadar.dimKeys[0]);
+
+      // Keyboard navigation on HTML tablist .obs-axis-tabs
+      await page.locator(`.obs-axis-btn[data-dim="${initRadar.dimKeys[0]}"]`).focus();
+      await page.keyboard.press('ArrowRight');
+      const afterTabRight = await page.evaluate(() => ({
+        dim: document.activeElement?.getAttribute('data-dim'),
+        isBtn: document.activeElement?.classList.contains('obs-axis-btn'),
+        selected: document.activeElement?.getAttribute('aria-selected')
+      }));
+      assert.equal(afterTabRight.dim, initRadar.dimKeys[1]);
+      assert.equal(afterTabRight.isBtn, true);
+      assert.equal(afterTabRight.selected, 'true');
+
+      collector.assertClean('svg-radar-keyboard');
+    } finally {
+      await context.close();
+    }
+  }
+
+  // 2. Glossary isolated ARIA tablist + Workbench & Lab & Unit insight tablists
+  {
+    const { context, page, collector } = await openIsolatedPage(VIEWPORTS[0], 'glossary.html');
+    try {
+      await page.waitForSelector('#tabGlossaryBtn');
+      const glAria = await page.evaluate(() => {
+        const list = document.querySelector('#glossaryModeTabs .tm-tablist');
+        const linkOutside = document.querySelector('#glossaryModeTabs a[href="notebook.html"]');
+        return {
+          listRole: list ? list.getAttribute('role') : '',
+          linkInsideTablist: !!(linkOutside && linkOutside.closest('[role="tablist"]')),
+          paneRole: document.getElementById('glossaryPane')?.getAttribute('role'),
+          memRole: document.getElementById('memoryPane')?.getAttribute('role')
+        };
+      });
+      assert.equal(glAria.listRole, 'tablist');
+      assert.equal(glAria.linkInsideTablist, false, 'Navigation link must sit outside role="tablist"');
+      assert.equal(glAria.paneRole, 'tabpanel');
+      assert.equal(glAria.memRole, 'tabpanel');
+
+      await page.locator('#tabGlossaryBtn').focus();
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'tabMemoryBtn');
+      assert.equal(await page.evaluate(() => document.getElementById('memoryPane')?.hidden), false);
+
+      // Workbench tool tablist arrow key
+      await page.goto(`${baseUrl}/workbench.html?tool=diff`, { waitUntil: 'domcontentloaded' });
+      await page.waitForSelector('#wbToolTabs [data-tool="diff"]');
+      await page.locator('#wbToolTabs [data-tool="diff"]').focus();
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-tool')), 'radar');
+
+      // Unit studio insight tablist arrow key + dynamic label alignment
+      await page.goto(`${baseUrl}/unit.html?u=basics-01`, { waitUntil: 'domcontentloaded' });
+      await page.waitForSelector('.tr-insight-tabs [role="tab"]');
+      const firstInsight = page.locator('.tr-insight-tabs [role="tab"]').first();
+      await firstInsight.focus();
+      await page.keyboard.press('ArrowRight');
+      const insightAfter = await page.evaluate(() => ({
+        selected: document.activeElement?.getAttribute('aria-selected'),
+        controls: document.activeElement?.getAttribute('aria-controls')
+      }));
+      assert.equal(insightAfter.selected, 'true');
+      assert.equal(insightAfter.controls, 'trInsightPanel');
+
+      collector.assertClean('tablist-keyboard-nav');
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test('WCAG 2.2 AA & axe-core full verification (dark & light, non-text contrast, target sizes, focus non-obscuration, typography)', async () => {
+  const desktopRoutes = [
     'index.html',
     'library.html?view=editorial',
     'library.html?view=constellation',
+    'book.html?b=basics',
     'unit.html?u=basics-01',
-    'lab.html',
+    'unit-02.html',
+    'lab.html?tool=anatomy',
     'workbench.html?tool=diff',
+    'workbench.html?tool=radar',
     'progress.html',
     'glossary.html',
+    'glossary.html?tab=memory',
     'notebook.html'
   ];
+  const mobileRoutes = ['index.html', 'library.html?view=editorial', 'unit.html?u=basics-01', 'progress.html'];
+
+  const a11yReport = {
+    generatedAt: new Date().toISOString(),
+    wcagTags: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'],
+    desktopRoutesCount: desktopRoutes.length,
+    mobileRoutesCount: mobileRoutes.length,
+    themes: {},
+    interactiveStates: [],
+    totalViolations: 0,
+    checks: []
+  };
+
+  async function runPageAccessibilityAudit(page, routeLabel, theme, viewportName, isMobile) {
+    await page.addScriptTag({ content: AXE_SOURCE });
+    const axeRes = await page.evaluate(async () => {
+      return window.axe.run(document, {
+        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }
+      });
+    });
+    const violations = (axeRes.violations || []).map((v) => ({
+      id: v.id,
+      impact: v.impact,
+      help: v.help,
+      nodes: v.nodes.slice(0, 5).map((n) => ({ target: n.target, failureSummary: n.failureSummary }))
+    }));
+    assert.deepEqual(violations, [], `axe-core WCAG violations in ${theme} (${viewportName}) on ${routeLabel}: ${JSON.stringify(violations)}`);
+
+    const domAudit = await page.evaluate((mobileFlag) => {
+      function parse(str) {
+        const m = (str || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] } : null;
+      }
+      function blend(fg, bg) {
+        const a = fg.a;
+        return { r: Math.round(fg.r * a + bg.r * (1 - a)), g: Math.round(fg.g * a + bg.g * (1 - a)), b: Math.round(fg.b * a + bg.b * (1 - a)), a: 1 };
+      }
+      function lum(c) {
+        const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+      }
+      function cr(c1, c2) {
+        const l1 = lum(c1), l2 = lum(c2);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      }
+      function effBg(el, stopAtParent = false) {
+        const layers = [];
+        let cur = stopAtParent ? el.parentElement : el;
+        while (cur && cur.nodeType === 1) {
+          const bg = parse(getComputedStyle(cur).backgroundColor);
+          if (bg && bg.a > 0) layers.push(bg);
+          if (bg && bg.a >= 0.99) break;
+          cur = cur.parentElement;
+        }
+        let base = document.documentElement.dataset.theme === 'light'
+          ? { r: 243, g: 242, b: 238, a: 1 }
+          : { r: 11, g: 14, b: 17, a: 1 };
+        for (let i = layers.length - 1; i >= 0; i -= 1) base = blend(layers[i], base);
+        return base;
+      }
+
+      const textFailures = [];
+      const nonTextFailures = [];
+      const smallTargets = [];
+
+      for (const el of document.querySelectorAll('body *')) {
+        const cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
+        const tag = el.tagName.toLowerCase();
+
+        // SVG stroke non-text contrast for data/radar/constellation geometry
+        if (el.classList.contains('obs-radar-ring') || el.classList.contains('rad-ring')) {
+          const stroke = parse(cs.stroke);
+          if (stroke && stroke.a > 0) {
+            const svgWrap = el.closest('svg')?.parentElement || document.body;
+            const bg = effBg(svgWrap);
+            const ratio = cr(blend(stroke, bg), bg);
+            if (ratio < 3.0) nonTextFailures.push(`svg.${el.getAttribute('class')}=${ratio.toFixed(2)}`);
+          }
+        }
+
+        if (['svg', 'g', 'path', 'circle', 'line', 'polygon', 'rect'].includes(tag)) {
+          if (el.matches('g[role="button"], g[tabindex="0"]')) {
+            if (r.width < 24 || r.height < 24) {
+              smallTargets.push(`g.${el.getAttribute('class')}:${Math.round(r.width)}x${Math.round(r.height)}`);
+            }
+          }
+          continue;
+        }
+
+        if (tag === 'text') {
+          const fg = parse(cs.fill);
+          if (!fg) continue;
+          let bg = null;
+          if (el.classList.contains('const-node-count') && el.parentElement) {
+            const dot = el.parentElement.querySelector('circle.const-dot');
+            if (dot) bg = parse(getComputedStyle(dot).fill);
+          }
+          if (!bg) bg = effBg(el.closest('svg')?.parentElement || document.body);
+          const ratio = cr(blend(fg, bg), bg);
+          if (ratio < 4.5) textFailures.push(`svg.${el.getAttribute('class')}=${ratio.toFixed(2)}`);
+          continue;
+        }
+
+        // Interactive control border / surface non-text contrast + target sizing
+        if (el.matches('button:not(:disabled), a.btn, input:not([type="hidden"]), select, textarea, [role="tab"], .lib-status-tabs, .v4-tool-tabs')) {
+          const parentBg = effBg(el, true);
+          const ownBg = parse(cs.backgroundColor);
+          const effOwnBg = ownBg ? blend(ownBg, parentBg) : parentBg;
+          const fillContrast = cr(effOwnBg, parentBg);
+          let borderContrast = 0;
+          for (const side of ['Top', 'Bottom', 'Left', 'Right']) {
+            const bw = parseFloat(cs[`border${side}Width`] || '0') || 0;
+            const bs = cs[`border${side}Style`];
+            const bc = parse(cs[`border${side}Color`]);
+            if (bw >= 1 && bs !== 'none' && bc && bc.a > 0) {
+              borderContrast = Math.max(borderContrast, cr(blend(bc, parentBg), parentBg));
+            }
+          }
+          // Segmented .status-tab / .v4-tab-btn children sit inside a bordered rail; active tabs & standalone controls are audited directly
+          const inSegmentedTrack = (el.classList.contains('status-tab') || el.classList.contains('v4-tab-btn')) && !el.classList.contains('is-on') && !!el.closest('.lib-status-tabs, .v4-tool-tabs');
+          const needsBoundary = !inSegmentedTrack && el.matches('input, select, textarea, .btn-ghost, .chip, .status-tab.is-on, .v4-tab-btn.is-on, .lib-status-tabs, .v4-tool-tabs, [role="tab"], .dm-strat-btn, .tr-para-btn');
+          if (needsBoundary && Math.max(borderContrast, fillContrast) < 3.0) {
+            nonTextFailures.push(`${tag}.${String(el.className || '').trim().split(/\s+/).slice(0, 2).join('.')}=${Math.max(borderContrast, fillContrast).toFixed(2)}<3.0`);
+          }
+          // WCAG 2.2 AA 24x24 minimum target size (exclude container wrappers)
+          if (!el.matches('.lib-status-tabs, .v4-tool-tabs') && (r.width < 24 || r.height < 24)) {
+            smallTargets.push(`${tag}#${el.id || ''}.${String(el.className || '').trim().split(/\s+/)[0] || ''}:${Math.round(r.width)}x${Math.round(r.height)}`);
+          }
+        }
+
+        const dt = Array.from(el.childNodes).filter((n) => n.nodeType === 3 && n.nodeValue.trim()).map((n) => n.nodeValue.trim()).join(' ');
+        if (!dt) continue;
+        const fg = parse(cs.color);
+        if (!fg) continue;
+        const bg = effBg(el);
+        const ratio = cr(blend(fg, bg), bg);
+        const fs = parseFloat(cs.fontSize);
+        const fw = parseInt(cs.fontWeight, 10) || 400;
+        const min = (fs >= 24 || (fs >= 18.66 && fw >= 700)) ? 3.0 : 4.5;
+        if (ratio < min) {
+          textFailures.push(`${tag}.${String(el.className || '').trim().split(/\s+/).slice(0, 2).join('.')}=${ratio.toFixed(2)}<${min}`);
+        }
+      }
+
+      // Mobile 44x44 utility controls check
+      const mobileSmallUtility = [];
+      if (mobileFlag) {
+        for (const id of ['cmdOpenBtn', 'prefsOpenBtn', 'mobMoreBtn']) {
+          const btn = document.getElementById(id);
+          if (btn && getComputedStyle(btn).display !== 'none') {
+            const br = btn.getBoundingClientRect();
+            if (br.width < 43.5 || br.height < 43.5) {
+              mobileSmallUtility.push(`${id}:${Math.round(br.width)}x${Math.round(br.height)}`);
+            }
+          }
+        }
+      }
+
+      // Typography invariants
+      const bodyCs = getComputedStyle(document.body);
+      const h1 = document.querySelector('h1');
+      const h1Cs = h1 ? getComputedStyle(h1) : null;
+      const h1Rect = h1 ? h1.getBoundingClientRect() : null;
+      const bodyFontSize = parseFloat(bodyCs.fontSize) || 16;
+      const bodyLineRatio = (parseFloat(bodyCs.lineHeight) || bodyFontSize * 1.6) / bodyFontSize;
+      const h1FontSize = h1Cs ? parseFloat(h1Cs.fontSize) : 28;
+      const h1LineRatio = h1Cs ? (parseFloat(h1Cs.lineHeight) || h1FontSize * 1.3) / h1FontSize : 1.3;
+      const declaredArabicFont = /IBM Plex Sans Arabic/i.test(bodyCs.fontFamily);
+      const loadedArabicFont = typeof document.fonts?.check === 'function' ? document.fonts.check('16px "IBM Plex Sans Arabic"') : false;
+
+      return {
+        textFailures: Array.from(new Set(textFailures)),
+        nonTextFailures: Array.from(new Set(nonTextFailures)),
+        smallTargets: Array.from(new Set(smallTargets)),
+        mobileSmallUtility,
+        overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        h1Visible: !!(h1Rect && h1Rect.width > 0 && h1Rect.height > 0 && h1Rect.right <= window.innerWidth + 2),
+        declaredArabicFont,
+        loadedArabicFont,
+        bodyLetterSpacing: bodyCs.letterSpacing,
+        h1LetterSpacing: h1Cs ? h1Cs.letterSpacing : '0px',
+        bodyLineRatio: +bodyLineRatio.toFixed(2),
+        h1LineRatio: +h1LineRatio.toFixed(2)
+      };
+    }, isMobile);
+
+    assert.deepEqual(domAudit.textFailures, [], `Text contrast failures (${theme}, ${viewportName}) on ${routeLabel}`);
+    assert.deepEqual(domAudit.nonTextFailures, [], `Non-text contrast <3.0 failures (${theme}, ${viewportName}) on ${routeLabel}`);
+    assert.deepEqual(domAudit.smallTargets, [], `Target size <24x24px failures (${theme}, ${viewportName}) on ${routeLabel}`);
+    assert.deepEqual(domAudit.mobileSmallUtility, [], `Mobile top/bottom utility target <44x44px (${theme}) on ${routeLabel}`);
+    assert.equal(domAudit.overflow, false, `Horizontal overflow (${theme}, ${viewportName}) on ${routeLabel}`);
+    assert.equal(domAudit.h1Visible, true, `H1 geometry invalid (${theme}, ${viewportName}) on ${routeLabel}`);
+    assert.equal(domAudit.declaredArabicFont, true, `Body fontFamily must declare IBM Plex Sans Arabic on ${routeLabel}`);
+    assert.ok(['0px', 'normal'].includes(domAudit.bodyLetterSpacing), `Arabic body letter-spacing must be 0px/normal on ${routeLabel} (got ${domAudit.bodyLetterSpacing})`);
+    assert.ok(['0px', 'normal'].includes(domAudit.h1LetterSpacing), `Arabic H1 letter-spacing must be 0px/normal on ${routeLabel} (got ${domAudit.h1LetterSpacing})`);
+    assert.ok(domAudit.bodyLineRatio >= 1.45, `Body line-height ratio >= 1.45 on ${routeLabel} (got ${domAudit.bodyLineRatio})`);
+    assert.ok(domAudit.h1LineRatio >= 1.15, `Heading line-height ratio >= 1.15 on ${routeLabel} (got ${domAudit.h1LineRatio})`);
+
+    a11yReport.checks.push({
+      route: routeLabel,
+      theme,
+      viewport: viewportName,
+      axePasses: (axeRes.passes || []).length,
+      axeViolations: violations.length,
+      loadedArabicFont: domAudit.loadedArabicFont,
+      bodyLineRatio: domAudit.bodyLineRatio,
+      h1LineRatio: domAudit.h1LineRatio
+    });
+  }
 
   for (const theme of ['dark', 'light']) {
+    a11yReport.themes[theme] = { routesAudited: 0, violations: 0 };
     const { context, page, collector } = await openIsolatedPage(VIEWPORTS[0], 'index.html', {
       'mutarjim.prefs.v2': { themeMode: theme, numerals: 'arabic', motion: 'reduced' }
     });
@@ -1137,113 +1490,99 @@ test('WCAG 2.2 AA contrast audit (dark & light including SVG text), reduced-moti
       });
       assert.equal(reducedOk, true, `Reduced motion must disable transitions in ${theme} theme`);
 
-      for (const route of routes) {
+      for (const route of desktopRoutes) {
         await page.goto(`${baseUrl}/${route}`, { waitUntil: 'domcontentloaded' });
         await waitForPageReady(page);
-        await page.waitForTimeout(160);
-
-        const audit = await page.evaluate(() => {
-          function parse(str) {
-            const m = (str || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
-            return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] } : null;
-          }
-          function blend(fg, bg) {
-            const a = fg.a;
-            return { r: Math.round(fg.r * a + bg.r * (1 - a)), g: Math.round(fg.g * a + bg.g * (1 - a)), b: Math.round(fg.b * a + bg.b * (1 - a)), a: 1 };
-          }
-          function lum(c) {
-            const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-            return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
-          }
-          function cr(c1, c2) {
-            const l1 = lum(c1), l2 = lum(c2);
-            return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-          }
-          function effBg(el) {
-            const layers = [];
-            let cur = el;
-            while (cur && cur.nodeType === 1) {
-              const bg = parse(getComputedStyle(cur).backgroundColor);
-              if (bg && bg.a > 0) layers.push(bg);
-              if (bg && bg.a >= 0.99) break;
-              cur = cur.parentElement;
-            }
-            let base = document.documentElement.dataset.theme === 'light'
-              ? { r: 243, g: 242, b: 238, a: 1 }
-              : { r: 11, g: 14, b: 17, a: 1 };
-            for (let i = layers.length - 1; i >= 0; i -= 1) base = blend(layers[i], base);
-            return base;
-          }
-
-          const failures = [];
-          for (const el of document.querySelectorAll('body *')) {
-            const cs = getComputedStyle(el);
-            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
-            const r = el.getBoundingClientRect();
-            if (!r.width || !r.height) continue;
-            const tag = el.tagName.toLowerCase();
-            if (['svg', 'g', 'path', 'circle', 'line', 'polygon', 'rect'].includes(tag)) continue;
-
-            if (tag === 'text') {
-              const fg = parse(cs.fill);
-              if (!fg) continue;
-              let bg = null;
-              if (el.classList.contains('const-node-count') && el.parentElement) {
-                const dot = el.parentElement.querySelector('circle.const-dot');
-                if (dot) bg = parse(getComputedStyle(dot).fill);
-              }
-              if (!bg) bg = effBg(el.closest('svg').parentElement || document.body);
-              const ratio = cr(blend(fg, bg), bg);
-              if (ratio < 4.5) failures.push(`svg.${el.getAttribute('class')}=${ratio.toFixed(2)}`);
-              continue;
-            }
-
-            const dt = Array.from(el.childNodes).filter((n) => n.nodeType === 3 && n.nodeValue.trim()).map((n) => n.nodeValue.trim()).join(' ');
-            if (!dt) continue;
-            const fg = parse(cs.color);
-            if (!fg) continue;
-            const bg = effBg(el);
-            const ratio = cr(blend(fg, bg), bg);
-            const fs = parseFloat(cs.fontSize);
-            const fw = parseInt(cs.fontWeight, 10) || 400;
-            const min = (fs >= 24 || (fs >= 18.66 && fw >= 700)) ? 3.0 : 4.5;
-            if (ratio < min) {
-              failures.push(`${tag}.${String(el.className || '').trim().split(/\s+/).slice(0, 2).join('.')}=${ratio.toFixed(2)}<${min}`);
-            }
-          }
-
-          // Geometry & overflow check
-          const h1 = document.querySelector('h1');
-          const h1Rect = h1 ? h1.getBoundingClientRect() : null;
-          return {
-            failures: Array.from(new Set(failures)),
-            overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
-            h1Visible: !!(h1Rect && h1Rect.width > 0 && h1Rect.height > 0 && h1Rect.right <= window.innerWidth + 2)
-          };
-        });
-
-        assert.deepEqual(audit.failures, [], `Contrast failures in ${theme} theme on ${route}`);
-        assert.equal(audit.overflow, false, `Horizontal overflow on ${route} (${theme})`);
-        assert.equal(audit.h1Visible, true, `Primary heading geometry invalid on ${route} (${theme})`);
+        await page.waitForTimeout(140);
+        await runPageAccessibilityAudit(page, route, theme, 'desktop-1440', false);
+        a11yReport.themes[theme].routesAudited += 1;
       }
 
-      collector.assertClean(`wcag-audit-${theme}`);
+      // Focus Not Obscured verification on unit.html (sticky topbar) and index.html
+      await page.goto(`${baseUrl}/unit.html?u=basics-01`, { waitUntil: 'domcontentloaded' });
+      await waitForPageReady(page);
+      for (const sel of ['#unitFontUp', '#studioSaveBtn', '#quiz .q[data-q="0"] .opt[data-o="0"]']) {
+        const loc = page.locator(sel);
+        await loc.scrollIntoViewIfNeeded();
+        await loc.focus();
+        const notObscured = await page.evaluate((selector) => {
+          const el = document.querySelector(selector);
+          if (!el) return { ok: false, reason: 'missing' };
+          const r = el.getBoundingClientRect();
+          const topbar = document.querySelector('.at-topbar');
+          const topLim = topbar ? topbar.getBoundingClientRect().bottom : 0;
+          const bnav = document.querySelector('.at-bottom-nav');
+          const botVisible = bnav && getComputedStyle(bnav).display !== 'none';
+          const botLim = botVisible ? bnav.getBoundingClientRect().top : window.innerHeight;
+          const cx = Math.round(r.left + r.width / 2);
+          const cy = Math.round(r.top + r.height / 2);
+          const hit = document.elementFromPoint(cx, cy);
+          return {
+            ok: r.top >= topLim - 2 && r.bottom <= botLim + 2 && !!(hit && (hit === el || el.contains(hit))),
+            top: r.top,
+            topLim,
+            bottom: r.bottom,
+            botLim,
+            hitTag: hit ? hit.tagName : 'none'
+          };
+        }, sel);
+        assert.equal(notObscured.ok, true, `Focused ${sel} must not be obscured by fixed/sticky bars in ${theme}: ${JSON.stringify(notObscured)}`);
+      }
+
+      // Interactive state axe audits: Open Margin Drawer in Light/Dark
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForSelector('#unitMarginBtn');
+      await page.locator('#unitMarginBtn').click();
+      await page.waitForFunction(() => {
+        const d = document.getElementById('marginDrawer');
+        return d && !d.hidden && getComputedStyle(d).display !== 'none';
+      });
+      await runPageAccessibilityAudit(page, 'unit.html?u=basics-01#marginDrawer-open', theme, 'desktop-1440', false);
+      a11yReport.interactiveStates.push(`margin-drawer-${theme}`);
+
+      collector.assertClean(`wcag-desktop-${theme}`);
     } finally {
       await context.close();
     }
+
+    // Mobile 390x844 WCAG & axe audit + Open Mobile Sheet
+    const mobSetup = await openIsolatedPage(VIEWPORTS[4], 'index.html', {
+      'mutarjim.prefs.v2': { themeMode: theme, numerals: 'arabic' }
+    });
+    try {
+      for (const route of mobileRoutes) {
+        await mobSetup.page.goto(`${baseUrl}/${route}`, { waitUntil: 'domcontentloaded' });
+        await waitForPageReady(mobSetup.page);
+        await mobSetup.page.waitForTimeout(140);
+        await runPageAccessibilityAudit(mobSetup.page, route, theme, 'mobile-390', true);
+      }
+      await mobSetup.page.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
+      await waitForPageReady(mobSetup.page);
+      await mobSetup.page.locator('#mobMoreBtn').click();
+      await mobSetup.page.waitForSelector('#atMobSheet', { state: 'visible' });
+      await runPageAccessibilityAudit(mobSetup.page, 'index.html#mobile-more-sheet', theme, 'mobile-390', true);
+      a11yReport.interactiveStates.push(`mobile-more-sheet-${theme}`);
+      mobSetup.collector.assertClean(`wcag-mobile-${theme}`);
+    } finally {
+      await mobSetup.context.close();
+    }
   }
+
+  fs.mkdirSync(ARTIFACTS_DIR, { recursive: true });
+  fs.writeFileSync(ACCESSIBILITY_REPORT_PATH, JSON.stringify(a11yReport, null, 2) + '\n', 'utf8');
+  suiteMetrics.accessibilityChecks = a11yReport.checks.length;
 });
 
-test('Visual QA negative-control mutation suite: detects color change, position shift, missing component, dimension change, and altered region', () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'turjuman-vqa-neg-'));
+test('Visual QA 10-defect negative-control mutation suite: rejects color, shift, missing component, size, region, crop MAE/SSIM, focus/error state, corrupt PNG, blank render, and fullPage height drift', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'turjuman-vqa-neg10-'));
   try {
     const W = 256;
     const H = 256;
-    const makePng = (painter) => {
-      const png = new PNG({ width: W, height: H });
-      for (let y = 0; y < H; y += 1) {
-        for (let x = 0; x < W; x += 1) {
-          const off = (y * W + x) * 4;
+    const makePng = (w, h, painter) => {
+      const png = new PNG({ width: w, height: h });
+      for (let y = 0; y < h; y += 1) {
+        for (let x = 0; x < w; x += 1) {
+          const off = (y * w + x) * 4;
           const [r, g, b] = painter(x, y);
           png.data[off] = r;
           png.data[off + 1] = g;
@@ -1258,92 +1597,140 @@ test('Visual QA negative-control mutation suite: detects color change, position 
       if (y < 32) return [30, 38, 48];
       if (x >= 24 && x < 120 && y >= 56 && y < 136) return [212, 168, 83]; // brass card
       if (x >= 140 && x < 232 && y >= 56 && y < 136) return [103, 183, 178]; // teal card
+      if (x >= 40 && x < 88 && y >= 176 && y < 212) return [196, 91, 91]; // active state badge
       if (x >= 24 && x < 232 && y >= 164 && y < 224) return [237, 234, 225]; // ivory band
       return [11, 14, 17];
     };
 
+    const crops = [
+      { name: 'brass-card', x: 24, y: 56, width: 96, height: 80 },
+      { name: 'state-badge', x: 40, y: 176, width: 48, height: 36 }
+    ];
+
     const baseFile = path.join(tmpDir, 'sample.png');
     const baselinePath = path.join(tmpDir, 'baseline.json');
-    fs.writeFileSync(baseFile, PNG.sync.write(makePng(basePainter)));
+    fs.writeFileSync(baseFile, PNG.sync.write(makePng(W, H, basePainter)));
     verifyScreenshotSet({
       screenshotDir: tmpDir,
       baselinePath,
-      expectedItems: [{ file: 'sample.png', width: W, height: H }],
+      expectedItems: [{ file: 'sample.png', width: W, height: H, crops }],
       updateBaseline: true
     });
 
-    const cases = [
-      {
-        name: 'color-change',
-        w: W,
-        h: H,
-        painter: (x, y) => {
-          const [r, g, b] = basePainter(x, y);
-          return [Math.min(255, r + 40), Math.max(0, g - 35), Math.min(255, b + 45)];
-        }
-      },
-      {
-        name: 'position-shift',
-        w: W,
-        h: H,
-        painter: (x, y) => basePainter(x, (y + 48) % H)
-      },
-      {
-        name: 'missing-component',
-        w: W,
-        h: H,
-        painter: (x, y) => (x >= 24 && x < 232 && y >= 164 && y < 224 ? [11, 14, 17] : basePainter(x, y))
-      },
-      {
-        name: 'dimension-change',
-        w: 240,
-        h: 240,
-        painter: (x, y) => basePainter(Math.min(W - 1, x), Math.min(H - 1, y))
-      },
-      {
-        name: 'altered-region',
-        w: W,
-        h: H,
-        painter: (x, y) => (x >= 24 && x < 120 && y >= 56 && y < 136 ? [220, 48, 48] : basePainter(x, y))
-      }
+    // 1–5: Global / structural / region mutations
+    const gridMutations = [
+      { name: '01-color-change', w: W, h: H, painter: (x, y) => { const [r, g, b] = basePainter(x, y); return [Math.min(255, r + 40), Math.max(0, g - 35), Math.min(255, b + 45)]; } },
+      { name: '02-position-shift', w: W, h: H, painter: (x, y) => basePainter(x, (y + 48) % H) },
+      { name: '03-missing-component', w: W, h: H, painter: (x, y) => (x >= 24 && x < 232 && y >= 164 && y < 224 ? [11, 14, 17] : basePainter(x, y)) },
+      { name: '04-dimension-change', w: 240, h: 240, painter: (x, y) => basePainter(Math.min(W - 1, x), Math.min(H - 1, y)) },
+      { name: '05-altered-region', w: W, h: H, painter: (x, y) => (x >= 24 && x < 120 && y >= 56 && y < 136 ? [220, 48, 48] : basePainter(x, y)) }
     ];
-
-    for (const c of cases) {
-      const png = new PNG({ width: c.w, height: c.h });
-      for (let y = 0; y < c.h; y += 1) {
-        for (let x = 0; x < c.w; x += 1) {
-          const off = (y * c.w + x) * 4;
-          const [r, g, b] = c.painter(x, y);
-          png.data[off] = r;
-          png.data[off + 1] = g;
-          png.data[off + 2] = b;
-          png.data[off + 3] = 255;
-        }
-      }
-      fs.writeFileSync(baseFile, PNG.sync.write(png));
+    for (const c of gridMutations) {
+      fs.writeFileSync(baseFile, PNG.sync.write(makePng(c.w, c.h, c.painter)));
       assert.throws(
         () => verifyScreenshotSet({
           screenshotDir: tmpDir,
           baselinePath,
-          expectedItems: [{ file: 'sample.png', width: W, height: H }]
+          expectedItems: [{ file: 'sample.png', width: W, height: H, crops }]
         }),
         /Visual QA failed/,
-        `Negative control "${c.name}" must be rejected by verifyScreenshotSet`
+        `Negative control "${c.name}" must fail`
       );
     }
+
+    // 6: Localized defect inside component crop even with global grid tolerances loosened
+    fs.writeFileSync(
+      baseFile,
+      PNG.sync.write(makePng(W, H, (x, y) => (x >= 32 && x < 84 && y >= 68 && y < 116 ? [18, 22, 28] : basePainter(x, y))))
+    );
+    assert.throws(
+      () => verifyScreenshotSet({
+        screenshotDir: tmpDir,
+        baselinePath,
+        expectedItems: [{ file: 'sample.png', width: W, height: H, crops }],
+        maxMeanDiff: 100,
+        maxBlockChannelDiff: 255,
+        maxGrid8MeanDiff: 100,
+        maxGrid8BlockDiff: 255,
+        maxGrid4MeanDiff: 100,
+        maxRegionMeanDiff: 100,
+        maxElevatedCellsRatio: 1
+      }),
+      /crop "brass-card" (MAE|SSIM)/,
+      '06-localized-crop-mae-ssim-drift must be caught by component crop verification alone'
+    );
+
+    // 7: Missing focus/error badge highlight inside state-badge crop
+    fs.writeFileSync(
+      baseFile,
+      PNG.sync.write(makePng(W, H, (x, y) => (x >= 40 && x < 88 && y >= 176 && y < 212 ? [237, 234, 225] : basePainter(x, y))))
+    );
+    assert.throws(
+      () => verifyScreenshotSet({
+        screenshotDir: tmpDir,
+        baselinePath,
+        expectedItems: [{ file: 'sample.png', width: W, height: H, crops }],
+        maxMeanDiff: 100,
+        maxBlockChannelDiff: 255,
+        maxGrid8MeanDiff: 100,
+        maxGrid8BlockDiff: 255,
+        maxGrid4MeanDiff: 100,
+        maxRegionMeanDiff: 100,
+        maxElevatedCellsRatio: 1
+      }),
+      /crop "state-badge"/,
+      '07-broken-interactive-state must fail crop check'
+    );
+
+    // 8: Corrupted PNG
+    fs.writeFileSync(baseFile, Buffer.from('not-a-valid-png-payload'));
+    assert.throws(
+      () => verifyScreenshotSet({ screenshotDir: tmpDir, baselinePath, expectedItems: [{ file: 'sample.png', width: W, height: H }] }),
+      /Invalid or corrupted PNG/,
+      '08-corrupted-png must fail'
+    );
+
+    // 9: Blank / low-variance render
+    fs.writeFileSync(baseFile, PNG.sync.write(makePng(W, H, () => [11, 14, 17])));
+    assert.throws(
+      () => verifyScreenshotSet({ screenshotDir: tmpDir, baselinePath, expectedItems: [{ file: 'sample.png', width: W, height: H }] }),
+      /blank or low-variance render/,
+      '09-blank-low-variance must fail'
+    );
+
+    // 10: Full-page height drift (>5% shrinkage or layout truncation)
+    const fpFile = path.join(tmpDir, 'fullpage.png');
+    const fpBaseline = path.join(tmpDir, 'fp-baseline.json');
+    fs.writeFileSync(fpFile, PNG.sync.write(makePng(256, 400, (x, y) => (y % 40 < 20 ? [212, 168, 83] : [20, 26, 34]))));
+    verifyScreenshotSet({
+      screenshotDir: tmpDir,
+      baselinePath: fpBaseline,
+      expectedItems: [{ file: 'fullpage.png', width: 256, minHeight: 300, fullPage: true }],
+      updateBaseline: true
+    });
+    fs.writeFileSync(fpFile, PNG.sync.write(makePng(256, 320, (x, y) => (y % 40 < 20 ? [212, 168, 83] : [20, 26, 34]))));
+    assert.throws(
+      () => verifyScreenshotSet({
+        screenshotDir: tmpDir,
+        baselinePath: fpBaseline,
+        expectedItems: [{ file: 'fullpage.png', width: 256, minHeight: 300, fullPage: true }]
+      }),
+      /baseline dimension mismatch/,
+      '10-fullpage-height-drift must fail'
+    );
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
 
 if (CAPTURE_VISUALS) {
-  test('Capture & validate Dark + Light Mode Desktop (1440x1000) and Mobile (390x844 & 360x800) screenshots against visual baseline', async () => {
-    const shots = [
-      { key: 'dashboard', url: 'index.html' },
-      { key: 'library-editorial', url: 'library.html?view=editorial' },
+  test('Capture & validate Dark + Light Mode (with 10 Light interactive states), component crop MAE/SSIM, Mobile (390/360) & Full-Page screenshots', async () => {
+    const darkShots = [
+      { key: 'dashboard', url: 'index.html', crops: ['.at-topbar', '#statGrid', '#dailyChallengeCard'] },
+      { key: 'library-editorial', url: 'library.html?view=editorial', crops: ['.at-topbar', '#bookGrid'] },
       { key: 'library-catalogue', url: 'library.html?view=catalogue' },
-      { key: 'library-constellation', url: 'library.html?view=constellation' },
-      { key: 'unit-reading', url: 'unit.html?u=basics-01' },
+      { key: 'library-constellation', url: 'library.html?view=constellation', crops: ['.const-svg'] },
+      { key: 'unit-reading', url: 'unit.html?u=basics-01', crops: ['.at-topbar', '.u-hero'] },
       {
         key: 'unit-parallel-studio',
         url: 'unit.html?u=basics-01#trStudio',
@@ -1351,7 +1738,8 @@ if (CAPTURE_VISUALS) {
           await page.waitForSelector('#unitBilingualBtn');
           await page.locator('#unitBilingualBtn').click();
           await page.locator('#trStudio').scrollIntoViewIfNeeded();
-        }
+        },
+        crops: ['#trStudio']
       },
       {
         key: 'unit-margin-drawer',
@@ -1360,29 +1748,117 @@ if (CAPTURE_VISUALS) {
           await page.waitForSelector('#unitMarginBtn');
           await page.locator('#sec-1 .sec-bm-btn').click();
           await page.locator('#unitMarginBtn').click();
-        }
+        },
+        crops: ['#marginDrawer']
       },
       { key: 'unit-02', url: 'unit-02.html' },
       { key: 'lab-anatomy', url: 'lab.html?tool=anatomy' },
       { key: 'lab-corpus', url: 'lab.html?tool=corpus' },
-      { key: 'workbench-diff', url: 'workbench.html?tool=diff' },
+      { key: 'workbench-diff', url: 'workbench.html?tool=diff', crops: ['.at-topbar', '#wbStage'] },
       { key: 'workbench-qa', url: 'workbench.html?tool=qa' },
-      { key: 'progress-observatory', url: 'progress.html' },
+      { key: 'progress-observatory', url: 'progress.html', crops: ['#obsRadarSvgWrap', '#obsAxisPanel'] },
       { key: 'glossary', url: 'glossary.html' },
       { key: 'notebook', url: 'notebook.html' }
     ];
 
-    const lightShots = [
-      { key: 'dashboard', url: 'index.html' },
-      { key: 'library-editorial', url: 'library.html?view=editorial' },
+    const lightStaticShots = [
+      { key: 'dashboard', url: 'index.html', crops: ['.at-topbar', '#statGrid', '#dailyChallengeCard'] },
+      { key: 'library-editorial', url: 'library.html?view=editorial', crops: ['.at-topbar', '#bookGrid'] },
       { key: 'library-catalogue', url: 'library.html?view=catalogue' },
-      { key: 'library-constellation', url: 'library.html?view=constellation' },
-      { key: 'unit-reading', url: 'unit.html?u=basics-01' },
+      { key: 'library-constellation', url: 'library.html?view=constellation', crops: ['.const-svg'] },
+      { key: 'unit-reading', url: 'unit.html?u=basics-01', crops: ['.at-topbar', '.u-hero'] },
       { key: 'lab-anatomy', url: 'lab.html?tool=anatomy' },
       { key: 'workbench-diff', url: 'workbench.html?tool=diff' },
-      { key: 'progress-observatory', url: 'progress.html' },
+      { key: 'progress-observatory', url: 'progress.html', crops: ['#obsRadarSvgWrap'] },
       { key: 'glossary', url: 'glossary.html' },
       { key: 'notebook', url: 'notebook.html' }
+    ];
+
+    const lightInteractiveDesktopShots = [
+      {
+        key: 'unit-parallel-studio',
+        url: 'unit.html?u=basics-01#trStudio',
+        setup: async (page) => {
+          await page.waitForSelector('#unitBilingualBtn');
+          await page.locator('#unitBilingualBtn').click();
+          await page.locator('#trStudio').scrollIntoViewIfNeeded();
+        },
+        crops: ['#trStudio']
+      },
+      {
+        key: 'unit-margin-drawer',
+        url: 'unit.html?u=basics-01',
+        setup: async (page) => {
+          await page.waitForSelector('#unitMarginBtn');
+          await page.locator('#sec-1 .sec-bm-btn').click();
+          await page.locator('#unitMarginBtn').click();
+        },
+        crops: ['#marginDrawer']
+      },
+      {
+        key: 'constellation-selected',
+        url: 'library.html?view=constellation',
+        setup: async (page) => {
+          await page.waitForSelector('.const-svg .const-concept:not(.is-selected)');
+          await page.locator('.const-svg .const-concept:not(.is-selected)').first().click();
+        },
+        crops: ['.const-svg']
+      },
+      {
+        key: 'library-search-results',
+        url: 'library.html?view=editorial',
+        setup: async (page) => {
+          await page.waitForSelector('#libSearch');
+          await page.locator('#libSearch').fill('أساسيات');
+          await page.waitForTimeout(100);
+        }
+      },
+      {
+        key: 'library-filters-active',
+        url: 'library.html?view=editorial',
+        setup: async (page) => {
+          await page.waitForSelector('#domainChips .chip');
+          await page.locator('#domainChips .chip').nth(1).click();
+          await page.locator('#statusTabs [data-status="new"]').click();
+          await page.waitForTimeout(80);
+        }
+      },
+      {
+        key: 'glossary-memory',
+        url: 'glossary.html?tab=memory',
+        setup: async (page) => {
+          await page.waitForSelector('#memoryPane:not([hidden])');
+        }
+      },
+      {
+        key: 'notebook-self-test',
+        url: 'notebook.html',
+        setup: async (page) => {
+          await page.waitForSelector('#nbSelfTestBtn');
+          await page.locator('#nbSelfTestBtn').click();
+        }
+      },
+      {
+        key: 'unit-quiz-error',
+        url: 'unit.html?u=basics-01',
+        setup: async (page) => {
+          await page.waitForSelector('#quiz .q[data-q="0"] .opt[data-o="0"]');
+          await page.locator('#quiz .q[data-q="0"] .opt[data-o="0"]').click();
+          await page.locator('#quiz').scrollIntoViewIfNeeded();
+        },
+        crops: ['#quiz']
+      }
+    ];
+
+    const fullPageRoutes = [
+      { key: 'dashboard', url: 'index.html' },
+      { key: 'library-editorial', url: 'library.html?view=editorial' },
+      { key: 'library-constellation', url: 'library.html?view=constellation' },
+      { key: 'unit-reading', url: 'unit.html?u=basics-01' },
+      { key: 'progress-observatory', url: 'progress.html' },
+      { key: 'glossary', url: 'glossary.html' },
+      { key: 'notebook', url: 'notebook.html' },
+      { key: 'workbench-diff', url: 'workbench.html?tool=diff' }
     ];
 
     const seed = {
@@ -1390,6 +1866,9 @@ if (CAPTURE_VISUALS) {
       'mutarjim.glossary': [
         { en: 'out of this world', ar: 'لا يُقاوَم', note: 'تعبير مجازي', at: '2026-01-01T10:00:00.000Z' },
         { en: 'pass a law', ar: 'يُصدر قانوناً', note: 'تلازم لفظي', at: '2026-01-02T10:00:00.000Z' }
+      ],
+      'mutarjim.studioRevisions.v3': [
+        { unitId: 'basics-01', paragraphIdx: 0, text: 'طعامنا يفوق الوصف.', rationale: 'ترجمة تواصلية طبيعية', at: '2026-01-02T10:30:00.000Z' }
       ],
       'mutarjim.notebook.basics-01': [
         { q: 'ترجمة Don’t mention it', chosen: 'لا تذكرها', right: 'العفو، لا شكر على واجب', why: 'رد مجاملة اصطلاحي', at: '2026-01-02T11:00:00.000Z' }
@@ -1400,7 +1879,34 @@ if (CAPTURE_VISUALS) {
       'mutarjim.prefs.v2': { themeMode: 'light', numerals: 'arabic' }
     };
 
+    async function measureVisibleCrops(page, selectors, maxW, maxH) {
+      if (!selectors || !selectors.length) return undefined;
+      const crops = await page.evaluate(({ sels, w, h }) => {
+        const out = [];
+        for (const sel of sels) {
+          const el = document.querySelector(sel);
+          if (!el) continue;
+          const cs = getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+          const r = el.getBoundingClientRect();
+          const x = Math.max(0, Math.floor(r.left));
+          const y = Math.max(0, Math.floor(r.top));
+          const right = Math.min(w, Math.ceil(r.right));
+          const bottom = Math.min(h, Math.ceil(r.bottom));
+          const cw = right - x;
+          const ch = bottom - y;
+          if (cw >= 24 && ch >= 24) {
+            out.push({ name: sel.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, ''), x, y, width: cw, height: ch });
+          }
+        }
+        return out;
+      }, { sels: selectors, w: maxW, h: maxH });
+      return crops.length ? crops : undefined;
+    }
+
     const expectedItems = [];
+
+    // 1. Dark Mode Desktop 1440x1000 + Full-Page Dark Captures
     const deskCtx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     try {
       await deskCtx.addInitScript((entries) => {
@@ -1408,23 +1914,36 @@ if (CAPTURE_VISUALS) {
       }, seed);
       const deskPage = await deskCtx.newPage();
 
-      for (const s of shots) {
+      for (const s of darkShots) {
         await deskPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
         await waitForPageReady(deskPage);
         if (s.setup) await s.setup(deskPage);
         await deskPage.waitForTimeout(140);
+        const crops = await measureVisibleCrops(deskPage, s.crops, 1440, 1000);
         const fileName = `${s.key}__desktop-1440.png`;
-        await deskPage.screenshot({
-          path: path.join(SCREENSHOT_DIR, fileName),
-          fullPage: false
-        });
-        expectedItems.push({ file: fileName, width: 1440, height: 1000 });
+        await deskPage.screenshot({ path: path.join(SCREENSHOT_DIR, fileName), fullPage: false });
+        expectedItems.push({ file: fileName, width: 1440, height: 1000, ...(crops ? { crops } : {}) });
+      }
+
+      for (const fp of fullPageRoutes) {
+        await deskPage.goto(`${baseUrl}/${fp.url}`, { waitUntil: 'load' });
+        await waitForPageReady(deskPage);
+        await deskPage.waitForTimeout(140);
+        const docMetrics = await deskPage.evaluate(() => ({
+          scrollW: document.documentElement.scrollWidth,
+          innerW: window.innerWidth,
+          scrollH: document.documentElement.scrollHeight
+        }));
+        assert.ok(docMetrics.scrollW <= docMetrics.innerW + 1, `Full-page ${fp.key} horizontal overflow`);
+        const fileName = `fullpage__${fp.key}__desktop-1440.png`;
+        await deskPage.screenshot({ path: path.join(SCREENSHOT_DIR, fileName), fullPage: true });
+        expectedItems.push({ file: fileName, width: 1440, minHeight: 900, fullPage: true });
       }
     } finally {
       await deskCtx.close();
     }
 
-    // Light Mode (Daylight Reading Room) Desktop 1440x1000
+    // 2. Light Mode (Daylight Reading Room) Desktop 1440x1000: static + 8 interactive states + key full-page
     const lightDeskCtx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     try {
       await lightDeskCtx.addInitScript((entries) => {
@@ -1432,22 +1951,52 @@ if (CAPTURE_VISUALS) {
       }, lightSeed);
       const lightDeskPage = await lightDeskCtx.newPage();
 
-      for (const s of lightShots) {
+      for (const s of [...lightStaticShots, ...lightInteractiveDesktopShots]) {
         await lightDeskPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
         await waitForPageReady(lightDeskPage);
+        if (s.setup) await s.setup(lightDeskPage);
         await lightDeskPage.waitForTimeout(140);
+        const crops = await measureVisibleCrops(lightDeskPage, s.crops, 1440, 1000);
         const fileName = `${s.key}__light__desktop-1440.png`;
-        await lightDeskPage.screenshot({
-          path: path.join(SCREENSHOT_DIR, fileName),
-          fullPage: false
-        });
-        expectedItems.push({ file: fileName, width: 1440, height: 1000 });
+        await lightDeskPage.screenshot({ path: path.join(SCREENSHOT_DIR, fileName), fullPage: false });
+        expectedItems.push({ file: fileName, width: 1440, height: 1000, ...(crops ? { crops } : {}) });
+      }
+
+      for (const fp of fullPageRoutes.slice(0, 4)) {
+        await lightDeskPage.goto(`${baseUrl}/${fp.url}`, { waitUntil: 'load' });
+        await waitForPageReady(lightDeskPage);
+        await lightDeskPage.waitForTimeout(140);
+        const fileName = `fullpage__${fp.key}__light__desktop-1440.png`;
+        await lightDeskPage.screenshot({ path: path.join(SCREENSHOT_DIR, fileName), fullPage: true });
+        expectedItems.push({ file: fileName, width: 1440, minHeight: 900, fullPage: true });
       }
     } finally {
       await lightDeskCtx.close();
     }
 
-    for (const mobVp of [VIEWPORTS[4], VIEWPORTS[5]]) { // 390x844 and 360x800
+    // 2b. Clean zero-state Light Dashboard + Daily Challenge revealed (#10 Light interactive state)
+    const cleanLightCtx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    try {
+      await cleanLightCtx.addInitScript(() => {
+        localStorage.setItem('mutarjim.prefs.v2', JSON.stringify({ themeMode: 'light', numerals: 'arabic' }));
+      });
+      const cleanPage = await cleanLightCtx.newPage();
+      await cleanPage.goto(`${baseUrl}/index.html`, { waitUntil: 'load' });
+      await waitForPageReady(cleanPage);
+      await cleanPage.waitForSelector('#dailyRevealBtn');
+      await cleanPage.locator('#dailyRevealBtn').click();
+      await cleanPage.waitForSelector('#dailyAnswerBox:not([hidden])');
+      await cleanPage.waitForTimeout(120);
+      const crops = await measureVisibleCrops(cleanPage, ['#dailyChallengeCard', '#statGrid'], 1440, 1000);
+      const fileName = 'dashboard-zero-challenge__light__desktop-1440.png';
+      await cleanPage.screenshot({ path: path.join(SCREENSHOT_DIR, fileName), fullPage: false });
+      expectedItems.push({ file: fileName, width: 1440, height: 1000, ...(crops ? { crops } : {}) });
+    } finally {
+      await cleanLightCtx.close();
+    }
+
+    // 3. Dark Mode Mobile 390x844 and 360x800
+    for (const mobVp of [VIEWPORTS[4], VIEWPORTS[5]]) {
       const mobCtx = await browser.newContext({
         viewport: { width: mobVp.width, height: mobVp.height },
         hasTouch: true,
@@ -1459,37 +2008,31 @@ if (CAPTURE_VISUALS) {
         }, seed);
         const mobPage = await mobCtx.newPage();
 
-        for (const s of shots) {
+        for (const s of darkShots) {
           await mobPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
           await waitForPageReady(mobPage);
           if (s.setup) await s.setup(mobPage);
           await mobPage.waitForTimeout(140);
           const fileName = `${s.key}__${mobVp.name}.png`;
-          await mobPage.screenshot({
-            path: path.join(SCREENSHOT_DIR, fileName),
-            fullPage: false
-          });
+          await mobPage.screenshot({ path: path.join(SCREENSHOT_DIR, fileName), fullPage: false });
           expectedItems.push({ file: fileName, width: mobVp.width, height: mobVp.height });
         }
 
-        // Also capture open Mobile More Sheet
         await mobPage.goto(`${baseUrl}/index.html`, { waitUntil: 'load' });
         await waitForPageReady(mobPage);
         await mobPage.locator('#mobMoreBtn').click();
         await mobPage.waitForSelector('#atMobSheet', { state: 'visible' });
         await mobPage.waitForTimeout(160);
+        const crops = await measureVisibleCrops(mobPage, ['#atMobSheet'], mobVp.width, mobVp.height);
         const sheetFileName = `mobile-more-sheet__${mobVp.name}.png`;
-        await mobPage.screenshot({
-          path: path.join(SCREENSHOT_DIR, sheetFileName),
-          fullPage: false
-        });
-        expectedItems.push({ file: sheetFileName, width: mobVp.width, height: mobVp.height });
+        await mobPage.screenshot({ path: path.join(SCREENSHOT_DIR, sheetFileName), fullPage: false });
+        expectedItems.push({ file: sheetFileName, width: mobVp.width, height: mobVp.height, ...(crops ? { crops } : {}) });
       } finally {
         await mobCtx.close();
       }
     }
 
-    // Light Mode (Daylight Reading Room) Mobile 390x844
+    // 4. Light Mode Mobile 390x844 (static + Mobile More Sheet + Secondary Active Nav)
     const lightMobCtx = await browser.newContext({
       viewport: { width: VIEWPORTS[4].width, height: VIEWPORTS[4].height },
       hasTouch: true,
@@ -1501,17 +2044,41 @@ if (CAPTURE_VISUALS) {
       }, lightSeed);
       const lightMobPage = await lightMobCtx.newPage();
 
-      for (const s of lightShots) {
+      for (const s of lightStaticShots) {
         await lightMobPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
         await waitForPageReady(lightMobPage);
         await lightMobPage.waitForTimeout(140);
         const fileName = `${s.key}__light__mobile-390.png`;
-        await lightMobPage.screenshot({
-          path: path.join(SCREENSHOT_DIR, fileName),
-          fullPage: false
-        });
+        await lightMobPage.screenshot({ path: path.join(SCREENSHOT_DIR, fileName), fullPage: false });
         expectedItems.push({ file: fileName, width: VIEWPORTS[4].width, height: VIEWPORTS[4].height });
       }
+
+      // Light Mobile More Sheet open (#3 Light interactive state)
+      await lightMobPage.goto(`${baseUrl}/index.html`, { waitUntil: 'load' });
+      await waitForPageReady(lightMobPage);
+      await lightMobPage.locator('#mobMoreBtn').click();
+      await lightMobPage.waitForSelector('#atMobSheet', { state: 'visible' });
+      await lightMobPage.waitForTimeout(160);
+      const sheetCrops = await measureVisibleCrops(lightMobPage, ['#atMobSheet'], VIEWPORTS[4].width, VIEWPORTS[4].height);
+      await lightMobPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'mobile-more-sheet__light__mobile-390.png'), fullPage: false });
+      expectedItems.push({
+        file: 'mobile-more-sheet__light__mobile-390.png',
+        width: VIEWPORTS[4].width,
+        height: VIEWPORTS[4].height,
+        ...(sheetCrops ? { crops: sheetCrops } : {})
+      });
+
+      // Light Secondary Nav active on mobile progress (#4 Light interactive state)
+      await lightMobPage.locator('#atMobSheet a[href="progress.html"]').click();
+      await lightMobPage.waitForURL('**/progress.html');
+      await waitForPageReady(lightMobPage);
+      await lightMobPage.waitForTimeout(120);
+      await lightMobPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'secondary-nav-progress__light__mobile-390.png'), fullPage: false });
+      expectedItems.push({
+        file: 'secondary-nav-progress__light__mobile-390.png',
+        width: VIEWPORTS[4].width,
+        height: VIEWPORTS[4].height
+      });
     } finally {
       await lightMobCtx.close();
     }

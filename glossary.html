@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تُرْجُمان — الذاكرة المصطلحية</title>
 <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
-<script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme')||'dark';if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.lineHeight)document.documentElement.setAttribute('data-leading',p.lineHeight);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.numerals)document.documentElement.setAttribute('data-numerals',p.numerals);if(p.bilingualLayout)document.documentElement.setAttribute('data-bilingual',p.bilingualLayout);if(p.motion==='reduced')document.documentElement.setAttribute('data-motion','reduced');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme.v5')||localStorage.getItem('mutarjim.theme')||'dark';if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',(t==='light'||t==='reading')?t:'dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.lineHeight)document.documentElement.setAttribute('data-leading',p.lineHeight);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.numerals)document.documentElement.setAttribute('data-numerals',p.numerals);if(p.bilingualLayout)document.documentElement.setAttribute('data-bilingual',p.bilingualLayout);if(p.motion==='reduced'||p.motion==='static')document.documentElement.setAttribute('data-motion',p.motion);if(p.experience3d==='off')document.documentElement.setAttribute('data-3d','off');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
 <link rel="stylesheet" href="atelier.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="library.css">
@@ -20,15 +20,18 @@
         <p class="eyebrow">الذاكرة المصطلحية وذاكرة الترجمة</p>
         <h1 id="glossaryHeroTitle">قاموسك الشخصي: ذاكرة قراراتك لا قوائم جاهزة</h1>
         <p class="lede" id="termIntro">كل مصطلح تقرّره في درس أو تضيفه هنا يُحفظ مع مصدره وتعليله وحالة إتقانه.</p>
-        <div class="lib-status-tabs tm-mode-tabs" id="glossaryModeTabs" role="tablist" aria-label="عرض الذاكرة اللغوية">
-          <button class="status-tab is-on" type="button" role="tab" aria-selected="true" data-tab="glossary">القاموس الشخصي</button>
-          <button class="status-tab" type="button" role="tab" aria-selected="false" data-tab="memory">ذاكرة الترجمة وتطور المحاولات</button>
+        <div class="lib-status-tabs tm-mode-tabs" id="glossaryModeTabs">
+          <div class="tm-tablist" role="tablist" aria-label="عرض الذاكرة اللغوية">
+            <button class="status-tab is-on" id="tabGlossaryBtn" type="button" role="tab" aria-selected="true" aria-controls="glossaryPane" data-tab="glossary">القاموس الشخصي</button>
+            <button class="status-tab" id="tabClustersBtn" type="button" role="tab" aria-selected="false" aria-controls="clustersPane" data-tab="clusters">خريطة الحقول الدلالية</button>
+            <button class="status-tab" id="tabMemoryBtn" type="button" role="tab" aria-selected="false" aria-controls="memoryPane" data-tab="memory">ذاكرة الترجمة وتطور المحاولات</button>
+          </div>
           <a class="status-tab status-tab-link" href="lab.html?tool=spectrum">طيف المعنى السياقي ←</a>
           <a class="status-tab status-tab-link" href="lab.html?tool=collocations">التلازمات اللفظية ←</a>
         </div>
       </section>
 
-      <div id="glossaryPane">
+      <div id="glossaryPane" role="tabpanel" aria-labelledby="tabGlossaryBtn">
         <form class="term-form" id="termForm">
           <label>
             <span>المصطلح الإنجليزي</span>
@@ -97,11 +100,13 @@
           </div>
         </div>
 
+        <div class="term-mastery-strip" id="termMasteryStrip"></div>
         <div class="term-list" id="termList"></div>
         <p class="empty" id="termEmpty" hidden>لا مصطلحات مطابقة هنا. أضف من قسم «قابل» أو «بوصلة القرار الترجمي» داخل أي درس، أو من النموذج أعلاه.</p>
       </div>
 
-      <section id="memoryPane" class="tm-pane" hidden aria-label="ذاكرة الترجمة وتطور المحاولات"></section>
+      <section id="clustersPane" class="tm-pane" role="tabpanel" aria-labelledby="tabClustersBtn" hidden aria-label="خريطة الحقول الدلالية للمصطلحات"></section>
+      <section id="memoryPane" class="tm-pane" role="tabpanel" aria-labelledby="tabMemoryBtn" hidden aria-label="ذاكرة الترجمة وتطور المحاولات"></section>
 
       <footer class="foot">
         <p>الذاكرة المصطلحية محفوظة في متصفحك، وتُصدَّر كملف CSV بترميز UTF-8 يفتح مباشرةً في Excel أو Sheets.</p>

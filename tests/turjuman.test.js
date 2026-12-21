@@ -395,8 +395,8 @@ test('HTML integrity: unboxed index & progress sections, zero stray .dash-panel 
     'lab.html': ['atelierShell', 'labToolTabs', 'labStage'],
     'workbench.html': ['atelierShell', 'wbToolTabs', 'wbStage'],
     'progress.html': ['atelierShell', 'profName', 'nameForm', 'nameInput', 'nameMsg', 'openPrefsFromObs', 'obsPrefsGrid', 'profStats', 'obsWorkspaceStrip', 'obsRadarStatus', 'obsRadarSvgWrap', 'obsRadarInspector', 'obsAcquisitionWrap', 'obsActivity', 'domainBars', 'weakAreas', 'nextCard', 'bookProgress', 'backupBtn', 'restoreInput', 'backupMsg'],
-    'glossary.html': ['atelierShell', 'glossaryHeroTitle', 'termIntro', 'glossaryModeTabs', 'glossaryPane', 'termForm', 'termEn', 'termAr', 'termNote', 'termCatInput', 'formMsg', 'recallBox', 'recallMeta', 'recallCloseBtn', 'recallCardHost', 'termSearch', 'termBookFilter', 'termCatFilter', 'recallStartBtn', 'exportBtn', 'termStatusTabs', 'termList', 'termEmpty', 'memoryPane'],
-    'notebook.html': ['atelierShell', 'nbIntro', 'nbSearch', 'nbBook', 'nbSelfTestBtn', 'nbExport', 'nbClear', 'nbCatChips', 'nbSummaryStrip', 'nbMsg', 'nbList', 'nbEmpty']
+    'glossary.html': ['atelierShell', 'glossaryHeroTitle', 'termIntro', 'glossaryModeTabs', 'glossaryPane', 'clustersPane', 'tabClustersBtn', 'termMasteryStrip', 'termForm', 'termEn', 'termAr', 'termNote', 'termCatInput', 'formMsg', 'recallBox', 'recallMeta', 'recallCloseBtn', 'recallCardHost', 'termSearch', 'termBookFilter', 'termCatFilter', 'recallStartBtn', 'exportBtn', 'termStatusTabs', 'termList', 'termEmpty', 'memoryPane'],
+    'notebook.html': ['atelierShell', 'nbIntro', 'nbSearch', 'nbBook', 'nbSort', 'nbSelfTestBtn', 'nbExport', 'nbClear', 'nbCatChips', 'nbSummaryStrip', 'nbTaxonomyVisual', 'nbMsg', 'nbList', 'nbEmpty']
   };
 
   for (const [page, ids] of Object.entries(pageRequiredIds)) {
@@ -583,13 +583,13 @@ test('page scripts smoke-test cleanly against DOM IDs without uncaught errors', 
     {
       script: 'glossary.js',
       pathname: '/glossary.html',
-      ids: ['glossaryHeroTitle', 'termIntro', 'glossaryModeTabs', 'glossaryPane', 'termForm', 'termEn', 'termAr', 'termNote', 'termCatInput', 'formMsg', 'recallBox', 'recallMeta', 'recallCloseBtn', 'recallCardHost', 'termSearch', 'termBookFilter', 'termCatFilter', 'recallStartBtn', 'exportBtn', 'termStatusTabs', 'termList', 'termEmpty', 'memoryPane'],
+      ids: ['glossaryHeroTitle', 'termIntro', 'glossaryModeTabs', 'tabGlossaryBtn', 'tabClustersBtn', 'tabMemoryBtn', 'glossaryPane', 'clustersPane', 'termMasteryStrip', 'termForm', 'termEn', 'termAr', 'termNote', 'termCatInput', 'formMsg', 'recallBox', 'recallMeta', 'recallCloseBtn', 'recallCardHost', 'termSearch', 'termBookFilter', 'termCatFilter', 'recallStartBtn', 'exportBtn', 'termStatusTabs', 'termList', 'termEmpty', 'memoryPane'],
       includeLabData: false
     },
     {
       script: 'notebook.js',
       pathname: '/notebook.html',
-      ids: ['nbIntro', 'nbSearch', 'nbBook', 'nbSelfTestBtn', 'nbExport', 'nbClear', 'nbCatChips', 'nbSummaryStrip', 'nbMsg', 'nbList', 'nbEmpty'],
+      ids: ['nbIntro', 'nbSearch', 'nbBook', 'nbSort', 'nbSelfTestBtn', 'nbExport', 'nbClear', 'nbCatChips', 'nbSummaryStrip', 'nbTaxonomyVisual', 'nbMsg', 'nbList', 'nbEmpty'],
       includeLabData: false
     }
   ];
@@ -612,6 +612,20 @@ test('page scripts smoke-test cleanly against DOM IDs without uncaught errors', 
       assert.ok(document.getElementById('wbStage').innerHTML.length > 0, 'workbench.js should populate #wbStage');
     } else if (s.script === 'progress.js') {
       assert.ok(document.getElementById('obsWorkspaceStrip').innerHTML.length > 0, 'progress.js should populate #obsWorkspaceStrip');
+    } else if (s.script === 'glossary.js') {
+      assert.equal(document.getElementById('glossaryPane').hidden, false, 'glossary.js default tab should keep #glossaryPane visible');
+      const gCtx = loadContext({
+        pathname: '/glossary.html',
+        search: '?tab=clusters',
+        initialIds: s.ids,
+        includeLabData: false
+      });
+      vm.runInContext(readFile('shell.js'), gCtx.sandbox, { filename: 'shell.js' });
+      vm.runInContext(readFile('glossary.js'), gCtx.sandbox, { filename: 'glossary.js' });
+      assert.equal(gCtx.document.getElementById('clustersPane').hidden, false, 'glossary.js ?tab=clusters must reveal #clustersPane');
+      assert.ok(gCtx.document.getElementById('clustersPane').innerHTML.length > 0, 'glossary.js must render domain atlas/clusters');
+    } else if (s.script === 'notebook.js') {
+      assert.ok(document.getElementById('nbTaxonomyVisual').innerHTML.length > 0, 'notebook.js should render #nbTaxonomyVisual');
     }
   }
 });
@@ -645,6 +659,8 @@ test('unit.html (render-unit.js) independent workspace test with basics-01 datas
   assert.match(stage.innerHTML, /id="trStudio"/, 'unit.html must render Translation Studio');
   assert.match(stage.innerHTML, /id="decisionMap"/, 'unit.html must render Decision Map');
   assert.match(stage.innerHTML, /id="quiz"/, 'unit.html must render Quiz section');
+  assert.match(stage.innerHTML, /id="cardsSelfTestBtn"/, 'unit.html must render flashcard self-test toggle');
+  assert.match(stage.innerHTML, /sec-folio-idx/, 'unit.html must render folio section indices');
 
   const biBtn = document.getElementById('unitBilingualBtn');
   biBtn.click();
@@ -724,10 +740,16 @@ test('test-server.js: default ephemeral isolation without port 3000 reuse and st
   }
 });
 
-test('visual-qa.js: multi-scale region sensitivity, corrupted PNG rejection, and platform capture-only reporting', () => {
+test('visual-qa.js: multi-scale region sensitivity, crop MAE + SSIM, full-page validation, corrupted PNG rejection, and platform capture-only reporting', () => {
   const os = require('node:os');
   const { PNG } = require('pngjs');
-  const { compareGrids, verifyScreenshotSet } = require('./visual-qa');
+  const {
+    compareGrids,
+    extractCropSignature,
+    compareCropSignatures,
+    computePixelMaeAndSsim,
+    verifyScreenshotSet
+  } = require('./visual-qa');
 
   const baseGrid = new Array(16 * 16 * 3).fill(20);
   const topbarShiftedGrid = baseGrid.slice();
@@ -748,25 +770,95 @@ test('visual-qa.js: multi-scale region sensitivity, corrupted PNG rejection, and
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'turjuman-vqa-'));
   try {
     // Valid patterned PNG passes capture-only structural verification without Linux baseline
-    const validPng = new PNG({ width: 32, height: 32 });
-    for (let y = 0; y < 32; y += 1) {
-      for (let x = 0; x < 32; x += 1) {
-        const off = (y * 32 + x) * 4;
-        validPng.data[off] = x * 7;
-        validPng.data[off + 1] = y * 7;
-        validPng.data[off + 2] = 40;
-        validPng.data[off + 3] = 255;
+    const makePatternPng = (w, h, fn) => {
+      const p = new PNG({ width: w, height: h });
+      for (let y = 0; y < h; y += 1) {
+        for (let x = 0; x < w; x += 1) {
+          const off = (y * w + x) * 4;
+          const [r, g, b] = fn(x, y);
+          p.data[off] = r;
+          p.data[off + 1] = g;
+          p.data[off + 2] = b;
+          p.data[off + 3] = 255;
+        }
       }
-    }
+      return p;
+    };
+
+    const validPng = makePatternPng(128, 128, (x, y) => {
+      if (x >= 16 && x < 64 && y >= 16 && y < 64) {
+        return [(x * 11) % 240, 140, (y * 9) % 220];
+      }
+      return [18, 22, 28];
+    });
+    const mutatedCropPng = makePatternPng(128, 128, (x, y) => {
+      if (x >= 16 && x < 64 && y >= 16 && y < 64) {
+        return [210, 40, 40]; // Localized component color/structure break inside 48x48 crop
+      }
+      return [18, 22, 28];
+    });
+
+    const pixDiffSame = computePixelMaeAndSsim(validPng, validPng, { x: 16, y: 16, width: 48, height: 48 });
+    assert.equal(pixDiffSame.mae, 0);
+    assert.equal(pixDiffSame.ssim, 1);
+
+    const pixDiffMut = computePixelMaeAndSsim(mutatedCropPng, validPng, { x: 16, y: 16, width: 48, height: 48 });
+    assert.ok(pixDiffMut.mae > 40, `Pixel MAE must flag local mutation (got ${pixDiffMut.mae})`);
+    assert.ok(pixDiffMut.ssim < 0.7, `Pixel SSIM must drop sharply on structure loss (got ${pixDiffMut.ssim})`);
+
+    const sigA = extractCropSignature(validPng, { x: 16, y: 16, width: 48, height: 48 });
+    const sigB = extractCropSignature(mutatedCropPng, { x: 16, y: 16, width: 48, height: 48 });
+    const sigDiff = compareCropSignatures(sigB, sigA);
+    assert.ok(sigDiff.mae > 40 && sigDiff.ssim < 0.7);
+
     fs.writeFileSync(path.join(tmpDir, 'sample.png'), PNG.sync.write(validPng));
+    const basePath = path.join(tmpDir, 'crop-baseline.json');
+    const upReport = verifyScreenshotSet({
+      screenshotDir: tmpDir,
+      baselinePath: basePath,
+      expectedItems: [{
+        file: 'sample.png',
+        width: 128,
+        height: 128,
+        crops: [{ name: 'widget', x: 16, y: 16, width: 48, height: 48 }]
+      }],
+      updateBaseline: true
+    });
+    assert.equal(upReport.passedCount, 1);
+
+    fs.writeFileSync(path.join(tmpDir, 'sample.png'), PNG.sync.write(mutatedCropPng));
+    assert.throws(() => verifyScreenshotSet({
+      screenshotDir: tmpDir,
+      baselinePath: basePath,
+      expectedItems: [{
+        file: 'sample.png',
+        width: 128,
+        height: 128,
+        crops: [{ name: 'widget', x: 16, y: 16, width: 48, height: 48 }]
+      }],
+      maxMeanDiff: 120,
+      maxBlockChannelDiff: 255,
+      maxGrid8MeanDiff: 120,
+      maxGrid8BlockDiff: 255,
+      maxGrid4MeanDiff: 120,
+      maxRegionMeanDiff: 120,
+      maxElevatedCellsRatio: 1,
+      maxCropMae: 10,
+      minCropSsim: 0.88
+    }), /crop "widget" MAE=|crop "widget" SSIM=/, 'Even when coarse grid tolerances are relaxed, crop MAE + SSIM must catch localized component drift');
+
+    // Full-page verification check
+    const fullPagePng = makePatternPng(120, 420, (x, y) => [((x * 5) % 180) + 20, ((y * 3) % 180) + 20, 90]);
+    fs.writeFileSync(path.join(tmpDir, 'full.png'), PNG.sync.write(fullPagePng));
     const report = verifyScreenshotSet({
       screenshotDir: tmpDir,
       baselinePath: path.join(tmpDir, 'nonexistent-baseline.json'),
-      expectedItems: [{ file: 'sample.png', width: 32, height: 32 }],
+      expectedItems: [{ file: 'full.png', width: 120, minHeight: 300, fullPage: true }],
       skipBaselineComparison: true
     });
     assert.equal(report.comparisonStatus, 'skipped-platform-capture-only');
     assert.equal(report.baselineCompared, false);
+    assert.equal(report.fullPageCount, 1);
     assert.equal(report.structuralSummary.passed, 1);
 
     // Corrupted PNG fails with actionable error
@@ -781,3 +873,235 @@ test('visual-qa.js: multi-scale region sensitivity, corrupted PNG rejection, and
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('Omega 0 safety fixes: mutarjim.progress.* backup round-trip, shell theme sync, and V5 logo palette', () => {
+  const { sandbox, document } = loadContext({ pathname: '/index.html' });
+  const PF = sandbox.PF;
+  const firstUnit = PF.allUnits()[0];
+  const progressKey = `mutarjim.progress.${firstUnit.id}`;
+  PF.write(progressKey, { read: true, compare: true, quiz: false });
+
+  const backup = PF.exportBackup();
+  assert.deepEqual(backup.data[progressKey], { read: true, compare: true, quiz: false }, 'exportBackup must include mutarjim.progress.* keys');
+
+  sandbox.localStorage.clear();
+  assert.equal(PF.read(progressKey, null), null);
+  const restored = PF.importBackup(backup);
+  assert.equal(restored.ok, true);
+  assert.deepEqual(PF.read(progressKey, null), { read: true, compare: true, quiz: false }, 'importBackup must restore mutarjim.progress.* keys');
+
+  // shell.js syncThemeBtn reacts to turjuman:prefs changes without recursion
+  vm.runInContext(readFile('shell.js'), sandbox, { filename: 'shell.js' });
+  assert.equal(typeof sandbox.ATELIER.syncThemeBtn, 'function');
+  PF.setPrefs({ themeMode: 'light' });
+  assert.equal(document.documentElement.getAttribute('data-theme'), 'light');
+  PF.setPrefs({ themeMode: 'dark' });
+  assert.equal(document.documentElement.getAttribute('data-theme'), 'dark');
+
+  // Favicon SVG matches V5 Emerald Night palette (no legacy Obsidian Slate #0B0E11)
+  const logoSvg = readFile('assets/logo-mark.svg');
+  assert.match(logoSvg, /#0B1411/i, 'logo-mark.svg must use V5 emerald background');
+  assert.match(logoSvg, /#D1AE70/i, 'logo-mark.svg must use V5 antique gold accent');
+  assert.equal(/#0B0E11/i.test(logoSvg), false, 'logo-mark.svg must not retain legacy #0B0E11');
+});
+
+test('Omega 1 motion-core.js: respects motion preferences, never traps elements invisible, and cleans up on dispose', () => {
+  const { sandbox, document } = loadContext({ pathname: '/index.html' });
+  vm.runInContext(readFile('js/motion/motion-core.js'), sandbox, { filename: 'js/motion/motion-core.js' });
+
+  const M = sandbox.TURJUMAN_MOTION;
+  assert.ok(M, 'window.TURJUMAN_MOTION must be exposed');
+  assert.equal(M.getMotionMode(), 'full');
+  assert.equal(M.canAnimate(), true);
+
+  document.documentElement.setAttribute('data-motion', 'reduced');
+  assert.equal(M.getMotionMode(), 'reduced');
+  assert.equal(M.canAnimate(), false);
+
+  document.documentElement.setAttribute('data-motion', 'static');
+  assert.equal(M.isStatic(), true);
+
+  const sampleEl = document.createElement('section');
+  sampleEl.className = 'ed-section';
+  M.revealElements([sampleEl]);
+  assert.equal(sampleEl.classList.contains('om-revealed'), true, 'reduced/static revealElements must immediately mark elements revealed');
+  assert.equal(sampleEl.classList.contains('om-reveal-pending'), false);
+
+  let cleaned = false;
+  M.onCleanup(() => { cleaned = true; });
+  M.dispose();
+  assert.equal(cleaned, true, 'dispose() must invoke registered cleanup callbacks');
+});
+
+test('Omega 2 manuscript-adapter.js: bounded 3-spread payload with live curriculum and zero draft leakage', async () => {
+  const { sandbox } = loadContext({ pathname: '/index.html' });
+  vm.runInContext(readFile('data/methods.js'), sandbox, { filename: 'data/methods.js' });
+
+  const prevWindow = global.window;
+  global.window = sandbox;
+  try {
+    const adapter = await import('../js/immersive/manuscript-adapter.js');
+    const firstUnit = sandbox.PF.allUnits()[0];
+    const built = adapter.buildManuscriptSpreads({
+      dailyPayload: {
+        unitMeta: firstUnit,
+        item: { en: 'Time is of the essence.', comm: 'الوقت عنصرٌ جوهريّ.', why: 'صياغة قانونية سليمة.' },
+        revealed: false
+      }
+    });
+
+    assert.equal(built.spreads.length, 3, 'adapter must keep spread count strictly bounded at 3');
+    assert.equal(built.contentMode, 'live-curriculum');
+    assert.equal(built.spreads[0].right.title, firstUnit.title);
+    assert.equal(built.spreads[1].left.lines.join(' ').includes('Time is of the essence'), true);
+    assert.equal(built.spreads[1].right.lines.join(' ').includes('الوقت عنصر'), false, 'daily spread must not spoil Arabic solution before reveal');
+
+    const revealedBuilt = adapter.buildManuscriptSpreads({
+      dailyPayload: {
+        unitMeta: firstUnit,
+        item: { en: 'Time is of the essence.', comm: 'الوقت عنصرٌ جوهريّ.', why: 'صياغة قانونية سليمة.' },
+        revealed: true
+      }
+    });
+    assert.equal(revealedBuilt.spreads[1].right.lines.join(' ').includes('الوقت عنصر'), true, 'revealed daily spread shows Arabic treatment');
+  } finally {
+    global.window = prevWindow;
+  }
+});
+
+test('Omega 2 index.html + CSS invariants: Living Manuscript semantic hooks and zero backdrop-filter over WebGL', () => {
+  const indexHtml = readFile('index.html');
+  assert.ok(indexHtml.includes('id="lbSpreadMeta"'), 'index.html must include #lbSpreadMeta');
+  assert.ok(indexHtml.includes('id="lbContextActions"'), 'index.html must include #lbContextActions');
+  assert.ok(indexHtml.includes('src="js/motion/motion-core.js"'), 'index.html must load js/motion/motion-core.js');
+
+  const platformCss = readFile('platform.css');
+  assert.equal(/\.living-book-[^{]*\{[^}]*backdrop-filter/i.test(platformCss), false, 'must not place backdrop-filter over WebGL stage');
+  assert.match(readFile('atelier.css'), /@view-transition\s*\{\s*navigation:\s*auto;\s*\}/s, 'atelier.css must declare progressive cross-document View Transitions');
+});
+
+test('Omega 3 library.html + library.css invariants: motion-core, reset control, V5 emerald tokens, and reduced/static overrides', () => {
+  const libHtml = readFile('library.html');
+  assert.ok(libHtml.includes('id="libResetFilters"'), 'library.html must include #libResetFilters');
+  assert.ok(libHtml.includes('src="js/motion/motion-core.js"'), 'library.html must load js/motion/motion-core.js');
+  assert.ok(
+    libHtml.indexOf('js/motion/motion-core.js') < libHtml.indexOf('src="home.js"'),
+    'motion-core.js must load before home.js'
+  );
+
+  const libCss = readFile('library.css');
+  assert.equal(/#0B0E11|#151B22|#10151A/i.test(libCss), false, 'library.css must not retain legacy Obsidian Slate hex values');
+  assert.equal(/border-radius\s*:\s*999px/i.test(libCss), false, 'library.css must honor zero-pill discipline');
+  assert.match(libCss, /\.om-panel-enter\b/, 'library.css must define .om-panel-enter transition class');
+  assert.match(libCss, /prefers-reduced-motion\s*:\s*reduce/, 'library.css must include prefers-reduced-motion override');
+  assert.match(libCss, /\[data-motion="reduced"\]/, 'library.css must include [data-motion="reduced"] override');
+  assert.match(libCss, /\[data-motion="static"\]/, 'library.css must include [data-motion="static"] override');
+
+  // Verify balanced braces in library.css
+  let depth = 0;
+  for (const ch of libCss) {
+    if (ch === '{') depth += 1;
+    else if (ch === '}') depth -= 1;
+    assert.ok(depth >= 0, 'library.css braces must stay balanced');
+  }
+  assert.equal(depth, 0, 'library.css must have balanced braces');
+});
+
+test('Omega 3 home.js smoke: renders 23 books with data-flip-id, clean zero state, reset control, and shelf steppers', () => {
+  const libIds = [
+    'statLine', 'domainChips', 'statusTabs', 'viewModeTabs',
+    'libSearch', 'libCountNote', 'libResetFilters', 'noBooks',
+    'bookGrid', 'shelfShell', 'constellationShell',
+    'recentOpenedWrap', 'recentOpenedStrip'
+  ];
+  const { sandbox, document } = loadContext({ pathname: '/library.html', initialIds: libIds });
+  vm.runInContext(readFile('data/methods.js'), sandbox, { filename: 'data/methods.js' });
+  vm.runInContext(readFile('home.js'), sandbox, { filename: 'home.js' });
+
+  const statLine = document.getElementById('statLine');
+  assert.equal(statLine.textContent.includes('لم تُنهِ وحدة بعد'), true, 'zero completed units must use clear Arabic phrase instead of tiny dot');
+
+  const grid = document.getElementById('bookGrid');
+  const cards = grid.querySelectorAll('.book-card');
+  assert.equal(cards.length, 23, 'home.js must render all 23 books in editorial view');
+  assert.ok(cards.every((c) => !!c.getAttribute('data-flip-id')), 'every rendered book card must carry data-flip-id');
+
+  const resetBtn = document.getElementById('libResetFilters');
+  assert.equal(resetBtn.hidden, true, 'reset button must be hidden when no filter is active');
+
+  // Filter via search input -> fewer books and reset button shown
+  const searchEl = document.getElementById('libSearch');
+  searchEl.value = 'غيرموجودقطعا';
+  searchEl.dispatchEvent({ type: 'input', target: searchEl });
+  assert.equal(resetBtn.hidden, false, 'reset button must appear when search filter is active');
+  assert.equal(grid.querySelectorAll('.book-card').length, 0);
+
+  // Clicking reset restores all 23 books and hides button
+  resetBtn.click();
+  assert.equal(resetBtn.hidden, true, 'reset button must hide after clearing filters');
+  assert.equal(searchEl.value, '');
+  assert.equal(grid.querySelectorAll('.book-card').length, 23, 'reset must restore all 23 books');
+
+  // Verify shelf stepper markup and constellation V5 hooks exist in home.js
+  const homeJs = readFile('home.js');
+  assert.ok(homeJs.includes('id="shelfPrevBtn"') && homeJs.includes('id="shelfNextBtn"'), 'home.js must render shelf prev/next steppers');
+  assert.ok(homeJs.includes('flipLayout('), 'home.js must hook TURJUMAN_MOTION.flipLayout');
+  assert.ok(homeJs.includes('drawSvgPath('), 'home.js must hook TURJUMAN_MOTION.drawSvgPath');
+});
+
+test('Omega 3+ astrolabe-math.js: deterministic coordinates, geodesic paths, book bridge affinity, reticle nearest lookup, and viewBox bounds', () => {
+  const astro = require('../js/spatial/astrolabe-math.js');
+  const { sandbox } = loadContext({ pathname: '/library.html' });
+  const graph = sandbox.PF.buildKnowledgeGraph();
+  assert.equal(graph.books.length, 23, 'knowledge graph must carry all 23 books');
+
+  // Coordinates for all 23 books are bounded [0, 100] and distinct between theory vs craft books
+  const basicsC = astro.computeMethodCoordsNormalized(graph.books.find((b) => b.id === 'basics'));
+  const criticalC = astro.computeMethodCoordsNormalized(graph.books.find((b) => b.id === 'critical'));
+  const landersC = astro.computeMethodCoordsNormalized(graph.books.find((b) => b.id === 'landers'));
+  assert.ok(criticalC.x < landersC.x, 'theory book must sit left of craft book on X axis');
+  assert.ok(basicsC.x >= 0 && basicsC.x <= 100 && basicsC.y >= 0 && basicsC.y <= 100);
+
+  // Round-trip SVG ↔ Field coordinate mapping
+  const bounds = { left: 112, right: 828, top: 82, bottom: 586 };
+  const svgPt = astro.mapFieldToSvg({ x: 60, y: 75 }, bounds);
+  const back = astro.mapSvgToField(svgPt.x, svgPt.y, bounds);
+  assert.equal(back.x, 60);
+  assert.equal(back.y, 75);
+
+  // Geodesic quadratic curve path
+  const d = astro.buildGeodesicPath({ x: 100, y: 100 }, { x: 400, y: 300 }, 470, 340, 0.24);
+  assert.match(d, /^M 100 100 Q [0-9.]+ [0-9.]+ 400 300$/);
+
+  // Book-to-book methodological bridge computes real shared/unique concepts
+  const bookA = graph.books.find((b) => b.id === 'basics');
+  const bookB = graph.books.find((b) => b.id === 'elimam');
+  const bridge = astro.computeBookBridge(bookA, bookB, graph);
+  assert.ok(bridge, 'bridge must return analysis object');
+  assert.ok(bridge.affinityPct >= 0 && bridge.affinityPct <= 100);
+  assert.ok(bridge.shared.length + bridge.onlyA.length + bridge.onlyB.length > 0, 'bridge must capture real graph concepts');
+
+  // Nearest book lookup for draggable reticle
+  const nearest = astro.findNearestBook(200, 200, [
+    { id: 'far', x: 500, y: 500 },
+    { id: 'near', x: 208, y: 196 }
+  ]);
+  assert.equal(nearest.id, 'near');
+
+  // ViewBox clamping enforces min/max zoom bounds
+  const base = { x: 0, y: 0, w: 940, h: 680 };
+  const tooSmall = astro.clampViewBox({ x: 300, y: 200, w: 50, h: 36 }, base);
+  assert.ok(tooSmall.w >= base.w * 0.41, 'zoom must not collapse viewBox past minimum');
+  const tooBig = astro.clampViewBox({ x: -100, y: -100, w: 2000, h: 1400 }, base);
+  assert.equal(tooBig.w, 940, 'zoom out must stop at base width');
+
+  // HTML + CSS load & preserve invariants
+  const libHtml = readFile('library.html');
+  assert.ok(libHtml.includes('src="js/spatial/astrolabe-math.js"'), 'library.html must load astrolabe-math.js');
+  assert.ok(libHtml.indexOf('js/spatial/astrolabe-math.js') < libHtml.indexOf('src="home.js"'));
+  const libCss = readFile('library.css');
+  assert.equal(/border-radius\s*:\s*999px/i.test(libCss), false);
+});
+
+
+
