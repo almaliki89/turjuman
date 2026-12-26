@@ -1,24 +1,8 @@
 const http = require('node:http');
-const express = require('express');
+const { createTurjumanApp } = require('../server');
 
 function createTurjumanTestApp(rootDir) {
-  const app = express();
-  app.disable('x-powered-by');
-  app.use(express.static(rootDir, {
-    index: 'index.html',
-    fallthrough: true
-  }));
-
-  app.use((req, res) => {
-    res.status(404).type('text/plain; charset=utf-8').send(`404 Not Found: ${req.originalUrl}`);
-  });
-
-  app.use((err, req, res, _next) => {
-    const status = Number(err && err.statusCode) || 500;
-    res.status(status).type('text/plain; charset=utf-8').send(err && err.message ? err.message : 'Internal Server Error');
-  });
-
-  return app;
+  return createTurjumanApp(rootDir);
 }
 
 function startEphemeralTestServer(rootDir) {
@@ -43,7 +27,12 @@ function fetchText(url, timeoutMs = 3000) {
       let body = '';
       res.setEncoding('utf8');
       res.on('data', (chunk) => { body += chunk; });
-      res.on('end', () => resolve({ status: res.statusCode || 0, body }));
+      res.on('end', () => resolve({
+        status: res.statusCode || 0,
+        body,
+        contentType: String(res.headers['content-type'] || ''),
+        headers: res.headers
+      }));
     });
     req.on('error', (err) => reject(err));
     req.setTimeout(timeoutMs, () => {

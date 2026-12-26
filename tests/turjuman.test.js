@@ -1304,6 +1304,188 @@ test('Omega 8 mobile & accessibility invariants: skip link, ARIA labels on texta
   assert.equal(depth, 0, 'atelier.css must have balanced braces');
 });
 
+test('Dependency & lockfile integrity: single npm lockfile synced with package.json and build/lint script coverage', () => {
+  assert.equal(
+    fs.existsSync(path.join(ROOT, 'bun.lock')),
+    false,
+    'Only package-lock.json should exist as the single source of truth (remove competing bun.lock)'
+  );
+
+  const pkg = JSON.parse(readFile('package.json'));
+  const lock = JSON.parse(readFile('package-lock.json'));
+  assert.equal(lock.lockfileVersion, 3, 'package-lock.json must use lockfileVersion 3');
+
+  const rootEntry = lock.packages && lock.packages[''];
+  assert.ok(rootEntry, 'package-lock.json must contain root package entry ""');
+
+  for (const section of ['dependencies', 'devDependencies']) {
+    const declared = pkg[section] || {};
+    const lockedRoot = rootEntry[section] || {};
+    for (const [name, spec] of Object.entries(declared)) {
+      assert.equal(
+        lockedRoot[name],
+        spec,
+        `package-lock.json root ${section}.${name} must match package.json (${spec})`
+      );
+      const pkgEntry = lock.packages[`node_modules/${name}`];
+      assert.ok(pkgEntry, `package-lock.json must contain resolved entry node_modules/${name}`);
+      assert.ok(pkgEntry.version, `node_modules/${name} in lockfile must declare a version`);
+      assert.ok(pkgEntry.integrity, `node_modules/${name} in lockfile must declare an integrity hash`);
+      const installedPkgPath = path.join(ROOT, 'node_modules', name, 'package.json');
+      if (fs.existsSync(installedPkgPath)) {
+        const installedPkg = JSON.parse(fs.readFileSync(installedPkgPath, 'utf8'));
+        assert.equal(
+          installedPkg.version,
+          pkgEntry.version,
+          `Installed node_modules/${name} version must match package-lock.json`
+        );
+      }
+    }
+  }
+
+  // Verify every runtime JS script in root and js/ is syntax-checked by build & lint
+  const runtimeFiles = [
+    ...fs.readdirSync(ROOT).filter((f) => f.endsWith('.js')),
+    'data/corpus-index.js',
+    'data/linguistic-lab.js',
+    'js/motion/motion-core.js',
+    'js/spatial/astrolabe-math.js',
+    'js/immersive/book-geometry.js',
+    'js/immersive/book-loader.js',
+    'js/immersive/book-textures.js',
+    'js/immersive/living-book.js',
+    'js/immersive/manuscript-adapter.js'
+  ];
+  for (const scriptName of ['build', 'lint']) {
+    const cmd = pkg.scripts[scriptName] || '';
+    for (const file of runtimeFiles) {
+      assert.ok(
+        cmd.includes(`node --check ${file}`),
+        `package.json scripts.${scriptName} must include "node --check ${file}"`
+      );
+    }
+  }
+});
+
+test('Server parity & MPA security: HTTP 200 pages/assets, query strings, strict 404s, non-HTML missing assets, and internal path blocking', async () => {
+  const { createTurjumanApp } = require('../server');
+  const { createTurjumanTestApp, fetchText } = require('./test-server');
+
+  const prodApp = createTurjumanApp(ROOT);
+  const testApp = createTurjumanTestApp(ROOT);
+
+  for (const [label, app] of [['production server.js', prodApp], ['tests/test-server.js', testApp]]) {
+    const srv = await new Promise((resolve, reject) => {
+      const s = app.listen(0, '127.0.0.1', () => resolve(s));
+      s.on('error', reject);
+    });
+    const baseUrl = `http://127.0.0.1:${srv.address().port}`;
+    try {
+      // Valid MPA pages + query parameters
+      const validPages = [
+        '/',
+        '/index.html',
+        '/library.html',
+        '/library.html?view=catalogue',
+        '/book.html?b=basics',
+        '/unit.html?u=basics-01',
+        '/unit-02.html',
+        '/lab.html?tool=anatomy',
+        '/workbench.html?tool=diff',
+        '/progress.html',
+        '/glossary.html',
+        '/notebook.html'
+      ];
+      for (const route of validPages) {
+        const res = await fetchText(`${baseUrl}${route}`);
+        assert.equal(res.status, 200, `${label}: ${route} must return HTTP 200`);
+        assert.match(res.contentType, /^text\/html\b/i, `${label}: ${route} must return text/html`);
+        assert.equal(res.headers['x-powered-by'], undefined, `${label}: must disable X-Powered-By`);
+        assert.equal(res.headers['x-content-type-options'], 'nosniff', `${label}: must set X-Content-Type-Options: nosniff`);
+      }
+
+      // Valid core assets
+      const validAssets = [
+        '/styles.css',
+        '/atelier.css',
+        '/platform.js',
+        '/js/immersive/book-geometry.js',
+        '/vendor/three/three.module.js'
+      ];
+      for (const asset of validAssets) {
+        const res = await fetchText(`${baseUrl}${asset}`);
+        assert.equal(res.status, 200, `${label}: core asset ${asset} must return HTTP 200`);
+      }
+
+      // Missing routes & assets must return real HTTP 404 (never index.html)
+      const missingPaths = [
+        '/unknown-turjuman-route',
+        '/missing-turjuman-page.html',
+        '/missing-turjuman-script.js',
+        '/missing-turjuman-style.css',
+        '/missing-turjuman-image.png'
+      ];
+      for (const bad of missingPaths) {
+        const res = await fetchText(`${baseUrl}${bad}`);
+        assert.equal(res.status, 404, `${label}: ${bad} must return HTTP 404`);
+        assert.doesNotMatch(res.contentType, /text\/html/i, `${label}: ${bad} must never return HTML content-type`);
+        assert.equal(res.body.includes('id="atelierShell"'), false, `${label}: ${bad} must never fall back to index.html`);
+        assert.equal(res.headers['x-content-type-options'], 'nosniff', `${label}: ${bad} must set nosniff`);
+      }
+
+      // Dotfiles and internal repo files must return HTTP 404
+      const blockedPaths = [
+        '/.env',
+        '/.gitignore',
+        '/.github/workflows/ci.yml',
+        '/.aistudio/settings.json',
+        '/server.js',
+        '/package.json',
+        '/package-lock.json',
+        '/node_modules/express/package.json',
+        '/tests/visual-baseline.json'
+      ];
+      for (const blocked of blockedPaths) {
+        const res = await fetchText(`${baseUrl}${blocked}`);
+        assert.equal(res.status, 404, `${label}: internal path ${blocked} must be blocked with HTTP 404`);
+        assert.equal(res.body.includes('id="atelierShell"'), false, `${label}: blocked path ${blocked} must never leak index.html`);
+      }
+
+      // Malformed percent encoding must return HTTP 400
+      const badEnc = await fetchText(`${baseUrl}/%E0%A4%A`);
+      assert.equal(badEnc.status, 400, `${label}: malformed percent-encoding must return HTTP 400`);
+    } finally {
+      if (typeof srv.closeAllConnections === 'function') srv.closeAllConnections();
+      await new Promise((r) => srv.close(r));
+    }
+  }
+});
+
+test('HTML local asset and internal link integrity: all referenced local href/src files exist on disk', () => {
+  const htmlFiles = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'));
+  assert.ok(htmlFiles.length >= 10, 'Expected all Turjuman root HTML pages');
+
+  const missingRefs = [];
+  for (const htmlFile of htmlFiles) {
+    const content = readFile(htmlFile);
+    const refRegex = /\b(?:href|src)\s*=\s*["']([^"']+)["']/gi;
+    let match;
+    while ((match = refRegex.exec(content)) !== null) {
+      const raw = match[1].trim();
+      if (!raw || /^(?:https?:|data:|mailto:|tel:|javascript:|#)/i.test(raw)) continue;
+      if (raw.includes('${')) continue;
+      const cleanPath = raw.split('#')[0].split('?')[0];
+      if (!cleanPath) continue;
+      const target = path.resolve(ROOT, cleanPath.replace(/^\/+/, ''));
+      if (!fs.existsSync(target)) {
+        missingRefs.push(`${htmlFile} -> ${raw}`);
+      }
+    }
+  }
+
+  assert.deepEqual(missingRefs, [], `Broken local HTML asset or link references found: ${missingRefs.join(', ')}`);
+});
+
 
 
 

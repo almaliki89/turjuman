@@ -51,6 +51,7 @@ jobs:
           name: turjuman-qa-artifacts-ubuntu
           path: tests/artifacts/
           retention-days: 14
+          if-no-files-found: warn
 
   windows:
     name: Windows QA (Node 22)
@@ -95,3 +96,4 @@ jobs:
           name: turjuman-qa-artifacts-windows
           path: tests/artifacts/
           retention-days: 14
+          if-no-files-found: warn
