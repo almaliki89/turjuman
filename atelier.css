@@ -33,6 +33,7 @@
   --body: #C9D3CA;
   --muted: #98AAA0;
   --meta-sep: #98AAA0;
+  --nav-idx: #98AAA0;
   --stone: #899D92;
 
   /* Modern Calm Rules & Accessible Interactive Borders */
@@ -133,6 +134,7 @@
   --body: #2C433B;
   --muted: #53675D;
   --meta-sep: #53675D;
+  --nav-idx: #4E6157;
   --stone: #5B6E64;
 
   --line: #E3E1D7;
@@ -191,6 +193,7 @@
   --body: #323F38;
   --muted: #536058;
   --meta-sep: #536058;
+  --nav-idx: #4E5B53;
   --stone: #5D6860;
 
   --line: #DBD2BE;
@@ -1297,7 +1300,9 @@ h1, h2, h3, h4 {
     display: grid;
     gap: 14px;
     padding: 16px;
-    animation: atModalIn 140ms var(--ease);
+    /* Transform-only entrance keeps text at full opacity over the dark backdrop
+       so contrast never dips during frame interpolation on slower OS renderers. */
+    animation: atSheetIn 140ms var(--ease);
   }
 
   .at-mob-sheet :focus-visible {
@@ -1341,6 +1346,14 @@ h1, h2, h3, h4 {
   .at-mob-sheet-link.is-active {
     border-color: var(--accent-text);
     border-inline-start: 2px solid var(--accent-text);
+    color: var(--accent-text);
+  }
+
+  .at-mob-sheet-link .at-nav-idx {
+    color: var(--nav-idx);
+  }
+
+  .at-mob-sheet-link.is-active .at-nav-idx {
     color: var(--accent-text);
   }
 
@@ -1591,6 +1604,11 @@ html.focus-mode .at-focus-bar {
 @keyframes atModalIn {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes atSheetIn {
+  from { transform: translateY(6px); }
+  to { transform: translateY(0); }
 }
 
 .at-cmd-head {
@@ -1912,6 +1930,9 @@ html.focus-mode .at-focus-bar {
   .tool-card:hover {
     transform: none;
   }
+  .at-mob-sheet {
+    animation: none;
+  }
 }
 
 [data-motion="reduced"] ::view-transition-old(root),
@@ -1935,6 +1956,11 @@ html.focus-mode .at-focus-bar {
 [data-motion="static"] .mini-book:hover,
 [data-motion="static"] .tool-card:hover {
   transform: none;
+}
+
+[data-motion="reduced"] .at-mob-sheet,
+[data-motion="static"] .at-mob-sheet {
+  animation: none;
 }
 
 /* ── Ω8: Accessibility (Skip Link, Focus Rings & Touch Targets) ──────── */

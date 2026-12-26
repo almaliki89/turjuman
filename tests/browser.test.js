@@ -1235,11 +1235,20 @@ test('Interactive SVG & ARIA tablist keyboard navigation: Skill Radar, Constella
     }
   }
 
-  // 2. Glossary isolated ARIA tablist + Workbench & Lab & Unit insight tablists
+  // 2. Glossary isolated ARIA tablist + logo-mark.svg asset integrity check
   {
     const { context, page, collector } = await openIsolatedPage(VIEWPORTS[0], 'glossary.html');
     try {
       await page.waitForSelector('#tabGlossaryBtn');
+      const logoRes = await fetch(`${baseUrl}/assets/logo-mark.svg`);
+      assert.equal(logoRes.status, 200, 'assets/logo-mark.svg must resolve HTTP 200');
+      assert.match(logoRes.headers.get('content-type') || '', /image\/svg\+xml/i, 'assets/logo-mark.svg must serve image/svg+xml');
+      const logoBody = await logoRes.text();
+      assert.match(logoBody, /<svg\b[\s\S]*<\/svg>/i, 'assets/logo-mark.svg must contain valid SVG markup');
+
+      const faviconHref = await page.getAttribute('link[rel="icon"]', 'href');
+      assert.equal(faviconHref, 'assets/logo-mark.svg', 'glossary.html must reference assets/logo-mark.svg as icon');
+
       const glAria = await page.evaluate(() => {
         const list = document.querySelector('#glossaryModeTabs .tm-tablist');
         const linkOutside = document.querySelector('#glossaryModeTabs a[href="lab.html?tool=spectrum"]');
@@ -1308,16 +1317,32 @@ test('Interactive SVG & ARIA tablist keyboard navigation: Skill Radar, Constella
       assert.equal(ts.activeId, 'tabGlossaryBtn');
       assert.equal(ts.visiblePane, 'glossaryPane');
 
-      // Workbench tool tablist arrow key
       await page.waitForLoadState('networkidle');
-      await page.goto(`${baseUrl}/workbench.html?tool=diff`, { waitUntil: 'networkidle' });
+      collector.assertClean('tablist-keyboard-nav-glossary');
+    } finally {
+      await context.close();
+    }
+  }
+
+  // 3. Workbench tool tablist arrow key in its own isolated context (prevents cross-page favicon abort)
+  {
+    const { context, page, collector } = await openIsolatedPage(VIEWPORTS[0], 'workbench.html?tool=diff');
+    try {
       await page.waitForSelector('#wbToolTabs [data-tool="diff"]');
       await page.locator('#wbToolTabs [data-tool="diff"]').focus();
       await page.keyboard.press('ArrowRight');
       assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-tool')), 'radar');
+      await page.waitForLoadState('networkidle');
+      collector.assertClean('tablist-keyboard-nav-workbench');
+    } finally {
+      await context.close();
+    }
+  }
 
-      // Unit studio insight tablist arrow key + dynamic label alignment
-      await page.goto(`${baseUrl}/unit.html?u=basics-01`, { waitUntil: 'networkidle' });
+  // 4. Unit studio insight tablist arrow key + dynamic label alignment in its own isolated context
+  {
+    const { context, page, collector } = await openIsolatedPage(VIEWPORTS[0], 'unit.html?u=basics-01');
+    try {
       await page.waitForSelector('.tr-insight-tabs [role="tab"]');
       const firstInsight = page.locator('.tr-insight-tabs [role="tab"]').first();
       await firstInsight.focus();
@@ -1328,8 +1353,8 @@ test('Interactive SVG & ARIA tablist keyboard navigation: Skill Radar, Constella
       }));
       assert.equal(insightAfter.selected, 'true');
       assert.equal(insightAfter.controls, 'trInsightPanel');
-
-      collector.assertClean('tablist-keyboard-nav');
+      await page.waitForLoadState('networkidle');
+      collector.assertClean('tablist-keyboard-nav-unit');
     } finally {
       await context.close();
     }
@@ -1625,6 +1650,12 @@ test('WCAG 2.2 AA & axe-core full verification (dark & light, non-text contrast,
         const d = document.getElementById('marginDrawer');
         return d && !d.hidden && getComputedStyle(d).display !== 'none';
       });
+      await page.evaluate(async () => {
+        const d = document.getElementById('marginDrawer');
+        if (d && typeof d.getAnimations === 'function') {
+          await Promise.all(d.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})));
+        }
+      });
       await runPageAccessibilityAudit(page, 'unit.html?u=basics-01#marginDrawer-open', theme, 'desktop-1440', false);
       a11yReport.interactiveStates.push(`margin-drawer-${theme}`);
 
@@ -1648,11 +1679,80 @@ test('WCAG 2.2 AA & axe-core full verification (dark & light, non-text contrast,
       await waitForPageReady(mobSetup.page);
       await mobSetup.page.locator('#mobMoreBtn').click();
       await mobSetup.page.waitForSelector('#atMobSheet', { state: 'visible' });
+      await mobSetup.page.evaluate(async () => {
+        const sh = document.getElementById('atMobSheet');
+        if (sh && typeof sh.getAnimations === 'function') {
+          await Promise.all(sh.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})));
+        }
+      });
       await runPageAccessibilityAudit(mobSetup.page, 'index.html#mobile-more-sheet', theme, 'mobile-390', true);
       a11yReport.interactiveStates.push(`mobile-more-sheet-${theme}`);
       mobSetup.collector.assertClean(`wcag-mobile-${theme}`);
     } finally {
       await mobSetup.context.close();
+    }
+  }
+
+  // Explicit Mobile More Sheet .at-nav-idx contrast regression across light/dark/reading & 390/360 viewports
+  // verifying both inactive and active link states immediately on open (catches mid-animation opacity regressions).
+  for (const sheetTheme of ['light', 'dark', 'reading']) {
+    for (const vp of [VIEWPORTS[4], VIEWPORTS[5]]) {
+      for (const sheetRoute of ['index.html', 'progress.html']) {
+        const sheetSetup = await openIsolatedPage(vp, sheetRoute, {
+          'mutarjim.prefs.v2': { themeMode: sheetTheme, numerals: 'arabic' }
+        });
+        try {
+          await sheetSetup.page.addScriptTag({ content: AXE_SOURCE });
+          await sheetSetup.page.locator('#mobMoreBtn').click();
+          await sheetSetup.page.waitForSelector('#atMobSheet', { state: 'visible' });
+          const sheetAudit = await sheetSetup.page.evaluate(async () => {
+            const sheet = document.getElementById('atMobSheet');
+            const sheetOpacity = parseFloat(getComputedStyle(sheet).opacity || '1');
+            const parse = (s) => {
+              const m = String(s || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+              return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] == null ? 1 : +m[4] } : null;
+            };
+            const blend = (f, b) => {
+              const a = f.a + b.a * (1 - f.a);
+              return a === 0 ? { r: 0, g: 0, b: 0, a: 0 } : { r: (f.r * f.a + b.r * b.a * (1 - f.a)) / a, g: (f.g * f.a + b.g * b.a * (1 - f.a)) / a, b: (f.b * f.a + b.b * b.a * (1 - f.a)) / a, a };
+            };
+            const lum = (c) => [c.r, c.g, c.b].map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))).reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
+            const cr = (a, b) => {
+              const l1 = lum(a);
+              const l2 = lum(b);
+              return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+            };
+            const indices = Array.from(sheet.querySelectorAll('.at-mob-sheet-link .at-nav-idx')).map((el) => {
+              const link = el.closest('a');
+              const fg = parse(getComputedStyle(el).color);
+              const bg = parse(getComputedStyle(link).backgroundColor);
+              const effFg = blend({ ...fg, a: fg.a * sheetOpacity }, bg);
+              return {
+                href: link?.getAttribute('href'),
+                active: !!link?.classList.contains('is-active'),
+                fg: getComputedStyle(el).color,
+                bg: getComputedStyle(link).backgroundColor,
+                ratio: +cr(effFg, bg).toFixed(2)
+              };
+            });
+            const axeRes = await window.axe.run(sheet, { runOnly: ['color-contrast'] });
+            return {
+              sheetOpacity,
+              indices,
+              axeViolations: axeRes.violations.map((v) => ({ id: v.id, targets: v.nodes.map((n) => n.target[0]) }))
+            };
+          });
+          assert.equal(sheetAudit.sheetOpacity, 1, `Mobile More Sheet must open at full opacity (${sheetTheme}, ${vp.name}, ${sheetRoute})`);
+          assert.deepEqual(sheetAudit.axeViolations, [], `Mobile More Sheet axe color-contrast violations (${sheetTheme}, ${vp.name}, ${sheetRoute})`);
+          for (const item of sheetAudit.indices) {
+            assert.ok(item.ratio >= 4.5, `.at-nav-idx contrast ${item.ratio}:1 < 4.5:1 (${sheetTheme}, ${vp.name}, ${sheetRoute}, ${item.href}, active=${item.active})`);
+          }
+          a11yReport.checks.push({ route: `${sheetRoute}#mobile-more-sheet-indices`, theme: sheetTheme, viewport: vp.name, indices: sheetAudit.indices });
+          sheetSetup.collector.assertClean(`wcag-mob-sheet-${sheetTheme}-${vp.name}-${sheetRoute}`);
+        } finally {
+          await sheetSetup.context.close();
+        }
+      }
     }
   }
 
