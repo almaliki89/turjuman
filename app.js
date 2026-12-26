@@ -197,8 +197,10 @@ initProgress();
 
 document.getElementById('modelBtn').addEventListener('click', () => {
   const box = document.getElementById('modelAnswer');
+  const btn = document.getElementById('modelBtn');
   box.hidden = !box.hidden;
-  document.getElementById('modelBtn').textContent = box.hidden ? 'أظهر ترجمة نموذجية' : 'إخفاء الترجمة النموذجية';
+  btn.setAttribute('aria-expanded', String(!box.hidden));
+  btn.textContent = box.hidden ? 'أظهر ترجمة نموذجية' : 'إخفاء الترجمة النموذجية';
 });
 
 document.getElementById('clearNotebook').addEventListener('click', (e) => {

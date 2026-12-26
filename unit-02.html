@@ -106,7 +106,7 @@
           <span>ترجمتك</span>
           <textarea id="commInput" rows="3" placeholder="اكتب هنا…"></textarea>
         </label>
-        <button class="btn" id="modelBtn" type="button">أظهر ترجمة نموذجية</button>
+        <button class="btn" id="modelBtn" type="button" aria-expanded="false" aria-controls="modelAnswer">أظهر ترجمة نموذجية</button>
         <div id="modelAnswer" class="model" hidden>
           <p><b>العطب الأول:</b> <i>sitting duck</i> اصطلاح بمعنى «هدف سهل مكشوف» — وهنا «الخزينة هدف مكشوف».</p>
           <p><b>العطب الثاني:</b> <i>hand a draft</i> تلازم بمعنى «يقدّم مشروعاً»، لا «يُسلّم يداً».</p>
@@ -150,6 +150,7 @@
       <nav class="unit-nav" aria-label="الوحدات">
         <a class="unit-link" href="unit.html?u=basics-01">→ الوحدة ١</a>
         <a class="unit-link is-current" href="unit-02.html" aria-current="page">الوحدة ٢</a>
+        <a class="unit-link" href="unit.html?u=basics-03">الوحدة ٣ ←</a>
       </nav>
 
       <footer class="foot">

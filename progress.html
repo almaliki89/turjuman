@@ -16,8 +16,11 @@
   <div class="at-workspace">
     <main class="wrap wrap-wide">
       <section class="page-hero">
-        <span class="hero-counterpoint" dir="ltr">Linguistic Observatory &amp; Progress</span>
-        <p class="eyebrow">مرصد التقدّم</p>
+        <div class="hero-masthead">
+          <p class="eyebrow">مرصد التقدّم</p>
+          <span class="masthead-rule" aria-hidden="true"></span>
+          <span class="hero-counterpoint" dir="ltr">Linguistic Observatory &amp; Progress</span>
+        </div>
         <h1 id="profName">مسارك في المنصة</h1>
         <p class="lede">رصد حقيقي لوحداتك المنجزة، ودقة قراراتك في الاختبارات، وإيقاع تدريبك اليومي، وإعدادات قراءتك — محفوظ محلياً في متصفحك.</p>
       </section>
@@ -106,15 +109,19 @@
       <h2 class="sec-title">الخطوة التالية المقترحة</h2>
       <div id="nextCard" class="continue-card continue-card-sm"></div>
 
-      <h2 class="sec-title">تقدّمك في كل كتاب</h2>
+      <div class="obs-bp-head">
+        <h2 class="sec-title">تقدّمك في كل كتاب</h2>
+        <div class="obs-bp-filter" id="bookProgFilter" role="tablist" aria-label="تصفية الكتب حسب الحالة"></div>
+      </div>
       <div class="book-progress" id="bookProgress"></div>
 
       <h2 class="sec-title">النسخ الاحتياطي والاستعادة</h2>
       <section class="backup-box">
         <p class="backup-lede">تقدّمك محفوظ في هذا المتصفح فقط. نزّل ملف JSON يحفظ كل شيء (الوحدات، الاختبارات، القاموس، دفتر الأخطاء، قرارات البوصلة، وتفضيلات المرسم)، واستعده في أي وقت أو على جهاز آخر.</p>
+        <p class="backup-summary" id="backupSummary" aria-live="polite"></p>
         <div class="backup-actions">
           <button class="btn" type="button" id="backupBtn">تنزيل النسخة الاحتياطية</button>
-          <label class="btn btn-ghost backup-import">
+          <label class="btn btn-ghost backup-import" tabindex="0">
             <input type="file" id="restoreInput" accept="application/json,.json" hidden>
             استعادة من ملف
           </label>
@@ -132,6 +139,7 @@
 <script src="data/manifest.js"></script>
 <script src="platform.js"></script>
 <script src="shell.js"></script>
+<script src="js/motion/motion-core.js"></script>
 <script src="progress.js"></script>
 </body>
 </html>

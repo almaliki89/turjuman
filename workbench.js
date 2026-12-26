@@ -181,7 +181,7 @@
           </label>
         </div>
 
-        <div class="v4-selector-strip">
+        <div class="wb-diff-actions">
           <button type="button" class="btn btn-ghost btn-sm" id="diffSwapBtn">تبديل الصياغتين ⇄</button>
           <button type="button" class="btn btn-ghost btn-sm" id="diffToPortfolioBtn">＋ حفظ في ملف الأعمال</button>
           <button type="button" class="btn btn-ghost btn-sm" id="diffToQaBtn">فحص الصياغة الثانية في مكتب QA ←</button>
@@ -195,10 +195,10 @@
       </div>
 
       <div class="diff-summary-strip" aria-label="ملخص الفروق">
-        <div class="diff-stat"><span>كلمات مضافة</span><b>${arNum(res.addedCount)}</b></div>
-        <div class="diff-stat"><span>كلمات محذوفة</span><b>${arNum(res.removedCount)}</b></div>
-        <div class="diff-stat"><span>تعبيرات معدّلة</span><b>${arNum(res.modifiedCount)}</b></div>
-        <div class="diff-stat"><span>اختلافات بنيوية ودلالية</span><b>${arNum(res.structural.length + res.meaningShifts.length)}</b></div>
+        <div class="diff-stat"><span>كلمات مضافة</span><b class="${res.addedCount ? '' : 'is-unmeasured'}">${res.addedCount ? arNum(res.addedCount) : '—'}</b></div>
+        <div class="diff-stat"><span>كلمات محذوفة</span><b class="${res.removedCount ? '' : 'is-unmeasured'}">${res.removedCount ? arNum(res.removedCount) : '—'}</b></div>
+        <div class="diff-stat"><span>تعبيرات معدّلة</span><b class="${res.modifiedCount ? '' : 'is-unmeasured'}">${res.modifiedCount ? arNum(res.modifiedCount) : '—'}</b></div>
+        <div class="diff-stat"><span>اختلافات بنيوية ودلالية</span><b class="${(res.structural.length + res.meaningShifts.length) ? '' : 'is-unmeasured'}">${(res.structural.length + res.meaningShifts.length) ? arNum(res.structural.length + res.meaningShifts.length) : '—'}</b></div>
       </div>
 
       <div class="v4-split">
@@ -316,7 +316,11 @@
     });
 
     document.getElementById('diffToPortfolioBtn').addEventListener('click', () => {
-      if (!diffState.draftB.trim() && !diffState.draftA.trim()) return;
+      if (!diffState.draftB.trim() && !diffState.draftA.trim()) {
+        diffState.statusMsg = 'أدخل صياغة واحدة على الأقل قبل الحفظ في ملف الأعمال.';
+        renderDiffEngine();
+        return;
+      }
       PF.savePortfolioItem({
         title: diffState.label || 'دراسة مقارنة بين صياغتين',
         domain: (diffState.unitId && PF.unitById(diffState.unitId) && PF.unitById(diffState.unitId).domain) || 'ترجمة',
@@ -346,9 +350,9 @@
      ٠٧. رادار جودة الترجمة السداسي (Translation Quality Radar)
      ========================================================================= */
   function buildRadarSvg(axes) {
-    const cx = 195;
-    const cy = 185;
-    const maxR = 115;
+    const cx = 230;
+    const cy = 195;
+    const maxR = 104;
     const rings = [25, 50, 75, 100];
     const n = axes.length;
     const angleFor = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / n;
@@ -373,19 +377,19 @@
 
     const nodes = axes.map((a, i) => {
       const [x, y] = pt(i, a.measured ? a.pct : 12);
-      const [lx, ly] = pt(i, 126);
-      const anchor = Math.abs(lx - cx) < 12 ? 'middle' : (lx > cx ? 'start' : 'end');
+      const [lx, ly] = pt(i, 136);
+      const anchor = Math.abs(lx - cx) < 12 ? 'middle' : (lx > cx ? 'end' : 'start');
       const valText = a.measured ? `${arNum(a.pct)}٪` : 'غير مقاس';
       return `
         <g class="rad-node${a.measured ? ' is-measured' : ''}" aria-hidden="true">
           <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/>
-          <text class="rad-label" x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="${anchor}">${esc(a.label)}</text>
-          <text x="${lx.toFixed(1)}" y="${(ly + 14).toFixed(1)}" text-anchor="${anchor}" style="font-size:11px;fill:var(--muted);">${esc(valText)}</text>
+          <text class="rad-label" x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="${anchor}" direction="rtl" unicode-bidi="isolate">${esc(a.label)}</text>
+          <text x="${lx.toFixed(1)}" y="${(ly + 14).toFixed(1)}" text-anchor="${anchor}" direction="rtl" unicode-bidi="isolate" style="font-size:11px;fill:var(--muted);">${esc(valText)}</text>
         </g>`;
     }).join('');
 
     return `
-      <svg class="rad-svg" viewBox="0 0 390 370" role="img" aria-label="رادار جودة الترجمة السداسي">
+      <svg class="rad-svg" viewBox="0 0 460 390" role="img" aria-label="رادار جودة الترجمة السداسي">
         ${ringPolys}
         ${spokes}
         ${measuredAxes.length >= 2 ? `<polygon class="rad-area" points="${polyPts}" aria-hidden="true"/>` : ''}
@@ -448,7 +452,9 @@
               ${(() => {
                 const st = PF.stats();
                 const quizTxt = st.answered ? `${arNum(st.accuracy)}٪ عبر ${arNum(st.completed)} وحدة` : 'لا توجد اختبارات منجزة بعد';
-                return `متوسط اختبارات الفهم المقاسة: ${quizTxt} · أعمال مفحوصة في مكتب الجودة QA: ${arNum(qaCount)} · دراسات حالة في ملف الأعمال: ${arNum(portfolio.length)}.`;
+                const qaTxt = qaCount ? arNum(qaCount) : 'لا توجد بعد';
+                const pfTxt = portfolio.length ? arNum(portfolio.length) : 'لا توجد بعد';
+                return `متوسط اختبارات الفهم المقاسة: ${quizTxt} · أعمال مفحوصة في مكتب الجودة QA: ${qaTxt} · دراسات حالة في ملف الأعمال: ${pfTxt}.`;
               })()}
             </p>
           </div>
@@ -460,7 +466,7 @@
             <span class="v4-meta-line">قيّم الأبعاد التي فحصتها فقط</span>
           </div>
 
-          <div class="v4-split-equal">
+          <div class="v4-split-equal rubric-head-fields">
             <label class="cor-field">
               <span>اربط التقييم بعمل من ملف الأعمال (اختياري)</span>
               <select id="rubricPortfolioSel" class="v4-select">
@@ -633,7 +639,7 @@
           </div>
           <a class="btn btn-ghost btn-sm" href="unit.html?u=${esc(sc.unitId)}">الوحدة المرجعية للسيناريو ←</a>
         </div>
-        <div class="v4-selector-strip">
+        <div class="sim-pick-grid">
           ${SCENARIOS.map((s, i) => `
             <button type="button" class="v4-choice-btn${i === simScenarioIdx ? ' is-on' : ''}" data-sim-pick="${i}">
               ${arNum(i + 1)}. ${esc(s.domain)} — ${esc(s.title)}
@@ -717,7 +723,7 @@
         <div class="v4-panel">
           <div class="v4-panel-head">
             <h3>مسار قراراتك في هذا السيناريو</h3>
-            <span class="v4-meta-line">${arNum(completedChoices.length)} / ${arNum(totalGates)} قرارات · ${arNum(optimalCount)} دقيقة</span>
+            <span class="v4-meta-line">${completedChoices.length ? `${arNum(completedChoices.length)} / ${arNum(totalGates)} قرارات · ${optimalCount ? `${arNum(optimalCount)} دقيقة` : 'لا قرارات دقيقة بعد'}` : 'ابدأ من البوابة الأولى'}</span>
           </div>
 
           ${completedChoices.length ? `
@@ -849,12 +855,12 @@
 <meta charset="utf-8">
 <title>${esc(item.title)} — ملف أعمال المترجم</title>
 <style>
-  body { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; max-width: 780px; margin: 40px auto; padding: 0 20px; background: #0B0E11; color: #EDEAE1; line-height: 1.8; }
-  h1 { border-bottom: 1px solid #D4A853; padding-bottom: 10px; font-size: 24px; }
-  .meta { color: #858E94; font-size: 13px; margin-bottom: 20px; }
-  .box { border: 1px solid #252E37; border-radius: 2px; padding: 14px 16px; margin-bottom: 16px; background: #10151A; }
+  body { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; max-width: 780px; margin: 40px auto; padding: 0 20px; background: #0B1210; color: #EDE6D6; line-height: 1.8; }
+  h1 { border-bottom: 1px solid #C9A462; padding-bottom: 10px; font-size: 24px; }
+  .meta { color: #96A59D; font-size: 13px; margin-bottom: 20px; }
+  .box { border: 1px solid #24352E; border-radius: 2px; padding: 14px 16px; margin-bottom: 16px; background: #101916; }
   .en { direction: ltr; font-family: "Source Serif 4", Georgia, serif; }
-  h2 { font-size: 16px; color: #D4A853; margin: 0 0 8px; }
+  h2 { font-size: 16px; color: #C9A462; margin: 0 0 8px; }
 </style>
 </head>
 <body>
@@ -1287,9 +1293,9 @@
         <div class="v4-panel-head">
           <h3>قائمة التدقيق المهنية (${arNum(checklist.length)} بنود)</h3>
           <div class="v4-meta-line">
-            <span>مستوفى: <b>${arNum(passCount)}</b></span>
-            <span>· يحتاج مراجعة: <b>${arNum(warnCount)}</b></span>
-            <span>· قيد الانتظار: <b>${arNum(pendingCount)}</b></span>
+            <span>مستوفى: <b class="${passCount ? '' : 'is-unmeasured'}">${passCount ? arNum(passCount) : '—'}</b></span>
+            <span>· يحتاج مراجعة: <b class="${warnCount ? '' : 'is-unmeasured'}">${warnCount ? arNum(warnCount) : '—'}</b></span>
+            <span>· قيد الانتظار: <b class="${pendingCount ? '' : 'is-unmeasured'}">${pendingCount ? arNum(pendingCount) : '—'}</b></span>
           </div>
         </div>
 
@@ -1417,13 +1423,21 @@
     });
   }
 
-  function renderStage() {
+  function animateStageEnter() {
+    if (!stage || !window.TURJUMAN_MOTION || !window.TURJUMAN_MOTION.canAnimate()) return;
+    stage.classList.remove('v4-stage-enter');
+    if (typeof stage.offsetWidth === 'number') void stage.offsetWidth;
+    stage.classList.add('v4-stage-enter');
+  }
+
+  function renderStage(opts) {
     if (activeTool === 'diff') renderDiffEngine();
     else if (activeTool === 'radar') renderQualityRadar();
     else if (activeTool === 'simulator') renderSimulator();
     else if (activeTool === 'portfolio') renderPortfolio();
     else renderQaDesk();
     if (typeof PF.syncPageNumerals === 'function') PF.syncPageNumerals(undefined, stage);
+    if (opts && opts.animate) animateStageEnter();
   }
 
   if (tabsWrap) {
@@ -1433,7 +1447,7 @@
       activeTool = btn.dataset.tool;
       syncUrlTool();
       updateTabsUi();
-      renderStage();
+      renderStage({ animate: true });
     });
     tabsWrap.addEventListener('keydown', (e) => {
       const btns = Array.from(tabsWrap.querySelectorAll('[data-tool]'));
@@ -1452,7 +1466,7 @@
         activeTool = target.dataset.tool;
         syncUrlTool();
         updateTabsUi();
-        renderStage();
+        renderStage({ animate: true });
         target.focus();
       }
     });

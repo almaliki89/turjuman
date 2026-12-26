@@ -101,16 +101,16 @@ function renderDashboard() {
   /* ٣. الإحصاءات — حالات صفرية واضحة دون تكرار اللفظ */
   document.getElementById('statGrid').innerHTML = [
     {
-      n: arNum(S.started),
-      cls: S.started === 0 ? 'is-zero' : '',
+      n: S.started > 0 ? arNum(S.started) : '—',
+      cls: S.started === 0 ? 'is-unmeasured' : '',
       l: S.started === 0 ? 'وحدات بدأتها' : 'وحدة بدأتها',
       note: S.started === 0
         ? `لم تبدأ وحدة بعد · من أصل ${arNum(S.units)}`
         : `من أصل ${arNum(S.units)} وحدة`
     },
     {
-      n: arNum(S.completed),
-      cls: S.completed === 0 ? 'is-zero' : '',
+      n: S.completed > 0 ? arNum(S.completed) : '—',
+      cls: S.completed === 0 ? 'is-unmeasured' : '',
       l: S.completed === 0 ? 'وحدات مكتملة' : 'وحدة أنهيتها',
       note: S.completed === 0
         ? 'لم تُنهِ وحدة بعد'
@@ -123,8 +123,8 @@ function renderDashboard() {
       note: S.answered ? `${arNum(S.correct)} من ${arNum(S.answered)} إجابة` : 'لا محاولات اختبار بعد'
     },
     {
-      n: arNum(gCount),
-      cls: gCount === 0 ? 'is-zero' : '',
+      n: gCount > 0 ? arNum(gCount) : '—',
+      cls: gCount === 0 ? 'is-unmeasured' : '',
       l: gCount === 0 ? 'مصطلحات محفوظة' : 'مصطلح في ذاكرتك',
       note: gCount === 0
         ? (nbList.length ? `لا مصطلحات بعد · ${arNum(nbList.length)} خطأ للمراجعة` : 'لا مصطلحات ولا أخطاء بعد')
@@ -305,7 +305,7 @@ function loadDailyChallenge() {
         <span class="daily-source">${esc(uMeta.bookTitle)}</span>
       </div>
       <p class="daily-en" dir="ltr">${esc(item.en)}</p>
-      <textarea class="daily-input" id="dailyDraft" placeholder="اكتب ترجمتك المقترحة قبل الكشف…"></textarea>
+      <textarea class="daily-input" id="dailyDraft" aria-label="مسودة ترجمة تحدّي اليوم" placeholder="اكتب ترجمتك المقترحة قبل الكشف…"></textarea>
       <div id="dailyAnswerBox" class="daily-answer" hidden>
         <strong>المعالجة التواصلية: ${esc(item.comm)}</strong>
         <span>${esc(item.why)}</span>

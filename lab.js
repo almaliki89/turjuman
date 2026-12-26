@@ -86,7 +86,7 @@
           <h2>اختر جملةً من المنهج لتشريح بنيتها وأثرها في الترجمة</h2>
           <span class="v4-meta-line">${arNum(list.length)} نماذج تقابلية موثّقة</span>
         </div>
-        <div class="v4-selector-strip" role="group" aria-label="جمل التشريح">
+        <div class="anat-sample-grid" role="group" aria-label="جمل التشريح">
           ${list.map((it, i) => `
             <button type="button" class="v4-choice-btn${i === anatIdx ? ' is-on' : ''}" data-anat-idx="${i}">
               ${arNum(i + 1)}. ${esc(it.domain)} — ${esc(it.title)}
@@ -119,12 +119,14 @@
             </div>
           </div>
 
-          <div class="v4-selector-strip" role="group" aria-label="خيارات التركيب العربي">
-            <span style="font-size:12.5px;font-weight:700;color:var(--muted);">جرّب بنيةً عربيةً بديلة:</span>
-            ${item.variants.map((vr, vi) => `
-              <button type="button" class="v4-choice-btn${vi === anatVariantIdx ? ' is-on' : ''}" data-anat-var="${vi}">
-                ${esc(vr.label)}
-              </button>`).join('')}
+          <div class="anat-alt-wrap" role="group" aria-label="خيارات التركيب العربي">
+            <span class="anat-alt-label">جرّب بنيةً عربيةً بديلة:</span>
+            <div class="anat-alt-grid">
+              ${item.variants.map((vr, vi) => `
+                <button type="button" class="v4-choice-btn${vi === anatVariantIdx ? ' is-on' : ''}" data-anat-var="${vi}">
+                  ${esc(vr.label)}
+                </button>`).join('')}
+            </div>
           </div>
 
           <div class="anat-clause-box">
@@ -250,7 +252,7 @@
           <h2>اختر مفردةً لاستكشاف تحوّل معناها بتبدّل السياق والمجال</h2>
           <span class="v4-meta-line">${arNum(words.length)} مفردات محورية من المنهج</span>
         </div>
-        <div class="v4-selector-strip">
+        <div class="spec-word-grid">
           ${words.map((w, i) => `
             <button type="button" class="v4-choice-btn${i === specWordIdx ? ' is-on' : ''}" data-spec-word="${i}">
               <span class="en-text" dir="ltr">${esc(w.word)}</span> (${arNum(w.senses.length)} معانٍ)
@@ -332,7 +334,7 @@
           </div>
 
           <div class="anat-kv">
-            <span>في قاموسك الشخصي (${arNum(glossaryMatches.length)})</span>
+            <span>في قاموسك الشخصي (${glossaryMatches.length ? arNum(glossaryMatches.length) : 'لا تطابق بعد'})</span>
             ${glossaryMatches.length ? glossaryMatches.map((g) => `<p style="margin:4px 0 0;font-size:13px;"><b dir="ltr" class="en-text">${esc(g.en)}</b> ← ${esc(g.ar)}</p>`).join('') : '<small style="color:var(--muted);">لم تحفظ هذه المفردة بعد في قاموسك.</small>'}
           </div>
 
@@ -418,7 +420,7 @@
           </button>
         </div>
 
-        <div class="v4-selector-strip">
+        <div class="reg-study-grid">
           ${studies.map((st, i) => `
             <button type="button" class="v4-choice-btn${i === regStudyIdx ? ' is-on' : ''}" data-reg-study="${i}">
               ${arNum(i + 1)}. ${esc(st.title)}
@@ -596,7 +598,7 @@
           <h2>اكتشاف التلازمات اللفظية وكشف مصائد الحرفية</h2>
           <div class="v4-selector-strip">
             <button type="button" class="v4-choice-btn${colTab === 'explore' ? ' is-on' : ''}" data-col-tab="explore">محاور التلازم (${arNum(hubs.length)})</button>
-            <button type="button" class="v4-choice-btn${colTab === 'saved' ? ' is-on' : ''}" data-col-tab="saved">تلازماتي المحفوظة (${arNum(saved.length)})</button>
+            <button type="button" class="v4-choice-btn${colTab === 'saved' ? ' is-on' : ''}" data-col-tab="saved">${saved.length ? `تلازماتي المحفوظة (${arNum(saved.length)})` : 'تلازماتي المحفوظة'}</button>
           </div>
         </div>
 
@@ -627,7 +629,7 @@
       ${colTab === 'saved' ? `
         <div class="v4-panel">
           <div class="v4-panel-head">
-            <h3>مجموعتك الشخصية من التلازمات اللفظية (${arNum(saved.length)})</h3>
+            <h3>${saved.length ? `مجموعتك الشخصية من التلازمات اللفظية (${arNum(saved.length)})` : 'مجموعتك الشخصية من التلازمات اللفظية'}</h3>
           </div>
           ${saved.length ? `
             <div class="col-grid">
@@ -647,7 +649,7 @@
         </div>
       ` : `
         <div class="v4-panel">
-          <div class="v4-selector-strip">
+          <div class="col-hub-grid">
             ${filteredHubs.map((h, i) => `
               <button type="button" class="v4-choice-btn${i === colHubIdx ? ' is-on' : ''}" data-col-hub="${i}">
                 <span class="en-text" dir="ltr">${esc(h.pivotEn)}</span> · ${esc(h.pivotAr)}
@@ -792,13 +794,13 @@
           <div>
             <h2>مستكشف المدوّنة المتوازية (${arNum(CORPUS.length)} شاهداً حقيقياً من المنهج)</h2>
             <div class="v4-meta-line">
-              <span>${arNum(matched.length)} نتيجة مطابقة</span>
+              <span>${matched.length ? `${arNum(matched.length)} نتيجة مطابقة` : 'لا نتائج مطابقة'}</span>
               <span aria-hidden="true">·</span>
-              <span>${arNum(savedList.length)} شواهد محفوظة في مجموعتك</span>
+              <span>${savedList.length ? `${arNum(savedList.length)} شواهد محفوظة في مجموعتك` : 'لا شواهد محفوظة بعد'}</span>
             </div>
           </div>
           <button type="button" class="v4-choice-btn${corSavedOnly ? ' is-on' : ''}" id="corSavedToggle">
-            ${corSavedOnly ? 'عرض كل المدوّنة' : `مجموعتي المحفوظة (${arNum(savedList.length)})`}
+            ${corSavedOnly ? 'عرض كل المدوّنة' : (savedList.length ? `مجموعتي المحفوظة (${arNum(savedList.length)})` : 'مجموعتي المحفوظة')}
           </button>
         </div>
 
@@ -908,7 +910,7 @@
     const moreBtn = document.getElementById('corLoadMoreBtn');
     if (moreBtn) {
       moreBtn.addEventListener('click', () => {
-        corLimit += 25;
+        corLimit += 20;
         renderCorpus();
       });
     }
@@ -923,7 +925,14 @@
     });
   }
 
-  function render() {
+  function animateStageEnter() {
+    if (!stage || !window.TURJUMAN_MOTION || !window.TURJUMAN_MOTION.canAnimate()) return;
+    stage.classList.remove('v4-stage-enter');
+    if (typeof stage.offsetWidth === 'number') void stage.offsetWidth;
+    stage.classList.add('v4-stage-enter');
+  }
+
+  function render(opts) {
     tabsWrap.querySelectorAll('[data-tool]').forEach((btn) => {
       const on = btn.dataset.tool === activeTool;
       btn.classList.toggle('is-on', on);
@@ -934,6 +943,7 @@
     else if (activeTool === 'register') renderRegister();
     else if (activeTool === 'collocations') renderCollocations();
     else renderCorpus();
+    if (opts && opts.animate) animateStageEnter();
   }
 
   tabsWrap.addEventListener('click', (e) => {
@@ -941,7 +951,7 @@
     if (!btn) return;
     activeTool = btn.dataset.tool;
     syncUrlTool();
-    render();
+    render({ animate: true });
   });
   tabsWrap.addEventListener('keydown', (e) => {
     const btns = Array.from(tabsWrap.querySelectorAll('[data-tool]'));
@@ -959,7 +969,7 @@
       const target = btns[nextIdx];
       activeTool = target.dataset.tool;
       syncUrlTool();
-      render();
+      render({ animate: true });
       target.focus();
     }
   });

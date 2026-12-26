@@ -10,8 +10,24 @@ const summaryStrip = document.getElementById('nbSummaryStrip');
 const sortSel = document.getElementById('nbSort');
 const taxVisual = document.getElementById('nbTaxonomyVisual');
 
+const msgEl = document.getElementById('nbMsg');
+
 let selfTestMode = false;
 let activeCat = 'all';
+
+function setNbMsg(text, ok) {
+  if (!msgEl) return;
+  msgEl.textContent = text;
+  msgEl.classList.toggle('is-ok', ok === true);
+  msgEl.classList.toggle('is-err', ok === false);
+}
+
+function animateNbList() {
+  if (!listHost || !window.TURJUMAN_MOTION || !window.TURJUMAN_MOTION.canAnimate()) return;
+  listHost.classList.remove('tm-pane-enter');
+  void listHost.offsetWidth;
+  listHost.classList.add('tm-pane-enter');
+}
 
 function entries() { return PF.notebookAll(); }
 
@@ -36,7 +52,8 @@ function renderCatChips(all) {
   const defs = [{ key: 'all', label: 'كل التصنيفات' }, ...PF.ERROR_CATEGORIES];
   catChips.innerHTML = defs.map((d) => {
     const cnt = d.key === 'all' ? all.length : (counts[d.key] || 0);
-    return `<button class="chip${activeCat === d.key ? ' is-on' : ''}" type="button" data-cat="${d.key}">${esc(d.label)} (${arNum(cnt)})</button>`;
+    const label = cnt > 0 ? `${esc(d.label)} (${arNum(cnt)})` : esc(d.label);
+    return `<button class="chip${activeCat === d.key ? ' is-on' : ''}" type="button" data-cat="${d.key}">${label}</button>`;
   }).join('');
 }
 
@@ -47,8 +64,10 @@ function paint() {
   const unitCounts = {};
   all.forEach((e) => { unitCounts[e.unitId] = (unitCounts[e.unitId] || 0) + 1; });
 
-  document.getElementById('nbIntro').textContent =
-    `${arNum(all.length)} خطأ مسجّل من ${arNum(new Set(all.map((e) => e.unitId)).size)} وحدة · ${arNum(resolvedTotal)} تم استيعاب قاعدتها.`;
+  const unitCount = new Set(all.map((e) => e.unitId)).size;
+  document.getElementById('nbIntro').textContent = all.length
+    ? `${arNum(all.length)} خطأ مسجّل من ${arNum(unitCount)} وحدة · ${resolvedTotal ? `${arNum(resolvedTotal)} تم استيعاب قاعدتها.` : 'لم يُؤكَّد استيعاب أي قاعدة بعد.'}`
+    : 'لا توجد أخطاء مسجّلة بعد — كل خيار خاطئ في أي اختبار يُسجَّل هنا تلقائياً مع تعليله ومصدره.';
 
   renderCatChips(all);
 
@@ -61,7 +80,7 @@ function paint() {
 
   const resolvedPct = all.length ? Math.round((resolvedTotal / all.length) * 100) : 0;
   summaryStrip.innerHTML = all.length
-    ? `<span>الإجمالي: <strong>${arNum(all.length)}</strong> · قيد المراجعة: <strong>${arNum(all.length - resolvedTotal)}</strong> · تم الاستيعاب: <strong>${arNum(resolvedTotal)}</strong> (${arNum(resolvedPct)}٪)${topCat ? ` · الغالب: <strong>${esc(topCat[0])}</strong>` : ''}</span>
+    ? `<span>الإجمالي: <strong>${arNum(all.length)}</strong> · قيد المراجعة: <strong>${arNum(all.length - resolvedTotal)}</strong> · ${resolvedTotal ? `تم الاستيعاب: <strong>${arNum(resolvedTotal)}</strong> (${arNum(resolvedPct)}٪)` : 'لم يُؤكَّد استيعاب قاعدة بعد'}${topCat ? ` · الغالب: <strong>${esc(topCat[0])}</strong>` : ''}</span>
        <span>يُحتفظ بالسجلات الأصلية كاملة حتى بعد تأكيد الاستيعاب</span>`
     : '';
 
@@ -204,6 +223,11 @@ function paint() {
   }).join('');
 
   empty.hidden = shown.length > 0;
+  if (!shown.length) {
+    empty.textContent = all.length
+      ? 'لا أخطاء تطابق البحث أو التصنيف الحالي — غيّر الكلمة المفتاحية أو اختر «كل التصنيفات».'
+      : 'لا أخطاء مسجّلة بعد. جرّب اختبار أي وحدة؛ أي خطأ يُسجَّل تلقائياً هنا مع تعليله.';
+  }
 }
 
 bookSel.addEventListener('change', paint);
@@ -217,6 +241,7 @@ if (taxVisual) {
     const k = btn.dataset.taxCat;
     activeCat = activeCat === k ? 'all' : k;
     paint();
+    animateNbList();
   });
 }
 
@@ -225,6 +250,7 @@ catChips.addEventListener('click', (e) => {
   if (!btn) return;
   activeCat = btn.dataset.cat;
   paint();
+  animateNbList();
 });
 
 selfTestBtn.addEventListener('click', () => {
@@ -277,9 +303,14 @@ listHost.addEventListener('click', (e) => {
 });
 
 document.getElementById('nbExport').addEventListener('click', () => {
+  const allEntries = entries();
+  if (!allEntries.length) {
+    setNbMsg('لا توجد أخطاء مسجّلة لتصديرها بعد.', false);
+    return;
+  }
   const resolvedMap = PF.resolvedErrors();
   const rows = [['الكتاب', 'الوحدة', 'التصنيف', 'السؤال', 'اخترت', 'الصواب', 'السبب', 'الحالة', 'التاريخ']];
-  entries().forEach((e) => {
+  allEntries.forEach((e) => {
     const u = PF.unitById(e.unitId);
     const cat = PF.classifyError(e);
     const isRes = !!resolvedMap[PF.errorEntryId(e)];
@@ -304,14 +335,17 @@ document.getElementById('nbExport').addEventListener('click', () => {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  document.getElementById('nbMsg').textContent = 'صُدِّر الدفتر كملف CSV.';
+  setNbMsg('صُدِّر الدفتر كملف CSV.', true);
 });
 
 let clearArmed = false;
 let clearTimer = null;
 document.getElementById('nbClear').addEventListener('click', (e) => {
   const btn = e.currentTarget;
-  if (!entries().length) return;
+  if (!entries().length) {
+    setNbMsg('دفتر الأخطاء فارغ بالفعل.', false);
+    return;
+  }
   if (!clearArmed) {
     clearArmed = true;
     btn.textContent = 'اضغط مجدداً للتأكيد';
@@ -333,7 +367,7 @@ document.getElementById('nbClear').addEventListener('click', (e) => {
   keys.forEach((k) => localStorage.removeItem(k));
   fillFilter();
   paint();
-  document.getElementById('nbMsg').textContent = 'مُسح دفتر الأخطاء.';
+  setNbMsg('مُسح دفتر الأخطاء.', true);
 });
 
 window.addEventListener('turjuman:prefs', () => {
@@ -345,3 +379,10 @@ window.addEventListener('turjuman:prefs', () => {
 fillFilter();
 paint();
 if (typeof PF.syncPageNumerals === 'function') PF.syncPageNumerals();
+
+if (window.TURJUMAN_MOTION && typeof window.TURJUMAN_MOTION.revealElements === 'function') {
+  window.TURJUMAN_MOTION.revealElements(
+    document.querySelectorAll('.lib-tools, .nb-taxonomy-visual, .nb-list'),
+    { stagger: 42, maxDelay: 200 }
+  );
+}

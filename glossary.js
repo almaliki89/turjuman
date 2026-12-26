@@ -16,6 +16,20 @@ let recallQueue = [];
 let recallPos = 0;
 let recallFlipped = false;
 
+function setGlossaryMsg(text, ok) {
+  if (!msg) return;
+  msg.textContent = text;
+  msg.classList.toggle('is-ok', ok === true);
+  msg.classList.toggle('is-err', ok === false);
+}
+
+function animatePaneEnter(el) {
+  if (!el || !window.TURJUMAN_MOTION || !window.TURJUMAN_MOTION.canAnimate()) return;
+  el.classList.remove('tm-pane-enter');
+  void el.offsetWidth;
+  el.classList.add('tm-pane-enter');
+}
+
 function termDomain(t) {
   if (t.category) return t.category;
   const u = t.unitId ? PF.unitById(t.unitId) : null;
@@ -87,8 +101,9 @@ function paint() {
   const learning = all.filter((t) => PF.getTermStatus(t) === 'learning').length;
   const fresh = Math.max(0, all.length - mastered - learning);
 
-  document.getElementById('termIntro').textContent =
-    `${arNum(all.length)} مصطلحاً محفوظاً · ${arNum(mastered)} متقَن — كل مصطلح تقرّره في درس يُحفظ هنا مع مصدره وحالة مراجعته.`;
+  document.getElementById('termIntro').textContent = all.length
+    ? `${arNum(all.length)} مصطلحاً محفوظاً · ${mastered ? `${arNum(mastered)} متقَن` : 'لم يُتقَن مصطلح بعد'} — كل مصطلح تقرّره في درس يُحفظ هنا مع مصدره وحالة مراجعته.`
+    : 'لا مصطلحات محفوظة بعد — كل مصطلح تقرّره في درس أو تضيفه هنا يُحفظ مع مصدره وحالة مراجعته.';
 
   const masteryStrip = document.getElementById('termMasteryStrip');
   if (masteryStrip) {
@@ -105,9 +120,9 @@ function paint() {
         <div class="term-mastery-head">
           <span>توزيع الإتقان في القاموس</span>
           <div class="obs-acq-legend">
-            <span><i class="dot-mastered"></i> متقَن: <strong>${arNum(mastered)}</strong></span>
-            <span><i class="dot-learning"></i> قيد التثبيت: <strong>${arNum(learning)}</strong></span>
-            <span><i class="dot-new"></i> جديد: <strong>${arNum(fresh)}</strong></span>
+            <span><i class="dot-mastered"></i> متقَن: <strong class="${mastered ? '' : 'is-unmeasured'}">${mastered ? arNum(mastered) : '—'}</strong></span>
+            <span><i class="dot-learning"></i> قيد التثبيت: <strong class="${learning ? '' : 'is-unmeasured'}">${learning ? arNum(learning) : '—'}</strong></span>
+            <span><i class="dot-new"></i> جديد: <strong class="${fresh ? '' : 'is-unmeasured'}">${fresh ? arNum(fresh) : '—'}</strong></span>
           </div>
         </div>
         <div class="obs-stacked-bar" aria-hidden="true">
@@ -186,6 +201,7 @@ function renderRecall() {
       <div class="recall-controls">
         <button class="btn btn-sm" id="recallFlipBtn" type="button">استرجعته ذهنياً — اكشف المقابل</button>
       </div>
+      <p class="recall-kbd-hint">أو اضغط <kbd dir="ltr">Space</kbd> للكشف و<kbd dir="ltr">Esc</kbd> للإنهاء</p>
     `}
   `;
 
@@ -210,20 +226,36 @@ function renderRecall() {
 
 document.getElementById('recallStartBtn').addEventListener('click', () => {
   const pool = filteredTerms();
+  if (!pool.length) {
+    setGlossaryMsg('أضف مصطلحاً واحداً على الأقل ضمن التصفية الحالية لبدء التمرين.', false);
+    return;
+  }
   const priority = pool.filter((t) => PF.getTermStatus(t) !== 'mastered');
   recallQueue = priority.length ? priority : pool;
   recallPos = 0;
   recallFlipped = false;
   recallBox.hidden = false;
+  setGlossaryMsg('', null);
+  animatePaneEnter(recallBox);
   renderRecall();
 });
 
-document.getElementById('recallCloseBtn').addEventListener('click', () => {
+function closeRecallBox() {
+  if (recallBox.hidden) return;
   recallBox.hidden = true;
-});
+  const startBtn = document.getElementById('recallStartBtn');
+  if (startBtn && typeof startBtn.focus === 'function') startBtn.focus({ preventScroll: true });
+}
+
+document.getElementById('recallCloseBtn').addEventListener('click', closeRecallBox);
 
 document.addEventListener('keydown', (e) => {
   if (recallBox.hidden) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    closeRecallBox();
+    return;
+  }
   if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || '')) return;
   if (e.code === 'Space' && !recallFlipped && recallPos < recallQueue.length) {
     e.preventDefault();
@@ -240,7 +272,7 @@ document.getElementById('termForm').addEventListener('submit', (e) => {
   const cat = document.getElementById('termCatInput');
   if (!en.value.trim() || !ar.value.trim()) return;
   const res = PF.addTerm({ en: en.value, ar: ar.value, note: note.value, category: cat.value });
-  msg.textContent = res.added ? 'أُضيف المصطلح إلى ذاكرتك.' : 'المصطلح موجود؛ حُدِّثت ملاحظته.';
+  setGlossaryMsg(res.added ? 'أُضيف المصطلح إلى ذاكرتك.' : 'المصطلح موجود؛ حُدِّثت ملاحظته.', true);
   en.value = '';
   ar.value = '';
   note.value = '';
@@ -276,14 +308,19 @@ list.addEventListener('click', (e) => {
   const btn = e.target.closest('.link-btn');
   if (!btn) return;
   PF.removeTerm(btn.dataset.at);
-  msg.textContent = 'حُذف المصطلح.';
+  setGlossaryMsg('حُذف المصطلح.', true);
   fillFilters();
   paint();
 });
 
 document.getElementById('exportBtn').addEventListener('click', () => {
+  const allTerms = PF.glossary();
+  if (!allTerms.length) {
+    setGlossaryMsg('لا توجد مصطلحات محفوظة لتصديرها بعد.', false);
+    return;
+  }
   const rows = [['English', 'Arabic', 'Note', 'Category', 'Status', 'Source']];
-  PF.glossary().forEach((t) => {
+  allTerms.forEach((t) => {
     const u = t.unitId ? PF.unitById(t.unitId) : null;
     rows.push([
       t.en,
@@ -303,7 +340,7 @@ document.getElementById('exportBtn').addEventListener('click', () => {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  msg.textContent = 'صُدِّر القاموس كملف CSV.';
+  setGlossaryMsg('صُدِّر القاموس كملف CSV.', true);
 });
 
 const glossaryPane = document.getElementById('glossaryPane');
@@ -333,12 +370,15 @@ function switchTab(nextTab) {
   if (activeTab === 'memory') {
     if (heroTitle) heroTitle.textContent = 'ذاكرة الترجمة وتطور المحاولات الشخصية';
     renderMemoryVisualizer();
+    animatePaneEnter(memoryPane);
   } else if (activeTab === 'clusters') {
     if (heroTitle) heroTitle.textContent = 'خريطة الحقول الدلالية وترابط المصطلحات';
     renderClusterMap();
+    animatePaneEnter(clustersPane);
   } else {
     if (heroTitle) heroTitle.textContent = 'قاموسك الشخصي: ذاكرة قراراتك لا قوائم جاهزة';
     paint();
+    animatePaneEnter(glossaryPane);
   }
 }
 
@@ -411,10 +451,10 @@ function renderClusterMap() {
               ${g.newCount ? `<span class="seg-new" style="width:${nPct}%"></span>` : ''}
             </div>
             <div class="cl-metrics">
-              <span>متقَن: <b>${arNum(g.masteredCount)}</b></span>
-              <span>تثبيت: <b>${arNum(g.learningCount)}</b></span>
-              <span>جديد: <b>${arNum(g.newCount)}</b></span>
-              <span>الإتقان: <b>${arNum(mPct)}٪</b></span>
+              <span>متقَن: <b class="${g.masteredCount ? '' : 'is-unmeasured'}">${g.masteredCount ? arNum(g.masteredCount) : '—'}</b></span>
+              <span>تثبيت: <b class="${g.learningCount ? '' : 'is-unmeasured'}">${g.learningCount ? arNum(g.learningCount) : '—'}</b></span>
+              <span>جديد: <b class="${g.newCount ? '' : 'is-unmeasured'}">${g.newCount ? arNum(g.newCount) : '—'}</b></span>
+              <span>الإتقان: <b class="${mPct ? '' : 'is-unmeasured'}">${mPct ? `${arNum(mPct)}٪` : '—'}</b></span>
             </div>
             ${booksArr.length ? `<p class="cl-books">المراجع المرتبطة: ${esc(booksArr.slice(0, 3).join(' · '))}</p>` : ''}
             <ul class="cl-term-samples">
@@ -487,8 +527,9 @@ function renderMemoryVisualizer() {
   const revs = PF.studioRevisions();
   const decs = PF.decisions();
 
-  document.getElementById('termIntro').textContent =
-    `${arNum(revs.length)} مسودة مراجعة محفوظة · ${arNum(decs.length)} قراراً في البوصلة — سجل شخصي لتطور محاولاتك ومقارنتها بمحاولة جديدة.`;
+  document.getElementById('termIntro').textContent = (revs.length || decs.length)
+    ? `${revs.length ? `${arNum(revs.length)} مسودة مراجعة محفوظة` : 'لا مسودات مراجعة بعد'} · ${decs.length ? `${arNum(decs.length)} قراراً في البوصلة` : 'لا قرارات بوصلة بعد'} — سجل شخصي لتطور محاولاتك ومقارنتها بمحاولة جديدة.`
+    : 'لا مسودات أو قرارات محفوظة بعد — تتشكّل ذاكرة الترجمة هنا عند الحفظ داخل مرسم الدرس أو بوصلة القرار.';
 
   const q = tmQuery.trim().toLowerCase();
 
@@ -540,8 +581,8 @@ function renderMemoryVisualizer() {
         </label>
         <div class="lib-status-tabs" id="tmTypeTabs" role="group" aria-label="تصفية سجل الذاكرة">
           <button class="status-tab${tmFilter === 'all' ? ' is-on' : ''}" type="button" data-tmf="all">الكل</button>
-          <button class="status-tab${tmFilter === 'revisions' ? ' is-on' : ''}" type="button" data-tmf="revisions">سجل المسودات (${arNum(revGroups.length)})</button>
-          <button class="status-tab${tmFilter === 'decisions' ? ' is-on' : ''}" type="button" data-tmf="decisions">قرارات البوصلة (${arNum(decs.length)})</button>
+          <button class="status-tab${tmFilter === 'revisions' ? ' is-on' : ''}" type="button" data-tmf="revisions">${revGroups.length ? `سجل المسودات (${arNum(revGroups.length)})` : 'سجل المسودات'}</button>
+          <button class="status-tab${tmFilter === 'decisions' ? ' is-on' : ''}" type="button" data-tmf="decisions">${decs.length ? `قرارات البوصلة (${arNum(decs.length)})` : 'قرارات البوصلة'}</button>
         </div>
       </div>
     </div>
@@ -750,3 +791,10 @@ window.addEventListener('turjuman:prefs', () => {
 fillFilters();
 switchTab(activeTab);
 if (typeof PF.syncPageNumerals === 'function') PF.syncPageNumerals();
+
+if (window.TURJUMAN_MOTION && typeof window.TURJUMAN_MOTION.revealElements === 'function') {
+  window.TURJUMAN_MOTION.revealElements(
+    document.querySelectorAll('.term-form, .lib-tools, .tm-epistemic-banner, .cl-grid'),
+    { stagger: 40, maxDelay: 200 }
+  );
+}

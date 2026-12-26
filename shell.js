@@ -594,6 +594,17 @@
       </div>`;
 
     const mainWrap = shell.querySelector('.at-workspace');
+    const mainLandmark = mainWrap ? mainWrap.querySelector('main') : null;
+    if (mainLandmark) {
+      if (!mainLandmark.id) mainLandmark.id = 'mainContent';
+      if (!mainLandmark.hasAttribute('tabindex')) mainLandmark.setAttribute('tabindex', '-1');
+    }
+    const skipTargetId = mainLandmark && mainLandmark.id ? mainLandmark.id : 'mainContent';
+    const skipLink = document.createElement('a');
+    skipLink.className = 'skip-link';
+    skipLink.href = '#' + skipTargetId;
+    skipLink.textContent = 'تخطَّ إلى المحتوى الرئيسي';
+    shell.insertBefore(skipLink, mainWrap);
     shell.insertBefore(sidebar, mainWrap);
     mainWrap.insertBefore(topbar, mainWrap.firstChild);
     mainWrap.insertBefore(focusBar, topbar.nextSibling);

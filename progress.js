@@ -11,6 +11,7 @@ const PREF_LABELS = {
 };
 
 let activeRadarKey = 'semantic';
+let bookProgMode = 'all'; /* 'all' | 'active' | 'idle' */
 
 function paintProfile() {
   const n = PF.name();
@@ -133,11 +134,16 @@ function renderSkillRadar(focusTarget) {
       </div>
       <p class="obs-axis-goal">${esc(sel.goal)}</p>
       <div class="obs-axis-metrics">
-        <div><span>الوحدات المنجزة</span><b class="tabular">${arNum(sel.completedUnits)} / ${arNum(sel.totalUnits)}</b></div>
-        <div><span>إجابات الاختبار</span><b class="tabular">${sel.answered ? `${arNum(sel.correct)} من ${arNum(sel.answered)}` : 'لا محاولات بعد'}</b></div>
-        ${sel.key === 'terminological' ? `<div><span>المصطلحات المحفوظة</span><b class="tabular">${arNum(sel.savedTerms)}</b></div>` : ''}
+        <div><span>الوحدات المنجزة</span><b class="tabular${sel.completedUnits ? '' : ' is-unmeasured'}">${sel.completedUnits ? `${arNum(sel.completedUnits)} / ${arNum(sel.totalUnits)}` : `لم تُنجز بعد · من أصل ${arNum(sel.totalUnits)}`}</b></div>
+        <div><span>إجابات الاختبار</span><b class="tabular${sel.answered ? '' : ' is-unmeasured'}">${sel.answered ? `${arNum(sel.correct)} من ${arNum(sel.answered)}` : 'لا محاولات بعد'}</b></div>
+        ${sel.key === 'terminological' ? `<div><span>المصطلحات المحفوظة</span><b class="tabular${sel.savedTerms ? '' : ' is-unmeasured'}">${sel.savedTerms ? arNum(sel.savedTerms) : '—'}</b></div>` : ''}
       </div>
     </div>`;
+
+  if (focusTarget && window.TURJUMAN_MOTION && window.TURJUMAN_MOTION.canAnimate()) {
+    const panel = inspector.querySelector('#obsAxisPanel');
+    if (panel) panel.classList.add('obs-axis-enter');
+  }
 
   const dimKeys = dims.map((d) => d.key);
   const selectDim = (key, source) => {
@@ -276,14 +282,14 @@ function paintObservatory() {
 
   document.getElementById('profStats').innerHTML = [
     {
-      n: arNum(S.completed),
-      cls: S.completed === 0 ? 'is-zero' : '',
+      n: S.completed > 0 ? arNum(S.completed) : '—',
+      cls: S.completed === 0 ? 'is-unmeasured' : '',
       l: S.completed === 0 ? 'وحدات منجزة' : 'وحدة منجزة',
       note: S.completed === 0 ? `لم تُنهِ وحدة بعد · من أصل ${arNum(S.units)}` : `من أصل ${arNum(S.units)} وحدة`
     },
     {
-      n: arNum(S.started),
-      cls: S.started === 0 ? 'is-zero' : '',
+      n: S.started > 0 ? arNum(S.started) : '—',
+      cls: S.started === 0 ? 'is-unmeasured' : '',
       l: S.started === 0 ? 'وحدات مفتوحة' : 'وحدة مفتوحة',
       note: S.started === 0 ? `لم تبدأ وحدة بعد · المتبقي ${arNum(remaining)}` : `المتبقي ${arNum(remaining)} وحدة`
     },
@@ -294,33 +300,35 @@ function paintObservatory() {
       note: S.answered ? `${arNum(S.correct)} من ${arNum(S.answered)} إجابة صحيحة` : 'لا محاولات اختبار بعد'
     },
     {
-      n: arNum(S.streak),
-      cls: S.streak === 0 ? 'is-zero' : '',
+      n: S.streak > 0 ? arNum(S.streak) : '—',
+      cls: S.streak === 0 ? 'is-unmeasured' : '',
       l: S.streak === 0 ? 'أيام متواصلة' : 'يوم متواصل',
       note: S.bestStreak ? `أطول سلسلة: ${arNum(S.bestStreak)} يوماً` : 'لا سلسلة نشطة · تُفعَّل بفتح أي وحدة'
     }
   ].map((s) => `<article class="stat"><b class="${s.cls}">${s.n}</b><span>${s.l}</span><small>${s.note}</small></article>`).join('');
 
+  const readingFootCount = revs.length + anns.length + bms.length;
+
   document.getElementById('obsWorkspaceStrip').innerHTML = `
     <a class="obs-ws-card" href="glossary.html">
       <span>الذاكرة المصطلحية</span>
-      <b class="tabular">${arNum(terms.length)} مصطلح</b>
-      <small>${terms.length ? `${arNum(masteredTerms)} متقَن · افتح المراجعة ←` : 'أضف أول مصطلح ←'}</small>
+      <b class="tabular${terms.length ? '' : ' is-unmeasured'}">${terms.length ? `${arNum(terms.length)} مصطلح` : '—'}</b>
+      <small>${terms.length ? `${masteredTerms ? arNum(masteredTerms) + ' متقَن' : 'قيد التثبيت'} · افتح المراجعة ←` : 'أضف أول مصطلح ←'}</small>
     </a>
     <a class="obs-ws-card" href="notebook.html">
       <span>مختبر الأخطاء الترجمية</span>
-      <b class="tabular">${arNum(errs.length)} خطأ مسجّل</b>
-      <small>${errs.length ? `${arNum(resolvedCount)} مستوعَب · راجع المختبر ←` : 'لا توجد أخطاء مسجّلة'}</small>
+      <b class="tabular${errs.length ? '' : ' is-unmeasured'}">${errs.length ? `${arNum(errs.length)} خطأ مسجّل` : '—'}</b>
+      <small>${errs.length ? `${resolvedCount ? arNum(resolvedCount) + ' مستوعَب' : 'جاهز للمراجعة'} · راجع المختبر ←` : 'لا توجد أخطاء مسجّلة'}</small>
     </a>
     <a class="obs-ws-card" href="library.html?view=constellation">
       <span>قرارات بوصلة الترجمة</span>
-      <b class="tabular">${arNum(decs.length)} قرار محفوظ</b>
+      <b class="tabular${decs.length ? '' : ' is-unmeasured'}">${decs.length ? `${arNum(decs.length)} قرار محفوظ` : '—'}</b>
       <small>${decs.length ? `آخرها في ${esc(decs[0].strategy || 'درس تطبيقي')} ←` : 'استكشف كوكبة المعرفة ←'}</small>
     </a>
     <a class="obs-ws-card" href="glossary.html?tab=memory">
       <span>القراءة وتطور المسودات</span>
-      <b class="tabular">${arNum(revs.length)} مسودة · ${arNum(anns.length + bms.length)} هامش</b>
-      <small>${revs.length || anns.length || bms.length ? `${arNum(bms.length)} علامة · ${arNum(anns.length)} حاشية ←` : 'تتشكّل أثناء القراءة والترجمة ←'}</small>
+      <b class="tabular${readingFootCount ? '' : ' is-unmeasured'}">${readingFootCount ? `${arNum(revs.length)} مسودة · ${arNum(anns.length + bms.length)} هامش` : '—'}</b>
+      <small>${readingFootCount ? `${arNum(bms.length)} علامة · ${arNum(anns.length)} حاشية ←` : 'تتشكّل أثناء القراءة والترجمة ←'}</small>
     </a>`;
 
   renderSkillRadar();
@@ -332,7 +340,7 @@ function paintObservatory() {
   document.getElementById('obsActivity').innerHTML = `
     <div class="activity-head">
       <h2>سجل النشاط (آخر ${arNum(30)} يوماً)</h2>
-      <span>${arNum(activeCount)} يوماً نشطاً خلال الشهر الماضي</span>
+      <span>${activeCount ? `${arNum(activeCount)} يوماً نشطاً خلال الشهر الماضي` : 'لا أيام نشطة مسجّلة بعد خلال الشهر الماضي'}</span>
     </div>
     <div class="activity-strip is-30" role="list">
       ${days.map((d) => `
@@ -349,7 +357,7 @@ function paintObservatory() {
     <div class="domain-row">
       <div class="domain-row-top">
         <strong>${esc(d.domain)}</strong>
-        <span>${arNum(d.completed)}/${arNum(d.units)} وحدة${d.accuracy !== null ? ' · دقة ' + arNum(d.accuracy) + '٪' : ''}</span>
+        <span>${d.completed ? `${arNum(d.completed)}/${arNum(d.units)} وحدة` : `${arNum(d.units)} وحدة · لم تبدأ`}${d.accuracy !== null ? ' · دقة ' + arNum(d.accuracy) + '٪' : ''}</span>
       </div>
       <div class="bar bar-sm"><span style="width:${d.pct}%"></span></div>
     </div>`).join('');
@@ -379,23 +387,75 @@ function paintObservatory() {
     : `<div class="cont-main"><h2>أنهيت كل الوحدات</h2><p class="cont-meta">أعد وحدة صعبة أو راجع مختبر الأخطاء.</p></div>
        <a class="btn" href="notebook.html">مختبر الأخطاء ←</a>`;
 
-  /* تقدّم كل كتاب */
-  document.getElementById('bookProgress').innerHTML = (window.BOOKS || []).map((b) => {
+  /* تقدّم كل كتاب مع تصفية سريعة */
+  const allBooks = (window.BOOKS || []).map((b) => {
     const st = PF.bookStats(b.id);
-    if (!st.total) {
-      return `<a class="bp-row is-idle" href="book.html?b=${esc(b.id)}">
-        <span class="bp-title">${esc(b.title)}</span>
-        <span class="bp-meta">قيد الإعداد</span>
-      </a>`;
+    return { b, st, isStarted: st.done > 0 || st.pct > 0 || (st.started && st.started > 0) };
+  });
+  const startedBooksCount = allBooks.filter((x) => x.isStarted).length;
+  const idleBooksCount = allBooks.length - startedBooksCount;
+  const bpFilterEl = document.getElementById('bookProgFilter');
+  const renderBookProgressList = () => {
+    const visible = bookProgMode === 'active'
+      ? allBooks.filter((x) => x.isStarted)
+      : bookProgMode === 'idle'
+        ? allBooks.filter((x) => !x.isStarted)
+        : allBooks;
+    if (bpFilterEl) {
+      bpFilterEl.innerHTML = [
+        { k: 'all', l: `الكل (${arNum(allBooks.length)})` },
+        { k: 'active', l: startedBooksCount ? `قيد التقدّم (${arNum(startedBooksCount)})` : 'قيد التقدّم' },
+        { k: 'idle', l: idleBooksCount ? `لم تبدأ (${arNum(idleBooksCount)})` : 'لم تبدأ' }
+      ].map((f) => `<button type="button" role="tab" aria-selected="${bookProgMode === f.k ? 'true' : 'false'}" class="obs-bp-tab${bookProgMode === f.k ? ' is-on' : ''}" data-bp-mode="${f.k}">${f.l}</button>`).join('');
+      bpFilterEl.querySelectorAll('[data-bp-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          bookProgMode = btn.getAttribute('data-bp-mode') || 'all';
+          renderBookProgressList();
+        });
+      });
     }
-    return `<a class="bp-row" href="book.html?b=${esc(b.id)}">
-      <div class="bp-top">
-        <span class="bp-title">${esc(b.title)}</span>
-        <span class="bp-meta">${arNum(st.done)}/${arNum(st.total)} · ${st.pct ? arNum(st.pct) + '٪' : 'لم تبدأ'}</span>
-      </div>
-      <div class="bar bar-sm"><span style="width:${st.pct}%"></span></div>
-    </a>`;
-  }).join('');
+    const host = document.getElementById('bookProgress');
+    if (!host) return;
+    if (!visible.length) {
+      host.innerHTML = `<p class="empty obs-bp-empty">${bookProgMode === 'active' ? 'لم تبدأ أي كتاب بعد — اختر أي مرجع من المكتبة أو افتح الدرس الأول أعلاه.' : 'جميع الكتب قيد التقدّم حالياً.'}</p>`;
+      return;
+    }
+    host.innerHTML = visible.map(({ b, st }) => {
+      if (!st.total) {
+        return `<a class="bp-row is-idle" href="book.html?b=${esc(b.id)}">
+          <span class="bp-title">${esc(b.title)}</span>
+          <span class="bp-meta">قيد الإعداد</span>
+        </a>`;
+      }
+      const metaLabel = st.done
+        ? `${arNum(st.done)}/${arNum(st.total)} · ${st.pct ? arNum(st.pct) + '٪' : 'مفتوح'}`
+        : `${arNum(st.total)} وحدة · لم تبدأ`;
+      return `<a class="bp-row" href="book.html?b=${esc(b.id)}">
+        <div class="bp-top">
+          <span class="bp-title">${esc(b.title)}</span>
+          <span class="bp-meta">${metaLabel}</span>
+        </div>
+        <div class="bar bar-sm"><span style="width:${st.pct}%"></span></div>
+      </a>`;
+    }).join('');
+  };
+  renderBookProgressList();
+
+  /* ملخّص محتويات النسخة الاحتياطية الحالية */
+  const backupSumEl = document.getElementById('backupSummary');
+  if (backupSumEl) {
+    const parts = [];
+    if (S.completed > 0) parts.push(`${arNum(S.completed)} وحدة مكتملة`);
+    if (S.started > 0) parts.push(`${arNum(S.started)} وحدة مفتوحة`);
+    if (terms.length > 0) parts.push(`${arNum(terms.length)} مصطلح`);
+    if (errs.length > 0) parts.push(`${arNum(errs.length)} خطأ مسجّل`);
+    if (decs.length > 0) parts.push(`${arNum(decs.length)} قرار ترجمي`);
+    if (revs.length > 0) parts.push(`${arNum(revs.length)} مسودة`);
+    if (anns.length + bms.length > 0) parts.push(`${arNum(anns.length + bms.length)} حاشية/علامة`);
+    backupSumEl.textContent = parts.length
+      ? `البيانات الجاهزة للتصدير الآن: ${parts.join(' · ')}.`
+      : 'لا بيانات تدريب محفوظة محلياً بعد — يمكنك التصدير لاحقاً أو استعادة نسخة سابقة الآن.';
+  }
 }
 
 document.getElementById('openPrefsFromObs').addEventListener('click', () => {
@@ -411,10 +471,30 @@ window.addEventListener('turjuman:prefs', () => {
 
 document.getElementById('nameForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  PF.setName(document.getElementById('nameInput').value);
-  document.getElementById('nameMsg').textContent = 'حُفظ الاسم.';
+  const val = document.getElementById('nameInput').value.trim();
+  PF.setName(val);
+  document.getElementById('nameMsg').textContent = val ? 'حُفظ الاسم.' : 'أُزيل الاسم المخصّص — يظهر العنوان الافتراضي.';
   paintProfile();
 });
+
+const restoreLabel = document.querySelector('.backup-import');
+if (restoreLabel) {
+  restoreLabel.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      const inp = document.getElementById('restoreInput');
+      if (inp && typeof inp.click === 'function') inp.click();
+    }
+  });
+}
+
+function setBackupMsg(text, ok) {
+  const el = document.getElementById('backupMsg');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle('is-ok', ok === true);
+  el.classList.toggle('is-err', ok === false);
+}
 
 document.getElementById('backupBtn').addEventListener('click', () => {
   const data = PF.exportBackup();
@@ -427,7 +507,7 @@ document.getElementById('backupBtn').addEventListener('click', () => {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-  document.getElementById('backupMsg').textContent = 'نُزّل الملف — احفظه في مكان آمن.';
+  setBackupMsg('نُزّل الملف — احفظه في مكان آمن.', true);
 });
 
 document.getElementById('restoreInput').addEventListener('change', (e) => {
@@ -438,9 +518,12 @@ document.getElementById('restoreInput').addEventListener('change', (e) => {
     let payload;
     try { payload = JSON.parse(reader.result); } catch (err) { payload = null; }
     const res = PF.importBackup(payload);
-    document.getElementById('backupMsg').textContent = res.ok
-      ? 'استُعيدت النسخة بنجاح — حُدّثت البيانات في كل الصفحات.'
-      : 'الملف غير صالح: اختر ملف نسخة احتياطية نزّلتها من المنصة.';
+    setBackupMsg(
+      res.ok
+        ? 'استُعيدت النسخة بنجاح — حُدّثت البيانات في كل الصفحات.'
+        : 'الملف غير صالح: اختر ملف نسخة احتياطية نزّلتها من المنصة.',
+      !!res.ok
+    );
     e.target.value = '';
     if (res.ok) {
       paintProfile();
@@ -454,3 +537,10 @@ document.getElementById('restoreInput').addEventListener('change', (e) => {
 paintProfile();
 paintPrefsSummary();
 paintObservatory();
+
+if (window.TURJUMAN_MOTION && typeof window.TURJUMAN_MOTION.revealElements === 'function') {
+  window.TURJUMAN_MOTION.revealElements(
+    document.querySelectorAll('.obs-observatory-grid, .activity-panel, .obs-split, .backup-box'),
+    { stagger: 42, maxDelay: 220 }
+  );
+}

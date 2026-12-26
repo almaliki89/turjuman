@@ -132,23 +132,40 @@
         batchIdx += 1;
         obs.unobserve(entry.target);
       });
-    }, { threshold: opts.threshold || 0.08, rootMargin: '0px 0px -24px 0px' });
+    }, { threshold: opts.threshold || 0.01, rootMargin: '0px 0px 120px 0px' });
 
     pending.forEach((el) => obs.observe(el));
     activeObservers.add(obs);
 
-    /* Safety timer: ensure elements never remain hidden if scrolling stalls */
+    let safetyTimer = 0;
+    const flushPending = () => {
+      if (safetyTimer) {
+        window.clearTimeout(safetyTimer);
+        safetyTimer = 0;
+      }
+      pending.forEach((el) => revealOne(el, 0));
+      obs.disconnect();
+      activeObservers.delete(obs);
+    };
+
+    /* Safety timer: ensure elements never remain pending if scrolling stalls */
+    if (typeof window.setTimeout === 'function') {
+      safetyTimer = window.setTimeout(flushPending, 700);
+    }
+
     const onMotionChange = () => {
       if (!canAnimate()) {
-        pending.forEach((el) => revealOne(el, 0));
-        obs.disconnect();
-        activeObservers.delete(obs);
+        flushPending();
       }
     };
     window.addEventListener('turjuman:prefs', onMotionChange);
     bindPageHide();
 
     return onCleanup(() => {
+      if (safetyTimer) {
+        window.clearTimeout(safetyTimer);
+        safetyTimer = 0;
+      }
       obs.disconnect();
       activeObservers.delete(obs);
       window.removeEventListener('turjuman:prefs', onMotionChange);

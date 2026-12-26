@@ -701,8 +701,11 @@ test('unit-02.html (app.js) independent standalone lesson workspace test with da
   modelBox.hidden = true;
   document.getElementById('modelBtn').click();
   assert.equal(modelBox.hidden, false, '#modelBtn must reveal #modelAnswer');
+  assert.equal(document.getElementById('modelBtn').getAttribute('aria-expanded'), 'true', '#modelBtn must report aria-expanded="true" when open');
   document.getElementById('modelBtn').click();
   assert.equal(modelBox.hidden, true, '#modelBtn second click must hide #modelAnswer');
+  assert.equal(document.getElementById('modelBtn').getAttribute('aria-expanded'), 'false', '#modelBtn must report aria-expanded="false" when closed');
+  assert.ok(readFile('unit-02.html').includes('href="unit.html?u=basics-03"'), 'unit-02.html must link forward to basics-03');
 
   sandbox.addToNotebook({ q: 'سؤال تجريبي', chosen: 'حرفية', right: 'تواصلية', why: 'سبب تجريبي' });
   const nbItems = JSON.parse(storage.getItem('mutarjim.notebook.unit-02') || '[]');
@@ -933,6 +936,20 @@ test('Omega 1 motion-core.js: respects motion preferences, never traps elements 
   assert.equal(cleaned, true, 'dispose() must invoke registered cleanup callbacks');
 });
 
+test('Visual organization regression: no invisible pending sections, reset nested heading scale, and unified safety flush timer', () => {
+  const atelierCss = readFile('atelier.css');
+  const pendingBlock = atelierCss.match(/\.om-reveal-pending\s*\{([^}]*)\}/);
+  assert.ok(pendingBlock, '.om-reveal-pending rule must exist in atelier.css');
+  assert.equal(/opacity\s*:\s*0\b/.test(pendingBlock[1]), false, '.om-reveal-pending must never hide sections with opacity: 0');
+
+  assert.match(atelierCss, /\.ed-section-title\s+h2[\s\S]*?font-size\s*:\s*inherit/, '.ed-section-title h2 must inherit font-size and reset margin');
+  assert.match(atelierCss, /\.ed-section-title\s+h2[\s\S]*?margin\s*:\s*0/, '.ed-section-title h2 must reset default browser margin');
+
+  const motionSrc = readFile('js/motion/motion-core.js');
+  assert.match(motionSrc, /window\.setTimeout\s*\(\s*flushPending/, 'motion-core.js must schedule a real setTimeout safety flush');
+  assert.match(motionSrc, /clearTimeout\s*\(\s*safetyTimer\s*\)/, 'motion-core.js must clear safetyTimer on flush/cleanup');
+});
+
 test('Omega 2 manuscript-adapter.js: bounded 3-spread payload with live curriculum and zero draft leakage', async () => {
   const { sandbox } = loadContext({ pathname: '/index.html' });
   vm.runInContext(readFile('data/methods.js'), sandbox, { filename: 'data/methods.js' });
@@ -1102,6 +1119,191 @@ test('Omega 3+ astrolabe-math.js: deterministic coordinates, geodesic paths, boo
   const libCss = readFile('library.css');
   assert.equal(/border-radius\s*:\s*999px/i.test(libCss), false);
 });
+
+test('Omega 4 book & unit reading studio invariants: motion-core load order, zero-glyph clarity, chapter scroll-spy, and CSS hygiene', () => {
+  const bookHtml = readFile('book.html');
+  assert.ok(bookHtml.includes('src="js/motion/motion-core.js"'), 'book.html must load js/motion/motion-core.js');
+  assert.ok(bookHtml.indexOf('js/motion/motion-core.js') < bookHtml.indexOf('src="book.js"'), 'motion-core.js must load before book.js');
+  assert.ok(bookHtml.includes('class="wrap wrap-wide"'), 'book.html must keep R1 wrap-wide widescreen layout');
+
+  const unitHtml = readFile('unit.html');
+  assert.ok(unitHtml.includes('src="js/motion/motion-core.js"'), 'unit.html must load js/motion/motion-core.js');
+  assert.ok(unitHtml.indexOf('js/motion/motion-core.js') < unitHtml.indexOf('src="render-unit.js"'), 'motion-core.js must load before render-unit.js');
+  assert.equal(unitHtml.includes('٠٪ مقروء'), false, 'unit.html initial reading label must not render dot-like Arabic zero');
+  assert.ok(unitHtml.includes('بداية الدرس'), 'unit.html initial reading label must read بداية الدرس');
+
+  const bookJs = readFile('book.js');
+  assert.ok(bookJs.includes('is-unmeasured'), 'book.js must mark zero metrics with is-unmeasured');
+  assert.ok(bookJs.includes('لم تُنهِ وحدة بعد'), 'book.js must use clear Arabic prose for zero completed units');
+  assert.ok(bookJs.includes('chapter-prog'), 'book.js must render chapter progress indicators when progress exists');
+  assert.ok(bookJs.includes('TURJUMAN_MOTION.revealElements'), 'book.js must integrate motion-core revealElements');
+
+  const renderUnitJs = readFile('render-unit.js');
+  assert.ok(renderUnitJs.includes('بانتظار الصياغة'), 'render-unit.js studio word counter must avoid zero-dot noise when empty');
+  assert.ok(renderUnitJs.includes('userEngaged'), 'render-unit.js progress tracking must wait for engagement before counting visible blocks');
+  assert.ok(renderUnitJs.includes('is-visited'), 'render-unit.js must mark completed phases in .lesson-plan');
+  assert.ok(renderUnitJs.includes('flashStudioStatus'), 'render-unit.js must provide save confirmation feedback');
+  assert.ok(renderUnitJs.includes('matchedCmp'), 'render-unit.js must match compare items by normalized source text to avoid mismatched literal translations');
+  assert.ok(renderUnitJs.includes('TURJUMAN_MOTION.revealElements'), 'render-unit.js must integrate motion-core revealElements');
+
+  const stylesCss = readFile('styles.css');
+  assert.equal(/border-radius\s*:\s*999px/i.test(stylesCss), false, 'styles.css must honor zero-pill discipline');
+  assert.match(stylesCss, /prefers-reduced-motion\s*:\s*reduce/, 'styles.css must include prefers-reduced-motion override');
+  assert.match(stylesCss, /\[data-motion="reduced"\]/, 'styles.css must include [data-motion="reduced"] override');
+  assert.match(stylesCss, /\[data-motion="static"\]/, 'styles.css must include [data-motion="static"] override');
+
+  for (const [name, css] of [['styles.css', stylesCss], ['library.css', readFile('library.css')]]) {
+    let depth = 0;
+    for (const ch of css) {
+      if (ch === '{') depth += 1;
+      else if (ch === '}') depth -= 1;
+      assert.ok(depth >= 0, `${name} braces must stay balanced`);
+    }
+    assert.equal(depth, 0, `${name} must have balanced braces`);
+  }
+});
+
+test('Omega 5 lab & workbench invariants: motion-core load order, V5 export palette, zero-glyph clarity, and CSS hygiene', () => {
+  const labHtml = readFile('lab.html');
+  assert.ok(labHtml.includes('src="js/motion/motion-core.js"'), 'lab.html must load js/motion/motion-core.js');
+  assert.ok(labHtml.indexOf('js/motion/motion-core.js') < labHtml.indexOf('src="lab.js"'), 'motion-core.js must load before lab.js');
+
+  const wbHtml = readFile('workbench.html');
+  assert.ok(wbHtml.includes('src="js/motion/motion-core.js"'), 'workbench.html must load js/motion/motion-core.js');
+  assert.ok(wbHtml.indexOf('js/motion/motion-core.js') < wbHtml.indexOf('src="workbench.js"'), 'motion-core.js must load before workbench.js');
+
+  const labJs = readFile('lab.js');
+  assert.ok(labJs.includes('v4-stage-enter'), 'lab.js must animate tool switches via v4-stage-enter');
+  assert.ok(labJs.includes('لا نتائج مطابقة'), 'lab.js corpus zero match state must use clear Arabic prose');
+  assert.ok(labJs.includes('corLimit += 20;'), 'lab.js corpus load-more step must match its button label (20)');
+
+  const wbJs = readFile('workbench.js');
+  assert.ok(wbJs.includes('v4-stage-enter'), 'workbench.js must animate tool switches via v4-stage-enter');
+  assert.ok(wbJs.includes('is-unmeasured'), 'workbench.js must mark zero diff/QA metrics with is-unmeasured');
+  assert.ok(wbJs.includes('ابدأ من البوابة الأولى'), 'workbench.js simulator must show clear Arabic starting state');
+  assert.equal(/#0B0E11|#10151A|#D4A853/i.test(wbJs), false, 'workbench.js HTML export must use V5 Emerald Night palette instead of legacy Obsidian Slate');
+  assert.ok(wbJs.includes('#0B1210') && wbJs.includes('#C9A462'), 'workbench.js HTML export must include V5 Emerald Night hex colors');
+
+  const lwCss = readFile('lab-workbench.css');
+  assert.equal(/border-radius\s*:\s*999px/i.test(lwCss), false, 'lab-workbench.css must honor zero-pill discipline');
+  assert.match(lwCss, /prefers-reduced-motion\s*:\s*reduce/, 'lab-workbench.css must include prefers-reduced-motion override');
+  assert.match(lwCss, /\[data-motion="reduced"\]/, 'lab-workbench.css must include [data-motion="reduced"] override');
+  assert.match(lwCss, /\[data-motion="static"\]/, 'lab-workbench.css must include [data-motion="static"] override');
+
+  let depth = 0;
+  for (const ch of lwCss) {
+    if (ch === '{') depth += 1;
+    else if (ch === '}') depth -= 1;
+    assert.ok(depth >= 0, 'lab-workbench.css braces must stay balanced');
+  }
+  assert.equal(depth, 0, 'lab-workbench.css must have balanced braces');
+});
+
+test('Omega 6 progress observatory invariants: motion-core load order, book filter & backup summary, zero-glyph clarity, and CSS hygiene', () => {
+  const progHtml = readFile('progress.html');
+  assert.ok(progHtml.includes('src="js/motion/motion-core.js"'), 'progress.html must load js/motion/motion-core.js');
+  assert.ok(progHtml.indexOf('js/motion/motion-core.js') < progHtml.indexOf('src="progress.js"'), 'motion-core.js must load before progress.js');
+  assert.ok(progHtml.includes('id="bookProgFilter"'), 'progress.html must expose #bookProgFilter');
+  assert.ok(progHtml.includes('id="backupSummary"'), 'progress.html must expose #backupSummary');
+  assert.match(progHtml, /class="btn btn-ghost backup-import"\s+tabindex="0"/, 'backup-import label must be keyboard focusable');
+
+  const progJs = readFile('progress.js');
+  assert.ok(progJs.includes('bookProgMode'), 'progress.js must support book progress filtering');
+  assert.ok(progJs.includes('is-unmeasured'), 'progress.js must mark zero/unmeasured metrics with is-unmeasured');
+  assert.ok(progJs.includes('setBackupMsg'), 'progress.js must toggle ok/error feedback classes for backup actions');
+  assert.ok(progJs.includes('obs-axis-enter'), 'progress.js must animate radar axis detail transitions');
+  assert.ok(progJs.includes('TURJUMAN_MOTION.revealElements'), 'progress.js must integrate motion-core revealElements');
+  assert.ok(progJs.includes('لا أيام نشطة مسجّلة بعد خلال الشهر الماضي'), 'progress.js must avoid dot-like zero for empty 30-day activity header');
+  assert.ok(progJs.includes('لم تبدأ'), 'progress.js must label unstarted books/domains clearly without zero dots');
+
+  const platCss = readFile('platform.css');
+  assert.equal(/border-radius\s*:\s*999px/i.test(platCss), false, 'platform.css must honor zero-pill discipline');
+  assert.ok(platCss.includes('.obs-bp-tab'), 'platform.css must define .obs-bp-tab styles');
+  assert.ok(platCss.includes('.backup-summary'), 'platform.css must define .backup-summary styles');
+  assert.ok(platCss.includes('.obs-axis-enter'), 'platform.css must define .obs-axis-enter animation');
+  assert.match(platCss, /prefers-reduced-motion\s*:\s*reduce/, 'platform.css must include prefers-reduced-motion override');
+  assert.match(platCss, /\[data-motion="reduced"\]/, 'platform.css must include [data-motion="reduced"] override');
+  assert.match(platCss, /\[data-motion="static"\]/, 'platform.css must include [data-motion="static"] override');
+
+  let depth = 0;
+  for (const ch of platCss) {
+    if (ch === '{') depth += 1;
+    else if (ch === '}') depth -= 1;
+    assert.ok(depth >= 0, 'platform.css braces must stay balanced');
+  }
+  assert.equal(depth, 0, 'platform.css must have balanced braces');
+});
+
+test('Omega 7 glossary & error lab invariants: motion-core load order, zero-glyph clarity, empty guards, keyboard recall, and CSS hygiene', () => {
+  const glossaryHtml = readFile('glossary.html');
+  assert.ok(glossaryHtml.includes('src="js/motion/motion-core.js"'), 'glossary.html must load js/motion/motion-core.js');
+  assert.ok(glossaryHtml.indexOf('js/motion/motion-core.js') < glossaryHtml.indexOf('src="glossary.js"'), 'motion-core.js must load before glossary.js');
+
+  const notebookHtml = readFile('notebook.html');
+  assert.ok(notebookHtml.includes('src="js/motion/motion-core.js"'), 'notebook.html must load js/motion/motion-core.js');
+  assert.ok(notebookHtml.indexOf('js/motion/motion-core.js') < notebookHtml.indexOf('src="notebook.js"'), 'motion-core.js must load before notebook.js');
+
+  const glossaryJs = readFile('glossary.js');
+  assert.ok(glossaryJs.includes('setGlossaryMsg'), 'glossary.js must toggle ok/error feedback classes');
+  assert.ok(glossaryJs.includes('لا مصطلحات محفوظة بعد'), 'glossary.js must avoid dot-like zero when glossary is empty');
+  assert.ok(glossaryJs.includes('لا مسودات أو قرارات محفوظة بعد'), 'glossary.js memory tab must use clear Arabic prose when empty');
+  assert.ok(glossaryJs.includes('لا توجد مصطلحات محفوظة لتصديرها بعد'), 'glossary.js must guard empty CSV export');
+  assert.ok(glossaryJs.includes("e.key === 'Escape'"), 'glossary.js recall box must close on Escape');
+  assert.ok(glossaryJs.includes('tm-pane-enter'), 'glossary.js must animate tab switches via tm-pane-enter');
+  assert.ok(glossaryJs.includes('TURJUMAN_MOTION.revealElements'), 'glossary.js must integrate motion-core revealElements');
+
+  const notebookJs = readFile('notebook.js');
+  assert.ok(notebookJs.includes('setNbMsg'), 'notebook.js must toggle ok/error feedback classes');
+  assert.ok(notebookJs.includes('لا توجد أخطاء مسجّلة بعد'), 'notebook.js must avoid dot-like zero when notebook is empty');
+  assert.ok(notebookJs.includes('لا توجد أخطاء مسجّلة لتصديرها بعد'), 'notebook.js must guard empty CSV export');
+  assert.ok(notebookJs.includes('دفتر الأخطاء فارغ بالفعل'), 'notebook.js must provide feedback when clearing empty notebook');
+  assert.ok(notebookJs.includes('tm-pane-enter'), 'notebook.js must animate list filter transitions via tm-pane-enter');
+  assert.ok(notebookJs.includes('TURJUMAN_MOTION.revealElements'), 'notebook.js must integrate motion-core revealElements');
+
+  const platCss = readFile('platform.css');
+  assert.equal(/border-radius\s*:\s*999px/i.test(platCss), false, 'platform.css must honor zero-pill discipline');
+  assert.ok(platCss.includes('.tm-pane-enter'), 'platform.css must define .tm-pane-enter animation');
+  assert.ok(platCss.includes('.recall-kbd-hint'), 'platform.css must define .recall-kbd-hint styles');
+  assert.match(platCss, /\[data-motion="reduced"\]\s+\.tm-pane-enter/, 'platform.css must disable .tm-pane-enter for reduced motion');
+  assert.match(platCss, /\[data-motion="static"\]\s+\.tm-pane-enter/, 'platform.css must disable .tm-pane-enter for static motion');
+
+  let depth = 0;
+  for (const ch of platCss) {
+    if (ch === '{') depth += 1;
+    else if (ch === '}') depth -= 1;
+    assert.ok(depth >= 0, 'platform.css braces must stay balanced');
+  }
+  assert.equal(depth, 0, 'platform.css must have balanced braces');
+});
+
+test('Omega 8 mobile & accessibility invariants: skip link, ARIA labels on textareas, touch targets, and focus-visible rings', () => {
+  const shellJs = readFile('shell.js');
+  assert.ok(shellJs.includes("skipLink.className = 'skip-link'"), 'shell.js must inject .skip-link for keyboard navigation');
+  assert.ok(shellJs.includes("mainLandmark.id = 'mainContent'"), 'shell.js must assign fallback #mainContent id to main landmark');
+  assert.ok(shellJs.includes("setAttribute('tabindex', '-1')"), 'shell.js must make main landmark programmatically focusable');
+
+  const dashboardJs = readFile('dashboard.js');
+  assert.match(dashboardJs, /id="dailyDraft"[^>]*aria-label=/, 'dashboard.js #dailyDraft must expose aria-label');
+
+  const renderUnitJs = readFile('render-unit.js');
+  assert.match(renderUnitJs, /id="dmUserNote"[^>]*aria-label=/, 'render-unit.js #dmUserNote must expose aria-label');
+  assert.match(renderUnitJs, /id="studioEditorTa"[^>]*aria-label=/, 'render-unit.js #studioEditorTa must expose aria-label');
+
+  const atelierCss = readFile('atelier.css');
+  assert.equal(/border-radius\s*:\s*999px/i.test(atelierCss), false, 'atelier.css must honor zero-pill discipline');
+  assert.ok(atelierCss.includes('.skip-link:focus-visible'), 'atelier.css must style .skip-link on focus');
+  assert.ok(atelierCss.includes('.at-nav-link:focus-visible'), 'atelier.css must define :focus-visible ring for shell navigation');
+  assert.ok(atelierCss.includes('min-height: 36px;'), 'atelier.css must enforce comfortable mobile/tablet touch-target height');
+
+  let depth = 0;
+  for (const ch of atelierCss) {
+    if (ch === '{') depth += 1;
+    else if (ch === '}') depth -= 1;
+    assert.ok(depth >= 0, 'atelier.css braces must stay balanced');
+  }
+  assert.equal(depth, 0, 'atelier.css must have balanced braces');
+});
+
 
 
 

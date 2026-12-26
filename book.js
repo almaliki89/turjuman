@@ -79,7 +79,10 @@ function renderBookMain(book) {
   const folioLabel = folioIdx > -1 ? `المرجع ${arNum(folioIdx + 1)} من ${arNum((window.BOOKS || []).length)}` : '';
 
   const methodMeta = (window.BOOK_METHODS || {})[book.id];
-  const pctText = st.pct ? `${arNum(st.pct)}٪` : `${arNum(0)}٪`;
+  const pctText = st.pct > 0 ? `${arNum(st.pct)}٪` : '—';
+  const progressSummary = st.done > 0
+    ? `<strong>${arNum(st.done)}/${arNum(st.total)}</strong> وحدة أنهيتها${st.pct ? ' · ' + arNum(st.pct) + '٪' : ''}`
+    : `لم تُنهِ وحدة بعد · من أصل <strong>${arNum(st.total)}</strong> وحدة`;
 
   document.getElementById('bookHero').innerHTML = `
     <div class="book-hero-grid">
@@ -104,12 +107,12 @@ function renderBookMain(book) {
         <div class="book-folio-strip" aria-label="ملخص المرجع">
           <div class="book-folio-cell"><span>الفصول</span><b class="tabular">${arNum(book.parts.length)}</b></div>
           <div class="book-folio-cell"><span>الوحدات الجاهزة</span><b class="tabular">${arNum(ready)}</b></div>
-          <div class="book-folio-cell"><span>نسبة الإنجاز</span><b class="tabular">${pctText}</b></div>
+          <div class="book-folio-cell"><span>نسبة الإنجاز</span><b class="tabular${st.pct > 0 ? '' : ' is-unmeasured'}">${pctText}</b></div>
           <div class="book-folio-cell"><span>المنهج</span><b>${esc((methodMeta && methodMeta.tag) || 'تطبيق تحليلي')}</b></div>
         </div>
         ${ready ? `<div class="book-progress-hero">
           <div class="book-progress-top">
-            <p><strong>${arNum(st.done)}/${arNum(st.total)}</strong> وحدة أنهيتها${st.pct ? ' · ' + arNum(st.pct) + '٪' : ''}</p>
+            <p>${progressSummary}</p>
             ${nextU ? `<a class="btn btn-sm" href="unit.html?u=${esc(nextU.id)}">${st.done ? 'تابع' : 'ابدأ'}: ${esc(nextU.title)} ←</a>` : '<span class="done-note">أنهيت وحدات هذا الكتاب كلها ✓</span>'}
           </div>
           <div class="bar"><span style="width:${st.pct}%"></span></div>
@@ -120,7 +123,19 @@ function renderBookMain(book) {
 
   const chapterNav = book.parts.length > 1
     ? `<nav class="chapter-nav" id="chapterNav" aria-label="فصول الكتاب">
-        ${book.parts.map((part, pi) => `<a class="chapter-link${pi === 0 ? ' is-active' : ''}" href="#part-${pi}" data-chapter-idx="${pi}"><b>${arNum(String(pi + 1).padStart(2, '0'))}</b><span>${esc(part.title)}</span></a>`).join('')}
+        ${book.parts.map((part, pi) => {
+          const chUnits = part.units.filter((u) => typeof u === 'object');
+          const chDone = chUnits.filter((u) => done[u.id]).length;
+          const chClass = chUnits.length && chDone === chUnits.length
+            ? ' is-done'
+            : chDone > 0
+              ? ' has-progress'
+              : '';
+          const progBadge = chDone > 0
+            ? `<em class="chapter-prog tabular">${chDone === chUnits.length ? '✓' : `${arNum(chDone)}/${arNum(chUnits.length)}`}</em>`
+            : '';
+          return `<a class="chapter-link${pi === 0 ? ' is-active' : ''}${chClass}" href="#part-${pi}" data-chapter-idx="${pi}"${pi === 0 ? ' aria-current="location"' : ''}><b>${arNum(String(pi + 1).padStart(2, '0'))}</b><span>${esc(part.title)}</span>${progBadge}</a>`;
+        }).join('')}
       </nav>`
     : '';
 
@@ -165,11 +180,35 @@ function renderBookMain(book) {
 
   const chNavEl = partsHost.querySelector('#chapterNav');
   if (chNavEl) {
+    const setActiveChapter = (idx) => {
+      chNavEl.querySelectorAll('.chapter-link').forEach((a) => {
+        const isOn = Number(a.getAttribute('data-chapter-idx')) === idx;
+        a.classList.toggle('is-active', isOn);
+        if (isOn) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
+    };
     chNavEl.addEventListener('click', (ev) => {
       const link = ev.target.closest('.chapter-link');
       if (!link) return;
-      chNavEl.querySelectorAll('.chapter-link').forEach((a) => a.classList.toggle('is-active', a === link));
+      setActiveChapter(Number(link.getAttribute('data-chapter-idx')));
     });
+
+    if (typeof window.__bookChapterIo === 'object' && window.__bookChapterIo) {
+      try { window.__bookChapterIo.disconnect(); } catch (e) { /* ignore */ }
+    }
+    if (typeof IntersectionObserver === 'function') {
+      const secs = partsHost.querySelectorAll('.book-part-section');
+      const chIo = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting || entry.target.hidden) return;
+          const mIdx = /^part-(\d+)$/.exec(entry.target.id || '');
+          if (mIdx) setActiveChapter(Number(mIdx[1]));
+        });
+      }, { rootMargin: '-18% 0px -68% 0px' });
+      secs.forEach((sec) => chIo.observe(sec));
+      window.__bookChapterIo = chIo;
+    }
   }
 
   const filterInput = partsHost.querySelector('#bookUnitFilter');
@@ -192,7 +231,11 @@ function renderBookMain(book) {
           }
         });
         sec.hidden = q ? secMatches === 0 : false;
-        if (!sec.hidden) visibleChapters += 1;
+        if (!sec.hidden) {
+          visibleChapters += 1;
+          sec.classList.add('om-revealed');
+          sec.classList.remove('om-reveal-pending');
+        }
       });
       if (filterCount) {
         filterCount.textContent = q
@@ -200,6 +243,13 @@ function renderBookMain(book) {
           : `${arNum(ready)} وحدة في ${arNum(book.parts.length)} فصل`;
       }
       if (filterEmpty) filterEmpty.hidden = matchedTotal > 0;
+    });
+  }
+
+  if (window.TURJUMAN_MOTION && typeof window.TURJUMAN_MOTION.revealElements === 'function') {
+    window.TURJUMAN_MOTION.revealElements(partsHost.querySelectorAll('.book-part-section'), {
+      stagger: 36,
+      maxDelay: 220
     });
   }
 }
@@ -320,10 +370,10 @@ function renderResearchDesk(book, ready, planned) {
           <a href="glossary.html?tab=memory">ذاكرة الترجمة ←</a>
         </div>
         <div class="rd-dossier-stats">
-          <div><span>مصطلحات</span><b class="tabular">${arNum(terms.length)}</b></div>
-          <div><span>قرارات بوصلة</span><b class="tabular">${arNum(decs.length)}</b></div>
-          <div><span>حواشٍ وعلامات</span><b class="tabular">${arNum(anns.length + bms.length)}</b></div>
-          <div><span>مسودات مراجعة</span><b class="tabular">${arNum(revs.length)}</b></div>
+          <div><span>مصطلحات</span><b class="tabular${terms.length ? '' : ' is-unmeasured'}">${terms.length ? arNum(terms.length) : '—'}</b></div>
+          <div><span>قرارات بوصلة</span><b class="tabular${decs.length ? '' : ' is-unmeasured'}">${decs.length ? arNum(decs.length) : '—'}</b></div>
+          <div><span>حواشٍ وعلامات</span><b class="tabular${(anns.length + bms.length) ? '' : ' is-unmeasured'}">${(anns.length + bms.length) ? arNum(anns.length + bms.length) : '—'}</b></div>
+          <div><span>مسودات مراجعة</span><b class="tabular${revs.length ? '' : ' is-unmeasured'}">${revs.length ? arNum(revs.length) : '—'}</b></div>
         </div>
         ${(terms.length || decs.length || anns.length || bms.length) ? `
           <div class="rd-dossier-list">

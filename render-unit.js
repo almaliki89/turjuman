@@ -62,8 +62,8 @@ const PHASES = [
 
 function planHtml() {
   return `<nav class="lesson-plan" aria-label="خطة الدرس">
-    <p class="plan-title">مراحل الدرس الخمس</p>
-    <ol>${PHASES.map((p, i) => `<li><a href="#${p.id}" data-phase="${p.id}"${i === 0 ? ' class="is-current"' : ''}><div class="lesson-plan-top"><b>${AR[i]}</b> ${p.name}</div><span>${p.hint}</span></a></li>`).join('')}</ol>
+    <div class="plan-title"><span>مراحل الدرس الخمس</span><span class="plan-kbd">انتقال سريع: <kbd dir="ltr">Alt+1–5</kbd></span></div>
+    <ol>${PHASES.map((p, i) => `<li><a href="#${p.id}" data-phase="${p.id}"${i === 0 ? ' class="is-current" aria-current="location"' : ''}><div class="lesson-plan-top"><b>${AR[i]}</b> ${p.name}</div><span>${p.hint}</span></a></li>`).join('')}</ol>
   </nav>`;
 }
 
@@ -487,7 +487,7 @@ function wireDecisionMap(book) {
         <div class="dm-verdict-box" style="${activeStep === 7 ? 'border-color:var(--accent);' : ''}">
           <span class="dm-node-label">٧. التعليل الشخصي والحفظ في السجل</span>
           <p>${esc(ex.why)}</p>
-          <textarea class="dm-note-box" id="dmUserNote" placeholder="أضف تعليلك أو ملاحظتك الخاصة قبل حفظ القرار…">${esc(userNote)}</textarea>
+          <textarea class="dm-note-box" id="dmUserNote" aria-label="تعليل أو ملاحظة قرار الترجمة" placeholder="أضف تعليلك أو ملاحظتك الخاصة قبل حفظ القرار…">${esc(userNote)}</textarea>
           <div class="dm-verdict-actions" style="margin-top:10px;">
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
               <button class="btn btn-sm" type="button" id="dmSaveDecision">حفظ القرار في سجلي</button>
@@ -606,10 +606,13 @@ function studioWorkspaceShell(book) {
   const cmpItems = (UNIT.compare && UNIT.compare.items) || [];
   const sentences = [];
   if (p && p.task) {
+    const taskEn = stripTags(p.task);
+    const norm = (str) => String(str || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+    const matchedCmp = cmpItems.find((item) => norm(item.en) === norm(taskEn)) || null;
     sentences.push({
-      en: stripTags(p.task),
-      literal: cmpItems[0] ? cmpItems[0].literal : 'قارن ترجمتك بالنموذج بعد الكتابة',
-      comm: cmpItems[0] ? cmpItems[0].comm : stripTags((p.model && p.model[0]) || ''),
+      en: taskEn,
+      literal: matchedCmp ? matchedCmp.literal : 'قارن صياغتك الأولى بالنموذج المرجعي بعد الكتابة',
+      comm: matchedCmp ? matchedCmp.comm : stripTags((p.model && p.model[0]) || ''),
       model: (p.model || []).map(stripTags).join(' — '),
       why: p.note ? stripTags(p.note) : (p.helper || ''),
       kind: 'مهمة التطبيق الرئيسية'
@@ -655,10 +658,13 @@ function wireTranslationStudio(book) {
   const sentences = [];
 
   if (p && p.task) {
+    const taskEn = stripTags(p.task);
+    const norm = (str) => String(str || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+    const matchedCmp = cmpItems.find((item) => norm(item.en) === norm(taskEn)) || null;
     sentences.push({
-      en: stripTags(p.task),
-      literal: cmpItems[0] ? cmpItems[0].literal : 'تجنّب النقل الحرفي للمواضع المقيّدة',
-      comm: (p.model && p.model[0]) ? stripTags(p.model[0]) : '',
+      en: taskEn,
+      literal: matchedCmp ? matchedCmp.literal : 'تجنّب النقل الحرفي وقارن صياغتك بالبديل التواصلي أدناه',
+      comm: matchedCmp ? matchedCmp.comm : ((p.model && p.model[0]) ? stripTags(p.model[0]) : ''),
       model: (p.model || []).map(stripTags).join(' · '),
       why: p.note ? stripTags(p.note) : (p.helper || ''),
       kind: 'مهمة التطبيق الرئيسية'
@@ -696,7 +702,21 @@ function wireTranslationStudio(book) {
     const clean = txt.trim();
     const words = clean ? clean.split(/\s+/).length : 0;
     const chars = txt.length;
-    return `${arNum(words)} كلمة · ${arNum(chars)} حرفاً`;
+    return words ? `${arNum(words)} كلمة · ${arNum(chars)} حرفاً` : 'بانتظار الصياغة';
+  }
+
+  let statusTimer = 0;
+  function flashStudioStatus(msg) {
+    const stEl = document.getElementById('studioSaveStatus');
+    if (!stEl) return;
+    stEl.textContent = msg;
+    stEl.classList.remove('is-saved');
+    if (typeof stEl.offsetWidth === 'number') void stEl.offsetWidth;
+    stEl.classList.add('is-saved');
+    if (statusTimer) clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => {
+      stEl.classList.remove('is-saved');
+    }, 1800);
   }
 
   function persistStudio() {
@@ -706,8 +726,7 @@ function wireTranslationStudio(book) {
       activePara: activeSent,
       dir: userDir
     });
-    const stEl = document.getElementById('studioSaveStatus');
-    if (stEl) stEl.textContent = 'حُفظت مسودتك تلقائياً ✓';
+    flashStudioStatus('حُفظت مسودتك تلقائياً ✓');
   }
 
   function paintCompare() {
@@ -856,7 +875,7 @@ function wireTranslationStudio(book) {
             <button class="tr-para-btn" id="studioDirBtn" type="button">${userDir === 'rtl' ? 'عربي (RTL)' : 'إنجليزي (LTR)'}</button>
           </div>
         </div>
-        <textarea id="studioEditorTa" dir="${userDir}" rows="4" placeholder="صُغ ترجمتك هنا مع مراقبة السياق والأسلوب…">${esc(translationVal)}</textarea>
+        <textarea id="studioEditorTa" aria-label="محرر الترجمة في مرسم الدرس" dir="${userDir}" rows="4" placeholder="صُغ ترجمتك هنا مع مراقبة السياق والأسلوب…">${esc(translationVal)}</textarea>
         <label class="field tr-field-tight">
           <span>ملاحظات المترجم الشخصية (سبب الاختيار أو الإشكال)</span>
           <textarea id="studioNotesTa" rows="2" placeholder="سجّل ملاحظتك حول التلازم أو الصياغة…">${esc(notesVal)}</textarea>
@@ -907,9 +926,18 @@ function wireTranslationStudio(book) {
 
     if (focusOpts && focusOpts.insightKey) {
       const targetTab = grid.querySelector(`[data-ins="${focusOpts.insightKey}"]`);
+      const insPanel = grid.querySelector('#trInsightPanel');
+      if (insPanel && window.TURJUMAN_MOTION && window.TURJUMAN_MOTION.canAnimate()) {
+        insPanel.classList.add('om-insight-enter');
+      }
       if (targetTab && typeof targetTab.focus === 'function') targetTab.focus({ preventScroll: true });
     } else if (focusOpts && typeof focusOpts.sentIdx === 'number') {
       const targetSent = grid.querySelector(`[data-sent="${focusOpts.sentIdx}"]`);
+      if (window.TURJUMAN_MOTION && window.TURJUMAN_MOTION.canAnimate()) {
+        grid.classList.remove('om-panel-enter');
+        if (typeof grid.offsetWidth === 'number') void grid.offsetWidth;
+        grid.classList.add('om-panel-enter');
+      }
       if (targetSent && typeof targetSent.focus === 'function') targetSent.focus({ preventScroll: true });
     }
 
@@ -955,7 +983,12 @@ function wireTranslationStudio(book) {
     document.getElementById('studioSaveBtn').addEventListener('click', persistStudio);
 
     document.getElementById('studioSaveRevBtn').addEventListener('click', () => {
-      if (!translationVal.trim()) return;
+      if (!translationVal.trim()) {
+        flashStudioStatus('اكتب ترجمتك أولاً لحفظ إصدار في السجل');
+        const ta = document.getElementById('studioEditorTa');
+        if (ta && typeof ta.focus === 'function') ta.focus();
+        return;
+      }
       const used = matches.filter((mt) => translationVal.includes(mt.ar)).map((mt) => ({ en: mt.en, ar: mt.ar }));
       const res = PF.saveStudioRevision({
         unitId: UNIT.id,
@@ -967,12 +1000,17 @@ function wireTranslationStudio(book) {
         strategy: (m && m.tag) ? m.tag : UNIT.skill
       });
       rationaleVal = '';
-      document.getElementById('studioSaveStatus').textContent = `✓ حُفظ الإصدار ${arNum(res.versionNum)} في سجل التطور`;
       paintStudio();
+      flashStudioStatus(`✓ حُفظ الإصدار ${arNum(res.versionNum)} في سجل التطور`);
     });
 
     document.getElementById('studioToGlossaryBtn').addEventListener('click', () => {
-      if (!translationVal.trim()) return;
+      if (!translationVal.trim()) {
+        flashStudioStatus('اكتب ترجمتك أولاً لحفظ قرار مصطلحي');
+        const ta = document.getElementById('studioEditorTa');
+        if (ta && typeof ta.focus === 'function') ta.focus();
+        return;
+      }
       const res = PF.addTerm({
         en: s.en,
         ar: translationVal.trim(),
@@ -980,14 +1018,19 @@ function wireTranslationStudio(book) {
         bookId: UNIT.bookId,
         unitId: UNIT.id
       });
-      document.getElementById('studioSaveStatus').textContent = res.added ? '✓ أُضيف المصطلح لقاموسك' : '✓ محدّث في قاموسك';
       paintStudio();
+      flashStudioStatus(res.added ? '✓ أُضيف المصطلح لقاموسك' : '✓ محدّث في قاموسك');
     });
 
     const pfBtn = document.getElementById('studioToPortfolioBtn');
     if (pfBtn) {
       pfBtn.addEventListener('click', () => {
-        if (!translationVal.trim()) return;
+        if (!translationVal.trim()) {
+          flashStudioStatus('اكتب ترجمتك أولاً لإضافتها إلى ملف الأعمال');
+          const ta = document.getElementById('studioEditorTa');
+          if (ta && typeof ta.focus === 'function') ta.focus();
+          return;
+        }
         const revs = PF.studioRevisions(UNIT.id, activeSent).map((rv) => ({
           text: rv.translation,
           rationale: rv.rationale || '',
@@ -1003,7 +1046,7 @@ function wireTranslationStudio(book) {
           decisions: matches.map((mt) => `${mt.en} ← ${mt.ar}`),
           reflection: notesVal.trim() || rationaleVal.trim()
         });
-        document.getElementById('studioSaveStatus').textContent = '✓ أُضيفت دراسة الحالة إلى ملف الأعمال';
+        flashStudioStatus('✓ أُضيفت دراسة الحالة إلى ملف الأعمال');
       });
     }
 
@@ -1245,34 +1288,112 @@ function wireProgress() {
   const seen = new Set(loadJSON(PROGRESS_KEY(), []));
   const bar = document.getElementById('progressBar');
   const pctLabel = document.getElementById('studioPctRead');
+  const phaseEls = PHASES.map((p) => document.getElementById(p.id)).filter(Boolean);
+  const phaseLinks = document.querySelectorAll('.lesson-plan a[data-phase]');
+  const planNav = document.querySelector('.lesson-plan');
+
+  const syncVisitedPhases = () => {
+    phaseLinks.forEach((a) => {
+      const pid = a.dataset.phase;
+      const pEl = pid ? document.getElementById(pid) : null;
+      if (!pEl) return;
+      const pBlocks = [...pEl.querySelectorAll('[data-track]')];
+      const visited = pBlocks.length > 0 && pBlocks.every((blk) => seen.has(blocks.indexOf(blk)));
+      a.classList.toggle('is-visited', visited);
+    });
+  };
+
+  const setActivePhase = (pid) => {
+    phaseLinks.forEach((a) => {
+      const isOn = a.dataset.phase === pid;
+      a.classList.toggle('is-current', isOn);
+      if (isOn) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+  };
+
   const paint = () => {
     const pct = blocks.length ? Math.round((seen.size / blocks.length) * 100) : 0;
-    bar.style.width = pct + '%';
-    if (pctLabel) pctLabel.textContent = `${arNum(pct)}٪ مقروء`;
+    if (bar) bar.style.width = pct + '%';
+    if (pctLabel) {
+      pctLabel.classList.toggle('is-start', pct === 0);
+      pctLabel.classList.toggle('is-complete', pct >= 100);
+      pctLabel.textContent = pct === 0
+        ? 'بداية الدرس'
+        : pct >= 100
+          ? 'اكتملت القراءة ✓'
+          : `${arNum(pct)}٪ مقروء`;
+    }
+    syncVisitedPhases();
     if (window.PF) PF.setPct(UNIT.id, pct);
   };
   paint();
 
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      const key = blocks.indexOf(entry.target);
-      if (key === -1 || seen.has(key)) return;
-      seen.add(key);
+  // Only start counting newly intersecting blocks once the learner engages (scrolls/jumps),
+  // avoiding a misleading "١٣٪ مقروء" flash at scrollY=0 on tall desktop monitors.
+  let userEngaged = seen.size > 0 || (typeof window !== 'undefined' && (window.scrollY || 0) > 16);
+  const pendingVisible = new Set();
+
+  const commitVisible = () => {
+    let changed = false;
+    pendingVisible.forEach((key) => {
+      if (!seen.has(key)) {
+        seen.add(key);
+        changed = true;
+      }
+    });
+    if (changed) {
       saveJSON(PROGRESS_KEY(), [...seen]);
       paint();
+    }
+  };
+
+  const markEngaged = () => {
+    if (userEngaged) return;
+    userEngaged = true;
+    commitVisible();
+  };
+
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('scroll', markEngaged, { passive: true, once: true });
+    window.addEventListener('hashchange', markEngaged, { once: true });
+  }
+  if (planNav && typeof planNav.addEventListener === 'function') {
+    planNav.addEventListener('click', (ev) => {
+      const link = ev.target.closest('a[data-phase]');
+      if (!link) return;
+      markEngaged();
+      setActivePhase(link.dataset.phase);
     });
+  }
+
+  const io = new IntersectionObserver((entries) => {
+    let changed = false;
+    entries.forEach((entry) => {
+      const key = blocks.indexOf(entry.target);
+      if (key === -1) return;
+      if (entry.isIntersecting) {
+        pendingVisible.add(key);
+        if (userEngaged && !seen.has(key)) {
+          seen.add(key);
+          changed = true;
+        }
+      } else {
+        pendingVisible.delete(key);
+      }
+    });
+    if (changed) {
+      saveJSON(PROGRESS_KEY(), [...seen]);
+      paint();
+    }
   }, { threshold: 0.35 });
 
   blocks.forEach((b) => io.observe(b));
 
-  const phaseEls = PHASES.map((p) => document.getElementById(p.id)).filter(Boolean);
-  const phaseLinks = document.querySelectorAll('.lesson-plan a[data-phase]');
   const phaseIo = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
-      const pid = entry.target.id;
-      phaseLinks.forEach((a) => a.classList.toggle('is-current', a.dataset.phase === pid));
+      setActivePhase(entry.target.id);
     });
   }, { rootMargin: '-20% 0px -65% 0px' });
   phaseEls.forEach((el) => phaseIo.observe(el));
@@ -1283,11 +1404,19 @@ function wireProgress() {
     const idx = ['1', '2', '3', '4', '5'].indexOf(e.key);
     if (idx === -1 || !phaseEls[idx]) return;
     e.preventDefault();
+    markEngaged();
     if (typeof phaseEls[idx].scrollIntoView === 'function') {
       phaseEls[idx].scrollIntoView({ behavior: document.documentElement.getAttribute('data-motion') ? 'auto' : 'smooth', block: 'start' });
     }
-    phaseLinks.forEach((a) => a.classList.toggle('is-current', a.dataset.phase === phaseEls[idx].id));
+    setActivePhase(phaseEls[idx].id);
   });
+
+  if (window.TURJUMAN_MOTION && typeof window.TURJUMAN_MOTION.onCleanup === 'function') {
+    window.TURJUMAN_MOTION.onCleanup(() => {
+      io.disconnect();
+      phaseIo.disconnect();
+    });
+  }
 }
 
 function wireReadingAndFocusControls() {
@@ -1733,6 +1862,13 @@ function boot() {
   wireProgress();
   wireReadingAndFocusControls();
   wireManuscriptReadingRoom();
+
+  if (window.TURJUMAN_MOTION && typeof window.TURJUMAN_MOTION.revealElements === 'function') {
+    window.TURJUMAN_MOTION.revealElements(stage.querySelectorAll('.phase'), {
+      stagger: 40,
+      maxDelay: 220
+    });
+  }
 
   document.getElementById('modelBtn').addEventListener('click', () => {
     const box = document.getElementById('modelAnswer');
