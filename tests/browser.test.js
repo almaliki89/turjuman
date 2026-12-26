@@ -197,8 +197,14 @@ function attachErrorCollectors(page, origin) {
   });
   page.on('requestfailed', (req) => {
     const reqUrl = req.url();
-    if (reqUrl.startsWith(origin)) {
-      failedRequests.push(`${req.method()} ${reqUrl} (${req.failure()?.errorText || 'failed'})`);
+    const errText = req.failure()?.errorText || 'failed';
+    // Lazy-loaded 3D manuscript ES modules imported in the background can legitimately
+    // receive net::ERR_ABORTED when Playwright navigates/reloads away before fetch finishes.
+    const isBenignLazy3dAbort =
+      errText === 'net::ERR_ABORTED' &&
+      /\/(?:vendor\/three|js\/immersive)\//.test(reqUrl);
+    if (reqUrl.startsWith(origin) && !isBenignLazy3dAbort) {
+      failedRequests.push(`${req.method()} ${reqUrl} (${errText})`);
     }
   });
   page.on('response', (res) => {
@@ -954,6 +960,7 @@ test('Numeral synchronization: bidirectional Arabic/Western sync across dynamic 
 
     const checkCounts = () => page.evaluate(() => ({
       streak: document.getElementById('streakNum').textContent.trim(),
+      streakZero: document.getElementById('streakNum').getAttribute('data-is-zero'),
       statAr: (document.getElementById('statGrid').innerText.match(/[\u0660-\u0669]/g) || []).length,
       statLat: (document.getElementById('statGrid').innerText.match(/[0-9]/g) || []).length,
       draftVal: document.getElementById('dailyDraft').value,
@@ -961,7 +968,8 @@ test('Numeral synchronization: bidirectional Arabic/Western sync across dynamic 
     }));
 
     const initLat = await checkCounts();
-    assert.equal(initLat.streak, '0');
+    assert.equal(initLat.streak, '—', 'Unstarted zero streak must display intentional em-dash placeholder');
+    assert.equal(initLat.streakZero, '1', 'Zero streak must expose data-is-zero="1"');
     assert.equal(initLat.statAr, 0, 'Dashboard stats must have zero Arabic-Indic digits in latin mode');
     assert.ok(initLat.statLat > 0, 'Dashboard stats must show Western digits in latin mode');
     assert.equal(initLat.draftVal, 'اختبار ١٢٣ و 456', 'User input must never be mutated by numeral sync');
@@ -971,7 +979,8 @@ test('Numeral synchronization: bidirectional Arabic/Western sync across dynamic 
     await page.evaluate(() => PF.setPrefs({ numerals: 'arabic' }));
     await page.waitForTimeout(60);
     const asAr = await checkCounts();
-    assert.equal(asAr.streak, '٠');
+    assert.equal(asAr.streak, '—', 'Zero streak placeholder must remain em-dash in arabic mode');
+    assert.equal(asAr.streakZero, '1');
     assert.equal(asAr.statLat, 0, 'Switching latin->arabic without reload must leave zero Western digits in #statGrid');
     assert.ok(asAr.statAr > 0);
     assert.equal(asAr.draftVal, 'اختبار ١٢٣ و 456', 'User input must stay untouched on switch');
@@ -982,7 +991,37 @@ test('Numeral synchronization: bidirectional Arabic/Western sync across dynamic 
     assert.equal(await page.evaluate(() => PF.prefs().numerals), 'arabic');
     await page.evaluate(() => PF.setPrefs({ numerals: 'latin' }));
     await page.waitForTimeout(40);
-    assert.equal((await checkCounts()).statAr, 0);
+    const backLat = await checkCounts();
+    assert.equal(backLat.statAr, 0);
+    assert.ok(backLat.statLat > 0);
+    await page.evaluate(() => PF.setPrefs({ numerals: 'arabic' }));
+    await page.waitForTimeout(40);
+    const backAr = await checkCounts();
+    assert.equal(backAr.statLat, 0);
+    assert.ok(backAr.statAr > 0);
+    await page.evaluate(() => PF.setPrefs({ numerals: 'latin', themeMode: 'dark' }));
+    await page.waitForTimeout(40);
+
+    // Active (non-zero) streak must switch real digits Latin <-> Arabic without reload
+    await page.evaluate(() => {
+      const now = new Date();
+      const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const prev = new Date(now);
+      prev.setDate(prev.getDate() - 1);
+      localStorage.setItem('mutarjim.days', JSON.stringify([fmt(prev), fmt(now)]));
+      if (typeof renderDashboard === 'function') renderDashboard();
+    });
+    await page.waitForTimeout(40);
+    const activeLat = await checkCounts();
+    assert.equal(activeLat.streakZero, '0');
+    assert.equal(activeLat.streak, '2', 'Active 2-day streak must render Western "2" in latin mode');
+    await page.evaluate(() => PF.setPrefs({ numerals: 'arabic' }));
+    await page.waitForTimeout(40);
+    const activeAr = await checkCounts();
+    assert.equal(activeAr.streak, '٢', 'Active 2-day streak must render Arabic-Indic "٢" in arabic mode');
+    await page.evaluate(() => PF.setPrefs({ numerals: 'latin' }));
+    await page.waitForTimeout(40);
+    assert.equal((await checkCounts()).streak, '2', 'Active 2-day streak must toggle back to Western "2"');
 
     // Workbench dynamic tab switch (diff -> radar) in latin mode
     await page.goto(`${baseUrl}/workbench.html`, { waitUntil: 'domcontentloaded' });
@@ -1203,33 +1242,82 @@ test('Interactive SVG & ARIA tablist keyboard navigation: Skill Radar, Constella
       await page.waitForSelector('#tabGlossaryBtn');
       const glAria = await page.evaluate(() => {
         const list = document.querySelector('#glossaryModeTabs .tm-tablist');
-        const linkOutside = document.querySelector('#glossaryModeTabs a[href="notebook.html"]');
+        const linkOutside = document.querySelector('#glossaryModeTabs a[href="lab.html?tool=spectrum"]');
+        const tabs = Array.from(document.querySelectorAll('#glossaryModeTabs [role="tab"]'));
         return {
           listRole: list ? list.getAttribute('role') : '',
+          tabIds: tabs.map((t) => t.id),
+          tabIndexes: tabs.map((t) => t.getAttribute('tabindex')),
           linkInsideTablist: !!(linkOutside && linkOutside.closest('[role="tablist"]')),
           paneRole: document.getElementById('glossaryPane')?.getAttribute('role'),
+          clustersRole: document.getElementById('clustersPane')?.getAttribute('role'),
           memRole: document.getElementById('memoryPane')?.getAttribute('role')
         };
       });
       assert.equal(glAria.listRole, 'tablist');
+      assert.deepEqual(glAria.tabIds, ['tabGlossaryBtn', 'tabClustersBtn', 'tabMemoryBtn']);
+      assert.deepEqual(glAria.tabIndexes, ['0', '-1', '-1'], 'Only active tab should have tabindex="0"');
       assert.equal(glAria.linkInsideTablist, false, 'Navigation link must sit outside role="tablist"');
       assert.equal(glAria.paneRole, 'tabpanel');
+      assert.equal(glAria.clustersRole, 'tabpanel');
       assert.equal(glAria.memRole, 'tabpanel');
 
+      const readTabState = () => page.evaluate(() => ({
+        activeId: document.activeElement?.id,
+        selected: Array.from(document.querySelectorAll('#glossaryModeTabs [role="tab"]')).map((t) => ({
+          id: t.id,
+          sel: t.getAttribute('aria-selected'),
+          tabindex: t.getAttribute('tabindex')
+        })),
+        visiblePane: ['glossaryPane', 'clustersPane', 'memoryPane'].find((id) => !document.getElementById(id)?.hidden) || ''
+      }));
+
+      // Forward sequence: Glossary -> Clusters -> Memory
       await page.locator('#tabGlossaryBtn').focus();
       await page.keyboard.press('ArrowRight');
-      assert.equal(await page.evaluate(() => document.activeElement?.id), 'tabMemoryBtn');
-      assert.equal(await page.evaluate(() => document.getElementById('memoryPane')?.hidden), false);
+      let ts = await readTabState();
+      assert.equal(ts.activeId, 'tabClustersBtn');
+      assert.equal(ts.visiblePane, 'clustersPane');
+      assert.deepEqual(ts.selected.map((x) => x.tabindex), ['-1', '0', '-1']);
+
+      await page.keyboard.press('ArrowRight');
+      ts = await readTabState();
+      assert.equal(ts.activeId, 'tabMemoryBtn');
+      assert.equal(ts.visiblePane, 'memoryPane');
+      assert.deepEqual(ts.selected.map((x) => x.tabindex), ['-1', '-1', '0']);
+
+      // Reverse sequence: Memory -> Clusters -> Glossary
+      await page.keyboard.press('ArrowLeft');
+      ts = await readTabState();
+      assert.equal(ts.activeId, 'tabClustersBtn');
+      assert.equal(ts.visiblePane, 'clustersPane');
+
+      await page.keyboard.press('ArrowLeft');
+      ts = await readTabState();
+      assert.equal(ts.activeId, 'tabGlossaryBtn');
+      assert.equal(ts.visiblePane, 'glossaryPane');
+
+      // End -> Memory, Home -> Glossary
+      await page.keyboard.press('End');
+      ts = await readTabState();
+      assert.equal(ts.activeId, 'tabMemoryBtn');
+      assert.equal(ts.visiblePane, 'memoryPane');
+
+      await page.keyboard.press('Home');
+      ts = await readTabState();
+      assert.equal(ts.activeId, 'tabGlossaryBtn');
+      assert.equal(ts.visiblePane, 'glossaryPane');
 
       // Workbench tool tablist arrow key
-      await page.goto(`${baseUrl}/workbench.html?tool=diff`, { waitUntil: 'domcontentloaded' });
+      await page.waitForLoadState('networkidle');
+      await page.goto(`${baseUrl}/workbench.html?tool=diff`, { waitUntil: 'networkidle' });
       await page.waitForSelector('#wbToolTabs [data-tool="diff"]');
       await page.locator('#wbToolTabs [data-tool="diff"]').focus();
       await page.keyboard.press('ArrowRight');
       assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-tool')), 'radar');
 
       // Unit studio insight tablist arrow key + dynamic label alignment
-      await page.goto(`${baseUrl}/unit.html?u=basics-01`, { waitUntil: 'domcontentloaded' });
+      await page.goto(`${baseUrl}/unit.html?u=basics-01`, { waitUntil: 'networkidle' });
       await page.waitForSelector('.tr-insight-tabs [role="tab"]');
       const firstInsight = page.locator('.tr-insight-tabs [role="tab"]').first();
       await firstInsight.focus();

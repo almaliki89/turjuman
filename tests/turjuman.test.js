@@ -994,7 +994,10 @@ test('Omega 2 index.html + CSS invariants: Living Manuscript semantic hooks and 
 
   const platformCss = readFile('platform.css');
   assert.equal(/\.living-book-[^{]*\{[^}]*backdrop-filter/i.test(platformCss), false, 'must not place backdrop-filter over WebGL stage');
-  assert.match(readFile('atelier.css'), /@view-transition\s*\{\s*navigation:\s*auto;\s*\}/s, 'atelier.css must declare progressive cross-document View Transitions');
+  const atelierCss = readFile('atelier.css');
+  assert.equal(/@view-transition\s*\{\s*navigation:\s*auto;\s*\}/s.test(atelierCss), false, 'atelier.css must omit @view-transition auto opt-in to prevent Chromium abort pageerrors on rapid MPA/modal navigation');
+  assert.match(atelierCss, /::view-transition-old\(root\)/, 'atelier.css must retain progressive View Transition keyframe rules');
+  assert.match(readFile('js/motion/motion-core.js'), /guardCrossDocumentTransition/, 'motion-core.js must retain cross-document transition abort guard');
 });
 
 test('Omega 3 library.html + library.css invariants: motion-core, reset control, V5 emerald tokens, and reduced/static overrides', () => {

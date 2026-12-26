@@ -267,11 +267,33 @@
     });
   }
 
-  /* Stable, unique MPA View Transition identity tagging */
+  /* Stable, unique MPA View Transition identity tagging (safe progressive enhancement) */
   function tagTransitionName(el, name) {
-    if (!el || !el.style || !name) return;
+    if (!el || !el.style) return;
+    if (!name || !canAnimate()) {
+      el.style.viewTransitionName = '';
+      return;
+    }
     const safe = String(name).replace(/[^a-zA-Z0-9_-]/g, '-');
     el.style.viewTransitionName = safe;
+  }
+
+  /* Defensively abort cross-document ViewTransitions in non-animating or modal states */
+  function guardCrossDocumentTransition(ev) {
+    try {
+      const vt = ev && ev.viewTransition;
+      if (!vt || typeof vt.skipTransition !== 'function') return;
+      const modalOpen = !!(document.querySelector && document.querySelector('.at-modal-backdrop:not([hidden])'));
+      if (!canAnimate() || modalOpen) {
+        vt.skipTransition();
+      }
+      if (vt.finished && typeof vt.finished.catch === 'function') {
+        vt.finished.catch(() => { /* aborted navigation transition is harmless */ });
+      }
+      if (vt.ready && typeof vt.ready.catch === 'function') {
+        vt.ready.catch(() => { /* aborted snapshot readiness is harmless */ });
+      }
+    } catch (e) { /* never block navigation */ }
   }
 
   /* Sync root class so CSS knows when motion OS is live */
@@ -285,6 +307,8 @@
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
     window.addEventListener('turjuman:prefs', syncRootAttr);
     window.addEventListener('turjuman:focus', syncRootAttr);
+    window.addEventListener('pageswap', guardCrossDocumentTransition);
+    window.addEventListener('pagereveal', guardCrossDocumentTransition);
   }
 
   window.TURJUMAN_MOTION = {

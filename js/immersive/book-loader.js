@@ -113,10 +113,21 @@ function initLoader() {
     return;
   }
 
-  // Trigger immediately if user interacts before idle load finishes
-  const onEarlyToggle = () => { if (!controller) mount3DBook('toggle'); };
-  const onEarlyFlip = () => { if (!controller) mount3DBook('flip'); };
-  const onEarlyHover = () => { if (!controller) mount3DBook(); };
+  let idleTimer = 0;
+  let idleHandle = 0;
+  let navigating = false;
+
+  const isModalOpen = () => !!(document.querySelector && document.querySelector('.at-modal-backdrop:not([hidden])'));
+
+  // Trigger immediately if user interacts before idle load finishes (ignore touch synthetic hover or open modals)
+  const onEarlyToggle = () => { if (!controller && !navigating) mount3DBook('toggle'); };
+  const onEarlyFlip = () => { if (!controller && !navigating) mount3DBook('flip'); };
+  const onEarlyHover = (ev) => {
+    if (controller || navigating || isModalOpen()) return;
+    if (ev && ev.pointerType === 'touch') return;
+    if (window.matchMedia && !window.matchMedia('(hover: hover)').matches) return;
+    mount3DBook();
+  };
 
   const toggleBtn = document.getElementById(TOGGLE_BTN_ID);
   const flipBtn = document.getElementById(FLIP_BTN_ID);
@@ -124,12 +135,76 @@ function initLoader() {
   if (flipBtn) flipBtn.addEventListener('click', onEarlyFlip, { once: true });
   stage.addEventListener('pointerenter', onEarlyHover, { once: true, passive: true });
 
-  // Lazy mount when hero stage is visible & main thread yields
+  const cancelScheduled = () => {
+    navigating = true;
+    if (idleTimer) {
+      window.clearTimeout(idleTimer);
+      idleTimer = 0;
+    }
+    if (idleHandle && typeof window.cancelIdleCallback === 'function') {
+      window.cancelIdleCallback(idleHandle);
+      idleHandle = 0;
+    }
+  };
+
+  window.addEventListener('pagehide', cancelScheduled, { once: true });
+  document.addEventListener('click', (e) => {
+    const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!link) return;
+    const href = link.getAttribute('href') || '';
+    if (href && !href.startsWith('#') && !link.hasAttribute('download')) {
+      cancelScheduled();
+    }
+  }, true);
+
+  // Lazy mount on idle only in full motion mode, after window load and Daily Challenge paint
+  // (manual toggle/flip buttons always mount 3D immediately regardless of motion mode).
+  const isReducedOrStatic = () => {
+    const m = document.documentElement.getAttribute('data-motion');
+    return m === 'reduced' || m === 'static';
+  };
+
+  let dailySettled = !!document.getElementById('dailyRevealBtn');
+  if (!dailySettled) {
+    window.addEventListener('turjuman:daily-loaded', () => {
+      dailySettled = true;
+    }, { once: true });
+  }
+
   const schedule = () => {
-    if (typeof window.requestIdleCallback === 'function') {
-      window.requestIdleCallback(() => mount3DBook(), { timeout: 600 });
+    if (isReducedOrStatic()) {
+      showFallback();
+      return;
+    }
+    const runIfIdle = () => {
+      idleHandle = 0;
+      if (navigating || controller || loading || isReducedOrStatic()) return;
+      if (isModalOpen()) {
+        idleTimer = window.setTimeout(runIfIdle, 600);
+        return;
+      }
+      mount3DBook();
+    };
+    const startAfterDaily = (waited = 0) => {
+      if (navigating || isReducedOrStatic()) return;
+      if (!dailySettled && waited < 1500) {
+        idleTimer = window.setTimeout(() => startAfterDaily(waited + 150), 150);
+        return;
+      }
+      idleTimer = window.setTimeout(() => {
+        idleTimer = 0;
+        if (navigating || isReducedOrStatic()) return;
+        if (typeof window.requestIdleCallback === 'function') {
+          idleHandle = window.requestIdleCallback(runIfIdle, { timeout: 1000 });
+        } else {
+          runIfIdle();
+        }
+      }, 250);
+    };
+    if (document.readyState === 'complete') {
+      startAfterDaily(0);
     } else {
-      window.setTimeout(() => mount3DBook(), 80);
+      window.addEventListener('load', () => startAfterDaily(0), { once: true });
     }
   };
 
@@ -182,7 +257,9 @@ window.addEventListener('turjuman:prefs', () => {
     }
     showFallback();
   } else if (!controller) {
-    mount3DBook();
+    const m = document.documentElement.getAttribute('data-motion');
+    if (m === 'reduced' || m === 'static') showFallback();
+    else mount3DBook();
   } else {
     pushCurriculumSpreads();
   }

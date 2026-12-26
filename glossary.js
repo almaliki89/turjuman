@@ -361,6 +361,7 @@ function switchTab(nextTab) {
       const on = btn.dataset.tab === activeTab;
       btn.classList.toggle('is-on', on);
       btn.setAttribute('aria-selected', String(on));
+      btn.setAttribute('tabindex', on ? '0' : '-1');
     });
   }
   if (glossaryPane) glossaryPane.hidden = activeTab !== 'glossary';

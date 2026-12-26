@@ -32,11 +32,12 @@
   --ink: #F0EBDD;
   --body: #C9D3CA;
   --muted: #98AAA0;
+  --meta-sep: #98AAA0;
   --stone: #899D92;
 
   /* Modern Calm Rules & Accessible Interactive Borders */
   --line: #21342C;
-  --line-control: #3C584C;
+  --line-control: #5A8070;
   --line-strong: #324C41;
   --line-subtle: rgba(240, 235, 221, 0.08);
 
@@ -131,6 +132,7 @@
   --ink: #172E27;
   --body: #2C433B;
   --muted: #53675D;
+  --meta-sep: #53675D;
   --stone: #5B6E64;
 
   --line: #E3E1D7;
@@ -145,8 +147,8 @@
   --accent-soft: rgba(16, 62, 52, 0.1);
   --accent-line: rgba(16, 62, 52, 0.72);
 
-  --accent-2: #87672F;
-  --accent-2-soft: rgba(135, 103, 47, 0.11);
+  --accent-2: #725320;
+  --accent-2-soft: rgba(114, 83, 32, 0.11);
 
   --copper: var(--accent-2);
   --copper-accent: var(--accent-2);
@@ -188,6 +190,7 @@
   --ink: #1C2621;
   --body: #323F38;
   --muted: #536058;
+  --meta-sep: #536058;
   --stone: #5D6860;
 
   --line: #DBD2BE;
@@ -1851,9 +1854,10 @@ html.focus-mode .at-focus-bar {
 }
 
 /* ---------- Ω1: Motion & Experience Foundation (Progressive MPA Transitions) ---------- */
-@view-transition {
-  navigation: auto;
-}
+/* Cross-document @view-transition auto opt-in intentionally omitted because
+   Chromium (Linux/Windows) throws uncaught ViewTransition abort errors on
+   rapid MPA and modal navigations; progressive in-page transitions stay active
+   via motion-core.js and compositor animations below. */
 
 ::view-transition-old(root),
 ::view-transition-new(root) {

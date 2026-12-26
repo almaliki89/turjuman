@@ -190,6 +190,7 @@
   min-height: 152px;
   border-radius: 2px 3px 3px 2px;
   background: radial-gradient(circle at 46% 36%, rgba(209, 174, 112, 0.14) 0%, transparent 48%), linear-gradient(155deg, var(--plate-bg-top, var(--plate-bg, #0F382E)) 0%, var(--plate-bg, #0B2821) 100%);
+  background-color: var(--plate-bg, #0B2821);
   color: #F0EBDD;
   border: 1px solid rgba(209, 174, 112, 0.28);
   border-top: 2px solid var(--plate-accent, var(--accent));
@@ -1045,7 +1046,7 @@
 
 .const-core-sub {
   fill: var(--specimen-muted);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .const-node {
@@ -1726,6 +1727,7 @@
   background:
     linear-gradient(90deg, rgba(0, 0, 0, 0.36) 0%, rgba(255, 255, 255, 0.06) 24%, transparent 50%, rgba(0, 0, 0, 0.22) 86%, rgba(0, 0, 0, 0.42) 100%),
     linear-gradient(180deg, var(--plate-bg-top, #134639) 0%, var(--plate-bg, #0C2E25) 100%);
+  background-color: var(--plate-bg, #0C2E25);
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.16);
   transition: transform 210ms var(--ease), border-color 160ms var(--ease), box-shadow 210ms var(--ease);
   font: inherit;
