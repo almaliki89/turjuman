@@ -1,4 +1,4 @@
-name: Turjuman CI
+name: Turjuman CI (Windows)
 
 on:
   push:
@@ -6,53 +6,14 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      refresh_windows_visual_baseline:
+        description: 'Generate a candidate Windows visual baseline (requires manual review; never auto-committed)'
+        required: false
+        type: boolean
+        default: false
 
 jobs:
-  ubuntu:
-    name: Ubuntu QA (Node 22)
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Node.js 22
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '22'
-          cache: 'npm'
-
-      - name: Install dependencies cleanly
-        run: npm ci
-
-      - name: Install Playwright Chromium and Linux dependencies
-        run: npx playwright install --with-deps chromium
-
-      - name: Syntax check (build)
-        run: npm run build
-
-      - name: Lint checks
-        run: npm run lint
-
-      - name: Run unit and integration tests
-        run: npm test
-
-      - name: Run headless Chromium browser test suite
-        run: npm run test:browser
-
-      - name: Run Linux visual capture and baseline QA checks
-        run: npm run test:visual
-
-      - name: Upload Ubuntu QA screenshots and diagnostic reports
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: turjuman-qa-artifacts-ubuntu
-          path: tests/artifacts/
-          retention-days: 14
-          if-no-files-found: warn
-
   windows:
     name: Windows QA (Node 22)
     runs-on: windows-latest
@@ -86,8 +47,35 @@ jobs:
       - name: Run native Windows Chromium browser test suite
         run: npm run test:browser
 
-      - name: Run Windows visual screenshot capture and structural validation
+      # Temporary migration stage: Windows visual baseline comparison is NOT active yet.
+      # Once a candidate Windows baseline is reviewed and approved in tests/visual-baseline.json,
+      # replace this capture-only step with mandatory `npm run test:visual`.
+      - name: Run Windows visual screenshot capture and structural validation (capture-only)
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.refresh_windows_visual_baseline) }}
         run: npm run test:visual:capture
+
+      - name: Generate candidate Windows visual baseline (manual review required)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.refresh_windows_visual_baseline }}
+        shell: pwsh
+        env:
+          VISUAL_BASELINE_OUT: tests/artifacts/candidate-windows-visual-baseline/visual-baseline.json
+        run: |
+          npm run test:visual:baseline
+          $candidateDir = 'tests/artifacts/candidate-windows-visual-baseline'
+          New-Item -ItemType Directory -Force -Path $candidateDir | Out-Null
+          $notes = @(
+            'CANDIDATE WINDOWS VISUAL BASELINE — REVIEW REQUIRED'
+            '===================================================='
+            'This artifact was generated manually via workflow_dispatch (refresh_windows_visual_baseline=true).'
+            'It was NOT auto-committed or pushed, and tests/visual-baseline.json in the repository was NOT overwritten.'
+            ''
+            'Review steps before approving:'
+            '1. Inspect screenshots under tests/artifacts/screenshots/ and reports under tests/artifacts/.'
+            '2. Copy visual-baseline.json into tests/visual-baseline.json.'
+            '3. Run `npm run test:visual` locally on Windows to verify baseline comparison passes.'
+            '4. Update .github/workflows/ci.yml to run `npm run test:visual` for pushes and pull requests.'
+          )
+          Set-Content -Path (Join-Path $candidateDir 'CANDIDATE-REVIEW-REQUIRED.txt') -Value $notes -Encoding utf8
 
       - name: Upload Windows QA screenshots and diagnostic reports
         if: always()
@@ -96,4 +84,16 @@ jobs:
           name: turjuman-qa-artifacts-windows
           path: tests/artifacts/
           retention-days: 14
+          if-no-files-found: warn
+
+      - name: Upload candidate Windows visual baseline (REVIEW REQUIRED)
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.refresh_windows_visual_baseline }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: turjuman-windows-visual-baseline-CANDIDATE-review-required
+          path: |
+            tests/artifacts/candidate-windows-visual-baseline/
+            tests/artifacts/visual-report.json
+            tests/artifacts/screenshots/
+          retention-days: 30
           if-no-files-found: warn

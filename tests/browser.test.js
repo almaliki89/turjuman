@@ -15,6 +15,9 @@ const ROOT = path.resolve(__dirname, '..');
 const ARTIFACTS_DIR = path.join(ROOT, 'tests', 'artifacts');
 const SCREENSHOT_DIR = path.join(ARTIFACTS_DIR, 'screenshots');
 const BASELINE_PATH = path.join(ROOT, 'tests', 'visual-baseline.json');
+const BASELINE_OUTPUT_PATH = process.env.VISUAL_BASELINE_OUT
+  ? path.resolve(ROOT, process.env.VISUAL_BASELINE_OUT)
+  : BASELINE_PATH;
 const BROWSER_REPORT_PATH = path.join(ARTIFACTS_DIR, 'browser-report.json');
 const ACCESSIBILITY_REPORT_PATH = path.join(ARTIFACTS_DIR, 'accessibility-report.json');
 const VISUAL_REPORT_PATH = path.join(ARTIFACTS_DIR, 'visual-report.json');
@@ -2273,7 +2276,7 @@ if (CAPTURE_VISUALS) {
 
     const report = verifyScreenshotSet({
       screenshotDir: SCREENSHOT_DIR,
-      baselinePath: BASELINE_PATH,
+      baselinePath: UPDATE_BASELINE ? BASELINE_OUTPUT_PATH : BASELINE_PATH,
       reportPath: VISUAL_CAPTURE_ONLY ? VISUAL_CAPTURE_REPORT_PATH : VISUAL_REPORT_PATH,
       expectedItems,
       updateBaseline: UPDATE_BASELINE,
@@ -2282,6 +2285,9 @@ if (CAPTURE_VISUALS) {
     if (VISUAL_CAPTURE_ONLY) {
       fs.writeFileSync(VISUAL_REPORT_PATH, JSON.stringify(report, null, 2) + '\n', 'utf8');
     }
-    assert.equal(report.passedCount, expectedItems.length, 'All captured screenshots must pass structural and platform-appropriate visual checks');
+    const modeDesc = UPDATE_BASELINE
+      ? 'Windows candidate baseline generation'
+      : (VISUAL_CAPTURE_ONLY ? 'structural capture-only checks (baseline comparison skipped)' : 'Windows visual baseline comparison');
+    assert.equal(report.passedCount, expectedItems.length, `All captured screenshots must pass ${modeDesc}`);
   });
 }

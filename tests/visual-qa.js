@@ -415,6 +415,9 @@ function verifyScreenshotSet({
   const failures = [];
   const nextBaseline = {
     schemaVersion: 2,
+    generatedByPlatform: process.platform,
+    baselineAuthoritativePlatform: 'win32',
+    generatedAt: new Date().toISOString(),
     gridSize: GRID_SIZE,
     cropPatchSize: CROP_PATCH_SIZE,
     tolerances: { maxMeanDiff, maxBlockChannelDiff, maxCropMae, minCropSsim },
@@ -425,7 +428,7 @@ function verifyScreenshotSet({
   if (!updateBaseline && !skipBaselineComparison) {
     if (!fs.existsSync(baselinePath)) {
       throw new Error(
-        `Visual baseline missing at ${baselinePath}. Run "npm run test:visual:baseline" on Linux to generate and verify the baseline first.`
+        `Visual baseline missing at ${baselinePath}. Run "npm run test:visual:baseline" on Windows to generate a candidate Windows baseline for review first.`
       );
     }
     existingBaseline = JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
@@ -584,6 +587,10 @@ function verifyScreenshotSet({
     ? 'baseline-updated'
     : (skipBaselineComparison ? 'skipped-platform-capture-only' : 'compared');
 
+  const verificationMode = updateBaseline
+    ? 'baseline-generation'
+    : (skipBaselineComparison ? 'structural-capture-only' : 'baseline-comparison');
+
   const comparedItems = results.filter((r) => r.comparison && r.comparison.metrics);
   const allCropMetrics = comparedItems.flatMap((r) => Object.values((r.comparison && r.comparison.crops) || {}));
 
@@ -591,11 +598,13 @@ function verifyScreenshotSet({
     generatedAt: new Date().toISOString(),
     platform: process.platform,
     arch: process.arch,
+    baselineAuthoritativePlatform: 'win32',
+    verificationMode,
     comparisonStatus,
     baselineCompared: comparisonStatus === 'compared',
     baselineUpdated: updateBaseline,
     baselineSkippedReason: skipBaselineComparison
-      ? 'Cross-platform capture mode: structural PNG validation enforced without comparing against the Linux rendering baseline.'
+      ? 'Windows structural capture-only mode: PNG integrity, dimensions, and variance validated without comparing against an approved Windows rendering baseline.'
       : null,
     tolerances: {
       maxMeanDiff,

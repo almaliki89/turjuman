@@ -772,7 +772,7 @@ test('visual-qa.js: multi-scale region sensitivity, crop MAE + SSIM, full-page v
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'turjuman-vqa-'));
   try {
-    // Valid patterned PNG passes capture-only structural verification without Linux baseline
+    // Valid patterned PNG passes capture-only structural verification without an approved Windows baseline
     const makePatternPng = (w, h, fn) => {
       const p = new PNG({ width: w, height: h });
       for (let y = 0; y < h; y += 1) {
@@ -828,6 +828,7 @@ test('visual-qa.js: multi-scale region sensitivity, crop MAE + SSIM, full-page v
       updateBaseline: true
     });
     assert.equal(upReport.passedCount, 1);
+    assert.equal(upReport.verificationMode, 'baseline-generation');
 
     fs.writeFileSync(path.join(tmpDir, 'sample.png'), PNG.sync.write(mutatedCropPng));
     assert.throws(() => verifyScreenshotSet({
@@ -859,6 +860,7 @@ test('visual-qa.js: multi-scale region sensitivity, crop MAE + SSIM, full-page v
       expectedItems: [{ file: 'full.png', width: 120, minHeight: 300, fullPage: true }],
       skipBaselineComparison: true
     });
+    assert.equal(report.verificationMode, 'structural-capture-only');
     assert.equal(report.comparisonStatus, 'skipped-platform-capture-only');
     assert.equal(report.baselineCompared, false);
     assert.equal(report.fullPageCount, 1);
