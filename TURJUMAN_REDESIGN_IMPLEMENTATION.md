@@ -72,13 +72,12 @@
 
 ---
 
-## 10. Before & After Visual Comparison Summary
-- **Pre-Redesign Audit Baseline Preserved:** `/audit-report/screenshots/` (62 screenshots + `/audit-report/dom-metrics.json`) remains completely untouched as the historical "Before" reference.
-- **Post-Redesign Verification Captures:** `/redesign-review/screenshots/` (33 screenshots captured via `/redesign-review/capture.js`, documented in `/redesign-review/dom-metrics.json`):
-  - **Console Errors:** `0` across all 33 captures.
-  - **Failed Network Requests:** `0`.
-  - **Horizontal Overflow:** `0` across Desktop `1440×900`, Laptop `1280×800`, Tablet `768×1024`, and Mobile `390×844`.
-  - **Visual Inspection Fixes Verified:** Resolved the desktop `.unit-tools-toggle` leak in `04_unit_basics01_dark_1440.png` & `20_unit_reading_1440.png`, fixed `lastAt.localeCompare` crash affecting `02_library_editorial_dark_1440.png` & Daily Challenge initialization in `01_home_dark_1440.png`, and aligned `.lb-fallback-book` to Obsidian Slate & Optical Brass across Dark and Light captures.
+## 10. Before & After Visual Capture Summary
+- **Pre-Redesign Audit Baseline Preserved:** `/audit-report/screenshots/` (62 screenshots) remains untouched as the historical "Before" reference.
+- **Post-Redesign Review Captures:** `/redesign-review/screenshots/` (33 screenshots captured via `/redesign-review/capture.js`, documented in `/redesign-review/dom-metrics.json`, `generatedAt: 2026-12-27T09:49:05.329Z`):
+  - **Capture & Structural Validation:** `33/33` PNGs captured, `pageErrors: 0`, `consoleErrors: 0`, `firstPartyFailedReqs: 0`, `overflowFailures: 0` (max `overflowX: 0`).
+  - **Evidence Scope:** `dom-metrics.json` records `verificationScope.visuallyReviewed: false` and `baselineCompared: false`. These captures cover 14 URL entries across `1440×900`, `1280×800`, `768×1024`, and `390×844` (not `360px` or light themes below `1440px`), and remain separate from `tests/visual-baseline.json`.
+  - **Key Historical Fixes Reflected:** Resolved the desktop `.unit-tools-toggle` leak (`04_unit_basics01_dark_1440.png`, `20_unit_reading_1440.png`), `lastAt.localeCompare` crash (`02_library_editorial_dark_1440.png`, `01_home_dark_1440.png`), and Obsidian Slate + Optical Brass `.lb-fallback-book` styling.
 
 ---
 
@@ -100,21 +99,23 @@
 ---
 
 ## 12. Verification & QA Timeline Summary (Reconciled)
-The verification suite grew cumulatively across three engineering phases after every phase's final edits:
-1. **Phase 1 — Initial Precision Observatory Reconstruction (17 / 17 browser tests):**
-   - Verified 12 routes × 6 viewports matrix, Mobile More Modal accessibility, Global Shell & `Ctrl+K`, Library views & Book Detail, Lesson Workspaces A & B, 5 Lab tools & 5 Workbench tools, Glossary + TM & Notebook + Observatory backup, Daily Challenge lifecycle & determinism, Numeral synchronization, Knowledge Constellation collisions/focus, Interactive SVG & ARIA tablists, WCAG 2.2 AA + `axe-core` audit, and the 10-defect negative-control mutation suite (`25 / 25` unit tests).
-2. **Phase 2 — Stabilization & Windows CI Run #23 Baseline (`6c9a311`, 18 / 18 browser tests):**
-   - Resolved CI Run #22 capture timing on collapsed mobile `#unitToolsDisclosure`, aligned live 3D Living Book textures to Precision Observatory Obsidian Slate, hardened `redesign-review/capture.js`, and added the 18th browser test (`Responsive reading tools & library filters disclosures`).
-   - **Windows CI Run #23 (`https://github.com/almaliki89/turjuman/actions/runs/52085867369` at commit `6c9a31169f43e92ca5106193e7a7b3d3a37b990f`) completed with `SUCCESS`** on `windows-latest` (`timeout-minutes: 20`), producing artifact `turjuman-qa-artifacts-windows`.
-3. **Phase 3 — Final Product Acceptance & Visual Polish (Current Local State, 19 / 19 browser tests):**
-   - Fixed 4 verified rendering/usability defects (mobile Home Living Book preload void, mobile horizontal tab/chip mid-word clipping on Lab/Workbench/Glossary/Notebook, RTL/LTR English subtitle alignment on Library cards & `book.html`, and `<24px` section action link touch targets) and added the 19th browser test (`Precision Observatory visual acceptance regression`).
-   - Re-verified locally on all quality gates (`compile_applet`, `lint_applet`, `npm run build`, `npm run lint`, `25 / 25` unit tests, `19 / 19` browser tests, `90 / 90` visual capture-only PNGs, `33 / 33` `redesign-review` PNGs).
+The redesign and verification progressed cumulatively across four verified repository milestones:
+1. **Phase 1 — Initial Precision Observatory Reconstruction (`bbd5cef`, historical CI Run #22 `failure`):**
+   - Reconstructed UI/UX across all 10 routes with 25 unit tests and 17 browser tests defined at that milestone. Windows CI Run #22 (`52079591097`) failed because collapsed mobile `#unitToolsDisclosure` blocked `unit-parallel-studio` / `unit-margin-drawer` visual capture interactions.
+2. **Phase 2 — Responsive Test Stabilization (`6c9a311`, historical CI Run #23 `success`):**
+   - Fixed mobile disclosure handling in `tests/browser.test.js` and `render-unit.js`, aligned live 3D Living Book textures (`js/immersive/book-textures.js`, `js/immersive/manuscript-adapter.js`) to Obsidian Slate, hardened `redesign-review/capture.js`, and added browser test #18 (`Responsive reading tools & library filters disclosures`).
+   - **Windows CI Run #23 (`https://github.com/almaliki89/turjuman/actions/runs/52085867369` at `6c9a31169f43e92ca5106193e7a7b3d3a37b990f`)** completed with **`success`** on `windows-latest` (`timeout-minutes: 20`).
+3. **Phase 3 — Mobile Living Book Fallback, Tab/Chip Wrapping & RTL Subtitle Fixes (`5d57cec`, CI Run #24 `success`):**
+   - Improved the **pre-existing** `#livingBookFallback` element (already present in `index.html`; `index.html` was **not** modified in `5d57cec`) via `js/immersive/book-loader.js` and `platform.css`, wrapped narrow mobile tabs/chips (`lab-workbench.css`, `platform.css`, `library.css`), aligned English book subtitles inside RTL layouts (`library.css`), raised inline section link touch targets (`atelier.css`, `lab-workbench.css`), and added browser test #19 (`Precision Observatory visual acceptance regression`).
+   - Commit **`5d57cec001451472ca3b27d47aa9014ce36af044`** is pushed to `main` (verified via GitHub API), and **Windows CI Run #24 (`https://github.com/almaliki89/turjuman/actions/runs/52155399079`)** completed with **`success`** (`2026-12-27T18:52:23Z`–`18:59:49Z`, job `161275790412`, all 14 executed steps `success`, 2 candidate-baseline steps `skipped` as expected on `push`).
+4. **Phase 4 — Documentation Reconciliation & Manual Spot-Check Audit (This Pass):**
+   - Updated `TURJUMAN_FINAL_PRODUCT_ACCEPTANCE.md` and `TURJUMAN_REDESIGN_IMPLEMENTATION.md` to match verified CI Run #24 metadata, commit `5d57cec` diffs, source test definitions (`25` unit, `19` browser), and actual manual PNG inspection scope (20 of 33 `redesign-review/screenshots/` PNGs directly inspected). No application, CSS, test, CI, or baseline files were changed in this documentation pass.
 
 ---
 
 ## 13. Scope Notes & CI Environment Honesty
-- **`tests/visual-baseline.json` Left Intentionally Untouched:** Per directive, no Linux screenshots or visual baselines were injected into `tests/visual-baseline.json`, MAE/SSIM thresholds were not weakened, `.github/workflows/ci.yml` Windows-only configuration was preserved untouched, and `/audit-report/` pre-redesign artifacts were preserved intact. Structural capture-only verification currently reports `baselineCompared: false` (`comparisonStatus: "skipped-platform-capture-only"`) until a post-redesign candidate baseline is generated and approved on Windows.
-- **Repository Git State:** `.git` metadata and GitHub authentication are not present in the `/app/applet` sandbox container; remote artifact zip download returned `HTTP 401` on GitHub API metadata confirmation, and post-`6c9a311` local edits await `git commit`/`push` and a fresh Windows CI verification run outside the container.
+- **`tests/visual-baseline.json` Untouched:** Size `2,244,850` bytes, `sha256:7b53cd06a4bd38c7977f72daeb23c6de2865138d6657ea95c967d2c8bbdb1373`. No Linux screenshots were written into it, MAE/SSIM thresholds were not weakened, `.github/workflows/ci.yml` Windows-only configuration was preserved untouched, and `/audit-report/` pre-redesign artifacts remain intact. Visual baseline comparison remains **not performed / pending** a Windows `workflow_dispatch` candidate baseline review.
+- **Unauthenticated Artifact/Log Boundary:** GitHub API metadata confirmed Run #24's commit (`5d57cec`), step outcomes, and artifact `turjuman-qa-artifacts-windows` (`id: 17993559061`, `10,769,669` bytes, `sha256:df4a987788672a2c6cbd7273358073bb249c4ca01771081f78ae33f5e6c459b1`). Because this environment has no GitHub credentials (`HTTP 401` on artifact zip download, `HTTP 403` on raw workflow/job logs), Run #24's Windows stdout test counts and Windows-rendered PNGs inside the archive were not inspected locally.
 
 ---
 
@@ -143,21 +144,19 @@ The verification suite grew cumulatively across three engineering phases after e
 
 ---
 
-## 15. Final Product Acceptance Polish & Current Exact Verification Matrix
-See **`TURJUMAN_FINAL_PRODUCT_ACCEPTANCE.md`** for the complete visual acceptance review (Sections A–K).
-- **Verified Visual/UX Fixes Applied in Final Pass:**
-  1. **Mobile Home Living Book Preload Void (`index.html`, `js/immersive/book-loader.js`, `platform.css`):** Added `.living-book-stage.is-preloading` immediate compact cover preview (`#livingBookFallback`) during initial paint and WebGL warmup—preventing a `190px` blank empty band on `390×844`/`360×800` while preserving non-blocking `window.load` + `250ms` + `requestIdleCallback` Three.js scheduling so Daily Challenge rendering suffers zero main-thread contention.
-  2. **Mobile Tab/Chip Mid-Word Clipping (`lab-workbench.css`, `platform.css`, `library.css`):** Enabled clean wrapping on `<= 720px` for `.v4-tool-tabs` (`lab.html`, `workbench.html`), `.tm-mode-tabs` / `.tm-tablist` (`glossary.html`), and `#nbCatChips.chips` (`notebook.html`) so all tabs and categories are legible without horizontal clipping.
-  3. **RTL/LTR English Subtitle Alignment (`library.css`):** Added `unicode-bidi: isolate; text-align: right;` to `.book-en`, `.book-en-hero`, and `.cat-title span` so English titles align cleanly with Arabic titles on RTL cards and narrow mobile headers.
-  4. **Section Link Touch Targets (`atelier.css`, `lab-workbench.css`):** Raised `.sec-title small a` and `.v4-meta-line a` minimum height to `28px` (`>= 24×24px` WCAG 2.2 AA).
-  5. **Regression Test #19 (`tests/browser.test.js`):** Added `Precision Observatory visual acceptance regression: zero blank Living Book void on mobile, full tab/chip visibility on 360/390, and RTL-aligned English subtitles`.
-- **Cleanly Preserved Files (Untouched):** `.github/workflows/ci.yml` (`runs-on: windows-latest`, `timeout-minutes: 20`), `tests/visual-baseline.json`, and `/audit-report/` (62 pre-redesign screenshots + metrics).
-- **Executed Checks After Final Code Edits (Container Linux x64):**
-  - `compile_applet` & `lint_applet` / `npm run lint`: **Passed** (`0` syntax errors across 26 JS files).
-  - `npm run build`: **Passed** (`0` errors).
-  - `npm test` (`tests/turjuman.test.js`, temporary container `bun.lock` removed): **25 / 25 passed**.
-  - `npm run test:browser` (`tests/browser.test.js`): **19 / 19 passed** (~207s).
-  - `CAPTURE_VISUALS=1 VISUAL_CAPTURE_ONLY=1 node --test --test-name-pattern="Capture & validate Dark" tests/browser.test.js`: **1 / 1 passed** (~138s), capturing and structurally validating **90 / 90 PNGs** (including **12 full-page captures**) with `0` failures in `tests/artifacts/visual-capture-report.json` (`baselineCompared: false`).
-  - `node redesign-review/capture.js`: **Passed** (`33 / 33` PNGs captured & validated, `pageErrors: 0`, `consoleErrors: 0`, `firstPartyFailedReqs: 0`, `overflowFailures: 0` in `redesign-review/dom-metrics.json`).
-  - *Note on `npm run test:visual:capture` timeout & workflow budget:* Running un-split `npm run test:visual:capture` sequentially executes subtests 1–19 (~207s) plus full-matrix capture (~138s) cleanly in split mode; `.github/workflows/ci.yml` runs both `npm run test:browser` and `npm run test:visual:capture` under `timeout-minutes: 20` (1,200 seconds), which provides headroom on `windows-latest` runners (CI Run #23 passed well inside the 20-minute window).
+## 15. Final Product Acceptance Polish (`5d57cec`) & CI Run #24 Verification
+See **`TURJUMAN_FINAL_PRODUCT_ACCEPTANCE.md`** for the complete evidence-based acceptance report (Sections A–K, verdict: **`ACCEPTED WITH LIMITATIONS`**).
+- **Changes Pushed in Commit `5d57cec001451472ca3b27d47aa9014ce36af044`:**
+  1. **Mobile Home Living Book Preloading Behavior (`js/immersive/book-loader.js`, `platform.css`):** Improved behavior of the **pre-existing** `<div class="living-book-fallback" id="livingBookFallback" hidden>` element in `index.html` (`index.html` itself was **not** modified in `5d57cec`). Added `.living-book-stage.is-preloading`, `showPreloadCover()`, `isFocusMode()` guards, diagnostic fallback check before `hideFallback()`, and compact mobile fallback sizing (`138×184px` / `min-height: 190px`) while keeping non-blocking `window.load` + `250ms` + `requestIdleCallback` Three.js scheduling.
+  2. **Mobile Tab/Chip Wrapping (`lab-workbench.css`, `platform.css`, `library.css`):** Enabled clean wrapping at `<= 720px` for `.v4-tool-tabs` (`lab.html`, `workbench.html`), `.tm-mode-tabs` / `.tm-tablist` / `.tm-ext-links` (`glossary.html`), and `#nbCatChips.chips` (`notebook.html`).
+  3. **RTL/LTR English Subtitle Alignment (`library.css`):** Set `unicode-bidi: isolate; text-align: right;` (retaining `direction: ltr`) on `.book-en`, `.book-en-hero`, and `.cat-title span`.
+  4. **Section Link Touch Targets (`atelier.css`, `lab-workbench.css`):** Raised `.sec-title small a` and `.v4-meta-line a` to `display: inline-flex; align-items: center; min-height: 28px; padding: 2px 4px;`.
+  5. **Regression Test #19 (`tests/browser.test.js`):** Added `Precision Observatory visual acceptance regression: zero blank Living Book void on mobile, full tab/chip visibility on 360/390, and RTL-aligned English subtitles` (+106 lines).
+- **Preserved Files (Untouched):** `.github/workflows/ci.yml` (`runs-on: windows-latest`, `timeout-minutes: 20`), `tests/visual-baseline.json` (`2,244,850` bytes), and `/audit-report/` (`62` historical screenshots).
+- **Windows CI Run #24 Status (Verified via GitHub Actions API):**
+  - Run `52155399079` (`https://github.com/almaliki89/turjuman/actions/runs/52155399079`) tested `5d57cec001451472ca3b27d47aa9014ce36af044` on `windows-latest` (`2026-12-27T18:52:23Z`–`18:59:49Z`): **14/14 executed steps `success`** (`npm ci` 7s, Playwright install 23s, build 2s, lint 2s, unit tests 2s, browser suite 144s, capture-only visual validation 237s, artifact upload 2s); **2/2 candidate-baseline steps `skipped`** (expected on `push`).
+  - Artifact `turjuman-qa-artifacts-windows` (`id: 17993559061`, `10,769,669` bytes) uploaded (`expired: false`); download returned `HTTP 401` and raw step logs returned `HTTP 403` without authentication.
+  - Current repository test definitions: `25` tests in `tests/turjuman.test.js`, `19` tests in `tests/browser.test.js` (including Test #14 `axe-core` WCAG 2.2 AA automated audit across 13 desktop + 4 mobile routes + overlay states).
+- **Remaining Follow-Up (Outside Documentation Scope):** Authenticated review of Run #24 Windows artifacts/logs, Windows candidate baseline generation and approval (`workflow_dispatch` with `refresh_windows_visual_baseline=true`), manual visual review of uncaptured mobile/360px/light states, and manual assistive-technology (NVDA/Narrator/JAWS/VoiceOver) testing.
+
 
