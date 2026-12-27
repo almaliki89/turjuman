@@ -121,9 +121,17 @@
 .v4-meta-line {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px 10px;
   font-size: 12.5px;
   color: var(--muted);
+}
+
+.v4-meta-line a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 4px;
 }
 
 .v4-selector-strip {
@@ -1079,25 +1087,28 @@
   }
 }
 
-@media (max-width: 600px) {
-  .v4-hero { padding: 24px 0 0; }
+@media (max-width: 720px) {
+  .v4-hero { padding: 20px 0 0; }
   .v4-tool-tabs {
-    padding-inline-end: 20px;
-    scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 32px, #000 100%);
-    mask-image: linear-gradient(to right, transparent 0, #000 32px, #000 100%);
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 4px;
+    padding-bottom: 4px;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
-  .v4-tool-tabs::-webkit-scrollbar {
-    display: none;
+  .v4-tab-btn {
+    padding: 8px 10px;
+    min-height: 40px;
+    font-size: 12.5px;
   }
+}
+
+@media (max-width: 600px) {
   .anat-kv-grid,
   .diff-summary-strip,
   .rubric-levels {
     grid-template-columns: 1fr;
-  }
-  .v4-tab-btn {
-    padding: 8px 12px;
-    font-size: 12.5px;
   }
 }
 

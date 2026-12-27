@@ -2308,6 +2308,112 @@ test('Responsive reading tools & library filters disclosures: mobile 390/360 col
   }
 });
 
+test('Precision Observatory visual acceptance regression: zero blank Living Book void on mobile, full tab/chip visibility on 360/390, and RTL-aligned English subtitles', async () => {
+  // 1. Mobile Home Living Book stage must never expose an empty 190px blank hole before 3D mounts
+  for (const vp of [
+    { name: 'home-390', width: 390, height: 844, mobile: true },
+    { name: 'home-360', width: 360, height: 800, mobile: true }
+  ]) {
+    const { context, page, collector } = await openIsolatedPage(vp, 'index.html');
+    try {
+      await page.waitForSelector('#livingBookStage');
+      const bookState = await page.evaluate(() => {
+        const fallback = document.getElementById('livingBookFallback');
+        const mount = document.getElementById('livingBookCanvasMount');
+        const canvas = mount && mount.querySelector('canvas');
+        const fbRect = fallback ? fallback.getBoundingClientRect() : null;
+        const cvRect = canvas ? canvas.getBoundingClientRect() : null;
+        const fallbackVisible = !!fallback && !fallback.hidden && getComputedStyle(fallback).display !== 'none' && fbRect.height >= 160;
+        const canvasVisible = !!canvas && cvRect.width >= 100 && cvRect.height >= 150 && getComputedStyle(mount).display !== 'none';
+        return {
+          fallbackVisible,
+          canvasVisible,
+          fbHeight: fbRect ? Math.round(fbRect.height) : 0,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1
+        };
+      });
+      assert.equal(bookState.overflow, false, `${vp.name} must have zero horizontal overflow`);
+      assert.equal(
+        bookState.fallbackVisible || bookState.canvasVisible,
+        true,
+        `${vp.name} must display either preloading/fallback cover or rendered 3D canvas (no blank void)`
+      );
+      if (bookState.fallbackVisible) {
+        assert.ok(bookState.fbHeight <= 220, `${vp.name} mobile cover height (${bookState.fbHeight}px) must stay compact <= 220px`);
+      }
+      collector.assertClean(`visual-accept-${vp.name}`);
+    } finally {
+      await context.close();
+    }
+  }
+
+  // 2. Lab, Workbench, Glossary & Notebook tabs/chips must wrap cleanly on 360px/390px without mid-word clipping
+  const wrapChecks = [
+    { path: 'lab.html?tool=anatomy', container: '#labToolTabs', itemSel: '.v4-tab-btn', expectedCount: 5 },
+    { path: 'workbench.html?tool=diff', container: '#wbToolTabs', itemSel: '.v4-tab-btn', expectedCount: 5 },
+    { path: 'glossary.html', container: '#glossaryModeTabs', itemSel: '[role="tab"]', expectedCount: 3 },
+    { path: 'notebook.html', container: '#nbCatChips', itemSel: '.chip', expectedCount: 8 }
+  ];
+  for (const w of [390, 360]) {
+    for (const chk of wrapChecks) {
+      const { context, page, collector } = await openIsolatedPage(
+        { name: `wrap-${w}`, width: w, height: 844, mobile: true },
+        chk.path
+      );
+      try {
+        await page.waitForSelector(`${chk.container} ${chk.itemSel}`);
+        const res = await page.evaluate(({ contSel, itemSel, innerW }) => {
+          const cont = document.querySelector(contSel);
+          const items = Array.from(cont.querySelectorAll(itemSel));
+          const clipped = items.filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.width < 10 || r.height < 24 || r.left < -1 || r.right > innerW + 1;
+          }).map((el) => el.innerText.trim());
+          return {
+            count: items.length,
+            scrollWidth: cont.scrollWidth,
+            clientWidth: cont.clientWidth,
+            clipped,
+            overflow: document.documentElement.scrollWidth > innerW + 1
+          };
+        }, { contSel: chk.container, itemSel: chk.itemSel, innerW: w });
+        assert.equal(res.overflow, false, `${chk.path} @ ${w}px must not overflow horizontally`);
+        assert.equal(res.count, chk.expectedCount, `${chk.path} @ ${w}px expected ${chk.expectedCount} items`);
+        assert.ok(res.scrollWidth <= res.clientWidth + 2, `${chk.path} @ ${w}px ${chk.container} must wrap without horizontal overflow (${res.scrollWidth} > ${res.clientWidth})`);
+        assert.deepEqual(res.clipped, [], `${chk.path} @ ${w}px must not clip items off viewport`);
+        collector.assertClean(`visual-accept-wrap-${w}-${chk.path}`);
+      } finally {
+        await context.close();
+      }
+    }
+  }
+
+  // 3. Bilingual book English subtitles must align right inside RTL cards while preserving LTR bidi isolation
+  for (const routeCheck of [
+    { path: 'library.html?view=editorial', sel: '#bookGrid .book-en' },
+    { path: 'library.html?view=catalogue', sel: '#bookGrid .cat-title span' },
+    { path: 'book.html?b=basics', sel: '.book-en-hero' }
+  ]) {
+    const { context, page, collector } = await openIsolatedPage(
+      { name: 'subtitle-align', width: 390, height: 844, mobile: true },
+      routeCheck.path
+    );
+    try {
+      await page.waitForSelector(routeCheck.sel);
+      const typo = await page.evaluate((sel) => {
+        const cs = getComputedStyle(document.querySelector(sel));
+        return { dir: cs.direction, unicodeBidi: cs.unicodeBidi, textAlign: cs.textAlign };
+      }, routeCheck.sel);
+      assert.equal(typo.dir, 'ltr', `${routeCheck.path} subtitle must retain direction: ltr`);
+      assert.equal(typo.unicodeBidi, 'isolate', `${routeCheck.path} subtitle must isolate bidi`);
+      assert.equal(typo.textAlign, 'right', `${routeCheck.path} subtitle must align right under Arabic title`);
+      collector.assertClean(`visual-accept-typo-${routeCheck.path}`);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
 if (CAPTURE_VISUALS) {
   test('Capture & validate Dark + Light Mode (with 10 Light interactive states), component crop MAE/SSIM, Mobile (390/360) & Full-Page screenshots', async () => {
     const visualFixtureDate = new Date();

@@ -1175,6 +1175,13 @@ h1, h2, h3, h4 {
   color: var(--muted);
 }
 
+.sec-title small a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 4px;
+}
+
 .empty {
   position: relative;
   margin: 12px 0 24px;

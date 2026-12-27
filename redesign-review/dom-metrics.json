@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T08:46:44.214Z",
+  "generatedAt": "2026-12-27T09:49:05.329Z",
   "expectedCount": 33,
   "capturedCount": 33,
   "verificationScope": {
@@ -42,7 +42,7 @@
       "bodyFontSize": "16.5px",
       "h1FontSize": "54.4px",
       "h1Top": 128,
-      "pngBytes": 375585,
+      "pngBytes": 375583,
       "pngDimensions": "1440x2559"
     },
     {
@@ -57,7 +57,7 @@
       "bodyFontSize": "16.5px",
       "h1FontSize": "36px",
       "h1Top": 109,
-      "pngBytes": 133620,
+      "pngBytes": 133622,
       "pngDimensions": "1440x900"
     },
     {
@@ -87,7 +87,7 @@
       "bodyFontSize": "16.5px",
       "h1FontSize": "45.6px",
       "h1Top": 114,
-      "pngBytes": 160866,
+      "pngBytes": 160846,
       "pngDimensions": "1440x900"
     },
     {
@@ -102,7 +102,7 @@
       "bodyFontSize": "16.5px",
       "h1FontSize": "34.4px",
       "h1Top": 160,
-      "pngBytes": 99252,
+      "pngBytes": 99244,
       "pngDimensions": "1440x900"
     },
     {
@@ -132,7 +132,7 @@
       "bodyFontSize": "16.5px",
       "h1FontSize": "32.8px",
       "h1Top": 107,
-      "pngBytes": 161375,
+      "pngBytes": 161066,
       "pngDimensions": "1440x900"
     },
     {
@@ -142,12 +142,12 @@
       "viewportWidth": 1440,
       "viewportHeight": 900,
       "theme": "dark",
-      "scrollHeight": 1252,
+      "scrollHeight": 1257,
       "overflowX": 0,
       "bodyFontSize": "16.5px",
       "h1FontSize": "32.8px",
       "h1Top": 107,
-      "pngBytes": 153609,
+      "pngBytes": 153452,
       "pngDimensions": "1440x900"
     },
     {
@@ -282,7 +282,7 @@
       "bodyFontSize": "16.5px",
       "h1FontSize": "36px",
       "h1Top": 109,
-      "pngBytes": 134499,
+      "pngBytes": 134489,
       "pngDimensions": "1440x900"
     },
     {
@@ -312,7 +312,7 @@
       "bodyFontSize": "16.5px",
       "h1FontSize": "34.4px",
       "h1Top": 160,
-      "pngBytes": 99182,
+      "pngBytes": 99170,
       "pngDimensions": "1440x900"
     },
     {
@@ -327,7 +327,7 @@
       "bodyFontSize": "16.5px",
       "h1FontSize": "32.8px",
       "h1Top": 107,
-      "pngBytes": 161557,
+      "pngBytes": 161303,
       "pngDimensions": "1440x900"
     },
     {
@@ -342,7 +342,7 @@
       "bodyFontSize": "16.5px",
       "h1FontSize": "32.8px",
       "h1Top": 107,
-      "pngBytes": 117774,
+      "pngBytes": 117775,
       "pngDimensions": "1440x900"
     },
     {
@@ -402,7 +402,7 @@
       "bodyFontSize": "16.5px",
       "h1FontSize": "34.4px",
       "h1Top": 160,
-      "pngBytes": 99462,
+      "pngBytes": 99453,
       "pngDimensions": "1440x900"
     },
     {
@@ -447,7 +447,7 @@
       "bodyFontSize": "16.5px",
       "h1FontSize": "26.4px",
       "h1Top": 110,
-      "pngBytes": 92776,
+      "pngBytes": 92784,
       "pngDimensions": "768x1024"
     },
     {
@@ -457,12 +457,12 @@
       "viewportWidth": 390,
       "viewportHeight": 844,
       "theme": "dark",
-      "scrollHeight": 5389,
+      "scrollHeight": 5256,
       "overflowX": 0,
       "bodyFontSize": "16.5px",
       "h1FontSize": "32px",
       "h1Top": 106,
-      "pngBytes": 95540,
+      "pngBytes": 89549,
       "pngDimensions": "390x844"
     },
     {
@@ -502,12 +502,12 @@
       "viewportWidth": 390,
       "viewportHeight": 844,
       "theme": "dark",
-      "scrollHeight": 2570,
+      "scrollHeight": 2615,
       "overflowX": 0,
       "bodyFontSize": "16.5px",
       "h1FontSize": "24.8px",
-      "h1Top": 143,
-      "pngBytes": 56756,
+      "h1Top": 139,
+      "pngBytes": 58767,
       "pngDimensions": "390x844"
     }
   ]

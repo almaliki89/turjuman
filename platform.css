@@ -105,7 +105,8 @@
   height: 100%;
 }
 
-.living-book-stage.is-fallback .living-book-mount {
+.living-book-stage.is-fallback .living-book-mount,
+.living-book-stage.is-preloading .living-book-mount {
   display: none;
 }
 
@@ -115,6 +116,11 @@
   width: 100%;
   min-height: 310px;
   padding: 18px 0;
+}
+
+.living-book-stage.is-preloading .living-book-fallback {
+  min-height: 356px;
+  padding: 8px 0;
 }
 
 .living-book-fallback[hidden] {
@@ -2235,6 +2241,23 @@
   .streak-card.hero-streak .streak-num { font-size: 28px; }
   .living-book-stage { min-height: 210px; padding: 0 4px 6px; }
   .living-book-mount { height: 190px; }
+  .living-book-fallback,
+  .living-book-stage.is-preloading .living-book-fallback {
+    min-height: 190px;
+    padding: 3px 0;
+  }
+  .living-book-fallback .lb-fallback-book {
+    width: 138px;
+    height: 184px;
+    padding: 12px 16px 12px 12px;
+  }
+  .living-book-fallback .lb-fb-frame {
+    padding: 10px 8px;
+    gap: 6px;
+  }
+  .living-book-fallback .lb-fb-kicker { font-size: 9.5px; }
+  .living-book-fallback .lb-fb-title { font-size: 22px; }
+  .living-book-fallback .lb-fb-motto { font-size: 11px; }
   .lb-action-btn { min-height: 40px; padding-inline: 8px; }
   .lb-ctx-link { min-height: 36px; display: inline-flex; align-items: center; }
   .hero-actions .btn { min-height: 44px; }
@@ -2309,6 +2332,29 @@
   background: transparent;
   border-bottom-color: var(--accent-text);
   color: var(--accent-text);
+}
+
+@media (max-width: 720px) {
+  .tm-mode-tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 6px;
+    padding-bottom: 6px;
+  }
+  .tm-tablist {
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 4px;
+  }
+  .tm-ext-links {
+    margin-inline-start: 0;
+    flex-wrap: wrap;
+  }
+  .tm-mode-tabs .status-tab {
+    padding: 8px 10px;
+    min-height: 40px;
+    font-size: 12.5px;
+  }
 }
 
 .tm-mode-tabs .status-tab-link {

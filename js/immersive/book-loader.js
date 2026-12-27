@@ -35,17 +35,33 @@ function hasWebGL() {
   }
 }
 
+function showPreloadCover() {
+  const stage = document.getElementById(STAGE_ID);
+  const fallback = document.getElementById(FALLBACK_ID);
+  if (stage) {
+    stage.classList.remove('is-fallback');
+    stage.classList.add('is-preloading');
+  }
+  if (fallback) fallback.hidden = false;
+}
+
 function showFallback() {
   const stage = document.getElementById(STAGE_ID);
   const fallback = document.getElementById(FALLBACK_ID);
-  if (stage) stage.classList.add('is-fallback');
+  if (stage) {
+    stage.classList.remove('is-preloading');
+    stage.classList.add('is-fallback');
+  }
   if (fallback) fallback.hidden = false;
 }
 
 function hideFallback() {
   const stage = document.getElementById(STAGE_ID);
   const fallback = document.getElementById(FALLBACK_ID);
-  if (stage) stage.classList.remove('is-fallback');
+  if (stage) {
+    stage.classList.remove('is-preloading');
+    stage.classList.remove('is-fallback');
+  }
   if (fallback) fallback.hidden = true;
 }
 
@@ -87,8 +103,12 @@ async function mount3DBook(triggerAction) {
       showFallback();
       return null;
     }
-    hideFallback();
     controller = mod.createLivingBookController();
+    if (!controller || (typeof controller.getDiagnostics === 'function' && controller.getDiagnostics().fallback)) {
+      showFallback();
+      return controller;
+    }
+    hideFallback();
     window.TURJUMAN_BOOK = controller;
     pushCurriculumSpreads();
     const actionToRun = pendingAction;
@@ -164,6 +184,12 @@ function initLoader() {
     return m === 'reduced' || m === 'static';
   };
 
+  if (isReducedOrStatic() || isFocusMode()) {
+    showFallback();
+  } else {
+    showPreloadCover();
+  }
+
   let dailySettled = !!document.getElementById('dailyRevealBtn');
   if (!dailySettled) {
     window.addEventListener('turjuman:daily-loaded', () => {
@@ -172,28 +198,28 @@ function initLoader() {
   }
 
   const schedule = () => {
-    if (isReducedOrStatic()) {
+    if (isReducedOrStatic() || isFocusMode()) {
       showFallback();
       return;
     }
     const runIfIdle = () => {
       idleHandle = 0;
-      if (navigating || controller || loading || isReducedOrStatic()) return;
+      if (navigating || controller || loading || isReducedOrStatic() || isFocusMode()) return;
       if (isModalOpen()) {
-        idleTimer = window.setTimeout(runIfIdle, 600);
+        idleTimer = window.setTimeout(runIfIdle, 450);
         return;
       }
       mount3DBook();
     };
     const startAfterDaily = (waited = 0) => {
-      if (navigating || isReducedOrStatic()) return;
+      if (navigating || isReducedOrStatic() || isFocusMode()) return;
       if (!dailySettled && waited < 1500) {
         idleTimer = window.setTimeout(() => startAfterDaily(waited + 150), 150);
         return;
       }
       idleTimer = window.setTimeout(() => {
         idleTimer = 0;
-        if (navigating || isReducedOrStatic()) return;
+        if (navigating || isReducedOrStatic() || isFocusMode()) return;
         if (typeof window.requestIdleCallback === 'function') {
           idleHandle = window.requestIdleCallback(runIfIdle, { timeout: 1000 });
         } else {
