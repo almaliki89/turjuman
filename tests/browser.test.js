@@ -27,6 +27,113 @@ const CAPTURE_VISUALS = process.env.CAPTURE_VISUALS === '1' || process.argv.incl
 const UPDATE_BASELINE = process.env.UPDATE_VISUAL_BASELINE === '1';
 const VISUAL_CAPTURE_ONLY = process.env.VISUAL_CAPTURE_ONLY === '1';
 
+const DAILY_CHALLENGE_STORAGE_KEY = 'mutarjim.dailyChallenge.v2';
+const VISUAL_DAILY_CHALLENGE_UNIT_ID = 'basics-01';
+
+// Mirrors platform.js dayKey(d) using local calendar year-month-day (YYYY-MM-DD).
+function localDayKey(d = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function createDailyChallengeFixture(date = new Date()) {
+  return {
+    date: localDayKey(date),
+    unitId: VISUAL_DAILY_CHALLENGE_UNIT_ID,
+    done: false
+  };
+}
+
+// Seeds localStorage only when keys are absent so fresh contexts always begin from
+// a known deterministic fixture while in-context mutations persist across reloads.
+async function seedLocalStorageIfMissing(context, entries) {
+  await context.addInitScript((map) => {
+    for (const [k, v] of Object.entries(map)) {
+      if (localStorage.getItem(k) === null) {
+        localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+      }
+    }
+  }, entries);
+}
+
+async function waitForVisualStability(page) {
+  await page.evaluate(async () => {
+    if (typeof document.getAnimations === 'function') {
+      const anims = document.getAnimations({ subtree: true }).filter((a) => {
+        const timing = typeof a.effect?.getComputedTiming === 'function' ? a.effect.getComputedTiming() : null;
+        return timing ? Number.isFinite(timing.endTime) : true;
+      });
+      await Promise.race([
+        Promise.all(anims.map((a) => a.finished.catch(() => {}))),
+        new Promise((resolve) => setTimeout(resolve, 600))
+      ]);
+    }
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+}
+
+async function measureSvgViewportAlignment(page, selector = '.const-svg') {
+  return page.evaluate((sel) => {
+    const svg = document.querySelector(sel);
+    if (!svg) return null;
+    const r = svg.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const vw = window.innerWidth;
+    const centerY = r.top + (r.height / 2);
+    const centerOffsetRatio = Math.abs(centerY - (vh / 2)) / Math.max(1, vh);
+    return {
+      top: Math.round(r.top),
+      bottom: Math.round(r.bottom),
+      left: Math.round(r.left),
+      right: Math.round(r.right),
+      width: Math.round(r.width),
+      height: Math.round(r.height),
+      viewportHeight: vh,
+      viewportWidth: vw,
+      centerY: Math.round(centerY),
+      centerOffsetRatio: Number(centerOffsetRatio.toFixed(4)),
+      visibleCenterBand: centerOffsetRatio <= 0.25 && r.top >= -r.height * 0.25 && r.bottom <= vh + r.height * 0.25
+    };
+  }, selector);
+}
+
+async function centerConstellationAndSelectNode(page) {
+  await page.waitForSelector('.const-svg', { state: 'visible' });
+  const unselected = page.locator('.const-svg .const-concept:not(.is-selected)').first();
+  await unselected.waitFor({ state: 'visible' });
+
+  const targetNodeId = await unselected.getAttribute('data-node');
+  assert.ok(targetNodeId, 'Unselected constellation node must expose a data-node identifier');
+
+  await page.locator('.const-svg').evaluate((el) => {
+    el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+  });
+  await waitForVisualStability(page);
+  const before = await measureSvgViewportAlignment(page, '.const-svg');
+  assert.ok(before && before.visibleCenterBand, `Constellation SVG must be centered before click (got ${JSON.stringify(before)})`);
+
+  await page.locator(`.const-svg .const-concept[data-node="${targetNodeId}"]`).click();
+
+  const selectedSelector = `.const-svg .const-concept[data-node="${targetNodeId}"].is-selected`;
+  await page.waitForSelector(selectedSelector, { state: 'visible' });
+  const selectedState = await page.locator(selectedSelector).evaluate((el) => ({
+    pressed: el.getAttribute('aria-pressed'),
+    hasSelectedClass: el.classList.contains('is-selected')
+  }));
+  assert.equal(selectedState.hasSelectedClass, true, `Clicked constellation node (${targetNodeId}) must become .is-selected`);
+  assert.equal(selectedState.pressed, 'true', `Clicked constellation node (${targetNodeId}) must report aria-pressed="true"`);
+
+  // Re-center after selection in case inspector height changed during re-render.
+  await page.locator('.const-svg').evaluate((el) => {
+    el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+  });
+  await waitForVisualStability(page);
+  const after = await measureSvgViewportAlignment(page, '.const-svg');
+  assert.ok(after && after.visibleCenterBand, `Constellation SVG center must remain in the central visible band after selection (got ${JSON.stringify(after)})`);
+
+  return { targetNodeId, before, after };
+}
+
 function resolveChromiumExecutable() {
   const candidates = [
     process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
@@ -1914,8 +2021,97 @@ test('Visual QA 10-defect negative-control mutation suite: rejects color, shift,
   }
 });
 
+test('Visual QA determinism regression: Daily Challenge fixture locks basics-01 across isolated contexts without altering production behavior', async () => {
+  const fixture = createDailyChallengeFixture();
+  assert.match(fixture.date, /^\d{4}-\d{2}-\d{2}$/, 'Daily Challenge fixture date must match YYYY-MM-DD');
+  assert.equal(fixture.unitId, 'basics-01');
+  assert.equal(fixture.done, false);
+
+  const readDailyState = async (ctxSeed) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    try {
+      if (ctxSeed) await seedLocalStorageIfMissing(context, ctxSeed);
+      const page = await context.newPage();
+      const collector = attachErrorCollectors(page, baseUrl);
+      await page.goto(`${baseUrl}/index.html`, { waitUntil: 'load' });
+      await waitForPageReady(page);
+      await page.waitForSelector('#dailyRevealBtn');
+      const beforeReveal = await page.evaluate((key) => ({
+        stored: JSON.parse(localStorage.getItem(key) || 'null'),
+        en: document.querySelector('#dailyChallengeCard .daily-en')?.textContent.trim() || ''
+      }), DAILY_CHALLENGE_STORAGE_KEY);
+      await page.locator('#dailyRevealBtn').click();
+      await page.waitForSelector('#dailyAnswerBox:not([hidden])');
+      const afterReveal = await page.evaluate((key) => ({
+        stored: JSON.parse(localStorage.getItem(key) || 'null'),
+        answerText: document.getElementById('dailyAnswerBox')?.innerText.trim() || ''
+      }), DAILY_CHALLENGE_STORAGE_KEY);
+      collector.assertClean('daily-determinism');
+      return { beforeReveal, afterReveal };
+    } finally {
+      await context.close();
+    }
+  };
+
+  // Two isolated fixture contexts must produce identical Daily Challenge content
+  const runA = await readDailyState({
+    'mutarjim.prefs.v2': { themeMode: 'light', numerals: 'arabic' },
+    [DAILY_CHALLENGE_STORAGE_KEY]: fixture
+  });
+  const runB = await readDailyState({
+    'mutarjim.prefs.v2': { themeMode: 'light', numerals: 'arabic' },
+    [DAILY_CHALLENGE_STORAGE_KEY]: createDailyChallengeFixture()
+  });
+
+  assert.equal(runA.beforeReveal.stored.unitId, 'basics-01');
+  assert.equal(runA.beforeReveal.stored.done, false);
+  assert.equal(runA.beforeReveal.en, 'Our food is out of this world.');
+  assert.equal(runA.afterReveal.stored.done, true, 'Revealing Daily Challenge should record done: true inside its own context');
+  assert.ok(runA.afterReveal.answerText.includes('طعام لا يُقاوَم'));
+
+  assert.equal(runB.beforeReveal.stored.unitId, 'basics-01');
+  assert.equal(runB.beforeReveal.stored.done, false, 'Previous context reveal must not leak into subsequent isolated context');
+  assert.equal(runB.beforeReveal.en, runA.beforeReveal.en);
+  assert.equal(runB.afterReveal.answerText, runA.afterReveal.answerText);
+
+  // Confirm live unseeded behavior still uses dynamic PF.dailyChallengeMeta()
+  const unseeded = await readDailyState({ 'mutarjim.prefs.v2': { themeMode: 'light', numerals: 'arabic' } });
+  assert.equal(unseeded.beforeReveal.stored.date, fixture.date);
+  assert.ok(unseeded.beforeReveal.stored.unitId, 'Unseeded Daily Challenge must still pick a real unit dynamically');
+});
+
+test('Visual QA determinism regression: Constellation selected view centers .const-svg deterministically before and after node click', async () => {
+  const runOnce = async () => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    try {
+      await seedLocalStorageIfMissing(context, {
+        'mutarjim.prefs.v2': { themeMode: 'light', numerals: 'arabic' },
+        [DAILY_CHALLENGE_STORAGE_KEY]: createDailyChallengeFixture()
+      });
+      const page = await context.newPage();
+      const collector = attachErrorCollectors(page, baseUrl);
+      await page.goto(`${baseUrl}/library.html?view=constellation`, { waitUntil: 'load' });
+      await waitForPageReady(page);
+      const result = await centerConstellationAndSelectNode(page);
+      await page.waitForLoadState('networkidle');
+      collector.assertClean('constellation-determinism');
+      return result;
+    } finally {
+      await context.close();
+    }
+  };
+
+  const first = await runOnce();
+  const second = await runOnce();
+
+  assert.equal(second.targetNodeId, first.targetNodeId, 'Constellation click must select the same deterministic node across runs');
+  assert.ok(Math.abs(second.after.top - first.after.top) <= 2, `Constellation SVG vertical top must stay deterministic (${first.after.top} vs ${second.after.top})`);
+  assert.ok(Math.abs(second.after.height - first.after.height) <= 2, `Constellation SVG height must stay deterministic (${first.after.height} vs ${second.after.height})`);
+});
+
 if (CAPTURE_VISUALS) {
   test('Capture & validate Dark + Light Mode (with 10 Light interactive states), component crop MAE/SSIM, Mobile (390/360) & Full-Page screenshots', async () => {
+    const visualFixtureDate = new Date();
     const darkShots = [
       { key: 'dashboard', url: 'index.html', crops: ['.at-topbar', '#statGrid', '#dailyChallengeCard'] },
       { key: 'library-editorial', url: 'library.html?view=editorial', crops: ['.at-topbar', '#bookGrid'] },
@@ -1990,8 +2186,7 @@ if (CAPTURE_VISUALS) {
         key: 'constellation-selected',
         url: 'library.html?view=constellation',
         setup: async (page) => {
-          await page.waitForSelector('.const-svg .const-concept:not(.is-selected)');
-          await page.locator('.const-svg .const-concept:not(.is-selected)').first().click();
+          await centerConstellationAndSelectNode(page);
         },
         crops: ['.const-svg']
       },
@@ -2054,6 +2249,7 @@ if (CAPTURE_VISUALS) {
 
     const seed = {
       'mutarjim.name': 'ليلى المترجمة',
+      [DAILY_CHALLENGE_STORAGE_KEY]: createDailyChallengeFixture(visualFixtureDate),
       'mutarjim.glossary': [
         { en: 'out of this world', ar: 'لا يُقاوَم', note: 'تعبير مجازي', at: '2026-01-01T10:00:00.000Z' },
         { en: 'pass a law', ar: 'يُصدر قانوناً', note: 'تلازم لفظي', at: '2026-01-02T10:00:00.000Z' }
@@ -2068,6 +2264,10 @@ if (CAPTURE_VISUALS) {
     const lightSeed = {
       ...seed,
       'mutarjim.prefs.v2': { themeMode: 'light', numerals: 'arabic' }
+    };
+    const cleanLightSeed = {
+      'mutarjim.prefs.v2': { themeMode: 'light', numerals: 'arabic' },
+      [DAILY_CHALLENGE_STORAGE_KEY]: createDailyChallengeFixture(visualFixtureDate)
     };
 
     async function measureVisibleCrops(page, selectors, maxW, maxH) {
@@ -2100,15 +2300,15 @@ if (CAPTURE_VISUALS) {
     // 1. Dark Mode Desktop 1440x1000 + Full-Page Dark Captures
     const deskCtx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     try {
-      await deskCtx.addInitScript((entries) => {
-        for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
-      }, seed);
+      await seedLocalStorageIfMissing(deskCtx, seed);
       const deskPage = await deskCtx.newPage();
 
       for (const s of darkShots) {
         await deskPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
         await waitForPageReady(deskPage);
+        await deskPage.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         if (s.setup) await s.setup(deskPage);
+        await waitForVisualStability(deskPage);
         await deskPage.waitForTimeout(140);
         const crops = await measureVisibleCrops(deskPage, s.crops, 1440, 1000);
         const fileName = `${s.key}__desktop-1440.png`;
@@ -2119,6 +2319,8 @@ if (CAPTURE_VISUALS) {
       for (const fp of fullPageRoutes) {
         await deskPage.goto(`${baseUrl}/${fp.url}`, { waitUntil: 'load' });
         await waitForPageReady(deskPage);
+        await deskPage.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+        await waitForVisualStability(deskPage);
         await deskPage.waitForTimeout(140);
         const docMetrics = await deskPage.evaluate(() => ({
           scrollW: document.documentElement.scrollWidth,
@@ -2137,15 +2339,15 @@ if (CAPTURE_VISUALS) {
     // 2. Light Mode (Daylight Reading Room) Desktop 1440x1000: static + 8 interactive states + key full-page
     const lightDeskCtx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     try {
-      await lightDeskCtx.addInitScript((entries) => {
-        for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
-      }, lightSeed);
+      await seedLocalStorageIfMissing(lightDeskCtx, lightSeed);
       const lightDeskPage = await lightDeskCtx.newPage();
 
       for (const s of [...lightStaticShots, ...lightInteractiveDesktopShots]) {
         await lightDeskPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
         await waitForPageReady(lightDeskPage);
+        await lightDeskPage.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         if (s.setup) await s.setup(lightDeskPage);
+        await waitForVisualStability(lightDeskPage);
         await lightDeskPage.waitForTimeout(140);
         const crops = await measureVisibleCrops(lightDeskPage, s.crops, 1440, 1000);
         const fileName = `${s.key}__light__desktop-1440.png`;
@@ -2156,6 +2358,8 @@ if (CAPTURE_VISUALS) {
       for (const fp of fullPageRoutes.slice(0, 4)) {
         await lightDeskPage.goto(`${baseUrl}/${fp.url}`, { waitUntil: 'load' });
         await waitForPageReady(lightDeskPage);
+        await lightDeskPage.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+        await waitForVisualStability(lightDeskPage);
         await lightDeskPage.waitForTimeout(140);
         const fileName = `fullpage__${fp.key}__light__desktop-1440.png`;
         await lightDeskPage.screenshot({ path: path.join(SCREENSHOT_DIR, fileName), fullPage: true });
@@ -2168,15 +2372,17 @@ if (CAPTURE_VISUALS) {
     // 2b. Clean zero-state Light Dashboard + Daily Challenge revealed (#10 Light interactive state)
     const cleanLightCtx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     try {
-      await cleanLightCtx.addInitScript(() => {
-        localStorage.setItem('mutarjim.prefs.v2', JSON.stringify({ themeMode: 'light', numerals: 'arabic' }));
-      });
+      await seedLocalStorageIfMissing(cleanLightCtx, cleanLightSeed);
       const cleanPage = await cleanLightCtx.newPage();
       await cleanPage.goto(`${baseUrl}/index.html`, { waitUntil: 'load' });
       await waitForPageReady(cleanPage);
+      await cleanPage.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await cleanPage.waitForSelector('#dailyRevealBtn');
+      const dailyUnit = await cleanPage.evaluate((key) => JSON.parse(localStorage.getItem(key) || 'null')?.unitId || '', DAILY_CHALLENGE_STORAGE_KEY);
+      assert.equal(dailyUnit, VISUAL_DAILY_CHALLENGE_UNIT_ID, 'Clean Light Dashboard must load deterministic basics-01 Daily Challenge');
       await cleanPage.locator('#dailyRevealBtn').click();
       await cleanPage.waitForSelector('#dailyAnswerBox:not([hidden])');
+      await waitForVisualStability(cleanPage);
       await cleanPage.waitForTimeout(120);
       const crops = await measureVisibleCrops(cleanPage, ['#dailyChallengeCard', '#statGrid'], 1440, 1000);
       const fileName = 'dashboard-zero-challenge__light__desktop-1440.png';
@@ -2194,15 +2400,15 @@ if (CAPTURE_VISUALS) {
         isMobile: true
       });
       try {
-        await mobCtx.addInitScript((entries) => {
-          for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
-        }, seed);
+        await seedLocalStorageIfMissing(mobCtx, seed);
         const mobPage = await mobCtx.newPage();
 
         for (const s of darkShots) {
           await mobPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
           await waitForPageReady(mobPage);
+          await mobPage.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
           if (s.setup) await s.setup(mobPage);
+          await waitForVisualStability(mobPage);
           await mobPage.waitForTimeout(140);
           const fileName = `${s.key}__${mobVp.name}.png`;
           await mobPage.screenshot({ path: path.join(SCREENSHOT_DIR, fileName), fullPage: false });
@@ -2211,8 +2417,10 @@ if (CAPTURE_VISUALS) {
 
         await mobPage.goto(`${baseUrl}/index.html`, { waitUntil: 'load' });
         await waitForPageReady(mobPage);
+        await mobPage.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         await mobPage.locator('#mobMoreBtn').click();
         await mobPage.waitForSelector('#atMobSheet', { state: 'visible' });
+        await waitForVisualStability(mobPage);
         await mobPage.waitForTimeout(160);
         const crops = await measureVisibleCrops(mobPage, ['#atMobSheet'], mobVp.width, mobVp.height);
         const sheetFileName = `mobile-more-sheet__${mobVp.name}.png`;
@@ -2230,14 +2438,14 @@ if (CAPTURE_VISUALS) {
       isMobile: true
     });
     try {
-      await lightMobCtx.addInitScript((entries) => {
-        for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
-      }, lightSeed);
+      await seedLocalStorageIfMissing(lightMobCtx, lightSeed);
       const lightMobPage = await lightMobCtx.newPage();
 
       for (const s of lightStaticShots) {
         await lightMobPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
         await waitForPageReady(lightMobPage);
+        await lightMobPage.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+        await waitForVisualStability(lightMobPage);
         await lightMobPage.waitForTimeout(140);
         const fileName = `${s.key}__light__mobile-390.png`;
         await lightMobPage.screenshot({ path: path.join(SCREENSHOT_DIR, fileName), fullPage: false });
@@ -2247,8 +2455,10 @@ if (CAPTURE_VISUALS) {
       // Light Mobile More Sheet open (#3 Light interactive state)
       await lightMobPage.goto(`${baseUrl}/index.html`, { waitUntil: 'load' });
       await waitForPageReady(lightMobPage);
+      await lightMobPage.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await lightMobPage.locator('#mobMoreBtn').click();
       await lightMobPage.waitForSelector('#atMobSheet', { state: 'visible' });
+      await waitForVisualStability(lightMobPage);
       await lightMobPage.waitForTimeout(160);
       const sheetCrops = await measureVisibleCrops(lightMobPage, ['#atMobSheet'], VIEWPORTS[4].width, VIEWPORTS[4].height);
       await lightMobPage.screenshot({ path: path.join(SCREENSHOT_DIR, 'mobile-more-sheet__light__mobile-390.png'), fullPage: false });
