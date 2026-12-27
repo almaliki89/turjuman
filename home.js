@@ -2,6 +2,8 @@ const { arNum, esc } = PF;
 
 const AR = (n) => arNum(n);
 const books = window.BOOKS || [];
+const libFiltersDisc = document.getElementById('libFiltersDisclosure');
+if (libFiltersDisc && window.innerWidth <= 767) libFiltersDisc.open = false;
 
 const DOMAIN_TONES = {
   'ترجمة': 'tone-teal',

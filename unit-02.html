@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تُرْجُمان — الوحدة ٢: الترجمة الحرفية</title>
+<title>تُرْجُمان — الوحدة ٢: الترجمة الحرفية | مرصد المعنى</title>
 <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
 <script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme.v5')||localStorage.getItem('mutarjim.theme')||'dark';if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',(t==='light'||t==='reading')?t:'dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.lineHeight)document.documentElement.setAttribute('data-leading',p.lineHeight);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.numerals)document.documentElement.setAttribute('data-numerals',p.numerals);if(p.bilingualLayout)document.documentElement.setAttribute('data-bilingual',p.bilingualLayout);if(p.motion==='reduced'||p.motion==='static')document.documentElement.setAttribute('data-motion',p.motion);if(p.experience3d==='off')document.documentElement.setAttribute('data-3d','off');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
 <link rel="stylesheet" href="atelier.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="library.css">
+<link rel="stylesheet" href="platform.css">
 </head>
 <body>
 
@@ -25,8 +26,11 @@
 
     <main class="wrap">
       <section class="hero">
-        <span class="hero-counterpoint" dir="ltr">Basics of Translation · Unit 02</span>
-        <p class="eyebrow">الوحدة ٢ من ١٠</p>
+        <div class="hero-masthead">
+          <p class="eyebrow">الوحدة ٢ من ٣٩</p>
+          <span class="masthead-rule" aria-hidden="true"></span>
+          <span class="hero-counterpoint" dir="ltr">Basics of Translation · Unit 02</span>
+        </div>
         <h1>الحرفية: متى تكون صحيحة؟</h1>
         <p class="lede">الوحدة التي تُخرِج الحرفية من خانة «الخطأ» إلى خانة «نقطة البداية»: ابدأ حرفياً، وانحرف عند عطب محقّق فقط.</p>
         <ul class="meta">
@@ -165,6 +169,7 @@
 <script src="data/unit-02.js"></script>
 <script src="platform.js"></script>
 <script src="shell.js"></script>
+<script src="js/motion/motion-core.js"></script>
 <script src="app.js"></script>
 <script>(function(){var b=document.getElementById('u2FocusBtn');if(b&&window.ATELIER)b.addEventListener('click',function(){ATELIER.setFocusMode(!document.documentElement.classList.contains('focus-mode'));});})();</script>
 </body>

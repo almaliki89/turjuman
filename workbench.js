@@ -173,11 +173,11 @@
         <div class="v4-split-equal">
           <label class="cor-field">
             <span>الصياغة الأولى (المسودة أ / الترجمة الحرفية)</span>
-            <textarea id="diffDraftA" class="v4-textarea" rows="4" placeholder="اكتب الصياغة الأولى…">${esc(diffState.draftA)}</textarea>
+            <textarea id="diffDraftA" class="v4-textarea" rows="2" placeholder="اكتب الصياغة الأولى…">${esc(diffState.draftA)}</textarea>
           </label>
           <label class="cor-field">
             <span>الصياغة الثانية (المسودة ب / الصياغة المنقّحة)</span>
-            <textarea id="diffDraftB" class="v4-textarea" rows="4" placeholder="اكتب الصياغة الثانية…">${esc(diffState.draftB)}</textarea>
+            <textarea id="diffDraftB" class="v4-textarea" rows="2" placeholder="اكتب الصياغة الثانية…">${esc(diffState.draftB)}</textarea>
           </label>
         </div>
 
@@ -187,11 +187,6 @@
           <button type="button" class="btn btn-ghost btn-sm" id="diffToQaBtn">فحص الصياغة الثانية في مكتب QA ←</button>
           ${diffState.statusMsg ? `<span class="form-msg" role="status">${esc(diffState.statusMsg)}</span>` : ''}
         </div>
-      </div>
-
-      <div class="diff-epistemic-box">
-        <strong>تمييز معرفي مهم:</strong>
-        يرصد هذا المحرك حتمياً الفروق اللفظية (الإضافة، الحذف، التبديل) والتحوّلات البنيوية (عدد الجمل، البناء للمجهول، النفي، أدوات الإلزام، تطابق الأرقام). ولا يساوي الاختلاف الأسلوبي بالضرورة <em>خطأً دلالياً</em>؛ إذ تبقى الأخطاء الدلالية المحققة منوطة بشواهد المنهج أو دفتر أخطائك الموثّق.
       </div>
 
       <div class="diff-summary-strip" aria-label="ملخص الفروق">
@@ -253,6 +248,11 @@
               : `<p class="v4-meta-line" style="margin:0;">لا توجد أخطاء محقّقة مسجّلة في دفتر الأخطاء تطابق هذا النص تحديداً.</p>`}
           </div>
         </div>
+      </div>
+
+      <div class="diff-epistemic-box">
+        <strong>تمييز معرفي مهم:</strong>
+        يرصد هذا المحرك حتمياً الفروق اللفظية (الإضافة، الحذف، التبديل) والتحوّلات البنيوية (عدد الجمل، البناء للمجهول، النفي، أدوات الإلزام، تطابق الأرقام). ولا يساوي الاختلاف الأسلوبي بالضرورة <em>خطأً دلالياً</em>؛ إذ تبقى الأخطاء الدلالية المحققة منوطة بشواهد المنهج أو دفتر أخطائك الموثّق.
       </div>
     `;
 

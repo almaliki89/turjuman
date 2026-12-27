@@ -903,11 +903,11 @@ test('Omega 0 safety fixes: mutarjim.progress.* backup round-trip, shell theme s
   PF.setPrefs({ themeMode: 'dark' });
   assert.equal(document.documentElement.getAttribute('data-theme'), 'dark');
 
-  // Favicon SVG matches V5 Emerald Night palette (no legacy Obsidian Slate #0B0E11)
+  // Favicon SVG matches The Precision Observatory palette (Obsidian Slate × Optical Brass × Verdigris-Teal)
   const logoSvg = readFile('assets/logo-mark.svg');
-  assert.match(logoSvg, /#0B1411/i, 'logo-mark.svg must use V5 emerald background');
-  assert.match(logoSvg, /#D1AE70/i, 'logo-mark.svg must use V5 antique gold accent');
-  assert.equal(/#0B0E11/i.test(logoSvg), false, 'logo-mark.svg must not retain legacy #0B0E11');
+  assert.match(logoSvg, /#0B0E11/i, 'logo-mark.svg must use Observatory Obsidian background');
+  assert.match(logoSvg, /#D4A853/i, 'logo-mark.svg must use Observatory Optical Brass accent');
+  assert.match(logoSvg, /#67B7B2/i, 'logo-mark.svg must use Observatory Verdigris-Teal secondary accent');
 });
 
 test('Omega 1 motion-core.js: respects motion preferences, never traps elements invisible, and cleans up on dispose', () => {

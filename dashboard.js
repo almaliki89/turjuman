@@ -94,7 +94,7 @@ function renderDashboard() {
       </div>
       <div class="cont-foot">
         <span class="cont-method">${method && method.tag ? 'منهج المرجع: ' + esc(method.tag) : esc(next.domain)}</span>
-        <a class="btn" href="unit.html?u=${esc(next.id)}">${st.key === 'new' ? 'ابدأ الدرس' : 'أكمل الدرس'} ←</a>
+        <a class="btn btn-ghost btn-sm" href="unit.html?u=${esc(next.id)}">${st.key === 'new' ? 'ابدأ الدرس' : 'أكمل الدرس'} ←</a>
       </div>`;
   }
 

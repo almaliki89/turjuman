@@ -22,12 +22,12 @@
   };
 
   const LOGO_MARK_SVG = '<svg class="at-logo-svg" viewBox="0 0 128 128" fill="none" aria-hidden="true">'
-    + '<rect x="8" y="8" width="112" height="112" stroke="#F0EBDD" stroke-width="3" stroke-opacity="0.9"/>'
-    + '<rect x="27.25" y="31.25" width="73.5" height="7.5" fill="#F0EBDD"/>'
-    + '<rect x="60.25" y="35" width="7.5" height="57.5" fill="#F0EBDD"/>'
-    + '<path d="M 31 64 L 31 74 C 31 87.5 43.5 92.5 64 92.5 C 84.5 92.5 97 87.5 97 74 L 97 64" stroke="#F0EBDD" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="round"/>'
-    + '<circle cx="47.5" cy="61.5" r="5.6" fill="#D1AE70"/>'
-    + '<circle cx="80.5" cy="61.5" r="5.6" fill="#8FC5A5"/>'
+    + '<rect x="8" y="8" width="112" height="112" stroke="#EDEAE1" stroke-width="3" stroke-opacity="0.9"/>'
+    + '<rect x="27.25" y="31.25" width="73.5" height="7.5" fill="#EDEAE1"/>'
+    + '<rect x="60.25" y="35" width="7.5" height="57.5" fill="#EDEAE1"/>'
+    + '<path d="M 31 64 L 31 74 C 31 87.5 43.5 92.5 64 92.5 C 84.5 92.5 97 87.5 97 74 L 97 64" stroke="#EDEAE1" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="round"/>'
+    + '<circle cx="47.5" cy="61.5" r="5.6" fill="#D4A853"/>'
+    + '<circle cx="80.5" cy="61.5" r="5.6" fill="#67B7B2"/>'
     + '</svg>';
 
   function currentPage() {
@@ -222,12 +222,12 @@
     const groups = [
       {
         key: 'themeMode',
-        label: 'مظهر المرسم',
-        hint: 'الليل الزمردي، المخطوط العاجي، أو الورق الأكاديمي',
+        label: 'مظهر المرصد',
+        hint: 'ليل المرصد، غرفة القراءة، أو الطبعة النقدية',
         opts: [
-          { val: 'dark', text: 'الليل الزمردي' },
-          { val: 'light', text: 'المخطوط العاجي' },
-          { val: 'reading', text: 'الورق الأكاديمي' },
+          { val: 'dark', text: 'ليل المرصد' },
+          { val: 'light', text: 'غرفة القراءة' },
+          { val: 'reading', text: 'الطبعة النقدية' },
           { val: 'system', text: 'النظام' }
         ]
       },
@@ -303,7 +303,7 @@
       {
         key: 'experience3d',
         label: 'المخطوط ثلاثي الأبعاد',
-        hint: 'الكتاب التفاعلي في لوحة البداية',
+        hint: 'معاينة الكتاب التفاعلي في البداية',
         opts: [
           { val: 'on', text: 'مفعّل' },
           { val: 'off', text: 'مبسّط (ثابت)' }
@@ -464,7 +464,7 @@
           <span class="at-mark" aria-hidden="true">${LOGO_MARK_SVG}</span>
           <span class="at-brand-copy">
             <strong class="at-brand-name">تُرْجُمان</strong>
-            <span class="at-brand-sub" dir="ltr">The Translator’s Atelier</span>
+            <span class="at-brand-sub">مَرْصَد المَعنى</span>
           </span>
         </a>
         <button class="at-collapse-btn" id="sidebarCollapseBtn" type="button" aria-label="طي أو توسيع القائمة الجانبية" title="طي أو توسيع القائمة">
@@ -473,13 +473,16 @@
       </div>
 
       <nav class="at-nav" aria-label="أقسام المنصة">
-        ${navItems.map((it) => `
-          <a class="at-nav-link${active === it.key ? ' is-active' : ''}" href="${it.href}"${active === it.key ? ' aria-current="page"' : ''} title="${esc(it.label)}">
+        ${navItems.map((it, idx) => {
+          const groupLabel = idx === 0 ? 'الممارسة' : idx === 2 ? 'الأدوات البحثية' : idx === 4 ? 'الذاكرة والتقدّم' : '';
+          const gHtml = groupLabel ? `<span class="at-nav-group-lbl" aria-hidden="true">${groupLabel}</span>` : '';
+          return `${gHtml}<a class="at-nav-link${active === it.key ? ' is-active' : ''}" href="${it.href}"${active === it.key ? ' aria-current="page"' : ''} title="${esc(it.label)}">
             <span class="at-nav-idx" aria-hidden="true">${it.idx}</span>
             <span class="at-nav-ico" aria-hidden="true">${it.icon}</span>
             <span class="at-nav-label">${esc(it.label)}</span>
             ${typeof it.count === 'number' && it.count > 0 ? `<span class="at-nav-count">${arNum(it.count)}</span>` : ''}
-          </a>`).join('')}
+          </a>`;
+        }).join('')}
       </nav>
 
       <div class="at-side-foot">

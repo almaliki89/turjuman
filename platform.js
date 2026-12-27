@@ -255,7 +255,7 @@
     return (window.BOOKS || [])
       .map((b) => ({ b, s: bookStats(b.id), lastAt: latestByBook[b.id] || '' }))
       .sort((x, y) => {
-        if (x.lastAt && y.lastAt) return y.lastAt.localeCompare(x.lastAt);
+        if (x.lastAt && y.lastAt) return String(y.lastAt).localeCompare(String(x.lastAt));
         if (x.lastAt) return -1;
         if (y.lastAt) return 1;
         return (y.s.done - x.s.done) || (x.b.id > y.b.id ? 1 : -1);
@@ -277,7 +277,7 @@
     return (window.BOOKS || [])
       .filter((b) => latestByBook[b.id])
       .map((b) => ({ b, s: bookStats(b.id), lastAt: latestByBook[b.id] }))
-      .sort((x, y) => y.lastAt.localeCompare(x.lastAt))
+      .sort((x, y) => String(y.lastAt || '').localeCompare(String(x.lastAt || '')))
       .slice(0, limit || 6);
   }
 

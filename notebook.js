@@ -175,11 +175,16 @@ function paint() {
   listHost.innerHTML = Array.from(groups.entries()).map(([unitId, items]) => {
     const u = PF.unitById(unitId);
     const totalInUnit = unitCounts[unitId] || items.length;
+    const fallbackHref = unitId === 'unit-02' ? 'unit-02.html' : `unit.html?u=${esc(unitId)}`;
+    const fallbackTitle = unitId === 'unit-02'
+      ? 'الحرفية: متى تكون صحيحة؟'
+      : `وحدة تدريبية محفوظة (${esc(unitId)})`;
+    const fallbackSub = unitId === 'unit-02' ? 'النحو التطبيقي والكتابة' : 'سجل اختبار محفوظ';
     return `<section class="nb-group">
       <header class="nb-head">
         <div>
-          <a href="unit.html?u=${esc(unitId)}">${u ? esc(u.title) : esc(unitId)}</a>
-          <small>${u ? esc(u.bookTitle) + ' · ' + esc(u.chapter) : ''}</small>
+          <a href="${u ? `unit.html?u=${esc(unitId)}` : fallbackHref}">${u ? esc(u.title) : fallbackTitle}</a>
+          <small>${u ? esc(u.bookTitle) + ' · ' + esc(u.chapter) : fallbackSub}</small>
         </div>
         <span class="nb-count">${totalInUnit >= 2 ? 'تكرار: ' : ''}${arNum(items.length)} خطأ</span>
       </header>

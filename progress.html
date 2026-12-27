@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تُرْجُمان — مرصد التقدّم</title>
+<title>تُرْجُمان — مرصد التقدّم | مرصد المعنى</title>
 <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
 <script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme.v5')||localStorage.getItem('mutarjim.theme')||'dark';if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',(t==='light'||t==='reading')?t:'dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.lineHeight)document.documentElement.setAttribute('data-leading',p.lineHeight);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.numerals)document.documentElement.setAttribute('data-numerals',p.numerals);if(p.bilingualLayout)document.documentElement.setAttribute('data-bilingual',p.bilingualLayout);if(p.motion==='reduced'||p.motion==='static')document.documentElement.setAttribute('data-motion',p.motion);if(p.experience3d==='off')document.documentElement.setAttribute('data-3d','off');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
 <link rel="stylesheet" href="atelier.css">
@@ -22,27 +22,8 @@
           <span class="hero-counterpoint" dir="ltr">Linguistic Observatory &amp; Progress</span>
         </div>
         <h1 id="profName">مسارك في المنصة</h1>
-        <p class="lede">رصد حقيقي لوحداتك المنجزة، ودقة قراراتك في الاختبارات، وإيقاع تدريبك اليومي، وإعدادات قراءتك — محفوظ محلياً في متصفحك.</p>
+        <p class="lede">رصد حقيقي لوحداتك المنجزة، ودقة قراراتك في الاختبارات، وإيقاع تدريبك اليومي، وتوزيع مهاراتك — محفوظ محلياً في متصفحك.</p>
       </section>
-
-      <div class="obs-top-split">
-        <form class="name-form" id="nameForm">
-          <label>
-            <span>اسمك في المرسم</span>
-            <input id="nameInput" placeholder="مثال: أحمد المالكي">
-          </label>
-          <button class="btn" type="submit">حفظ الهوية</button>
-          <span class="form-msg" id="nameMsg" role="status"></span>
-        </form>
-
-        <section class="obs-prefs-card" aria-label="تخصيص تجربة المرسم">
-          <div class="obs-prefs-head">
-            <h2>إعدادات المرسم الحالية</h2>
-            <button class="btn btn-sm btn-ghost" type="button" id="openPrefsFromObs">تخصيص الواجهة</button>
-          </div>
-          <div class="obs-prefs-grid" id="obsPrefsGrid"></div>
-        </section>
-      </div>
 
       <section class="stat-grid" id="profStats" aria-label="ملخص التقدّم"></section>
 
@@ -115,9 +96,28 @@
       </div>
       <div class="book-progress" id="bookProgress"></div>
 
+      <div class="obs-top-split" aria-label="إعدادات الهوية والواجهة">
+        <form class="name-form" id="nameForm">
+          <label>
+            <span>اسمك في المرصد</span>
+            <input id="nameInput" placeholder="مثال: أحمد المالكي">
+          </label>
+          <button class="btn" type="submit">حفظ الهوية</button>
+          <span class="form-msg" id="nameMsg" role="status"></span>
+        </form>
+
+        <section class="obs-prefs-card" aria-label="تخصيص تجربة القراءة والواجهة">
+          <div class="obs-prefs-head">
+            <h2>إعدادات الواجهة الحالية</h2>
+            <button class="btn btn-sm btn-ghost" type="button" id="openPrefsFromObs">تخصيص الواجهة</button>
+          </div>
+          <div class="obs-prefs-grid" id="obsPrefsGrid"></div>
+        </section>
+      </div>
+
       <h2 class="sec-title">النسخ الاحتياطي والاستعادة</h2>
       <section class="backup-box">
-        <p class="backup-lede">تقدّمك محفوظ في هذا المتصفح فقط. نزّل ملف JSON يحفظ كل شيء (الوحدات، الاختبارات، القاموس، دفتر الأخطاء، قرارات البوصلة، وتفضيلات المرسم)، واستعده في أي وقت أو على جهاز آخر.</p>
+        <p class="backup-lede">تقدّمك محفوظ في هذا المتصفح فقط. نزّل ملف JSON يحفظ كل شيء (الوحدات، الاختبارات، القاموس، دفتر الأخطاء، قرارات البوصلة، وتفضيلات القراءة)، واستعده في أي وقت أو على جهاز آخر.</p>
         <p class="backup-summary" id="backupSummary" aria-live="polite"></p>
         <div class="backup-actions">
           <button class="btn" type="button" id="backupBtn">تنزيل النسخة الاحتياطية</button>

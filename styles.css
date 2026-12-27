@@ -20,45 +20,122 @@
   transition: width 260ms var(--ease);
 }
 
-/* Unit Breadcrumb Chip & Studio Toolbar */
+/* Unit Breadcrumb Chip & Compact Studio Controls Disclosure */
 .unit-crumb {
-  padding-top: 20px;
+  padding-top: 10px;
   padding-bottom: 6px;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.unit-crumb-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.unit-tools-disclosure {
+  position: relative;
+}
+
+.unit-tools-toggle {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.unit-tools-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.unit-tools-toggle::after {
+  content: "▾";
+  font-size: 11px;
+  color: var(--muted);
+  transition: transform 140ms var(--ease);
+}
+
+.unit-tools-disclosure[open] .unit-tools-toggle {
+  border-color: var(--accent-line);
+  color: var(--accent-text);
+  background: var(--surface);
+}
+
+.unit-tools-disclosure[open] .unit-tools-toggle::after {
+  transform: rotate(180deg);
 }
 
 .unit-studio-controls {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+}
+
+.unit-tools-disclosure .unit-studio-controls {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-end: 0;
+  z-index: 35;
+  min-width: 280px;
+  max-width: min(440px, calc(100vw - 28px));
+  padding: 10px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--line-strong);
+  border-top: 1px solid var(--accent-line);
+  box-shadow: var(--shadow-2);
+}
+
+@media (min-width: 721px) {
+  .unit-tools-disclosure .unit-tools-toggle {
+    display: none;
+  }
+  .unit-tools-disclosure .unit-studio-controls {
+    position: static;
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .unit-tools-disclosure .studio-ctrl-btn {
+    min-height: 32px;
+    padding: 4px 9px;
+    font-size: 12px;
+  }
 }
 
 .studio-ctrl-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 5px 10px;
-  min-height: 34px;
+  padding: 5px 11px;
+  min-height: 36px;
   border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
+  background: var(--surface);
   color: var(--ink);
   font: inherit;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+  transition: border-color 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);
 }
 
 .studio-ctrl-btn:hover {
   border-color: var(--accent-text);
-  background: var(--surface);
+  background: var(--surface-muted);
 }
 
 .studio-ctrl-btn svg {
@@ -70,20 +147,26 @@
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
-  font-weight: 700;
-  color: var(--accent-text);
-  padding: 0 6px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0 4px;
+  white-space: nowrap;
 }
 
 .book-chip {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 36px;
+  min-width: 0;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
   text-decoration: none;
   padding: 4px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   border-bottom: 1px solid transparent;
   transition: color 140ms var(--ease), border-color 140ms var(--ease);
 }
@@ -93,23 +176,25 @@
   border-bottom-color: var(--accent-text);
 }
 
-/* Unit Hero */
+/* Unit Hero — Calm Editorial Opening so source text sits above the fold */
 .hero {
-  padding: 26px 0 24px;
-  border-bottom: 2px solid var(--ink);
+  padding: 16px 0 14px;
+  border-bottom: 1px solid var(--line-strong);
 }
 
 .hero h1 {
-  margin: 0 0 12px;
-  font-size: clamp(1.9rem, 4.3vw, 3.2rem);
+  margin: 0 0 6px;
+  font-size: clamp(1.45rem, 2.8vw, 2.15rem);
   font-weight: 700;
-  line-height: 1.18;
+  line-height: 1.2;
   letter-spacing: 0;
   color: var(--ink);
 }
 
 .hero .lede {
-  margin-bottom: 16px;
+  margin-bottom: 10px;
+  font-size: 15px;
+  line-height: 1.65;
 }
 
 /* Unboxed Metadata with typographic separators (Zero-Pill Discipline) */
@@ -118,11 +203,11 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px 8px;
   padding: 0;
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--muted);
   letter-spacing: 0;
 }
@@ -134,20 +219,20 @@
 }
 
 .meta li:not(:last-child)::after {
-  content: "/";
+  content: "·";
   color: var(--stone);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Book Methodology Strip */
 .method-panel,
 .method-strip {
-  margin-top: 18px;
-  border: 1px solid var(--line-strong);
-  border-top: 1px solid var(--accent-2);
-  border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
-  padding: 13px 16px;
+  margin-top: 10px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  padding: 4px 0 8px;
 }
 
 .method-strip summary {
@@ -216,20 +301,20 @@
   color: var(--ink);
 }
 
-/* Lesson Phase Navigation (Unboxed Architectural Bar) */
+/* Lesson Phase Navigation (Compact Single-Line Index) */
 .lesson-plan {
-  margin-top: 6px;
+  margin-top: 0;
   border-top: 0;
-  border-bottom: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
   background: transparent;
-  padding: 12px 0 16px;
+  padding: 8px 0 10px;
 }
 
 .plan-title {
-  margin: 0 0 10px;
+  margin: 0 0 6px;
   font-family: var(--font-sans);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0;
   color: var(--muted);
 }
@@ -237,7 +322,7 @@
 .lesson-plan ol {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -246,8 +331,8 @@
 .lesson-plan li a {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 10px 6px 8px;
+  gap: 1px;
+  padding: 6px 6px 5px;
   border: 0;
   border-top: 2px solid var(--line);
   border-radius: 0;
@@ -268,30 +353,30 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
 }
 
 .lesson-plan li a b {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--accent-text);
 }
 
 .lesson-plan li a span {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 400;
   color: var(--muted);
-  line-height: 1.45;
+  line-height: 1.35;
 }
 
 /* Phases & Sub-sections */
 .phase {
-  padding-top: 34px;
-  margin-top: 34px;
-  border-top: 2px solid var(--ink);
+  padding-top: 20px;
+  margin-top: 18px;
+  border-top: 1px solid var(--line-strong);
   scroll-margin-top: 24px;
 }
 
@@ -1919,14 +2004,23 @@ textarea:focus,
     grid-template-columns: 1fr;
   }
   .unit-crumb {
-    padding-top: 14px;
-    gap: 8px;
+    padding-top: 8px;
+    padding-bottom: 6px;
+    gap: 6px;
   }
-  .unit-studio-controls {
-    width: 100%;
+  .unit-tools-disclosure .unit-studio-controls {
+    min-width: 240px;
+    max-width: calc(100vw - 24px);
+    padding: 8px;
   }
   .studio-ctrl-btn {
     min-height: 40px;
+  }
+  .lesson-plan li a span {
+    display: none;
+  }
+  .lesson-plan ol {
+    gap: 4px;
   }
 }
 
@@ -1952,10 +2046,10 @@ textarea:focus,
 }
 
 .sub-tool-btn {
-  min-height: 28px;
-  padding: 4px 9px;
+  min-height: 36px;
+  padding: 5px 10px;
   border: 1px solid var(--line-control);
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   color: var(--muted);
   font: inherit;
@@ -2376,15 +2470,15 @@ textarea:focus,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--line);
+  gap: 6px 14px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
 }
 
 .unit-quick-label {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
 }
 
@@ -2393,8 +2487,8 @@ textarea:focus,
   align-items: center;
   min-height: 28px;
   font-size: 12.5px;
-  font-weight: 700;
-  color: var(--accent-text);
+  font-weight: 600;
+  color: var(--accent-2);
   text-decoration: none;
   border-bottom: 1px solid transparent;
   transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);

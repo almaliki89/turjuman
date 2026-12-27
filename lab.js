@@ -255,7 +255,8 @@
         <div class="spec-word-grid">
           ${words.map((w, i) => `
             <button type="button" class="v4-choice-btn${i === specWordIdx ? ' is-on' : ''}" data-spec-word="${i}">
-              <span class="en-text" dir="ltr">${esc(w.word)}</span> (${arNum(w.senses.length)} معانٍ)
+              <bdi class="en-text" dir="ltr">${esc(w.word)}</bdi>
+              <span class="spec-word-count">${arNum(w.senses.length)} معانٍ</span>
             </button>`).join('')}
         </div>
       </div>
@@ -652,7 +653,8 @@
           <div class="col-hub-grid">
             ${filteredHubs.map((h, i) => `
               <button type="button" class="v4-choice-btn${i === colHubIdx ? ' is-on' : ''}" data-col-hub="${i}">
-                <span class="en-text" dir="ltr">${esc(h.pivotEn)}</span> · ${esc(h.pivotAr)}
+                <bdi class="en-text" dir="ltr">${esc(h.pivotEn)}</bdi>
+                <span class="col-hub-ar">${esc(h.pivotAr)}</span>
               </button>`).join('')}
           </div>
 

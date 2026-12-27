@@ -10,7 +10,7 @@
   <rect x="60.25" y="35" width="7.5" height="57.5" fill="#111519"/>
   <!-- Graceful Arabic Ta (ت) cradle -->
   <path d="M 31 64 L 31 74 C 31 87.5 43.5 92.5 64 92.5 C 84.5 92.5 97 87.5 97 74 L 97 64" fill="none" stroke="#111519" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="round"/>
-  <!-- Dual diacritic dots: antique bronze accent + deep ink -->
+  <!-- Dual diacritic dots: antique bronze accent + deep verdigris -->
   <circle cx="47.5" cy="61.5" r="5.6" fill="#8C6218"/>
-  <circle cx="80.5" cy="61.5" r="5.6" fill="#111519"/>
+  <circle cx="80.5" cy="61.5" r="5.6" fill="#1E6B66"/>
 </svg>

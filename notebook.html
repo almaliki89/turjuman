@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تُرْجُمان — مختبر الأخطاء</title>
+<title>تُرْجُمان — مختبر الأخطاء | مرصد المعنى</title>
 <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
 <script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme.v5')||localStorage.getItem('mutarjim.theme')||'dark';if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',(t==='light'||t==='reading')?t:'dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.lineHeight)document.documentElement.setAttribute('data-leading',p.lineHeight);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.numerals)document.documentElement.setAttribute('data-numerals',p.numerals);if(p.bilingualLayout)document.documentElement.setAttribute('data-bilingual',p.bilingualLayout);if(p.motion==='reduced'||p.motion==='static')document.documentElement.setAttribute('data-motion',p.motion);if(p.experience3d==='off')document.documentElement.setAttribute('data-3d','off');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
 <link rel="stylesheet" href="atelier.css">
@@ -46,7 +46,6 @@
           <div class="nb-actions-group">
             <button class="btn btn-ghost" id="nbSelfTestBtn" type="button" aria-pressed="false">وضع المراجعة: إخفاء الصواب</button>
             <button class="btn btn-ghost" id="nbExport" type="button">تصدير CSV</button>
-            <button class="btn btn-danger" id="nbClear" type="button">مسح الدفتر كله</button>
           </div>
         </div>
         <div class="chips" id="nbCatChips" aria-label="تصفية بنوع الخطأ"></div>
@@ -57,6 +56,14 @@
       <p class="form-msg" id="nbMsg" role="status"></p>
       <div id="nbList" class="nb-list"></div>
       <p class="empty" id="nbEmpty" hidden>لا أخطاء مطابقة هنا. جرّب اختبار أي وحدة؛ أي خطأ يُسجَّل تلقائياً هنا مع تعليله.</p>
+
+      <div class="nb-danger-zone" aria-label="إدارة سجل الدفتر">
+        <div>
+          <strong>إعادة ضبط السجل المحلي</strong>
+          <span>يمسح هذا الإجراء جميع الأخطاء المحفوظة في المتصفح بعد تأكيد مزدوج.</span>
+        </div>
+        <button class="btn btn-danger" id="nbClear" type="button">مسح الدفتر كله</button>
+      </div>
 
       <footer class="foot">
         <p>لا يُفرض تصنيف تلقائي إلا عند وجود شاهد لغوي أو منهجي واضح، ويمكنك تعديل تصنيف أي خطأ أو توثيق استيعابه يدوياً.</p>

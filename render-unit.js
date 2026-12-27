@@ -4,6 +4,8 @@ const AR = Array.from({ length: 20 }, (_, i) => arNum(i + 1));
 const _params = new URLSearchParams(location.search);
 const unitId = _params.get('u') || _params.get('id');
 const stage = document.getElementById('stage');
+const unitToolsDisc = document.getElementById('unitToolsDisclosure');
+if (unitToolsDisc && window.innerWidth <= 720) unitToolsDisc.open = false;
 
 let UNIT = null;
 let answered = 0;
@@ -100,8 +102,11 @@ function hero(book) {
   const esc = window.PF ? PF.esc : (s) => String(s || '');
   const cp = (book && book.en ? book.en : 'Translation Studio') + ' · Unit ' + String(UNIT.num || 1).padStart(2, '0');
   return `<section class="hero">
-    <span class="hero-counterpoint" dir="ltr">${esc(cp)}</span>
-    <p class="eyebrow">الوحدة ${AR[UNIT.num - 1] || arNum(UNIT.num)}</p>
+    <div class="hero-masthead">
+      <p class="eyebrow">الوحدة ${AR[UNIT.num - 1] || arNum(UNIT.num)}</p>
+      <span class="masthead-rule" aria-hidden="true"></span>
+      <span class="hero-counterpoint" dir="ltr">${esc(cp)}</span>
+    </div>
     <h1>${UNIT.title}</h1>
     <p class="lede">${UNIT.lede}</p>
     <ul class="meta">

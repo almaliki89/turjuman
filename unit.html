@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تُرْجُمان — وحدة</title>
+<title>تُرْجُمان — الدرس | مرصد المعنى</title>
 <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
 <script>(function(){try{var p=JSON.parse(localStorage.getItem('mutarjim.prefs.v2')||'null');var t=(p&&p.themeMode)||localStorage.getItem('mutarjim.theme.v5')||localStorage.getItem('mutarjim.theme')||'dark';if(t==='system'&&window.matchMedia)t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',(t==='light'||t==='reading')?t:'dark');if(p){if(p.fontSize)document.documentElement.setAttribute('data-font',p.fontSize);if(p.lineHeight)document.documentElement.setAttribute('data-leading',p.lineHeight);if(p.readingWidth)document.documentElement.setAttribute('data-width',p.readingWidth);if(p.numerals)document.documentElement.setAttribute('data-numerals',p.numerals);if(p.bilingualLayout)document.documentElement.setAttribute('data-bilingual',p.bilingualLayout);if(p.density)document.documentElement.setAttribute('data-density',p.density);if(p.motion==='reduced'||p.motion==='static')document.documentElement.setAttribute('data-motion',p.motion);if(p.experience3d==='off')document.documentElement.setAttribute('data-3d','off');}if(localStorage.getItem('mutarjim.sidebarCollapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
 <link rel="stylesheet" href="atelier.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="library.css">
+<link rel="stylesheet" href="platform.css">
 </head>
 <body>
 <div class="progress-rail" aria-hidden="true"><span id="progressBar"></span></div>
@@ -17,14 +18,19 @@
   <div class="at-workspace">
     <div class="wrap unit-crumb">
       <a class="book-chip" id="backChip" href="library.html">→ رجوع إلى المكتبة</a>
-      <div class="unit-studio-controls">
+      <div class="unit-crumb-end">
         <span class="studio-pct-read is-start" id="studioPctRead" aria-live="polite">بداية الدرس</span>
-        <button class="studio-ctrl-btn" id="unitFontDown" type="button" title="تصغير خط القراءة">أ−<span class="sr-only"> تصغير خط القراءة</span></button>
-        <button class="studio-ctrl-btn" id="unitFontUp" type="button" title="تكبير خط القراءة">أ+<span class="sr-only"> تكبير خط القراءة</span></button>
-        <button class="studio-ctrl-btn" id="unitLeadingBtn" type="button" title="تبديل تباعد الأسطر">تباعد: أكاديمي<span class="sr-only"> — تبديل تباعد الأسطر</span></button>
-        <button class="studio-ctrl-btn" id="unitBilingualBtn" type="button" title="تبديل عرض النصوص الثنائية">عرض: متتابع<span class="sr-only"> — تبديل عرض النصوص الثنائية</span></button>
-        <button class="studio-ctrl-btn" id="unitMarginBtn" type="button" aria-expanded="false">الهوامش والعلامات</button>
-        <button class="studio-ctrl-btn" id="unitFocusBtn" type="button" aria-pressed="false">وضع التركيز</button>
+        <details class="unit-tools-disclosure" id="unitToolsDisclosure" open>
+          <summary class="studio-ctrl-btn unit-tools-toggle">أدوات القراءة</summary>
+          <div class="unit-studio-controls">
+            <button class="studio-ctrl-btn" id="unitFontDown" type="button" title="تصغير خط القراءة">أ−<span class="sr-only"> تصغير خط القراءة</span></button>
+            <button class="studio-ctrl-btn" id="unitFontUp" type="button" title="تكبير خط القراءة">أ+<span class="sr-only"> تكبير خط القراءة</span></button>
+            <button class="studio-ctrl-btn" id="unitLeadingBtn" type="button" title="تبديل تباعد الأسطر">تباعد: أكاديمي<span class="sr-only"> — تبديل تباعد الأسطر</span></button>
+            <button class="studio-ctrl-btn" id="unitBilingualBtn" type="button" title="تبديل عرض النصوص الثنائية">عرض: متتابع<span class="sr-only"> — تبديل عرض النصوص الثنائية</span></button>
+            <button class="studio-ctrl-btn" id="unitMarginBtn" type="button" aria-expanded="false">الهوامش والعلامات</button>
+            <button class="studio-ctrl-btn" id="unitFocusBtn" type="button" aria-pressed="false">وضع التركيز</button>
+          </div>
+        </details>
       </div>
     </div>
 
