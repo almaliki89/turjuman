@@ -94,11 +94,11 @@ export function createLeatherPBR(maxAniso) {
   const bctx = bumpCanvas.getContext('2d');
   const rctx = roughCanvas.getContext('2d');
 
-  // Rich museum emerald base with gentle tonal variation
+  // Rich Precision Observatory Obsidian Slate leather base with subtle tonal variation
   const grad = cctx.createLinearGradient(0, 0, size, size);
-  grad.addColorStop(0, '#0F4034');
-  grad.addColorStop(0.48, '#0B3127');
-  grad.addColorStop(1, '#07241D');
+  grad.addColorStop(0, '#161D24');
+  grad.addColorStop(0.48, '#10151A');
+  grad.addColorStop(1, '#090C0F');
   cctx.fillStyle = grad;
   cctx.fillRect(0, 0, size, size);
 
@@ -117,7 +117,7 @@ export function createLeatherPBR(maxAniso) {
     const rad = 28 + rand() * 68;
     const lighter = rand() > 0.45;
     const mg = cctx.createRadialGradient(x, y, 2, x, y, rad);
-    mg.addColorStop(0, lighter ? 'rgba(34, 108, 86, 0.08)' : 'rgba(2, 12, 9, 0.11)');
+    mg.addColorStop(0, lighter ? 'rgba(54, 72, 86, 0.08)' : 'rgba(5, 7, 9, 0.12)');
     mg.addColorStop(1, 'rgba(0,0,0,0)');
     cctx.fillStyle = mg;
     cctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
@@ -141,7 +141,7 @@ export function createLeatherPBR(maxAniso) {
     cctx.save();
     cctx.translate(x, y);
     cctx.rotate(rot);
-    cctx.fillStyle = shade > 0.5 ? 'rgba(116, 178, 152, 0.048)' : 'rgba(2, 11, 8, 0.105)';
+    cctx.fillStyle = shade > 0.5 ? 'rgba(130, 152, 168, 0.045)' : 'rgba(4, 6, 8, 0.11)';
     cctx.beginPath();
     cctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
     cctx.fill();
@@ -162,7 +162,7 @@ export function createLeatherPBR(maxAniso) {
   // Subtle hand-rubbed edge patina (burnished lower roughness along borders)
   const edgePatina = (ctx, isRough) => {
     const bw = 38;
-    const col = isRough ? 'rgba(132,132,132,0.4)' : 'rgba(2,10,8,0.28)';
+    const col = isRough ? 'rgba(132,132,132,0.4)' : 'rgba(4,6,8,0.34)';
     const fade = isRough ? 'rgba(184,184,184,0)' : 'rgba(0,0,0,0)';
     const edges = [
       [0, 0, bw, 0, 0, 0, bw, size],
@@ -220,9 +220,9 @@ export function createFrontCoverPBR(leatherPBR, maxAniso) {
 
   // Subtle photographic center vignette on leather
   const vig = ctx.createRadialGradient(w * 0.48, h * 0.45, w * 0.08, w * 0.5, h * 0.5, h * 0.68);
-  vig.addColorStop(0, 'rgba(26, 98, 78, 0.24)');
-  vig.addColorStop(0.62, 'rgba(6, 26, 20, 0.14)');
-  vig.addColorStop(1, 'rgba(2, 11, 8, 0.52)');
+  vig.addColorStop(0, 'rgba(34, 46, 58, 0.24)');
+  vig.addColorStop(0.62, 'rgba(11, 14, 17, 0.16)');
+  vig.addColorStop(1, 'rgba(5, 7, 9, 0.56)');
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, w, h);
 
@@ -249,7 +249,7 @@ export function createFrontCoverPBR(leatherPBR, maxAniso) {
   const mY = h * 0.435;
 
   // Spine hinge blind-tooled groove along right edge (+X)
-  ctx.strokeStyle = 'rgba(2, 10, 8, 0.72)';
+  ctx.strokeStyle = 'rgba(4, 6, 8, 0.76)';
   ctx.lineWidth = 9;
   ctx.beginPath();
   ctx.moveTo(w - 92, 0);
@@ -324,7 +324,7 @@ export function createFrontCoverPBR(leatherPBR, maxAniso) {
     if (targetCtx === ctx) {
       targetCtx.beginPath();
       targetCtx.arc(0, 0, 232, 0, Math.PI * 2);
-      targetCtx.fillStyle = 'rgba(5, 24, 19, 0.58)';
+      targetCtx.fillStyle = 'rgba(8, 11, 14, 0.68)';
       targetCtx.fill();
     }
     targetCtx.beginPath();
@@ -391,7 +391,7 @@ export function createFrontCoverPBR(leatherPBR, maxAniso) {
     if (useShadow) targetCtx.shadowBlur = 4;
     targetCtx.fillStyle = subFill;
     targetCtx.font = '600 32px "IBM Plex Sans Arabic", "Amiri", sans-serif';
-    targetCtx.fillText('المخطوط الحيّ', cx, mY + 86);
+    targetCtx.fillText('مَرْصَد المَعنى', cx, mY + 86);
 
     if (useShadow) targetCtx.shadowBlur = 6;
     targetCtx.fillStyle = titleFill;
@@ -402,7 +402,7 @@ export function createFrontCoverPBR(leatherPBR, maxAniso) {
     targetCtx.direction = 'ltr';
     targetCtx.fillStyle = latinFill;
     targetCtx.font = '500 22px "IBM Plex Mono", monospace';
-    targetCtx.fillText("THE TRANSLATOR'S ATELIER", cx, h * 0.858);
+    targetCtx.fillText('OBSERVATORY OF MEANING', cx, h * 0.858);
     targetCtx.restore();
   };
 
@@ -502,7 +502,7 @@ export function createSpinePBR(leatherPBR, maxAniso) {
   // Subtle curved shading across spine girth
   const shade = ctx.createLinearGradient(0, 0, w, 0);
   shade.addColorStop(0, 'rgba(0,0,0,0.34)');
-  shade.addColorStop(0.5, 'rgba(28,104,82,0.18)');
+  shade.addColorStop(0.5, 'rgba(34,46,58,0.18)');
   shade.addColorStop(1, 'rgba(0,0,0,0.36)');
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, w, h);

@@ -125,3 +125,42 @@ All verification checks were executed after the final CSS/JS/HTML changes:
 ## 13. Scope Notes & CI Environment Honesty
 - **`tests/visual-baseline.json` Left Intentionally Untouched:** Per directive, no Linux screenshots or visual baselines were injected into `tests/visual-baseline.json`, MAE/SSIM thresholds were not weakened, `.github/workflows/ci.yml` Windows-only configuration was preserved untouched, and `/audit-report/` pre-redesign artifacts were preserved intact. Because UI appearance changed intentionally across the Precision Observatory redesign, the Windows CI baseline artifact will require regeneration and manual review on Windows if automated pixel-diff regression is enabled in CI.
 - **Repository Git State:** `.git` metadata is not present in the sandbox container environment; local changes reside directly in `/app/applet` ready for standard commit/push and Windows CI verification.
+
+---
+
+## 14. Final Stabilization and Verification
+
+### 14.1 Root Cause & Fix for Windows CI Run #22 (`tests/browser.test.js:2125` / `:2135`)
+- **Root Cause:** In the Precision Observatory redesign, `<details id="unitToolsDisclosure" class="unit-tools-disclosure">` collapses automatically on narrow viewports (`<= 720px`) via `render-unit.js` (`ensureUnitToolsResponsive`). When `CAPTURE_VISUALS=1` ran `unit-parallel-studio` and `unit-margin-drawer` captures at `390×844` and `360×800`, clicking `#unitBilingualBtn` timed out after `30000ms` because the control remained hidden inside the collapsed `<details>` disclosure.
+- **Test Harness Fix (`tests/browser.test.js`):**
+  - Added `ensureUnitToolsOpen(page, requiredSelector)` and `closeUnitToolsIfToggleVisible(page)` helpers that toggle `details#unitToolsDisclosure > summary.unit-tools-toggle` using genuine user clicks (no `{ force: true }`, no desktop DOM changes, and zero breakpoint modifications).
+  - Updated `unit-parallel-studio` and `unit-margin-drawer` setup hooks across both dark and light interactive capture matrices to open `#unitToolsDisclosure` cleanly on mobile, interact with `#unitBilingualBtn` and `#unitMarginBtn`, and await `#marginDrawer:not([hidden])`.
+  - Enabled runtime error collectors (`pageErrors`, `consoleErrors`, `requestfailed`), HTTP `< 400` response checks (correctly allowing `null` only on same-document `#hash` navigation such as `unit.html?u=basics-01#trStudio`), and mobile horizontal overflow checks during visual capture validation.
+- **UX Overlap Polish (`render-unit.js`):** Auto-collapses `#unitToolsDisclosure` on `<= 720px` viewports whenever the reader opens `#marginDrawer` or enables Focus Mode (`#unitFocusBtn`), preventing the mobile `.unit-studio-controls` popover (`z-index: 35`) from peeking beside `#marginDrawer`. Desktop (`>= 721px`) behavior remains untouched.
+
+### 14.2 Responsive Mobile & Breakpoint Regression Coverage (`tests/browser.test.js`)
+- Added dedicated test **`Responsive reading tools & library filters disclosures: mobile 390/360 collapsed start, user toggle, persistence, and 720/721 + 767/768 breakpoint transitions`**:
+  - Verifies `#unitToolsDisclosure` starts collapsed at `390×844` and `360×800` with `summary.unit-tools-toggle` visible (`>= 36px` tall), toggles open via user click so `#unitBilingualBtn` and `#unitMarginBtn` become visible and usable (`>= 36px`), persists user toggle preference across reload, and closes automatically when opening `#marginDrawer`.
+  - Verifies `720px -> 721px` (`unit.html`) and `767px -> 768px` (`library.html` `#libFiltersDisclosure`) breakpoint transitions show/hide the toggle summary and restore inline toolbar visibility without horizontal overflow.
+
+### 14.3 Hardening of `redesign-review/capture.js`
+- Replaced the hardcoded Linux headless binary path with cross-platform `buildLaunchOptions()` (defaults to Playwright's managed Chromium on Windows/standard hosts, respects `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`, and only checks container fallback paths on Linux if Playwright's default browser is absent).
+- Removed swallowed `.catch(() => {})` calls on `page.goto` and constellation waits; switched navigation checks to `waitUntil: 'load'` with explicit HTTP `< 400` enforcement, explicit `requiredSelector` visibility checks, `pngjs` dimension & byte validation (`verifyPngArtifact`), strict fail-on-error assertions (`pageErrors`, `consoleErrors`, `firstPartyFailedReqs`, `overflowX`), and clear separation metadata in `redesign-review/dom-metrics.json` (`verificationScope`: captures are post-redesign review artifacts and remain completely separate from `tests/visual-baseline.json`).
+
+### 14.4 Genuine Visual Defect Resolved (3D Living Book Cover)
+- Visual inspection of `dashboard-zero-challenge__light__desktop-1440.png` revealed that the live WebGL 3D Living Book canvas textures (`js/immersive/book-textures.js`, `js/immersive/manuscript-adapter.js`) still painted legacy emerald leather (`#0F4034`/`#0B3127`/`#07241D`) and legacy cover text (`المخطوط الحيّ`, `THE TRANSLATOR'S ATELIER`, `LIVE ATELIER LEDGER · III`).
+- Realigned the canvas leather grain, spine shading, and vignette palette to Precision Observatory Obsidian Slate (`#161D24`/`#10151A`/`#090C0F`) and updated the cover and ledger inscriptions to **`مَرْصَد المَعنى`**, **`OBSERVATORY OF MEANING`**, and **`OBSERVATORY LEDGER · III`**. Re-captured and visually confirmed the fixed Light Desktop (`1440×900`) render and mobile interactive states (`390×844` and `360×800`).
+
+### 14.5 Exact Final Verification Matrix
+- **Cleanly Preserved Files (Untouched):** `.github/workflows/ci.yml`, `tests/visual-baseline.json`, and `/audit-report/` (62 baseline screenshots + metrics).
+- **Modified Production & Test Files in This Pass:** `render-unit.js`, `tests/browser.test.js`, `redesign-review/capture.js`, `js/immersive/book-textures.js`, `js/immersive/manuscript-adapter.js`, `TURJUMAN_REDESIGN_IMPLEMENTATION.md`.
+- **Executed Checks After Final Code Edits:**
+  - `compile_applet` & `lint_applet` / `npm run lint`: **Passed** (`0` syntax errors across 26 JS files).
+  - `npm run build`: **Passed** (`0` errors).
+  - `npm test` (`tests/turjuman.test.js`, with container-injected `bun.lock` removed): **25 / 25 passed**.
+  - `npm run test:browser` (`tests/browser.test.js`): **18 / 18 passed** (~224s, including the new mobile/breakpoint disclosure regression test).
+  - `CAPTURE_VISUALS=1 VISUAL_CAPTURE_ONLY=1 node --test --test-name-pattern="Capture & validate Dark" tests/browser.test.js`: **1 / 1 passed** (~139s), capturing and structurally validating **90 / 90 PNGs** (including **12 full-page captures**) with `0` failures recorded in `tests/artifacts/visual-capture-report.json`.
+  - `node redesign-review/capture.js`: **Passed** (`33 / 33` PNGs captured & PNG-verified, `pageErrors: 0`, `consoleErrors: 0`, `firstPartyFailedReqs: 0`, `overflowFailures: 0` in `redesign-review/dom-metrics.json`).
+  - *Note on `npm run test:visual:capture` timing in container:* Running the combined un-split `npm run test:visual:capture` (`test:browser` + capture) sequentially inside one shell call hits the container command stream's 360s timeout during subtest #19 after subtests 1–18 pass (~224s + ~139s = ~363s). Both parts (`npm run test:browser` and `CAPTURE_VISUALS=1 VISUAL_CAPTURE_ONLY=1` capture validation) pass completely when run cleanly in sequence, and `.github/workflows/ci.yml` Windows CI timeout (`timeout-minutes: 30`) accommodates the combined run comfortably.
+  - *Environment Boundary:* `.git`, `gh` CLI, and a Windows runner are absent in this Linux sandbox container, so `npm ci`, `git commit`/`push`, and live Windows CI Run #23 verification must be executed outside the container.
+

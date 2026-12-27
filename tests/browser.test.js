@@ -146,6 +146,38 @@ function resolveChromiumExecutable() {
   return candidates[0] || '';
 }
 
+async function ensureUnitToolsOpen(page, requiredSelector = '#unitBilingualBtn') {
+  const disclosure = page.locator('#unitToolsDisclosure');
+  await disclosure.waitFor({ state: 'attached' });
+  const isOpen = await disclosure.evaluate((el) => el.open === true);
+  if (!isOpen) {
+    const toggle = disclosure.locator(':scope > summary.unit-tools-toggle');
+    await toggle.waitFor({ state: 'visible' });
+    await toggle.click();
+    await page.waitForFunction(() => {
+      const el = document.getElementById('unitToolsDisclosure');
+      return !!(el && el.open === true);
+    });
+  }
+  if (requiredSelector) {
+    await page.waitForSelector(requiredSelector, { state: 'visible' });
+  }
+}
+
+async function closeUnitToolsIfToggleVisible(page) {
+  const toggle = page.locator('#unitToolsDisclosure > summary.unit-tools-toggle');
+  if (await toggle.isVisible()) {
+    const isOpen = await page.locator('#unitToolsDisclosure').evaluate((el) => el.open === true);
+    if (isOpen) {
+      await toggle.click();
+      await page.waitForFunction(() => {
+        const el = document.getElementById('unitToolsDisclosure');
+        return !!(el && el.open === false);
+      });
+    }
+  }
+}
+
 const ALL_PAGES = [
   {
     name: 'dashboard',
@@ -2109,6 +2141,173 @@ test('Visual QA determinism regression: Constellation selected view centers .con
   assert.ok(Math.abs(second.after.height - first.after.height) <= 2, `Constellation SVG height must stay deterministic (${first.after.height} vs ${second.after.height})`);
 });
 
+test('Responsive reading tools & library filters disclosures: mobile 390/360 collapsed start, user toggle, persistence, and 720/721 + 767/768 breakpoint transitions', async () => {
+  // 1. Mobile viewports 390x844 and 360x800: reading tools disclosure lifecycle on unit.html
+  for (const vp of [VIEWPORTS[4], VIEWPORTS[5]]) {
+    const { context, page, collector } = await openIsolatedPage(vp, 'unit.html?u=basics-01');
+    try {
+      await page.waitForSelector('#trStudio');
+      const initial = await page.evaluate(() => {
+        const disc = document.getElementById('unitToolsDisclosure');
+        const toggle = disc.querySelector(':scope > summary.unit-tools-toggle');
+        const tr = toggle.getBoundingClientRect();
+        return {
+          open: disc.open,
+          toggleVisible: getComputedStyle(toggle).display !== 'none' && tr.height >= 24 && tr.width >= 24,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1
+        };
+      });
+      const bilingualVisible = await page.locator('#unitBilingualBtn').isVisible();
+      const marginVisible = await page.locator('#unitMarginBtn').isVisible();
+      assert.equal(initial.open, false, `${vp.name}: #unitToolsDisclosure must start collapsed on <=720px`);
+      assert.equal(initial.toggleVisible, true, `${vp.name}: .unit-tools-toggle summary must be visible and sized >=24px`);
+      assert.equal(bilingualVisible, false, `${vp.name}: #unitBilingualBtn must be hidden while disclosure is collapsed`);
+      assert.equal(marginVisible, false, `${vp.name}: #unitMarginBtn must be hidden while disclosure is collapsed`);
+      assert.equal(initial.overflow, false, `${vp.name}: collapsed unit page must have zero horizontal overflow`);
+
+      // Real user click opens disclosure & exposes all 6 reading controls cleanly inside viewport
+      await ensureUnitToolsOpen(page, '#unitBilingualBtn');
+      const opened = await page.evaluate(() => {
+        const controlsWrap = document.querySelector('#unitToolsDisclosure .unit-studio-controls');
+        const cr = controlsWrap.getBoundingClientRect();
+        const ids = ['unitFontDown', 'unitFontUp', 'unitLeadingBtn', 'unitBilingualBtn', 'unitMarginBtn', 'unitFocusBtn'];
+        return {
+          open: document.getElementById('unitToolsDisclosure').open,
+          allVisible: ids.every((id) => {
+            const b = document.getElementById(id);
+            const r = b && b.getBoundingClientRect();
+            return !!(r && r.width >= 24 && r.height >= 24);
+          }),
+          panelInsideViewport: cr.left >= -1 && cr.right <= window.innerWidth + 1,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1
+        };
+      });
+      assert.equal(opened.open, true, `${vp.name}: clicking summary must open #unitToolsDisclosure`);
+      assert.equal(opened.allVisible, true, `${vp.name}: all 6 reading controls must be visible >=24px when opened`);
+      assert.equal(opened.panelInsideViewport, true, `${vp.name}: opened studio popover must fit within viewport width`);
+      assert.equal(opened.overflow, false, `${vp.name}: opened disclosure must not cause horizontal overflow`);
+
+      // Toggle bilingual parallel mode while open, then collapse cleanly via summary
+      await page.locator('#unitBilingualBtn').click();
+      await page.waitForFunction(() => document.documentElement.getAttribute('data-bilingual') === 'parallel');
+      const prefSaved = await page.evaluate(() => JSON.parse(localStorage.getItem('mutarjim.prefs.v2') || '{}').bilingualLayout);
+      assert.equal(prefSaved, 'parallel', `${vp.name}: clicking #unitBilingualBtn must persist parallel layout`);
+
+      await closeUnitToolsIfToggleVisible(page);
+      assert.equal(await page.evaluate(() => document.getElementById('unitToolsDisclosure').open), false);
+      assert.equal(await page.locator('#unitBilingualBtn').isVisible(), false, `${vp.name}: closing disclosure must hide #unitBilingualBtn`);
+
+      // Opening Margin Drawer from disclosure auto-collapses disclosure on <=720px & displays drawer cleanly
+      await ensureUnitToolsOpen(page, '#unitMarginBtn');
+      await page.locator('#unitMarginBtn').click();
+      await page.waitForSelector('#marginDrawer:not([hidden])', { state: 'visible' });
+      const drawerState = await page.evaluate(() => ({
+        drawerHidden: document.getElementById('marginDrawer').hidden,
+        discOpen: document.getElementById('unitToolsDisclosure').open,
+        overflow: document.documentElement.scrollWidth > window.innerWidth + 1
+      }));
+      assert.equal(drawerState.drawerHidden, false);
+      assert.equal(drawerState.discOpen, false, `${vp.name}: opening margin drawer should auto-collapse mobile tools popover`);
+      assert.equal(drawerState.overflow, false);
+      await page.locator('#closeMarginDrawer').click();
+      assert.equal(await page.evaluate(() => document.getElementById('marginDrawer').hidden), true);
+
+      // Reload persists bilingual preference while disclosure still starts collapsed
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await waitForPageReady(page);
+      await page.waitForSelector('#trStudio');
+      const afterReload = await page.evaluate(() => ({
+        bilingual: document.documentElement.getAttribute('data-bilingual'),
+        open: document.getElementById('unitToolsDisclosure').open
+      }));
+      assert.equal(afterReload.bilingual, 'parallel', `${vp.name}: bilingual preference must persist after reload`);
+      assert.equal(afterReload.open, false, `${vp.name}: disclosure must still initialize collapsed on mobile after reload`);
+
+      collector.assertClean(`mobile-unit-disclosure-${vp.name}`);
+    } finally {
+      await context.close();
+    }
+  }
+
+  // 2. Breakpoint boundary verification: 720px (collapsed) vs 721px (inline expanded) on unit.html
+  for (const bp of [
+    { width: 720, height: 844, expectCollapsed: true },
+    { width: 721, height: 844, expectCollapsed: false }
+  ]) {
+    const { context, page, collector } = await openIsolatedPage(
+      { name: `bp-${bp.width}`, width: bp.width, height: bp.height, mobile: bp.width <= 720 },
+      'unit.html?u=basics-01'
+    );
+    try {
+      await page.waitForSelector('#trStudio');
+      const state = await page.evaluate(() => {
+        const disc = document.getElementById('unitToolsDisclosure');
+        const toggle = disc.querySelector(':scope > summary.unit-tools-toggle');
+        return {
+          open: disc.open,
+          toggleDisplay: getComputedStyle(toggle).display,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1
+        };
+      });
+      const biVisible = await page.locator('#unitBilingualBtn').isVisible();
+      if (bp.expectCollapsed) {
+        assert.equal(state.open, false, 'At 720px width #unitToolsDisclosure must start collapsed');
+        assert.notEqual(state.toggleDisplay, 'none', 'At 720px width .unit-tools-toggle must be visible');
+        assert.equal(biVisible, false, 'At 720px width reading buttons must stay inside collapsed disclosure');
+      } else {
+        assert.equal(state.open, true, 'At 721px width #unitToolsDisclosure must stay open inline');
+        assert.equal(state.toggleDisplay, 'none', 'At 721px width .unit-tools-toggle must be hidden by CSS');
+        assert.equal(biVisible, true, 'At 721px width reading buttons must be directly visible inline');
+      }
+      assert.equal(state.overflow, false, `At ${bp.width}px width unit.html must have zero horizontal overflow`);
+      collector.assertClean(`unit-breakpoint-${bp.width}`);
+    } finally {
+      await context.close();
+    }
+  }
+
+  // 3. Library filter disclosure boundary: 390px/767px (collapsed) vs 768px (inline expanded)
+  for (const lb of [
+    { width: 390, height: 844, expectCollapsed: true },
+    { width: 767, height: 900, expectCollapsed: true },
+    { width: 768, height: 900, expectCollapsed: false }
+  ]) {
+    const { context, page, collector } = await openIsolatedPage(
+      { name: `lib-bp-${lb.width}`, width: lb.width, height: lb.height, mobile: lb.width <= 767 },
+      'library.html'
+    );
+    try {
+      await page.waitForSelector('#bookGrid .book-card');
+      const state = await page.evaluate(() => {
+        const disc = document.getElementById('libFiltersDisclosure');
+        const toggle = disc.querySelector(':scope > summary.lib-filters-toggle');
+        return {
+          open: disc.open,
+          toggleDisplay: getComputedStyle(toggle).display,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1
+        };
+      });
+      const chipVisible = await page.locator('#domainChips .chip').first().isVisible();
+      assert.equal(state.overflow, false, `Library @ ${lb.width}px must have zero horizontal overflow`);
+      if (lb.expectCollapsed) {
+        assert.equal(state.open, false, `Library @ ${lb.width}px #libFiltersDisclosure must start collapsed`);
+        assert.notEqual(state.toggleDisplay, 'none', `Library @ ${lb.width}px summary toggle must be visible`);
+        assert.equal(chipVisible, false, `Library @ ${lb.width}px filter chips must wait for user disclosure toggle`);
+        await page.locator('#libFiltersDisclosure > summary.lib-filters-toggle').click();
+        await page.waitForSelector('#domainChips .chip', { state: 'visible' });
+        assert.equal(await page.evaluate(() => document.getElementById('libFiltersDisclosure').open), true);
+      } else {
+        assert.equal(state.open, true, `Library @ ${lb.width}px #libFiltersDisclosure must start open inline`);
+        assert.equal(state.toggleDisplay, 'none', `Library @ ${lb.width}px summary toggle must be hidden`);
+        assert.equal(chipVisible, true, `Library @ ${lb.width}px filter chips must be visible inline`);
+      }
+      collector.assertClean(`lib-breakpoint-${lb.width}`);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
 if (CAPTURE_VISUALS) {
   test('Capture & validate Dark + Light Mode (with 10 Light interactive states), component crop MAE/SSIM, Mobile (390/360) & Full-Page screenshots', async () => {
     const visualFixtureDate = new Date();
@@ -2122,8 +2321,10 @@ if (CAPTURE_VISUALS) {
         key: 'unit-parallel-studio',
         url: 'unit.html?u=basics-01#trStudio',
         setup: async (page) => {
-          await page.waitForSelector('#unitBilingualBtn');
+          await ensureUnitToolsOpen(page, '#unitBilingualBtn');
           await page.locator('#unitBilingualBtn').click();
+          await page.waitForFunction(() => document.documentElement.getAttribute('data-bilingual') === 'parallel');
+          await closeUnitToolsIfToggleVisible(page);
           await page.locator('#trStudio').scrollIntoViewIfNeeded();
         },
         crops: ['#trStudio']
@@ -2132,9 +2333,11 @@ if (CAPTURE_VISUALS) {
         key: 'unit-margin-drawer',
         url: 'unit.html?u=basics-01',
         setup: async (page) => {
-          await page.waitForSelector('#unitMarginBtn');
+          await page.waitForSelector('#sec-1 .sec-bm-btn', { state: 'visible' });
           await page.locator('#sec-1 .sec-bm-btn').click();
+          await ensureUnitToolsOpen(page, '#unitMarginBtn');
           await page.locator('#unitMarginBtn').click();
+          await page.waitForSelector('#marginDrawer:not([hidden])', { state: 'visible' });
         },
         crops: ['#marginDrawer']
       },
@@ -2166,8 +2369,10 @@ if (CAPTURE_VISUALS) {
         key: 'unit-parallel-studio',
         url: 'unit.html?u=basics-01#trStudio',
         setup: async (page) => {
-          await page.waitForSelector('#unitBilingualBtn');
+          await ensureUnitToolsOpen(page, '#unitBilingualBtn');
           await page.locator('#unitBilingualBtn').click();
+          await page.waitForFunction(() => document.documentElement.getAttribute('data-bilingual') === 'parallel');
+          await closeUnitToolsIfToggleVisible(page);
           await page.locator('#trStudio').scrollIntoViewIfNeeded();
         },
         crops: ['#trStudio']
@@ -2176,9 +2381,11 @@ if (CAPTURE_VISUALS) {
         key: 'unit-margin-drawer',
         url: 'unit.html?u=basics-01',
         setup: async (page) => {
-          await page.waitForSelector('#unitMarginBtn');
+          await page.waitForSelector('#sec-1 .sec-bm-btn', { state: 'visible' });
           await page.locator('#sec-1 .sec-bm-btn').click();
+          await ensureUnitToolsOpen(page, '#unitMarginBtn');
           await page.locator('#unitMarginBtn').click();
+          await page.waitForSelector('#marginDrawer:not([hidden])', { state: 'visible' });
         },
         crops: ['#marginDrawer']
       },
@@ -2302,9 +2509,12 @@ if (CAPTURE_VISUALS) {
     try {
       await seedLocalStorageIfMissing(deskCtx, seed);
       const deskPage = await deskCtx.newPage();
+      const deskCollector = attachErrorCollectors(deskPage, baseUrl);
 
       for (const s of darkShots) {
-        await deskPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
+        const res = await deskPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
+        assert.ok(res || s.url.includes('#'), `${s.url} (dark desktop) did not return HTTP response`);
+        if (res) assert.ok(res.status() < 400, `${s.url} (dark desktop) HTTP status must be <400`);
         await waitForPageReady(deskPage);
         await deskPage.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         if (s.setup) await s.setup(deskPage);
@@ -2317,7 +2527,8 @@ if (CAPTURE_VISUALS) {
       }
 
       for (const fp of fullPageRoutes) {
-        await deskPage.goto(`${baseUrl}/${fp.url}`, { waitUntil: 'load' });
+        const res = await deskPage.goto(`${baseUrl}/${fp.url}`, { waitUntil: 'load' });
+        assert.ok(res && res.status() < 400, `${fp.url} (dark full-page) HTTP status must be <400`);
         await waitForPageReady(deskPage);
         await deskPage.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         await waitForVisualStability(deskPage);
@@ -2332,6 +2543,7 @@ if (CAPTURE_VISUALS) {
         await deskPage.screenshot({ path: path.join(SCREENSHOT_DIR, fileName), fullPage: true });
         expectedItems.push({ file: fileName, width: 1440, minHeight: 900, fullPage: true });
       }
+      deskCollector.assertClean('visual-capture-dark-desktop');
     } finally {
       await deskCtx.close();
     }
@@ -2341,9 +2553,12 @@ if (CAPTURE_VISUALS) {
     try {
       await seedLocalStorageIfMissing(lightDeskCtx, lightSeed);
       const lightDeskPage = await lightDeskCtx.newPage();
+      const lightDeskCollector = attachErrorCollectors(lightDeskPage, baseUrl);
 
       for (const s of [...lightStaticShots, ...lightInteractiveDesktopShots]) {
-        await lightDeskPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
+        const res = await lightDeskPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
+        assert.ok(res || s.url.includes('#'), `${s.url} (light desktop) did not return HTTP response`);
+        if (res) assert.ok(res.status() < 400, `${s.url} (light desktop) HTTP status must be <400`);
         await waitForPageReady(lightDeskPage);
         await lightDeskPage.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         if (s.setup) await s.setup(lightDeskPage);
@@ -2356,7 +2571,8 @@ if (CAPTURE_VISUALS) {
       }
 
       for (const fp of fullPageRoutes.slice(0, 4)) {
-        await lightDeskPage.goto(`${baseUrl}/${fp.url}`, { waitUntil: 'load' });
+        const res = await lightDeskPage.goto(`${baseUrl}/${fp.url}`, { waitUntil: 'load' });
+        assert.ok(res && res.status() < 400, `${fp.url} (light full-page) HTTP status must be <400`);
         await waitForPageReady(lightDeskPage);
         await lightDeskPage.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         await waitForVisualStability(lightDeskPage);
@@ -2365,6 +2581,7 @@ if (CAPTURE_VISUALS) {
         await lightDeskPage.screenshot({ path: path.join(SCREENSHOT_DIR, fileName), fullPage: true });
         expectedItems.push({ file: fileName, width: 1440, minHeight: 900, fullPage: true });
       }
+      lightDeskCollector.assertClean('visual-capture-light-desktop');
     } finally {
       await lightDeskCtx.close();
     }
@@ -2374,7 +2591,9 @@ if (CAPTURE_VISUALS) {
     try {
       await seedLocalStorageIfMissing(cleanLightCtx, cleanLightSeed);
       const cleanPage = await cleanLightCtx.newPage();
-      await cleanPage.goto(`${baseUrl}/index.html`, { waitUntil: 'load' });
+      const cleanCollector = attachErrorCollectors(cleanPage, baseUrl);
+      const res = await cleanPage.goto(`${baseUrl}/index.html`, { waitUntil: 'load' });
+      assert.ok(res && res.status() < 400, 'index.html (clean light) HTTP status must be <400');
       await waitForPageReady(cleanPage);
       await cleanPage.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await cleanPage.waitForSelector('#dailyRevealBtn');
@@ -2388,6 +2607,7 @@ if (CAPTURE_VISUALS) {
       const fileName = 'dashboard-zero-challenge__light__desktop-1440.png';
       await cleanPage.screenshot({ path: path.join(SCREENSHOT_DIR, fileName), fullPage: false });
       expectedItems.push({ file: fileName, width: 1440, height: 1000, ...(crops ? { crops } : {}) });
+      cleanCollector.assertClean('visual-capture-light-clean-zero');
     } finally {
       await cleanLightCtx.close();
     }
@@ -2402,20 +2622,26 @@ if (CAPTURE_VISUALS) {
       try {
         await seedLocalStorageIfMissing(mobCtx, seed);
         const mobPage = await mobCtx.newPage();
+        const mobCollector = attachErrorCollectors(mobPage, baseUrl);
 
         for (const s of darkShots) {
-          await mobPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
+          const res = await mobPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
+          assert.ok(res || s.url.includes('#'), `${s.url} (${mobVp.name}) did not return HTTP response`);
+          if (res) assert.ok(res.status() < 400, `${s.url} (${mobVp.name}) HTTP status must be <400`);
           await waitForPageReady(mobPage);
           await mobPage.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
           if (s.setup) await s.setup(mobPage);
           await waitForVisualStability(mobPage);
           await mobPage.waitForTimeout(140);
+          const ov = await mobPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+          assert.ok(ov <= 1, `${s.key} (${mobVp.name}) horizontal overflow +${ov}px`);
           const fileName = `${s.key}__${mobVp.name}.png`;
           await mobPage.screenshot({ path: path.join(SCREENSHOT_DIR, fileName), fullPage: false });
           expectedItems.push({ file: fileName, width: mobVp.width, height: mobVp.height });
         }
 
-        await mobPage.goto(`${baseUrl}/index.html`, { waitUntil: 'load' });
+        const mobHomeRes = await mobPage.goto(`${baseUrl}/index.html`, { waitUntil: 'load' });
+        assert.ok(mobHomeRes && mobHomeRes.status() < 400);
         await waitForPageReady(mobPage);
         await mobPage.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         await mobPage.locator('#mobMoreBtn').click();
@@ -2426,6 +2652,7 @@ if (CAPTURE_VISUALS) {
         const sheetFileName = `mobile-more-sheet__${mobVp.name}.png`;
         await mobPage.screenshot({ path: path.join(SCREENSHOT_DIR, sheetFileName), fullPage: false });
         expectedItems.push({ file: sheetFileName, width: mobVp.width, height: mobVp.height, ...(crops ? { crops } : {}) });
+        mobCollector.assertClean(`visual-capture-dark-${mobVp.name}`);
       } finally {
         await mobCtx.close();
       }
@@ -2440,13 +2667,18 @@ if (CAPTURE_VISUALS) {
     try {
       await seedLocalStorageIfMissing(lightMobCtx, lightSeed);
       const lightMobPage = await lightMobCtx.newPage();
+      const lightMobCollector = attachErrorCollectors(lightMobPage, baseUrl);
 
       for (const s of lightStaticShots) {
-        await lightMobPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
+        const res = await lightMobPage.goto(`${baseUrl}/${s.url}`, { waitUntil: 'load' });
+        assert.ok(res || s.url.includes('#'), `${s.url} (light mobile-390) did not return HTTP response`);
+        if (res) assert.ok(res.status() < 400, `${s.url} (light mobile-390) HTTP status must be <400`);
         await waitForPageReady(lightMobPage);
         await lightMobPage.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         await waitForVisualStability(lightMobPage);
         await lightMobPage.waitForTimeout(140);
+        const ov = await lightMobPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        assert.ok(ov <= 1, `${s.key} (light mobile-390) horizontal overflow +${ov}px`);
         const fileName = `${s.key}__light__mobile-390.png`;
         await lightMobPage.screenshot({ path: path.join(SCREENSHOT_DIR, fileName), fullPage: false });
         expectedItems.push({ file: fileName, width: VIEWPORTS[4].width, height: VIEWPORTS[4].height });
@@ -2480,6 +2712,7 @@ if (CAPTURE_VISUALS) {
         width: VIEWPORTS[4].width,
         height: VIEWPORTS[4].height
       });
+      lightMobCollector.assertClean('visual-capture-light-mobile-390');
     } finally {
       await lightMobCtx.close();
     }

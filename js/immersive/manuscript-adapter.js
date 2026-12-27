@@ -206,7 +206,7 @@ function buildManifestoSpread() {
     },
     left: {
       title: 'Terminology Memory',
-      subtitle: 'LIVE ATELIER LEDGER · III',
+      subtitle: 'OBSERVATORY LEDGER · III',
       folio: padFolio(6, false),
       lines: [
         `Completed units: ${S.completed} / ${S.units}`,

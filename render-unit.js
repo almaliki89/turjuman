@@ -1483,6 +1483,7 @@ function wireReadingAndFocusControls() {
       focusBtn.setAttribute('aria-pressed', String(next));
       const ft = document.getElementById('focusBarTitle');
       if (ft && UNIT) ft.textContent = `وضع التركيز · ${UNIT.title}`;
+      if (next && unitToolsDisc && window.innerWidth <= 720) unitToolsDisc.open = false;
     });
   }
 }
@@ -1742,6 +1743,7 @@ function wireManuscriptReadingRoom() {
     marginBtn.addEventListener('click', () => {
       drawer.hidden = !drawer.hidden;
       marginBtn.setAttribute('aria-expanded', String(!drawer.hidden));
+      if (!drawer.hidden && unitToolsDisc && window.innerWidth <= 720) unitToolsDisc.open = false;
     });
   }
 
