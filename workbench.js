@@ -1430,7 +1430,41 @@
     stage.classList.add('v4-stage-enter');
   }
 
+  const WB_WORKFLOW_STEPS = [
+    { id: 'diff', n: '01', label: 'مقارنة المسودات', hint: 'كشف الفروق الدلالية' },
+    { id: 'qa', n: '02', label: 'تدقيق QA', hint: 'الأرقام والنفي والمصطلح' },
+    { id: 'radar', n: '03', label: 'تقييم بالرادار', hint: '٦ محاور جودة' },
+    { id: 'simulator', n: '04', label: 'محاكاة مهنية', hint: 'قرارات تحت الضغط' },
+    { id: 'portfolio', n: '05', label: 'ملف الأعمال', hint: 'توثيق وتصدير' }
+  ];
+
+  function renderWorkflowBar() {
+    const bar = document.getElementById('wbWorkflowBar');
+    if (!bar) return;
+    const activeIdx = WB_WORKFLOW_STEPS.findIndex((s) => s.id === activeTool);
+    bar.innerHTML = `
+      <div class="v4-wf-steps">
+        ${WB_WORKFLOW_STEPS.map((st, idx) => `
+          <button type="button" class="v4-wf-step${st.id === activeTool ? ' is-current' : idx < activeIdx ? ' is-passed' : ''}" data-wf-tool="${st.id}"${st.id === activeTool ? ' aria-current="step"' : ''}>
+            <b class="tabular">${st.n}</b>
+            <span>${esc(st.label)}</span>
+          </button>`).join('')}
+      </div>
+      <a class="v4-guide-bridge" href="lab.html">حلّل الشاهد في المختبر اللغوي ←</a>`;
+    bar.querySelectorAll('[data-wf-tool]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.wfTool;
+        if (!VALID_TOOLS.has(next)) return;
+        activeTool = next;
+        syncUrlTool();
+        updateTabsUi();
+        renderStage({ animate: true });
+      });
+    });
+  }
+
   function renderStage(opts) {
+    renderWorkflowBar();
     if (activeTool === 'diff') renderDiffEngine();
     else if (activeTool === 'radar') renderQualityRadar();
     else if (activeTool === 'simulator') renderSimulator();

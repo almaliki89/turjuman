@@ -94,7 +94,11 @@ function renderDashboard() {
       </div>
       <div class="cont-foot">
         <span class="cont-method">${method && method.tag ? 'منهج المرجع: ' + esc(method.tag) : esc(next.domain)}</span>
-        <a class="btn btn-ghost btn-sm" href="unit.html?u=${esc(next.id)}">${st.key === 'new' ? 'ابدأ الدرس' : 'أكمل الدرس'} ←</a>
+        <div class="cont-foot-links">
+          <a class="lb-ctx-link" href="book.html?b=${esc(next.bookId)}">فهرس المرجع</a>
+          <span class="lb-ctrl-sep" aria-hidden="true">·</span>
+          <a class="lb-ctx-link is-primary" href="unit.html?u=${esc(next.id)}">${st.key === 'new' ? 'تفاصيل الدرس' : 'مواصلة القراءة'} ←</a>
+        </div>
       </div>`;
   }
 
@@ -231,11 +235,14 @@ function renderDashboard() {
   /* ٧. آخر المصطلحات + أدوات سريعة */
   const terms = PF.glossary().slice(0, 4);
   document.getElementById('recentGlossary').innerHTML = terms.length
-    ? terms.map((t) => `
-      <div class="recent-term-row">
+    ? terms.map((t) => {
+        const u = t.unitId ? PF.unitById(t.unitId) : null;
+        return `
+      <a class="recent-term-row" href="${u ? `unit.html?u=${esc(u.id)}` : 'glossary.html'}">
         <span class="en-term" dir="ltr">${esc(t.en)}</span>
-        <span class="ar-term">${esc(t.ar)}</span>
-      </div>`).join('')
+        <span class="ar-term">${esc(t.ar)}${u ? `<small class="term-src-hint"> · ${esc(u.title)}</small>` : ''}</span>
+      </a>`;
+      }).join('')
     : `<p class="empty">لم تحفظ مصطلحات بعد. اضغط «＋ إلى قاموسي» في قسم المقارنة أو البوصلة بأي درس لحفظ اختياراتك.</p>`;
 
   const tools = [
@@ -373,10 +380,10 @@ function renderManuscriptMeta(detail) {
 
   const primary = spMeta && spMeta.primaryAction
     ? spMeta.primaryAction
-    : (next ? { label: 'افتح الوحدة ←', href: `unit.html?u=${encodeURIComponent(next.id)}` } : null);
+    : { label: 'جرّب تحدّي اليوم', scrollTo: 'dailyChallengeCard', focusId: 'dailyDraft' };
   const secondary = spMeta && spMeta.secondaryAction
     ? spMeta.secondaryAction
-    : { label: 'جرّب تحدّي اليوم', scrollTo: 'dailyChallengeCard', focusId: 'dailyDraft' };
+    : (next ? { label: 'فهرس المرجع ←', href: `book.html?b=${encodeURIComponent(next.bookId)}` } : { label: 'استكشف المكتبة ←', href: 'library.html' });
 
   const renderAction = (act, cls) => {
     if (!act || !act.label) return '';

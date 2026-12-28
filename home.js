@@ -91,6 +91,12 @@ const urlView = urlParams.get('view');
 const urlConcept = urlParams.get('concept');
 let activeDomain = 'الكل';
 let activeStatus = 'all';
+let activePath = 'all';
+const PATH_GROUPS = {
+  foundation: new Set(['ترجمة', 'قواعد', 'نطق']),
+  applied: new Set(['ترجمة قانونية', 'ترجمة إعلامية', 'ترجمة أدبية', 'منهجية بحث']),
+  theory: new Set(['نظرية', 'لسانيات', 'نحو تقابلي', 'بلاغة', 'صوتيات', 'نص أدبي'])
+};
 let viewMode = (urlView === 'constellation' || urlView === 'catalogue' || urlView === 'editorial' || urlView === 'shelf')
   ? urlView
   : PF.libraryView();
@@ -1172,7 +1178,7 @@ function pulsePanelEnter(el) {
 }
 
 function isFiltered() {
-  return activeDomain !== 'الكل' || activeStatus !== 'all' || query.trim().length > 0;
+  return activeDomain !== 'الكل' || activeStatus !== 'all' || activePath !== 'all' || query.trim().length > 0;
 }
 
 function paint(opts) {
@@ -1185,8 +1191,12 @@ function paint(opts) {
     const ready = unitCount(b);
     const s = PF.bookStats(b.id);
     const okStatus = matchesStatus(s, ready);
+    const okPath = activePath === 'all'
+      || activePath === 'active'
+      || activePath === 'new'
+      || (PATH_GROUPS[activePath] && PATH_GROUPS[activePath].has(b.domain));
     const hay = [b.title, b.en, b.author, b.domain, b.blurb].join(' ').toLowerCase();
-    return okDomain && okStatus && (!q || hay.includes(q));
+    return okDomain && okStatus && okPath && (!q || hay.includes(q));
   });
 
   document.getElementById('libCountNote').textContent =
@@ -1309,21 +1319,51 @@ function paint(opts) {
   if (typeof PF.syncPageNumerals === 'function') PF.syncPageNumerals();
 }
 
+function syncPathButtons() {
+  const wrap = document.getElementById('libGuidedPaths');
+  if (!wrap) return;
+  wrap.querySelectorAll('.lib-path-btn').forEach((b) => b.classList.toggle('is-on', b.dataset.path === activePath));
+}
+
 function resetAllFilters() {
   activeDomain = 'الكل';
   activeStatus = 'all';
+  activePath = 'all';
   query = '';
   const searchEl = document.getElementById('libSearch');
   if (searchEl) searchEl.value = '';
   chips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('is-on', c.dataset.d === 'الكل'));
   document.querySelectorAll('#statusTabs .status-tab').forEach((t) => t.classList.toggle('is-on', t.dataset.status === 'all'));
+  syncPathButtons();
   paint({ flip: true });
+}
+
+const guidedPathsEl = document.getElementById('libGuidedPaths');
+if (guidedPathsEl) {
+  guidedPathsEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.lib-path-btn');
+    if (!btn) return;
+    const p = btn.dataset.path || 'all';
+    activePath = p;
+    activeDomain = 'الكل';
+    chips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('is-on', c.dataset.d === 'الكل'));
+    if (p === 'active' || p === 'new') {
+      activeStatus = p;
+    } else {
+      activeStatus = 'all';
+    }
+    document.querySelectorAll('#statusTabs .status-tab').forEach((t) => t.classList.toggle('is-on', t.dataset.status === activeStatus));
+    syncPathButtons();
+    paint({ flip: true });
+  });
 }
 
 chips.addEventListener('click', (e) => {
   const btn = e.target.closest('.chip');
   if (!btn) return;
   activeDomain = btn.dataset.d;
+  if (activePath !== 'active' && activePath !== 'new') activePath = 'all';
+  syncPathButtons();
   chips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('is-on', c === btn));
   paint({ flip: true });
 });
@@ -1332,6 +1372,9 @@ document.getElementById('statusTabs').addEventListener('click', (e) => {
   const btn = e.target.closest('.status-tab');
   if (!btn) return;
   activeStatus = btn.dataset.status;
+  if (activeStatus === 'active' || activeStatus === 'new') activePath = activeStatus;
+  else if (activePath === 'active' || activePath === 'new') activePath = 'all';
+  syncPathButtons();
   document.querySelectorAll('#statusTabs .status-tab').forEach((t) => t.classList.toggle('is-on', t === btn));
   paint({ flip: true });
 });

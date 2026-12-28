@@ -1,57 +1,63 @@
-# TURJUMAN — Redesign Implementation Summary
+# TURJUMAN — Redesign & UX Architecture Implementation Summary (V3)
 ## صالة القراءة والمطبعة · The Archival Press & Daylight Scholar's Desk
 
-**Date:** 2026-12-27  
-**Design Strategy Reference:** `TURJUMAN_NEW_DESIGN_STRATEGY.md`  
-**Screenshot Review Directory:** `redesign-v2-review/screenshots/` (27 PNGs, separate from historical `/audit-report/` and untouched `tests/visual-baseline.json`).
+**Date:** 2026-12-28  
+**Remote CI Reference (Pre-V3 Base Commit):** Run #26 — `Turjuman CI (Windows)` (`id: 52249212032`, `conclusion: success`, `head_sha: 8146caa5f7b372e3c5de96f6a5feeeb3b1e8ada7`, `2026-12-28T07:36:13Z` → `07:44:01Z`, `https://github.com/almaliki89/turjuman/actions/runs/52249212032`)  
+**UX Architecture Plan:** `TURJUMAN_UX_ARCHITECTURE_V3.md`  
+**Visual Strategy (Preserved, Not Redesigned):** `TURJUMAN_NEW_DESIGN_STRATEGY.md` — warm cotton paper `#F7F4EE`, Deep Lapis `#1B4378`, Editorial Vermilion `#9E3B28`, `IBM Plex Sans Arabic`, `Source Serif 4`, daylight-first `light` default + `dark` + `reading`.  
+**Screenshot Review Directories:**
+- `redesign-v2-review/` — fixed and regenerated cleanly (`27/27` semantic assertions PASS, separate from historical `/audit-report/`).
+- `redesign-v3-review/` — fresh V3 UX captures (`18/18` semantic assertions PASS, separate from `redesign-v2-review/` and untouched `tests/visual-baseline.json`).
 
 ---
 
-## 1. Key Transformations Implemented
+## 1. Historical V2 Capture Correction (Priority 1)
+Prior V2 captures had three capture-script route/selector defects that produced invalid screenshots:
+- `/book.html?b=basics-01` rendered `الكتاب غير موجود` (fixed to `/book.html?b=basics`).
+- `/unit.html?b=basics-01&u=01` rendered `هذه الوحدة لم تُكتب بعد` (fixed to `/unit.html?u=basics-01`).
+- `#marginOpenBtn` did not exist (fixed to `#unitMarginBtn` waiting for `#marginDrawer` visible and `aria-expanded="true"`), and `#mobMoreBtn` now waits for `#atMobSheet` visible.
 
-### A. Brand Identity & Default Daylight Theme
-- **Brand Mark (`assets/logo-mark.svg`, `assets/logo-mark-light.svg`, `shell.js`):** Rebuilt around **Deep Lapis Ink** (`#1B4378`), warm ivory monogram (`#FBF9F4`), **Editorial Vermilion** (`#C9523B` / `#9E3B28`), and archival gold (`#D8A84E`).
-- **Default First-Load Theme (`platform.js` + all 10 HTML `<head>` boot scripts):** Shifted default from obsidian dark (`dark`) to **ضوء القراءة** (`light` — warm cotton paper `#F7F4EE`), while keeping explicit saved preferences (`dark` / `light` / `reading` / `system`) fully persisted in `mutarjim.prefs.v2`, `mutarjim.theme`, and `mutarjim.theme.v5`.
-- **Three Distinct Reading Modes (`atelier.css`, `shell.js`, `progress.js`):**
-  - `light` — **ضوء القراءة** (warm cotton paper `#F7F4EE`, crisp `#FFFFFF` folio sheets, `#1B4378` Lapis, `#9E3B28` Vermilion)
-  - `dark` — **سكون الليل** (calm ink night `#12161E`, `#1A1F29` surfaces, `#82B0EE` sky-lapis, `#E8917A` terracotta)
-  - `reading` — **الورق المصقول** (warm laid paper `#EFE6D3`, `#F8F3E6` reading column, `#1D3F6E` ink lapis, `#8C3220` vermilion)
-
-### B. Shared Shell & Design System (`atelier.css`)
-- Replaced heavy bordered active sidebar boxes with a clean inline-start Lapis accent rule + soft white folio lift.
-- Updated architectural corner tokens to disciplined `--radius-sm: 4px`, `--radius-md: 6px`, `--radius-lg: 8px` (zero `999px` pill radii anywhere across all 5 stylesheets).
-- Softened mastheads (`page-hero`, `foot`) and modal frames (`.at-modal` with `3px` Lapis top rule) for calm editorial hierarchy.
-- Updated RTL native select chevrons (`#535B63` for light/reading, `#9EA5AF` for dark).
-
-### C. Living Book 3D + Static Mobile Fallback (`js/immersive/book-textures.js`, `platform.css`)
-- Restyled both the procedural Three.js PBR cover (`createLeatherPBR`, `createFrontCoverPBR`, `createSpinePBR`, `createEndpaperTexture`, `createSilkRibbonPBR`) and the static fallback (`.lb-fallback-book`) to **Royal Lapis Buckram Cloth** (`#1B3B68` / `#112645`) with ivory/gold rules and a **Vermilion silk bookmark ribbon** (`#9E3B28`).
-- Updated manuscript spread ink on cotton pages to deep slate-lapis (`#172336`) and vermilion subtitles (`#8C3220`).
-
-### D. Page-by-Page Redesign Across All 10 Routes
-- **Home (`index.html`, `platform.css`):** Asymmetric daylight reading desk; `.continue-card` elevated as a luminous cotton-white folio sheet with solid Lapis primary CTA; `.daily-card` framed as a warm parchment prompt sheet; `.dash-panel` converted to open hairline sections; light/reading heatmap and activity strips harmonized to Deep Lapis Ink opacity scales.
-- **Library & Monograph (`library.html`, `book.html`, `library.css`):** Replaced boxed status-tab frame with open underline tabs (`border-bottom: 1px solid var(--line-control)` for WCAG `>= 3.0:1` contrast); upgraded all 6 book-binding domain palettes (`.tone-teal`, `.tone-ink`, `.tone-copper`, `.tone-slate`, `.tone-olive`, `.tone-plum`) to rich university-press cloth hues; daylight Knowledge Constellation automatically adapts through semantic CSS variables.
-- **Reading Studio (`unit.html`, `unit-02.html`, `styles.css`):** Calmer hairline hero rule, crisp cotton-white mobile tool disclosure popover with Lapis top rule, refined parchment specimen wells.
-- **Linguistic Lab & Translator Workbench (`lab.html`, `workbench.html`, `lab-workbench.css`):** Compact instrument-first masthead keeping all 5 Lab and 5 Workbench tools above the fold; sleek underline `.v4-tool-tabs` with accessible `--line-control` base rule; clean wrapping on `360`/`390` mobile viewports.
-- **Progress, Glossary, Notebook (`progress.html`, `glossary.html`, `notebook.html`, `platform.css`):** Harmonized theme labels, clean open hairline ledgers, crisp semantic contrast.
+`redesign-v2-review/capture.js` was updated with strict semantic assertions (HTTP 200, exact HTML titles, forbidden error markers, `UNIT_DATA.id === 'basics-01'`, overflow, and runtime errors) and regenerated cleanly (`27/27 PASS`).
 
 ---
 
-## 2. Files Modified
-- `assets/logo-mark.svg`, `assets/logo-mark-light.svg`
-- `index.html`, `library.html`, `book.html`, `unit.html`, `unit-02.html`, `lab.html`, `workbench.html`, `progress.html`, `glossary.html`, `notebook.html` (inline theme-boot default `'dark'` → `'light'`)
-- `platform.js`, `shell.js`, `progress.js`
-- `atelier.css`, `platform.css`, `library.css`, `styles.css`, `lab-workbench.css`
-- `js/immersive/book-textures.js`
-- `tests/turjuman.test.js` (intentional assertions updated for new Lapis/Ivory/Vermilion brand mark & daylight-first `'light'` default; zero thresholds weakened)
+## 2. V3 UX Architecture & Workflow Transformations (Priorities 2–5)
 
-## 3. Files Created
-- `TURJUMAN_NEW_DESIGN_STRATEGY.md`
-- `redesign-v2-review/capture.js` & `redesign-v2-review/screenshots/*.png` (27 screenshots) + `redesign-v2-review/manifest.json`
+### A. Home (`index.html`, `dashboard.js`, `platform.css`)
+- Removed duplicated primary unit CTAs across `#continueCard` and the default Living Book context actions (replacing repeated "افتح الوحدة ←" with complementary navigation: `فهرس المرجع`, `تفاصيل الدرس`, `جرّب تحدّي اليوم`).
+- Promoted `#toolGrid.tool-grid-strip` to a balanced full-width 4-column desktop strip (2-col tablet, 1-col mobile) below `.dash-split` so columns `03` and `04` align symmetrically.
+- Converted `#recentGlossary` rows into clickable links back to their source unit (`unit.html?u=...`) with source title hints.
 
-## 4. Protected Invariants Preserved
-- `tests/visual-baseline.json` — untouched
-- `.github/workflows/ci.yml` — untouched (Windows-only CI configuration preserved)
-- `data/*` — untouched (23 books / 672 units)
-- `/audit-report/` — untouched (historical archive)
-- `workbench.js` standalone HTML export — untouched (`#0B1210` / `#C9A462` preserved)
-- Zero `999px` pill radii across all production CSS
+### B. Library (`library.html`, `home.js`, `library.css`)
+- Added `#libGuidedPaths` horizontal discovery strip (`all`, `foundation`, `applied`, `theory`, `active`, `new`) above search/filters, synced with `#statusTabs`, domain chips, and `resetAllFilters()`.
+- Fixed `.lib-paths-band` from stacked grid rows to a compact horizontal flex row after manual V3 screenshot inspection.
+
+### C. Book Monograph (`book.js`, `library.css`)
+- Rebuilt desktop TOC into a 2-column `.book-workspace.has-rail` (`268px minmax(0, 1fr)`): sticky scrollable `#chapterNav` rail on desktop with live progress indicators and IntersectionObserver scroll-spy.
+- Added explicit `.book-status-legend` counters (`جاهزة`, `قيد الدراسة`, `مكتملة`, `قيد الإعداد`) while keeping planned units clearly non-interactive.
+- On mobile (`<= 959px`), collapsed the chapter list into `#bookChaptersMobile` (`<details>`) so unit rows appear immediately.
+
+### D. Reading Studio (`unit.html`, `render-unit.js`, `styles.css`)
+- Made `.lesson-plan` a single calm sticky editorial phase stepper (`position: sticky; top: var(--topbar-h); z-index: 18;`) and softened `.unit-quick-strip`.
+- Added `#marginBackdrop` click-to-dismiss scrim and `Escape` key dismissal to `#marginDrawer`.
+- Added **2 contextual tabs** inside `#marginDrawer`: `الهوامش والعلامات` (bookmarks/annotations) and `مصطلحات وأخطاء الدرس` (real live `PF.glossary()` + `PF.notebookAll()` filtered by `UNIT.id`, with direct links to `glossary.html` / `notebook.html`).
+- Ensured `.margin-tab-btn` passes WCAG 2.2 AA `>= 3.0:1` non-text contrast via `border-bottom: 2px solid var(--line-control)`.
+
+### E. Linguistic Lab vs Translator Workbench (`lab.html`, `lab.js`, `workbench.html`, `workbench.js`, `lab-workbench.css`)
+- **Lab:** Added `#labToolGuide` strip dynamically describing what the active tool analyzes, required input, and translation impact, with a direct bridge link to `workbench.html`.
+- **Workbench:** Added `#wbWorkflowBar` interactive 5-step workflow stepper (`01 مقارنة المسودات → 02 تدقيق QA → 03 تقييم بالرادار → 04 محاكاة مهنية → 05 ملف الأعمال`) synced with `#wbToolTabs` and a bridge link back to `lab.html`.
+- Standalone HTML export in `workbench.js` (`#0B1210` / `#C9A462`) left completely untouched.
+
+### F. Knowledge Hub & Progress (`glossary.js`, `progress.html`, `progress.js`, `platform.css`)
+- Added fallback `book.html?b=...` return-to-context links on Translation Memory decision cards when `bookId` exists without a `unitId`.
+- Added `#obsActionCues` inside `progress.html` / `progress.js` surfacing direct review links strictly from real saved user data (unresolved errors → `notebook.html`, unmastered terms → `glossary.html`, latest annotation/bookmark → `unit.html?u=...`). Hidden when empty; zero fabricated metrics.
+
+---
+
+## 3. Protected Invariants Verified
+- `tests/visual-baseline.json` — **untouched** (`sha256:7b53cd06a4bd38c7977f72daeb23c6de2865138d6657ea95c967d2c8bbdb1373`)
+- `.github/workflows/ci.yml` — **untouched** (Windows-only CI)
+- `data/*` — **untouched** (23 books / 672 units)
+- `/audit-report/` — **untouched** (historical archive)
+- `workbench.js` HTML export palette (`#0B1210` / `#C9A462`) — **untouched**
+- Zero `999px` pill radii across all 5 production CSS files (`atelier.css`, `styles.css`, `library.css`, `platform.css`, `lab-workbench.css`).

@@ -1,168 +1,444 @@
 {
-  "generatedAt": "2026-12-28T07:16:27.013Z",
+  "generatedAt": "2026-12-28T07:52:42.628Z",
+  "schemaVersion": 2,
+  "environment": "linux-sandbox-chromium (NOT Windows CI baseline)",
+  "baseCommitNote": "Post Run #26 (8146caa5f7b372e3c5de96f6a5feeeb3b1e8ada7) — Archival Press V2 corrected capture",
   "count": 27,
+  "allAssertionsPassed": true,
   "screenshots": [
     {
       "file": "01-home-light-1440.png",
       "url": "/index.html",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — لوحتي | مرصد المعنى",
       "theme": "light",
-      "viewport": "1440x900"
+      "viewport": "1440x900",
+      "fullPage": true,
+      "bytes": 383549,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "02-library-editorial-light-1440.png",
       "url": "/library.html?view=editorial",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — المكتبة الأكاديمية | مرصد المعنى",
       "theme": "light",
-      "viewport": "1440x900"
+      "viewport": "1440x900",
+      "fullPage": true,
+      "bytes": 758124,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "03-library-constellation-light-1440.png",
       "url": "/library.html?view=constellation",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — المكتبة الأكاديمية | مرصد المعنى",
       "theme": "light",
-      "viewport": "1440x900"
+      "viewport": "1440x900",
+      "fullPage": true,
+      "bytes": 260091,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "04-book-light-1440.png",
-      "url": "/book.html?b=basics-01",
+      "url": "/book.html?b=basics",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — أساسيات الترجمة",
       "theme": "light",
-      "viewport": "1440x900"
+      "viewport": "1440x900",
+      "fullPage": true,
+      "bytes": 574584,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "05-unit-light-1440.png",
-      "url": "/unit.html?b=basics-01&u=01",
+      "url": "/unit.html?u=basics-01",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — الحرفي أم التواصلي؟",
       "theme": "light",
-      "viewport": "1440x900"
+      "viewport": "1440x900",
+      "fullPage": true,
+      "bytes": 719376,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "06-unit02-light-1440.png",
       "url": "/unit-02.html",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — الوحدة ٢: الترجمة الحرفية | مرصد المعنى",
       "theme": "light",
-      "viewport": "1440x900"
+      "viewport": "1440x900",
+      "fullPage": true,
+      "bytes": 416211,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "07-lab-light-1440.png",
       "url": "/lab.html",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — المختبر اللغوي | مرصد المعنى",
       "theme": "light",
-      "viewport": "1440x900"
+      "viewport": "1440x900",
+      "fullPage": true,
+      "bytes": 195389,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "08-workbench-light-1440.png",
       "url": "/workbench.html",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — محترف المترجم | مرصد المعنى",
       "theme": "light",
-      "viewport": "1440x900"
+      "viewport": "1440x900",
+      "fullPage": true,
+      "bytes": 161781,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "09-progress-light-1440.png",
       "url": "/progress.html",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — مرصد التقدّم | مرصد المعنى",
       "theme": "light",
-      "viewport": "1440x900"
+      "viewport": "1440x900",
+      "fullPage": true,
+      "bytes": 321003,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "10-glossary-light-1440.png",
       "url": "/glossary.html",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — الذاكرة المصطلحية | مرصد المعنى",
       "theme": "light",
-      "viewport": "1440x900"
+      "viewport": "1440x900",
+      "fullPage": true,
+      "bytes": 104322,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "11-notebook-light-1440.png",
       "url": "/notebook.html",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — مختبر الأخطاء | مرصد المعنى",
       "theme": "light",
-      "viewport": "1440x900"
+      "viewport": "1440x900",
+      "fullPage": true,
+      "bytes": 106720,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "12-home-dark-1440.png",
       "url": "/index.html",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — لوحتي | مرصد المعنى",
       "theme": "dark",
-      "viewport": "1440x900"
+      "viewport": "1440x900",
+      "fullPage": true,
+      "bytes": 387154,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "13-library-dark-1440.png",
       "url": "/library.html?view=editorial",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — المكتبة الأكاديمية | مرصد المعنى",
       "theme": "dark",
-      "viewport": "1440x900"
+      "viewport": "1440x900",
+      "fullPage": true,
+      "bytes": 755440,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "14-unit-reading-1440.png",
-      "url": "/unit.html?b=basics-01&u=01",
+      "url": "/unit.html?u=basics-01",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — الحرفي أم التواصلي؟",
       "theme": "reading",
-      "viewport": "1440x900"
+      "viewport": "1440x900",
+      "fullPage": true,
+      "bytes": 722500,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "15-workbench-dark-1440.png",
       "url": "/workbench.html",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — محترف المترجم | مرصد المعنى",
       "theme": "dark",
-      "viewport": "1440x900"
+      "viewport": "1440x900",
+      "fullPage": true,
+      "bytes": 162200,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "16-home-laptop-1024.png",
       "url": "/index.html",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — لوحتي | مرصد المعنى",
       "theme": "light",
-      "viewport": "1024x768"
+      "viewport": "1024x768",
+      "fullPage": false,
+      "bytes": 203498,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "17-library-tablet-768.png",
       "url": "/library.html?view=editorial",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — المكتبة الأكاديمية | مرصد المعنى",
       "theme": "light",
-      "viewport": "768x1024"
+      "viewport": "768x1024",
+      "fullPage": false,
+      "bytes": 114582,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "18-home-mobile-430.png",
       "url": "/index.html",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — لوحتي | مرصد المعنى",
       "theme": "light",
-      "viewport": "430x932"
+      "viewport": "430x932",
+      "fullPage": false,
+      "bytes": 114961,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "19-home-mobile-390.png",
       "url": "/index.html",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — لوحتي | مرصد المعنى",
       "theme": "light",
-      "viewport": "390x844"
+      "viewport": "390x844",
+      "fullPage": false,
+      "bytes": 104613,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "20-library-mobile-390.png",
       "url": "/library.html?view=editorial",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — المكتبة الأكاديمية | مرصد المعنى",
       "theme": "light",
-      "viewport": "390x844"
+      "viewport": "390x844",
+      "fullPage": false,
+      "bytes": 75266,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "21-unit-mobile-390.png",
-      "url": "/unit.html?b=basics-01&u=01",
+      "url": "/unit.html?u=basics-01",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — الحرفي أم التواصلي؟",
       "theme": "light",
-      "viewport": "390x844"
+      "viewport": "390x844",
+      "fullPage": false,
+      "bytes": 49048,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "22-lab-mobile-390.png",
       "url": "/lab.html",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — المختبر اللغوي | مرصد المعنى",
       "theme": "light",
-      "viewport": "390x844"
+      "viewport": "390x844",
+      "fullPage": false,
+      "bytes": 61451,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "23-workbench-mobile-390.png",
       "url": "/workbench.html",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — محترف المترجم | مرصد المعنى",
       "theme": "light",
-      "viewport": "390x844"
+      "viewport": "390x844",
+      "fullPage": false,
+      "bytes": 57563,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "24-glossary-mobile-360.png",
       "url": "/glossary.html",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — الذاكرة المصطلحية | مرصد المعنى",
       "theme": "light",
-      "viewport": "360x800"
+      "viewport": "360x800",
+      "fullPage": false,
+      "bytes": 46334,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "25-notebook-mobile-360.png",
       "url": "/notebook.html",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — مختبر الأخطاء | مرصد المعنى",
       "theme": "light",
-      "viewport": "360x800"
+      "viewport": "360x800",
+      "fullPage": false,
+      "bytes": 43635,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "26-unit-margin-drawer-1440.png",
-      "url": "/unit.html?b=basics-01&u=01#marginDrawer",
+      "url": "/unit.html?u=basics-01#marginDrawer",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — الحرفي أم التواصلي؟",
       "theme": "light",
-      "viewport": "1440x900"
+      "viewport": "1440x900",
+      "interactiveState": "marginDrawer-open",
+      "fullPage": false,
+      "bytes": 108496,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     },
     {
       "file": "27-mobile-more-sheet-390.png",
       "url": "/index.html#moreSheet",
+      "httpStatus": 200,
+      "title": "تُرْجُمان — لوحتي | مرصد المعنى",
       "theme": "light",
-      "viewport": "390x844"
+      "viewport": "390x844",
+      "interactiveState": "mobileMoreSheet-open",
+      "fullPage": false,
+      "bytes": 44255,
+      "assertionsPassed": true,
+      "errors": {
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "failedRequests": 0
+      }
     }
   ]
 }

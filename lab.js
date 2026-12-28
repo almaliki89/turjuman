@@ -934,12 +934,64 @@
     stage.classList.add('v4-stage-enter');
   }
 
+  const LAB_GUIDES = {
+    anatomy: {
+      focus: 'تفكيك الجملة إلى وظائف نحوية وأدوار دلالية ومقارنة أثر ترتيب الكلمات العربية.',
+      input: 'اختر شاهداً من المنهج ثم انقر أي عنصر أو جرّب بنيةً عربيةً بديلة.',
+      impact: 'يُظهر كيف يغيّر تقديم المبتدأ أو الفعل البؤرة الإعلامية في الترجمة.',
+      bridgeHref: 'workbench.html?tool=diff',
+      bridgeLabel: 'جرّب صياغتين في محترف المترجم ←'
+    },
+    spectrum: {
+      focus: 'رصد تبدّل معنى اللفظ الواحد عبر السياقات القانونية والإعلامية والأدبية.',
+      input: 'اختر مفردة ثم صفِّ حسب المجال أو قارن الشاهد بقاموسك الشخصي.',
+      impact: 'يمنع النقل الحرفي لكلمة متعددة المعاني خارج حقلها التخصصي.',
+      bridgeHref: 'workbench.html?tool=qa',
+      bridgeLabel: 'دقّق اتساق المصطلح في مكتب QA ←'
+    },
+    register: {
+      focus: 'المقارنة بين مستويات الأسلوب (رسمي، صحفي، أكاديمي، إبداعي) للمعنى ذاته.',
+      input: 'حدّد السجلّ الأيمن والأيسر أو اكتب صياغتك لمطابقة النبرة.',
+      impact: 'يضبط ملاءمة النص للجمهور المستهدف وقنوات النشر.',
+      bridgeHref: 'workbench.html?tool=radar',
+      bridgeLabel: 'قيّم جودة صياغتك برادار المعايير ←'
+    },
+    collocations: {
+      focus: 'اكتشاف التلازمات اللفظية الطبيعية وتفادي الترجمة الكلسية المفكّكة.',
+      input: 'استكشف محور الفعل أو ابحث في التلازمات المحفوظة وقارن بينها.',
+      impact: 'يرفع سلاسة العربية وفصاحتها المعجمية في المسودات المهنية.',
+      bridgeHref: 'workbench.html?tool=portfolio',
+      bridgeLabel: 'وثّق اختيارك في ملف الأعمال ←'
+    },
+    corpus: {
+      focus: 'البحث داخل شواهد المنهج المتوازية (إنجليزي ↔ عربي) واسترجاع سياقها الأصلي.',
+      input: 'اكتب كلمةً أو صفِّ بحسب الكتاب والمجال لعرض السياق الكامل.',
+      impact: 'يوثّق القرارات الترجمية بشواهد حقيقية من المراجع الـ ٢٣.',
+      bridgeHref: 'workbench.html?tool=diff',
+      bridgeLabel: 'استورد شاهداً للمقارنة في المحترف ←'
+    }
+  };
+
+  function renderLabGuide() {
+    const guideEl = document.getElementById('labToolGuide');
+    if (!guideEl) return;
+    const g = LAB_GUIDES[activeTool] || LAB_GUIDES.anatomy;
+    guideEl.innerHTML = `
+      <div class="v4-guide-items">
+        <div class="v4-guide-cell"><span>ماذا تحلّل</span><strong>${esc(g.focus)}</strong></div>
+        <div class="v4-guide-cell"><span>المدخل المطلوب</span><strong>${esc(g.input)}</strong></div>
+        <div class="v4-guide-cell"><span>الأثر الترجمي</span><strong>${esc(g.impact)}</strong></div>
+      </div>
+      <a class="v4-guide-bridge" href="${esc(g.bridgeHref)}">${esc(g.bridgeLabel)}</a>`;
+  }
+
   function render(opts) {
     tabsWrap.querySelectorAll('[data-tool]').forEach((btn) => {
       const on = btn.dataset.tool === activeTool;
       btn.classList.toggle('is-on', on);
       btn.setAttribute('aria-selected', String(on));
     });
+    renderLabGuide();
     if (activeTool === 'anatomy') renderAnatomy();
     else if (activeTool === 'spectrum') renderSpectrum();
     else if (activeTool === 'register') renderRegister();

@@ -331,6 +331,35 @@ function paintObservatory() {
       <small>${readingFootCount ? `${arNum(bms.length)} علامة · ${arNum(anns.length)} حاشية ←` : 'تتشكّل أثناء القراءة والترجمة ←'}</small>
     </a>`;
 
+  const cuesEl = document.getElementById('obsActionCues');
+  if (cuesEl) {
+    const unresolvedErrs = errs.length - resolvedCount;
+    const dueTerms = terms.length - masteredTerms;
+    const latestAnn = anns[0] || null;
+    const latestBm = bms[0] || null;
+    const cues = [];
+    if (unresolvedErrs > 0) {
+      cues.push(`<a class="obs-cue-item" href="notebook.html"><span>أخطاء بانتظار استيعاب قاعدتها</span><b class="tabular">${arNum(unresolvedErrs)} خطأ</b><em>راجعها الآن ←</em></a>`);
+    }
+    if (dueTerms > 0) {
+      cues.push(`<a class="obs-cue-item" href="glossary.html"><span>مصطلحات قيد التثبيت</span><b class="tabular">${arNum(dueTerms)} مصطلح</b><em>ابدأ استدعاءً ←</em></a>`);
+    }
+    if (latestAnn && latestAnn.unitId) {
+      const u = PF.unitById(latestAnn.unitId);
+      cues.push(`<a class="obs-cue-item" href="unit.html?u=${esc(latestAnn.unitId)}"><span>آخر حاشية محفوظة</span><b>${esc(u ? u.title : (latestAnn.sectionTitle || 'درس'))}</b><em>ارجع للدرس ←</em></a>`);
+    } else if (latestBm && latestBm.unitId) {
+      const u = PF.unitById(latestBm.unitId);
+      cues.push(`<a class="obs-cue-item" href="unit.html?u=${esc(latestBm.unitId)}"><span>آخر علامة قراءة</span><b>${esc(u ? u.title : (latestBm.sectionTitle || 'درس'))}</b><em>استأنف القراءة ←</em></a>`);
+    }
+    if (cues.length) {
+      cuesEl.hidden = false;
+      cuesEl.innerHTML = `<div class="obs-cues-head"><strong>مراجعة مباشرة من سجلاتك</strong></div><div class="obs-cues-grid">${cues.join('')}</div>`;
+    } else {
+      cuesEl.hidden = true;
+      cuesEl.innerHTML = '';
+    }
+  }
+
   renderSkillRadar();
   renderAcqAndMistakes();
 

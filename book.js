@@ -121,23 +121,45 @@ function renderBookMain(book) {
     </div>
     ${renderMethod(book)}`;
 
-  const chapterNav = book.parts.length > 1
-    ? `<nav class="chapter-nav" id="chapterNav" aria-label="فصول الكتاب">
-        ${book.parts.map((part, pi) => {
-          const chUnits = part.units.filter((u) => typeof u === 'object');
-          const chDone = chUnits.filter((u) => done[u.id]).length;
-          const chClass = chUnits.length && chDone === chUnits.length
-            ? ' is-done'
-            : chDone > 0
-              ? ' has-progress'
-              : '';
-          const progBadge = chDone > 0
-            ? `<em class="chapter-prog tabular">${chDone === chUnits.length ? '✓' : `${arNum(chDone)}/${arNum(chUnits.length)}`}</em>`
-            : '';
-          return `<a class="chapter-link${pi === 0 ? ' is-active' : ''}${chClass}" href="#part-${pi}" data-chapter-idx="${pi}"${pi === 0 ? ' aria-current="location"' : ''}><b>${arNum(String(pi + 1).padStart(2, '0'))}</b><span>${esc(part.title)}</span>${progBadge}</a>`;
-        }).join('')}
-      </nav>`
+  const chapterItemsHtml = book.parts.map((part, pi) => {
+    const chUnits = part.units.filter((u) => typeof u === 'object');
+    const chDone = chUnits.filter((u) => done[u.id]).length;
+    const chClass = chUnits.length && chDone === chUnits.length
+      ? ' is-done'
+      : chDone > 0
+        ? ' has-progress'
+        : '';
+    const progBadge = chDone > 0
+      ? `<em class="chapter-prog tabular">${chDone === chUnits.length ? '✓' : `${arNum(chDone)}/${arNum(chUnits.length)}`}</em>`
+      : '';
+    return `<a class="chapter-link${pi === 0 ? ' is-active' : ''}${chClass}" href="#part-${pi}" data-chapter-idx="${pi}"${pi === 0 ? ' aria-current="location"' : ''}><b>${arNum(String(pi + 1).padStart(2, '0'))}</b><span>${esc(part.title)}</span>${progBadge}</a>`;
+  }).join('');
+
+  const hasRail = book.parts.length > 1;
+  const chapterRail = hasRail
+    ? `<aside class="book-rail" aria-label="فهرس فصول المرجع">
+        <div class="book-rail-head">
+          <strong>فصول الكتاب</strong>
+          <small class="tabular">${arNum(book.parts.length)} فصلاً</small>
+        </div>
+        <details class="book-chapters-mobile" id="bookChaptersMobile">
+          <summary>الانتقال السريع إلى فصل (${arNum(book.parts.length)})</summary>
+          <div class="book-chapters-mobile-list">${chapterItemsHtml}</div>
+        </details>
+        <nav class="chapter-nav" id="chapterNav" aria-label="فصول الكتاب">
+          ${chapterItemsHtml}
+        </nav>
+      </aside>`
     : '';
+
+  const doneCount = flat.filter((u) => PF.unitState(u.id).key === 'done').length;
+  const startedCount = flat.filter((u) => PF.unitState(u.id).key === 'started').length;
+  const statusLegend = `<div class="book-status-legend" aria-label="دليل حالات الوحدات">
+    <span class="book-legend-item"><i class="book-legend-dot is-ready" aria-hidden="true"></i>جاهزة (${arNum(ready)})</span>
+    <span class="book-legend-item"><i class="book-legend-dot is-started" aria-hidden="true"></i>قيد الدراسة (${arNum(startedCount)})</span>
+    <span class="book-legend-item"><i class="book-legend-dot is-done" aria-hidden="true"></i>مكتملة (${arNum(doneCount)})</span>
+    ${planned ? `<span class="book-legend-item"><i class="book-legend-dot is-planned" aria-hidden="true"></i>قيد الإعداد (${arNum(planned)})</span>` : ''}
+  </div>`;
 
   const tocFilterBar = ready >= 6
     ? `<div class="book-toc-filter">
@@ -149,8 +171,7 @@ function renderBookMain(book) {
       </div>`
     : '';
 
-  const partsHost = document.getElementById('bookParts');
-  partsHost.innerHTML = chapterNav + tocFilterBar + book.parts.map((part, pi) => {
+  const partsMarkup = book.parts.map((part, pi) => {
     const start = book.parts.slice(0, pi).reduce((n, p) => n + p.units.length, 0);
     const list = part.units.length
       ? part.units.map((u, i) => {
@@ -176,22 +197,37 @@ function renderBookMain(book) {
         <h2><span class="num">${arNum(pi + 1)}</span>${esc(part.title)}</h2>
         <div class="unit-list">${list}</div>
       </section>`;
-  }).join('') + '<p class="empty" id="bookFilterEmpty" hidden>لا وحدة تطابق عبارة البحث داخل هذا الكتاب.</p>';
+  }).join('');
+
+  const partsHost = document.getElementById('bookParts');
+  partsHost.innerHTML = `<div class="book-workspace${hasRail ? ' has-rail' : ''}">
+    ${chapterRail}
+    <div class="book-main-col">
+      ${statusLegend}
+      ${tocFilterBar}
+      ${partsMarkup}
+      <p class="empty" id="bookFilterEmpty" hidden>لا وحدة تطابق عبارة البحث داخل هذا الكتاب.</p>
+    </div>
+  </div>`;
 
   const chNavEl = partsHost.querySelector('#chapterNav');
-  if (chNavEl) {
+  const chMobDetails = partsHost.querySelector('#bookChaptersMobile');
+  if (chNavEl || chMobDetails) {
     const setActiveChapter = (idx) => {
-      chNavEl.querySelectorAll('.chapter-link').forEach((a) => {
+      partsHost.querySelectorAll('.chapter-link').forEach((a) => {
         const isOn = Number(a.getAttribute('data-chapter-idx')) === idx;
         a.classList.toggle('is-active', isOn);
         if (isOn) a.setAttribute('aria-current', 'location');
         else a.removeAttribute('aria-current');
       });
     };
-    chNavEl.addEventListener('click', (ev) => {
+    partsHost.addEventListener('click', (ev) => {
       const link = ev.target.closest('.chapter-link');
       if (!link) return;
       setActiveChapter(Number(link.getAttribute('data-chapter-idx')));
+      if (chMobDetails && chMobDetails.contains(link)) {
+        chMobDetails.open = false;
+      }
     });
 
     if (typeof window.__bookChapterIo === 'object' && window.__bookChapterIo) {

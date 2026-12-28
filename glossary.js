@@ -660,6 +660,12 @@ function renderMemoryVisualizer() {
       <div class="tm-dec-grid">
         ${shownDecs.map((d) => {
           const u = d.unitId ? PF.unitById(d.unitId) : null;
+          const b = !u && d.bookId ? (window.BOOKS || []).find((x) => x.id === d.bookId) : null;
+          const backLink = u
+            ? `<a class="tm-dec-link" href="unit.html?u=${esc(u.id)}#decisionMap">${esc(u.bookTitle)} · ${esc(u.title)} ←</a>`
+            : b
+              ? `<a class="tm-dec-link" href="book.html?b=${esc(b.id)}">${esc(b.title)} ←</a>`
+              : '';
           return `
             <article class="tm-dec-card">
               <div class="tm-dec-top">
@@ -670,7 +676,7 @@ function renderMemoryVisualizer() {
               <p class="tm-dec-chosen"><b>القرار المختار (مسار المتدرّب):</b> ${esc(d.chosen)}</p>
               ${d.strategy ? `<p class="tm-rev-why"><b>الاستراتيجية:</b> ${esc(d.strategy)}</p>` : ''}
               ${d.note ? `<p class="tm-rev-why"><b>ملاحظتك:</b> ${esc(d.note)}</p>` : ''}
-              ${u ? `<a class="tm-dec-link" href="unit.html?u=${esc(u.id)}#decisionMap">${esc(u.bookTitle)} · ${esc(u.title)} ←</a>` : ''}
+              ${backLink}
             </article>`;
         }).join('')}
       </div>

@@ -302,12 +302,15 @@
   color: var(--ink);
 }
 
-/* Lesson Phase Navigation (Compact Single-Line Index) */
+/* Lesson Phase Navigation (Single Calm Sticky Editorial Stepper) */
 .lesson-plan {
+  position: sticky;
+  top: var(--topbar-h, 58px);
+  z-index: 18;
   margin-top: 0;
   border-top: 0;
-  border-bottom: 1px solid var(--line);
-  background: transparent;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--bg);
   padding: 8px 0 10px;
 }
 
@@ -2177,7 +2180,18 @@ textarea:focus,
   border: 1px dashed var(--line);
 }
 
-/* Margin Drawer */
+/* Margin Drawer & Backdrop Scrim */
+.margin-backdrop[hidden] {
+  display: none;
+}
+
+.margin-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 22, 27, 0.36);
+  z-index: 55;
+}
+
 .margin-drawer[hidden] {
   display: none;
 }
@@ -2187,7 +2201,7 @@ textarea:focus,
   top: 0;
   inset-inline-end: 0;
   bottom: 0;
-  width: min(360px, 92vw);
+  width: min(380px, 94vw);
   background: var(--bg-secondary);
   border-inline-start: 1px solid var(--line-strong);
   box-shadow: var(--shadow-2);
@@ -2217,6 +2231,44 @@ textarea:focus,
   color: var(--muted);
 }
 
+.margin-drawer-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.margin-tab-btn {
+  appearance: none;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--line-control);
+  padding: 10px 8px;
+  min-height: 40px;
+  cursor: pointer;
+  transition: color 140ms var(--ease), border-color 140ms var(--ease), background-color 140ms var(--ease);
+}
+
+.margin-tab-btn:hover {
+  color: var(--ink);
+  background: var(--bg-secondary);
+}
+
+.margin-tab-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.margin-tab-btn.is-on {
+  color: var(--accent-text);
+  border-bottom-color: var(--accent);
+  font-weight: 700;
+}
+
 .margin-drawer-body {
   padding: 16px;
   overflow-y: auto;
@@ -2228,6 +2280,48 @@ textarea:focus,
 .margin-group {
   display: grid;
   gap: 8px;
+}
+
+.margin-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.margin-group-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+.margin-group-link:hover {
+  text-decoration: underline;
+}
+
+.margin-ctx-tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-2);
+  white-space: nowrap;
+}
+
+.margin-err-line,
+.margin-ok-line {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.margin-err-line span {
+  font-weight: 700;
+  color: var(--bad);
+}
+
+.margin-ok-line span {
+  font-weight: 700;
+  color: var(--good);
 }
 
 .margin-group h4 {
@@ -2471,10 +2565,11 @@ textarea:focus,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 14px;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
+  gap: 4px 14px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+  opacity: 0.92;
 }
 
 .unit-quick-label {

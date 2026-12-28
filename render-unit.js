@@ -1531,58 +1531,117 @@ function wireManuscriptReadingRoom() {
   let prefillQuote = '';
   let pendingSelection = null;
 
+  const marginBackdrop = document.getElementById('marginBackdrop');
+  let activeDrawerTab = 'margins'; /* 'margins' | 'context' */
+
+  function setDrawerOpen(open) {
+    if (!drawer || !marginBtn) return;
+    drawer.hidden = !open;
+    if (marginBackdrop) marginBackdrop.hidden = !open;
+    marginBtn.setAttribute('aria-expanded', String(open));
+    if (open && unitToolsDisc && window.innerWidth <= 720) unitToolsDisc.open = false;
+  }
+
   function renderMarginDrawer() {
     if (!drawer || !marginBtn) return;
     const bms = PF.bookmarks(UNIT.id);
     const anns = PF.annotations(UNIT.id);
+    const unitTerms = PF.glossary().filter((t) => t.unitId === UNIT.id);
+    const unitErrors = PF.notebookAll().filter((e) => e.unitId === UNIT.id);
     const total = bms.length + anns.length;
+    const ctxTotal = unitTerms.length + unitErrors.length;
     marginBtn.textContent = total ? `الهوامش والعلامات (${arNum(total)})` : 'الهوامش والعلامات';
+
+    const marginsHtml = `
+      <div class="margin-group">
+        <h4>العلامات المرجعية المحفوظة (${arNum(bms.length)})</h4>
+        ${bms.length ? bms.map((bm) => `
+          <div class="margin-card">
+            <div class="margin-card-top">
+              <a href="#sec-${bm.sectionIdx}" data-jump-sec="${bm.sectionIdx}">${esc(bm.sectionTitle || 'القسم ' + arNum(bm.sectionIdx))}</a>
+              <button type="button" class="link-btn" data-del-bm="${bm.sectionIdx}">إزالة</button>
+            </div>
+            ${bm.snippet ? `<p>${esc(bm.snippet)}</p>` : ''}
+          </div>`).join('') : '<p class="margin-empty">استخدم «حفظ علامة» عند أي قسم للرجوع السريع إليه.</p>'}
+      </div>
+      <div class="margin-group">
+        <h4>الحواشي والتظليلات الشخصية (${arNum(anns.length)})</h4>
+        ${anns.length ? anns.map((an) => `
+          <div class="margin-card">
+            <div class="margin-card-top">
+              <a href="#sec-${an.sectionIdx}" data-jump-sec="${an.sectionIdx}">${esc(an.tag || 'ملاحظة')} · ${esc(an.sectionTitle)}</a>
+              <button type="button" class="link-btn" data-del-ann="${esc(an.id)}">حذف</button>
+            </div>
+            ${an.quote ? `<blockquote class="margin-quote">${esc(an.quote)}</blockquote>` : ''}
+            ${an.note ? `<p>${esc(an.note)}</p>` : ''}
+          </div>`).join('') : '<p class="margin-empty">ظلّل أي عبارة في الدرس أو اضغط «＋ حاشية» لتدوين ملاحظاتك الأكاديمية.</p>'}
+      </div>`;
+
+    const contextHtml = `
+      <div class="margin-group">
+        <div class="margin-group-head">
+          <h4>مصطلحات هذا الدرس (${arNum(unitTerms.length)})</h4>
+          <a class="margin-group-link" href="glossary.html">كل القاموس ←</a>
+        </div>
+        ${unitTerms.length ? unitTerms.map((t) => `
+          <div class="margin-card">
+            <div class="margin-card-top">
+              <b dir="ltr" class="en-text">${esc(t.en)}</b>
+              <span class="margin-ctx-tag">${esc(PF.getTermStatus(t) === 'mastered' ? 'متقَن' : PF.getTermStatus(t) === 'learning' ? 'قيد التثبيت' : 'جديد')}</span>
+            </div>
+            <p>${esc(t.ar)}</p>
+          </div>`).join('') : '<p class="margin-empty">لم تحفظ مصطلحات مرتبطة بهذا الدرس بعد. ستظهر اختياراتك المصطلحية هنا فور حفظها.</p>'}
+      </div>
+      <div class="margin-group">
+        <div class="margin-group-head">
+          <h4>أخطاء مسجّلة في هذا الدرس (${arNum(unitErrors.length)})</h4>
+          <a class="margin-group-link" href="notebook.html">مختبر الأخطاء ←</a>
+        </div>
+        ${unitErrors.length ? unitErrors.map((err) => `
+          <div class="margin-card">
+            <div class="margin-card-top">
+              <strong>${esc(err.q || 'سؤال اختبار')}</strong>
+            </div>
+            <p class="margin-err-line"><span>اختيارك:</span> ${esc(err.chosen || '—')}</p>
+            <p class="margin-ok-line"><span>الصواب:</span> ${esc(err.right || '—')}</p>
+          </div>`).join('') : '<p class="margin-empty">لا أخطاء مسجّلة لهذا الدرس حتى الآن.</p>'}
+      </div>`;
 
     drawer.innerHTML = `
       <div class="margin-drawer-head">
         <div>
-          <strong>هوامش غرفة القراءة</strong>
-          <small>${arNum(bms.length)} علامة · ${arNum(anns.length)} حاشية وتظليل</small>
+          <strong>مكتب الهوامش والسياق</strong>
+          <small>${arNum(bms.length)} علامة · ${arNum(anns.length)} حاشية · ${arNum(unitTerms.length)} مصطلح</small>
         </div>
         <button class="studio-ctrl-btn" type="button" id="closeMarginDrawer">إغلاق</button>
       </div>
-      <div class="margin-drawer-body">
-        <div class="margin-group">
-          <h4>العلامات المرجعية المحفوظة</h4>
-          ${bms.length ? bms.map((bm) => `
-            <div class="margin-card">
-              <div class="margin-card-top">
-                <a href="#sec-${bm.sectionIdx}" data-jump-sec="${bm.sectionIdx}">${esc(bm.sectionTitle || 'القسم ' + arNum(bm.sectionIdx))}</a>
-                <button type="button" class="link-btn" data-del-bm="${bm.sectionIdx}">إزالة</button>
-              </div>
-              ${bm.snippet ? `<p>${esc(bm.snippet)}</p>` : ''}
-            </div>`).join('') : '<p class="margin-empty">استخدم «حفظ علامة» عند أي قسم للرجوع السريع إليه.</p>'}
-        </div>
-        <div class="margin-group">
-          <h4>الحواشي والتظليلات الشخصية</h4>
-          ${anns.length ? anns.map((an) => `
-            <div class="margin-card">
-              <div class="margin-card-top">
-                <a href="#sec-${an.sectionIdx}" data-jump-sec="${an.sectionIdx}">${esc(an.tag || 'ملاحظة')} · ${esc(an.sectionTitle)}</a>
-                <button type="button" class="link-btn" data-del-ann="${esc(an.id)}">حذف</button>
-              </div>
-              ${an.quote ? `<blockquote class="margin-quote">${esc(an.quote)}</blockquote>` : ''}
-              ${an.note ? `<p>${esc(an.note)}</p>` : ''}
-            </div>`).join('') : '<p class="margin-empty">ظلّل أي عبارة في الدرس أو اضغط «＋ حاشية» لتدوين ملاحظاتك الأكاديمية.</p>'}
-        </div>
+      <div class="margin-drawer-tabs" role="tablist" aria-label="أقسام مكتب الهوامش">
+        <button type="button" role="tab" class="margin-tab-btn${activeDrawerTab === 'margins' ? ' is-on' : ''}" aria-selected="${activeDrawerTab === 'margins' ? 'true' : 'false'}" data-drawer-tab="margins">
+          الهوامش والعلامات${total ? ` (${arNum(total)})` : ''}
+        </button>
+        <button type="button" role="tab" class="margin-tab-btn${activeDrawerTab === 'context' ? ' is-on' : ''}" aria-selected="${activeDrawerTab === 'context' ? 'true' : 'false'}" data-drawer-tab="context">
+          مصطلحات وأخطاء الدرس${ctxTotal ? ` (${arNum(ctxTotal)})` : ''}
+        </button>
+      </div>
+      <div class="margin-drawer-body" role="tabpanel">
+        ${activeDrawerTab === 'margins' ? marginsHtml : contextHtml}
       </div>`;
 
-    document.getElementById('closeMarginDrawer').addEventListener('click', () => {
-      drawer.hidden = true;
-      marginBtn.setAttribute('aria-expanded', 'false');
+    const closeBtn = document.getElementById('closeMarginDrawer');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => setDrawerOpen(false));
+    }
+
+    drawer.querySelectorAll('[data-drawer-tab]').forEach((tabBtn) => {
+      tabBtn.addEventListener('click', () => {
+        activeDrawerTab = tabBtn.dataset.drawerTab || 'margins';
+        renderMarginDrawer();
+      });
     });
 
     drawer.querySelectorAll('[data-jump-sec]').forEach((lnk) => {
       lnk.addEventListener('click', () => {
-        if (window.innerWidth < 960) {
-          drawer.hidden = true;
-          marginBtn.setAttribute('aria-expanded', 'false');
-        }
+        setDrawerOpen(false);
       });
     });
 
@@ -1741,11 +1800,18 @@ function wireManuscriptReadingRoom() {
 
   if (marginBtn && drawer) {
     marginBtn.addEventListener('click', () => {
-      drawer.hidden = !drawer.hidden;
-      marginBtn.setAttribute('aria-expanded', String(!drawer.hidden));
-      if (!drawer.hidden && unitToolsDisc && window.innerWidth <= 720) unitToolsDisc.open = false;
+      setDrawerOpen(drawer.hidden);
+      if (!drawer.hidden) renderMarginDrawer();
     });
   }
+  if (marginBackdrop && drawer) {
+    marginBackdrop.addEventListener('click', () => setDrawerOpen(false));
+  }
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && drawer && !drawer.hidden) {
+      setDrawerOpen(false);
+    }
+  });
 
   document.addEventListener('selectionchange', () => {
     if (!pop) return;
