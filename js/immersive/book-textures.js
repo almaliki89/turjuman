@@ -94,11 +94,11 @@ export function createLeatherPBR(maxAniso) {
   const bctx = bumpCanvas.getContext('2d');
   const rctx = roughCanvas.getContext('2d');
 
-  // Rich Precision Observatory Obsidian Slate leather base with subtle tonal variation
+  // Royal Lapis Buckram Cloth base with subtle scholarly weave variation
   const grad = cctx.createLinearGradient(0, 0, size, size);
-  grad.addColorStop(0, '#161D24');
-  grad.addColorStop(0.48, '#10151A');
-  grad.addColorStop(1, '#090C0F');
+  grad.addColorStop(0, '#21477A');
+  grad.addColorStop(0.5, '#1B3B68');
+  grad.addColorStop(1, '#112645');
   cctx.fillStyle = grad;
   cctx.fillRect(0, 0, size, size);
 
@@ -218,11 +218,11 @@ export function createFrontCoverPBR(leatherPBR, maxAniso) {
   mctx.fillStyle = '#000000';
   mctx.fillRect(0, 0, w, h);
 
-  // Subtle photographic center vignette on leather
+  // Subtle studio vignette across the Royal Lapis buckram board
   const vig = ctx.createRadialGradient(w * 0.48, h * 0.45, w * 0.08, w * 0.5, h * 0.5, h * 0.68);
-  vig.addColorStop(0, 'rgba(34, 46, 58, 0.24)');
-  vig.addColorStop(0.62, 'rgba(11, 14, 17, 0.16)');
-  vig.addColorStop(1, 'rgba(5, 7, 9, 0.56)');
+  vig.addColorStop(0, 'rgba(54, 98, 158, 0.22)');
+  vig.addColorStop(0.62, 'rgba(18, 40, 72, 0.14)');
+  vig.addColorStop(1, 'rgba(9, 20, 38, 0.52)');
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, w, h);
 
@@ -324,7 +324,7 @@ export function createFrontCoverPBR(leatherPBR, maxAniso) {
     if (targetCtx === ctx) {
       targetCtx.beginPath();
       targetCtx.arc(0, 0, 232, 0, Math.PI * 2);
-      targetCtx.fillStyle = 'rgba(8, 11, 14, 0.68)';
+      targetCtx.fillStyle = 'rgba(12, 29, 54, 0.78)';
       targetCtx.fill();
     }
     targetCtx.beginPath();
@@ -501,9 +501,9 @@ export function createSpinePBR(leatherPBR, maxAniso) {
 
   // Subtle curved shading across spine girth
   const shade = ctx.createLinearGradient(0, 0, w, 0);
-  shade.addColorStop(0, 'rgba(0,0,0,0.34)');
-  shade.addColorStop(0.5, 'rgba(34,46,58,0.18)');
-  shade.addColorStop(1, 'rgba(0,0,0,0.36)');
+  shade.addColorStop(0, 'rgba(8,18,34,0.38)');
+  shade.addColorStop(0.5, 'rgba(54,98,158,0.18)');
+  shade.addColorStop(1, 'rgba(8,18,34,0.4)');
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, w, h);
 
@@ -571,12 +571,12 @@ export function createEndpaperTexture(maxAniso) {
   canvas.height = h;
   const ctx = canvas.getContext('2d');
 
-  ctx.fillStyle = '#112821';
+  ctx.fillStyle = '#132B4D';
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle Ebru / marbled wave veins in antique gold & muted verdigris
+  // Subtle Ebru / marbled wave veins in ivory gold & pale lapis
   for (let y = -10; y < h + 10; y += 18) {
-    ctx.strokeStyle = y % 36 === 0 ? 'rgba(209, 174, 112, 0.24)' : 'rgba(126, 176, 152, 0.14)';
+    ctx.strokeStyle = y % 36 === 0 ? 'rgba(224, 194, 130, 0.24)' : 'rgba(130, 176, 238, 0.16)';
     ctx.lineWidth = y % 36 === 0 ? 1.4 : 1;
     ctx.beginPath();
     for (let x = 0; x <= w; x += 10) {
@@ -888,7 +888,7 @@ export function createManuscriptPageTexture(maxAniso, side = 'right', spreadInde
   if (side === 'right') {
     ctx.direction = 'rtl';
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#0D2B22';
+    ctx.fillStyle = '#172336';
     const rawTitle = String(data.title || '');
     const titleSize = rawTitle.length > 22 ? 36 : rawTitle.length > 16 ? 42 : 48;
     ctx.font = `700 ${titleSize}px "IBM Plex Sans Arabic", "Amiri", serif`;
@@ -897,19 +897,19 @@ export function createManuscriptPageTexture(maxAniso, side = 'right', spreadInde
     titleLines.forEach((tl, idx) => ctx.fillText(tl, w / 2, titleBaseY + idx * (titleSize + 12)));
 
     const subY = titleLines.length > 1 ? 250 : 238;
-    ctx.fillStyle = '#75541F';
+    ctx.fillStyle = '#8C3220';
     ctx.font = '600 24px "IBM Plex Sans Arabic", sans-serif';
     ctx.fillText(fitSingleLine(ctx, data.subtitle, innerW + 16), w / 2, subY);
 
     // Ornamental divider
     const divY = subY + 44;
-    ctx.strokeStyle = 'rgba(122, 88, 36, 0.58)';
+    ctx.strokeStyle = 'rgba(27, 67, 120, 0.48)';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(150, divY);
     ctx.lineTo(w - 150, divY);
     ctx.stroke();
-    ctx.fillStyle = '#8A6428';
+    ctx.fillStyle = '#9E3B28';
     ctx.beginPath();
     ctx.moveTo(w / 2, divY - 7);
     ctx.lineTo(w / 2 + 7, divY);
@@ -919,7 +919,7 @@ export function createManuscriptPageTexture(maxAniso, side = 'right', spreadInde
     ctx.fill();
 
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#182A23';
+    ctx.fillStyle = '#21272E';
     ctx.font = '500 26px "IBM Plex Sans Arabic", sans-serif';
     const bodyLines = [];
     (data.lines || []).forEach((ln) => {
@@ -939,7 +939,7 @@ export function createManuscriptPageTexture(maxAniso, side = 'right', spreadInde
   } else {
     ctx.direction = 'ltr';
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#0D2B22';
+    ctx.fillStyle = '#172336';
     const rawTitle = String(data.title || '');
     const titleSize = rawTitle.length > 26 ? 27 : 31;
     ctx.font = `700 ${titleSize}px "Source Serif 4", Georgia, serif`;
@@ -948,18 +948,18 @@ export function createManuscriptPageTexture(maxAniso, side = 'right', spreadInde
     titleLines.forEach((tl, idx) => ctx.fillText(tl, w / 2, titleBaseY + idx * (titleSize + 10)));
 
     const subY = titleLines.length > 1 ? 248 : 236;
-    ctx.fillStyle = '#75541F';
+    ctx.fillStyle = '#8C3220';
     ctx.font = '600 16px "IBM Plex Mono", monospace';
     ctx.fillText(fitSingleLine(ctx, data.subtitle, innerW + 16), w / 2, subY);
 
     const divY = subY + 44;
-    ctx.strokeStyle = 'rgba(122, 88, 36, 0.55)';
+    ctx.strokeStyle = 'rgba(27, 67, 120, 0.46)';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(148, divY);
     ctx.lineTo(w - 148, divY);
     ctx.stroke();
-    ctx.fillStyle = '#8A6428';
+    ctx.fillStyle = '#9E3B28';
     ctx.beginPath();
     ctx.moveTo(w / 2, divY - 7);
     ctx.lineTo(w / 2 + 7, divY);
@@ -968,7 +968,7 @@ export function createManuscriptPageTexture(maxAniso, side = 'right', spreadInde
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = '#1E3029';
+    ctx.fillStyle = '#252C34';
     ctx.font = '400 23px "Source Serif 4", Georgia, serif';
     const bodyLines = [];
     (data.lines || []).forEach((ln) => {
@@ -1001,13 +1001,13 @@ export function createSilkRibbonPBR(maxAniso) {
   const ctx = colorCanvas.getContext('2d');
   const bctx = bumpCanvas.getContext('2d');
 
-  ctx.fillStyle = '#6E1E2B';
+  ctx.fillStyle = '#9E3B28';
   ctx.fillRect(0, 0, w, h);
   bctx.fillStyle = '#808080';
   bctx.fillRect(0, 0, w, h);
 
   // Subtle diagonal silk twill weave
-  ctx.strokeStyle = 'rgba(160, 62, 78, 0.22)';
+  ctx.strokeStyle = 'rgba(218, 118, 92, 0.24)';
   bctx.strokeStyle = 'rgba(165, 165, 165, 0.5)';
   ctx.lineWidth = 1;
   bctx.lineWidth = 1;

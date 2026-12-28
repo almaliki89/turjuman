@@ -19,12 +19,12 @@
 .lib-tools {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin: 0 0 14px;
-  padding: 0 0 12px;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 0 0 14px;
   background: transparent;
   border: 0;
-  border-bottom: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
   border-radius: 0;
 }
 
@@ -57,7 +57,7 @@
   min-height: 42px;
   border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
-  background: var(--bg);
+  background: var(--surface);
   color: var(--ink);
   width: 100%;
   transition: border-color 140ms var(--ease);
@@ -75,11 +75,12 @@
 
 .lib-status-tabs {
   display: inline-flex;
-  background: var(--bg);
-  border: 1px solid var(--line-control);
-  border-radius: var(--radius-sm);
-  padding: 3px;
-  gap: 3px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line-control);
+  border-radius: 0;
+  padding: 0;
+  gap: 4px;
   flex-wrap: wrap;
 }
 
@@ -87,15 +88,17 @@
   font: inherit;
   font-size: 13px;
   font-weight: 600;
-  padding: 6px 12px;
-  min-height: 34px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  min-height: 38px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+  margin-bottom: -1px;
+  transition: color 150ms var(--ease), border-color 150ms var(--ease);
 }
 
 .status-tab:hover {
@@ -103,15 +106,16 @@
 }
 
 .status-tab.is-on {
-  background: var(--accent-soft);
+  background: transparent;
   color: var(--accent-text);
-  border-color: var(--accent-text);
+  border-bottom-color: var(--accent);
+  font-weight: 700;
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
   padding-top: 10px;
   border-top: 1px solid var(--line-subtle);
 }
@@ -120,7 +124,7 @@
   font: inherit;
   font-size: 12px;
   font-weight: 500;
-  padding: 5px 10px;
+  padding: 5px 11px;
   min-height: 32px;
   border: 1px solid var(--line-control);
   border-radius: var(--radius-sm);
@@ -137,10 +141,10 @@
 }
 
 .chip.is-on {
-  background: var(--accent-soft);
-  border-color: var(--accent-text);
-  color: var(--accent-text);
-  font-weight: 700;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
 }
 
 /* Book Grid & Open Architectural Monograph Plates */
@@ -180,7 +184,7 @@
   opacity: 0.92;
 }
 
-/* Tactile Living Manuscript Monograph Plate (V5) */
+/* Tactile Archival Press Monograph Plate */
 .book-cover {
   position: relative;
   display: flex;
@@ -188,14 +192,14 @@
   justify-content: space-between;
   padding: 13px 15px 11px 11px;
   min-height: 152px;
-  border-radius: 2px 3px 3px 2px;
-  background: radial-gradient(circle at 46% 36%, rgba(209, 174, 112, 0.14) 0%, transparent 48%), linear-gradient(155deg, var(--plate-bg-top, var(--plate-bg, #0F382E)) 0%, var(--plate-bg, #0B2821) 100%);
-  background-color: var(--plate-bg, #0B2821);
-  color: #F0EBDD;
-  border: 1px solid rgba(209, 174, 112, 0.28);
-  border-top: 2px solid var(--plate-accent, var(--accent));
-  border-right: 5px solid rgba(0, 0, 0, 0.36);
-  box-shadow: inset -7px 0 12px rgba(0, 0, 0, 0.3), 0 8px 18px rgba(0, 0, 0, 0.24);
+  border-radius: 3px 5px 5px 3px;
+  background: radial-gradient(circle at 46% 36%, rgba(232, 208, 152, 0.14) 0%, transparent 48%), linear-gradient(155deg, var(--plate-bg-top, var(--plate-bg, #21477A)) 0%, var(--plate-bg, #16335A) 100%);
+  background-color: var(--plate-bg, #16335A);
+  color: #FBF9F4;
+  border: 1px solid rgba(232, 208, 152, 0.28);
+  border-top: 2px solid var(--plate-accent, #E4C886);
+  border-right: 5px solid rgba(0, 0, 0, 0.34);
+  box-shadow: inset -7px 0 12px rgba(0, 0, 0, 0.26), 0 6px 16px rgba(23, 27, 32, 0.16);
   overflow: hidden;
   transition: transform var(--dur-med, 240ms) var(--ease-standard, ease), box-shadow var(--dur-med, 240ms) var(--ease-standard, ease), border-color var(--dur-fast, 160ms) var(--ease-standard, ease);
 }
@@ -322,12 +326,12 @@
 }
 
 /* Living Manuscript Binding Families (Emerald, Burgundy, Navy, Bronze, Olive, Charcoal) */
-.tone-teal   { --plate-bg-top: #134639; --plate-bg: #0C2E25; --plate-accent: #8FC5A5; }
-.tone-ink    { --plate-bg-top: #162235; --plate-bg: #0E1725; --plate-accent: #D1AE70; }
-.tone-copper { --plate-bg-top: #4A3621; --plate-bg: #2C2014; --plate-accent: #DFBA78; }
-.tone-slate  { --plate-bg-top: #262E2B; --plate-bg: #171D1B; --plate-accent: #B3C2B9; }
-.tone-olive  { --plate-bg-top: #293A2B; --plate-bg: #18241A; --plate-accent: #8CC09B; }
-.tone-plum   { --plate-bg-top: #4A2129; --plate-bg: #2C1217; --plate-accent: #DC9EA8; }
+.tone-teal   { --plate-bg-top: #1E544C; --plate-bg: #143A35; --plate-accent: #E2C686; }
+.tone-ink    { --plate-bg-top: #21477A; --plate-bg: #153159; --plate-accent: #EBD49E; }
+.tone-copper { --plate-bg-top: #7A3B28; --plate-bg: #54271A; --plate-accent: #F0D8A4; }
+.tone-slate  { --plate-bg-top: #37434F; --plate-bg: #232C35; --plate-accent: #D7DEE6; }
+.tone-olive  { --plate-bg-top: #384F32; --plate-bg: #263622; --plate-accent: #DCE2BE; }
+.tone-plum   { --plate-bg-top: #5D2A38; --plate-bg: #3E1B25; --plate-accent: #F0CDD4; }
 
 .book-body {
   display: flex;

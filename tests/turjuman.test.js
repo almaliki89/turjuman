@@ -407,13 +407,15 @@ test('HTML integrity: unboxed index & progress sections, zero stray .dash-panel 
   }
 });
 
-test('platform.js PF core: dark theme default, glossary, error classification, semantic diff, knowledge graph, backup round-trip', () => {
+test('platform.js PF core: light theme default, glossary, error classification, semantic diff, knowledge graph, backup round-trip', () => {
   const { sandbox } = loadContext();
   const PF = sandbox.PF;
 
-  assert.equal(PF.theme(), 'dark');
-  PF.toggleTheme();
   assert.equal(PF.theme(), 'light');
+  PF.toggleTheme();
+  assert.equal(PF.theme(), 'dark');
+  PF.setPrefs({ themeMode: 'reading', numerals: 'latin' });
+  assert.equal(PF.theme(), 'reading');
   PF.setPrefs({ themeMode: 'dark', numerals: 'latin' });
   assert.equal(PF.theme(), 'dark');
   assert.equal(PF.arNum(42), '42');
@@ -903,11 +905,11 @@ test('Omega 0 safety fixes: mutarjim.progress.* backup round-trip, shell theme s
   PF.setPrefs({ themeMode: 'dark' });
   assert.equal(document.documentElement.getAttribute('data-theme'), 'dark');
 
-  // Favicon SVG matches The Precision Observatory palette (Obsidian Slate × Optical Brass × Verdigris-Teal)
+  // Favicon SVG matches The Archival Press palette (Deep Lapis Ink × Ivory × Editorial Vermilion / Gold)
   const logoSvg = readFile('assets/logo-mark.svg');
-  assert.match(logoSvg, /#0B0E11/i, 'logo-mark.svg must use Observatory Obsidian background');
-  assert.match(logoSvg, /#D4A853/i, 'logo-mark.svg must use Observatory Optical Brass accent');
-  assert.match(logoSvg, /#67B7B2/i, 'logo-mark.svg must use Observatory Verdigris-Teal secondary accent');
+  assert.match(logoSvg, /#1B4378/i, 'logo-mark.svg must use Archival Press Deep Lapis Ink background');
+  assert.match(logoSvg, /#C9523B/i, 'logo-mark.svg must use Archival Press Editorial Vermilion accent');
+  assert.match(logoSvg, /#D8A84E/i, 'logo-mark.svg must use Archival Press Archival Gold secondary accent');
 });
 
 test('Omega 1 motion-core.js: respects motion preferences, never traps elements invisible, and cleans up on dispose', () => {

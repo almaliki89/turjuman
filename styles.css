@@ -86,9 +86,10 @@
   min-width: 280px;
   max-width: min(440px, calc(100vw - 28px));
   padding: 10px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--line-strong);
-  border-top: 1px solid var(--accent-line);
+  background: var(--surface);
+  border: 1px solid var(--line-control);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-2);
 }
 
@@ -179,7 +180,7 @@
 /* Unit Hero — Calm Editorial Opening so source text sits above the fold */
 .hero {
   padding: 16px 0 14px;
-  border-bottom: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
 }
 
 .hero h1 {

@@ -1,0 +1,168 @@
+{
+  "generatedAt": "2026-12-28T07:16:27.013Z",
+  "count": 27,
+  "screenshots": [
+    {
+      "file": "01-home-light-1440.png",
+      "url": "/index.html",
+      "theme": "light",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "02-library-editorial-light-1440.png",
+      "url": "/library.html?view=editorial",
+      "theme": "light",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "03-library-constellation-light-1440.png",
+      "url": "/library.html?view=constellation",
+      "theme": "light",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "04-book-light-1440.png",
+      "url": "/book.html?b=basics-01",
+      "theme": "light",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "05-unit-light-1440.png",
+      "url": "/unit.html?b=basics-01&u=01",
+      "theme": "light",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "06-unit02-light-1440.png",
+      "url": "/unit-02.html",
+      "theme": "light",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "07-lab-light-1440.png",
+      "url": "/lab.html",
+      "theme": "light",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "08-workbench-light-1440.png",
+      "url": "/workbench.html",
+      "theme": "light",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "09-progress-light-1440.png",
+      "url": "/progress.html",
+      "theme": "light",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "10-glossary-light-1440.png",
+      "url": "/glossary.html",
+      "theme": "light",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "11-notebook-light-1440.png",
+      "url": "/notebook.html",
+      "theme": "light",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "12-home-dark-1440.png",
+      "url": "/index.html",
+      "theme": "dark",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "13-library-dark-1440.png",
+      "url": "/library.html?view=editorial",
+      "theme": "dark",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "14-unit-reading-1440.png",
+      "url": "/unit.html?b=basics-01&u=01",
+      "theme": "reading",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "15-workbench-dark-1440.png",
+      "url": "/workbench.html",
+      "theme": "dark",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "16-home-laptop-1024.png",
+      "url": "/index.html",
+      "theme": "light",
+      "viewport": "1024x768"
+    },
+    {
+      "file": "17-library-tablet-768.png",
+      "url": "/library.html?view=editorial",
+      "theme": "light",
+      "viewport": "768x1024"
+    },
+    {
+      "file": "18-home-mobile-430.png",
+      "url": "/index.html",
+      "theme": "light",
+      "viewport": "430x932"
+    },
+    {
+      "file": "19-home-mobile-390.png",
+      "url": "/index.html",
+      "theme": "light",
+      "viewport": "390x844"
+    },
+    {
+      "file": "20-library-mobile-390.png",
+      "url": "/library.html?view=editorial",
+      "theme": "light",
+      "viewport": "390x844"
+    },
+    {
+      "file": "21-unit-mobile-390.png",
+      "url": "/unit.html?b=basics-01&u=01",
+      "theme": "light",
+      "viewport": "390x844"
+    },
+    {
+      "file": "22-lab-mobile-390.png",
+      "url": "/lab.html",
+      "theme": "light",
+      "viewport": "390x844"
+    },
+    {
+      "file": "23-workbench-mobile-390.png",
+      "url": "/workbench.html",
+      "theme": "light",
+      "viewport": "390x844"
+    },
+    {
+      "file": "24-glossary-mobile-360.png",
+      "url": "/glossary.html",
+      "theme": "light",
+      "viewport": "360x800"
+    },
+    {
+      "file": "25-notebook-mobile-360.png",
+      "url": "/notebook.html",
+      "theme": "light",
+      "viewport": "360x800"
+    },
+    {
+      "file": "26-unit-margin-drawer-1440.png",
+      "url": "/unit.html?b=basics-01&u=01#marginDrawer",
+      "theme": "light",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "27-mobile-more-sheet-390.png",
+      "url": "/index.html#moreSheet",
+      "theme": "light",
+      "viewport": "390x844"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 const { arNum, esc } = PF;
 
 const PREF_LABELS = {
-  themeMode: { light: 'غرفة القراءة', dark: 'ليل المرصد', reading: 'الطبعة النقدية', system: 'تلقائي (النظام)' },
+  themeMode: { light: 'ضوء القراءة', dark: 'سكون الليل', reading: 'الورق المصقول', system: 'تلقائي (النظام)' },
   fontSize: { sm: 'مضغوط', md: 'قياسي', lg: 'مريح', xl: 'كبير' },
   lineHeight: { tight: 'متقارب', editorial: 'أكاديمي', spacious: 'رحب' },
   readingWidth: { narrow: 'أكاديمي ضيق', standard: 'قياسي', wide: 'واسع' },

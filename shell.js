@@ -22,12 +22,12 @@
   };
 
   const LOGO_MARK_SVG = '<svg class="at-logo-svg" viewBox="0 0 128 128" fill="none" aria-hidden="true">'
-    + '<rect x="8" y="8" width="112" height="112" stroke="#EDEAE1" stroke-width="3" stroke-opacity="0.9"/>'
-    + '<rect x="27.25" y="31.25" width="73.5" height="7.5" fill="#EDEAE1"/>'
-    + '<rect x="60.25" y="35" width="7.5" height="57.5" fill="#EDEAE1"/>'
-    + '<path d="M 31 64 L 31 74 C 31 87.5 43.5 92.5 64 92.5 C 84.5 92.5 97 87.5 97 74 L 97 64" stroke="#EDEAE1" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="round"/>'
-    + '<circle cx="47.5" cy="61.5" r="5.6" fill="#D4A853"/>'
-    + '<circle cx="80.5" cy="61.5" r="5.6" fill="#67B7B2"/>'
+    + '<rect x="8" y="8" width="112" height="112" stroke="#FBF9F4" stroke-width="3" stroke-opacity="0.92"/>'
+    + '<rect x="27.25" y="31.25" width="73.5" height="7.5" fill="#FBF9F4"/>'
+    + '<rect x="60.25" y="35" width="7.5" height="57.5" fill="#FBF9F4"/>'
+    + '<path d="M 31 64 L 31 74 C 31 87.5 43.5 92.5 64 92.5 C 84.5 92.5 97 87.5 97 74 L 97 64" stroke="#FBF9F4" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="round"/>'
+    + '<circle cx="47.5" cy="61.5" r="5.6" fill="#C9523B"/>'
+    + '<circle cx="80.5" cy="61.5" r="5.6" fill="#D8A84E"/>'
     + '</svg>';
 
   function currentPage() {
@@ -222,12 +222,12 @@
     const groups = [
       {
         key: 'themeMode',
-        label: 'مظهر المرصد',
-        hint: 'ليل المرصد، غرفة القراءة، أو الطبعة النقدية',
+        label: 'مظهر صالة القراءة',
+        hint: 'ضوء القراءة، سكون الليل، أو الورق المصقول',
         opts: [
-          { val: 'dark', text: 'ليل المرصد' },
-          { val: 'light', text: 'غرفة القراءة' },
-          { val: 'reading', text: 'الطبعة النقدية' },
+          { val: 'light', text: 'ضوء القراءة' },
+          { val: 'dark', text: 'سكون الليل' },
+          { val: 'reading', text: 'الورق المصقول' },
           { val: 'system', text: 'النظام' }
         ]
       },

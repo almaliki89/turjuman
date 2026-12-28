@@ -1004,7 +1004,7 @@
 
   /* التفضيلات الموحدة ومختبر الطباعة العربية (السمة، الخط، السطر، العرض، الأرقام، العرض الثنائي، الكثافة، الحركة، ثلاثي الأبعاد) */
   const DEFAULT_PREFS = {
-    themeMode: 'dark',          /* 'dark' | 'light' | 'reading' | 'system' */
+    themeMode: 'light',         /* 'light' | 'dark' | 'reading' | 'system' */
     fontSize: 'md',             /* 'sm' | 'md' | 'lg' | 'xl' */
     lineHeight: 'editorial',    /* 'tight' | 'editorial' | 'spacious' */
     readingWidth: 'standard',   /* 'narrow' | 'standard' | 'wide' */
@@ -1020,16 +1020,19 @@
     if (mode === 'reading') return 'reading';
     if (mode === 'dark') return 'dark';
     try {
-      return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     } catch (e) {
-      return 'dark';
+      return 'light';
     }
   }
 
   function prefs() {
     const saved = read(PREFS_KEY, null);
-    let legacyTheme = 'dark';
-    try { legacyTheme = localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'; } catch (e) { /* تجاهل */ }
+    let legacyTheme = 'light';
+    try {
+      const raw = localStorage.getItem(THEME_KEY);
+      if (raw === 'dark' || raw === 'reading' || raw === 'light') legacyTheme = raw;
+    } catch (e) { /* تجاهل */ }
     if (!saved) return { ...DEFAULT_PREFS, themeMode: legacyTheme };
     return { ...DEFAULT_PREFS, ...saved };
   }
