@@ -1,63 +1,59 @@
-# TURJUMAN — Redesign & UX Architecture Implementation Summary (V3)
+# TURJUMAN — Redesign & UX Architecture Implementation Summary (V3 / V3.1)
 ## صالة القراءة والمطبعة · The Archival Press & Daylight Scholar's Desk
 
 **Date:** 2026-12-28  
-**Remote CI Reference (Pre-V3 Base Commit):** Run #26 — `Turjuman CI (Windows)` (`id: 52249212032`, `conclusion: success`, `head_sha: 8146caa5f7b372e3c5de96f6a5feeeb3b1e8ada7`, `2026-12-28T07:36:13Z` → `07:44:01Z`, `https://github.com/almaliki89/turjuman/actions/runs/52249212032`)  
+**Remote CI Reference (Pre-V3.1 HEAD):** Run #27 — `Turjuman CI (Windows)` (`id: 52258872050`, `conclusion: success`, `head_sha: e4145e2f087fcc2e0ee7ebf4c251d543699e87de`, `2026-12-28T08:41:34Z` → `08:48:56Z`, `https://github.com/almaliki89/turjuman/actions/runs/52258872050`)  
 **UX Architecture Plan:** `TURJUMAN_UX_ARCHITECTURE_V3.md`  
-**Visual Strategy (Preserved, Not Redesigned):** `TURJUMAN_NEW_DESIGN_STRATEGY.md` — warm cotton paper `#F7F4EE`, Deep Lapis `#1B4378`, Editorial Vermilion `#9E3B28`, `IBM Plex Sans Arabic`, `Source Serif 4`, daylight-first `light` default + `dark` + `reading`.  
-**Screenshot Review Directories:**
-- `redesign-v2-review/` — fixed and regenerated cleanly (`27/27` semantic assertions PASS, separate from historical `/audit-report/`).
-- `redesign-v3-review/` — fresh V3 UX captures (`18/18` semantic assertions PASS, separate from `redesign-v2-review/` and untouched `tests/visual-baseline.json`).
+**Visual Strategy (Preserved, Not Redesigned):** Warm cotton paper `#F7F4EE`, Deep Lapis `#1B4378`, Editorial Vermilion `#9E3B28`, `IBM Plex Sans Arabic`, `Source Serif 4`, daylight-first `light` default + `dark` + `reading`.
 
 ---
 
-## 1. Historical V2 Capture Correction (Priority 1)
-Prior V2 captures had three capture-script route/selector defects that produced invalid screenshots:
-- `/book.html?b=basics-01` rendered `الكتاب غير موجود` (fixed to `/book.html?b=basics`).
-- `/unit.html?b=basics-01&u=01` rendered `هذه الوحدة لم تُكتب بعد` (fixed to `/unit.html?u=basics-01`).
-- `#marginOpenBtn` did not exist (fixed to `#unitMarginBtn` waiting for `#marginDrawer` visible and `aria-expanded="true"`), and `#mobMoreBtn` now waits for `#atMobSheet` visible.
+## 1. V3.1 End-to-End UX Verification & Windows CI Integration
 
-`redesign-v2-review/capture.js` was updated with strict semantic assertions (HTTP 200, exact HTML titles, forbidden error markers, `UNIT_DATA.id === 'basics-01'`, overflow, and runtime errors) and regenerated cleanly (`27/27 PASS`).
+### A. `package.json` & `.github/workflows/ci.yml`
+- Added `node --check tests/journey.test.js` and `node --check redesign-v3-review/capture.js` to both `build` and `lint` scripts.
+- Added `"test:journey": "node --test tests/journey.test.js"` and `"test:ux:capture": "node redesign-v3-review/capture.js"`.
+- Kept `.github/workflows/ci.yml` strictly Windows-only (`windows-latest`, Node 22) and added two steps before `test:visual:capture` and artifact upload:
+  1. `Run V3 end-to-end UX journey test suite` (`TURJUMAN_JOURNEY_REPORT_PATH: tests/artifacts/ux-v3/journey-results.json`).
+  2. `Run V3 dedicated UX semantic capture (Windows artifacts)` (`TURJUMAN_UX_CAPTURE_DIR`, `TURJUMAN_UX_MANIFEST_PATH`, `TURJUMAN_UX_DIAGNOSTICS_PATH` writing under `tests/artifacts/ux-v3/` so tracked `redesign-v3-review/` files are never overwritten).
+
+### B. Hardened `redesign-v3-review/capture.js`
+- Supports configurable output paths via `TURJUMAN_UX_CAPTURE_DIR`, `TURJUMAN_UX_MANIFEST_PATH`, and `TURJUMAN_UX_DIAGNOSTICS_PATH`.
+- Tracks first-party HTTP 400–599 responses via `page.on('response')` (allowlisting only external `fonts.googleapis.com` / `fonts.gstatic.com`).
+- Enforces route-specific identity and meaningful content checks (`window.BOOKS.length`, `window.UNIT_DATA.id === 'basics-01'`, 5 `.lesson-plan` phases, English source text, active Lab/Workbench tool states, open margin drawer tabs/items, seeded Glossary/Notebook/Progress links).
+- Emits provenance manifest (`schemaVersion: 4` with `commitSha`, `platform`, `arch`, `nodeVersion`, `browserVersion`, `expectedIdentity`, `selectedTool`, `interactiveState`, `errorCounts`, `overflow`, `semanticAssertionsPassed`) and `diagnostics.json`, failing fast on any route error.
+
+### C. Expanded `tests/journey.test.js`
+- **Home:** `#toolGrid.tool-grid-strip` layout, 4-column desktop grid, CTA, Daily Challenge, zero overflow/errors.
+- **Library & Book Monograph:** Dynamic manifest integrity (**23 books / 672 units** from `window.BOOKS`), guided paths, search, status filter, reset, 4 view modes (`editorial`, `shelf`, `catalogue`, `constellation`), desktop 2-col rail, unit filter, non-link check on any planned rows, mobile collapsed `<details>`.
+- **Reading Studio:** 5 lesson phases, font scale & bilingual toggle, real bookmark & annotation UI, drawer focus entry & restoration (`Escape`, backdrop click, close button), tab switch focus retention, reload persistence, quiz completion saving a real error.
+- **Linguistic Lab (5 tools):** Real operations across `anatomy`, `spectrum`, `register`, `collocations`, and `corpus`, unique contextual guides, bridge to `workbench.html`.
+- **Translator Workbench (5 stages):** Real operations across `diff`, `qa`, `radar`, `simulator`, and `portfolio` (including real JSON export download verification), stepper sync, bridge to `lab.html`.
+- **Knowledge Integration:** Pure real UI flow (`glossary.html` `#termForm` → Studio bookmark/annotation/quiz error → `progress.html` `#obsActionCues` → Studio margin drawer verifying plain-text quiz error with no raw HTML tags), plus a clearly labeled seeded fixture check for a unit-linked glossary term in the Studio context tab.
+- **Mobile Matrix:** Zero horizontal overflow and zero errors across `360×800`, `390×844`, and `430×932`.
+- **CI Reporting:** Optional JSON summary via `TURJUMAN_JOURNEY_REPORT_PATH`.
+
+### D. Reading Studio Margin Drawer Accessibility Fix (`render-unit.js`)
+- Opening `#marginDrawer` moves focus to `#closeMarginDrawer`.
+- Closing via `Escape`, `#marginBackdrop` click, or `#closeMarginDrawer` restores focus to `#unitMarginBtn` (or `#unitToolsDisclosure summary` if collapsed on mobile), while skipping restoration for `[data-jump-sec]` anchor jumps.
+- Switching tabs inside `#marginDrawer` restores focus to the newly rendered active tab button.
 
 ---
 
-## 2. V3 UX Architecture & Workflow Transformations (Priorities 2–5)
-
-### A. Home (`index.html`, `dashboard.js`, `platform.css`)
-- Removed duplicated primary unit CTAs across `#continueCard` and the default Living Book context actions (replacing repeated "افتح الوحدة ←" with complementary navigation: `فهرس المرجع`, `تفاصيل الدرس`, `جرّب تحدّي اليوم`).
-- Promoted `#toolGrid.tool-grid-strip` to a balanced full-width 4-column desktop strip (2-col tablet, 1-col mobile) below `.dash-split` so columns `03` and `04` align symmetrically.
-- Converted `#recentGlossary` rows into clickable links back to their source unit (`unit.html?u=...`) with source title hints.
-
-### B. Library (`library.html`, `home.js`, `library.css`)
-- Added `#libGuidedPaths` horizontal discovery strip (`all`, `foundation`, `applied`, `theory`, `active`, `new`) above search/filters, synced with `#statusTabs`, domain chips, and `resetAllFilters()`.
-- Fixed `.lib-paths-band` from stacked grid rows to a compact horizontal flex row after manual V3 screenshot inspection.
-
-### C. Book Monograph (`book.js`, `library.css`)
-- Rebuilt desktop TOC into a 2-column `.book-workspace.has-rail` (`268px minmax(0, 1fr)`): sticky scrollable `#chapterNav` rail on desktop with live progress indicators and IntersectionObserver scroll-spy.
-- Added explicit `.book-status-legend` counters (`جاهزة`, `قيد الدراسة`, `مكتملة`, `قيد الإعداد`) while keeping planned units clearly non-interactive.
-- On mobile (`<= 959px`), collapsed the chapter list into `#bookChaptersMobile` (`<details>`) so unit rows appear immediately.
-
-### D. Reading Studio (`unit.html`, `render-unit.js`, `styles.css`)
-- Made `.lesson-plan` a single calm sticky editorial phase stepper (`position: sticky; top: var(--topbar-h); z-index: 18;`) and softened `.unit-quick-strip`.
-- Added `#marginBackdrop` click-to-dismiss scrim and `Escape` key dismissal to `#marginDrawer`.
-- Added **2 contextual tabs** inside `#marginDrawer`: `الهوامش والعلامات` (bookmarks/annotations) and `مصطلحات وأخطاء الدرس` (real live `PF.glossary()` + `PF.notebookAll()` filtered by `UNIT.id`, with direct links to `glossary.html` / `notebook.html`).
-- Ensured `.margin-tab-btn` passes WCAG 2.2 AA `>= 3.0:1` non-text contrast via `border-bottom: 2px solid var(--line-control)`.
-
-### E. Linguistic Lab vs Translator Workbench (`lab.html`, `lab.js`, `workbench.html`, `workbench.js`, `lab-workbench.css`)
-- **Lab:** Added `#labToolGuide` strip dynamically describing what the active tool analyzes, required input, and translation impact, with a direct bridge link to `workbench.html`.
-- **Workbench:** Added `#wbWorkflowBar` interactive 5-step workflow stepper (`01 مقارنة المسودات → 02 تدقيق QA → 03 تقييم بالرادار → 04 محاكاة مهنية → 05 ملف الأعمال`) synced with `#wbToolTabs` and a bridge link back to `lab.html`.
-- Standalone HTML export in `workbench.js` (`#0B1210` / `#C9A462`) left completely untouched.
-
-### F. Knowledge Hub & Progress (`glossary.js`, `progress.html`, `progress.js`, `platform.css`)
-- Added fallback `book.html?b=...` return-to-context links on Translation Memory decision cards when `bookId` exists without a `unitId`.
-- Added `#obsActionCues` inside `progress.html` / `progress.js` surfacing direct review links strictly from real saved user data (unresolved errors → `notebook.html`, unmastered terms → `glossary.html`, latest annotation/bookmark → `unit.html?u=...`). Hidden when empty; zero fabricated metrics.
+## 2. Prior V3 Architecture Summary (Preserved)
+- **Home (`index.html`, `dashboard.js`, `platform.css`):** Deduplicated CTAs, full-width 4-col `#toolGrid.tool-grid-strip`, clickable `#recentGlossary` unit links.
+- **Library (`library.html`, `home.js`, `library.css`):** Horizontal `#libGuidedPaths` strip synced with search, status tabs, domain chips, and `resetAllFilters()`.
+- **Book Monograph (`book.js`, `library.css`):** 2-column `.book-workspace.has-rail` with sticky `#chapterNav`, scroll-spy, `.book-status-legend`, and mobile collapsed `#bookChaptersMobile`.
+- **Reading Studio (`unit.html`, `render-unit.js`, `styles.css`):** Sticky `.lesson-plan` stepper, `#marginBackdrop`, `Escape` dismissal, 2 contextual tabs (`الهوامش والعلامات` / `مصطلحات وأخطاء الدرس`), dark-mode non-text contrast fix on `.margin-tab-btn`.
+- **Lab & Workbench (`lab.html`, `lab.js`, `workbench.html`, `workbench.js`, `lab-workbench.css`):** `#labToolGuide` + `#wbWorkflowBar` 5-step stepper with bidirectional bridge links.
+- **Knowledge & Progress (`glossary.js`, `progress.html`, `progress.js`, `platform.css`):** TM `book.html?b=...` fallback links and real-data `#obsActionCues`.
 
 ---
 
 ## 3. Protected Invariants Verified
 - `tests/visual-baseline.json` — **untouched** (`sha256:7b53cd06a4bd38c7977f72daeb23c6de2865138d6657ea95c967d2c8bbdb1373`)
-- `.github/workflows/ci.yml` — **untouched** (Windows-only CI)
+- `redesign-v3-review/manifest.json` — **untouched** (`sha256:d7169b62e12262838b6f1630808cb1027ca764defbc2c16468486e4106c8e296`)
 - `data/*` — **untouched** (23 books / 672 units)
 - `/audit-report/` — **untouched** (historical archive)
 - `workbench.js` HTML export palette (`#0B1210` / `#C9A462`) — **untouched**
-- Zero `999px` pill radii across all 5 production CSS files (`atelier.css`, `styles.css`, `library.css`, `platform.css`, `lab-workbench.css`).
+- `mutarjim.*` `localStorage` keys — **untouched**

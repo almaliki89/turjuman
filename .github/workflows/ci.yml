@@ -47,6 +47,18 @@ jobs:
       - name: Run native Windows Chromium browser test suite
         run: npm run test:browser
 
+      - name: Run V3 end-to-end UX journey test suite
+        env:
+          TURJUMAN_JOURNEY_REPORT_PATH: tests/artifacts/ux-v3/journey-results.json
+        run: npm run test:journey
+
+      - name: Run V3 dedicated UX semantic capture (Windows artifacts)
+        env:
+          TURJUMAN_UX_CAPTURE_DIR: tests/artifacts/ux-v3/screenshots
+          TURJUMAN_UX_MANIFEST_PATH: tests/artifacts/ux-v3/manifest.json
+          TURJUMAN_UX_DIAGNOSTICS_PATH: tests/artifacts/ux-v3/diagnostics.json
+        run: npm run test:ux:capture
+
       # Temporary migration stage: Windows visual baseline comparison is NOT active yet.
       # Once a candidate Windows baseline is reviewed and approved in tests/visual-baseline.json,
       # replace this capture-only step with mandatory `npm run test:visual`.

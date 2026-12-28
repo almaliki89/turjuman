@@ -1534,12 +1534,26 @@ function wireManuscriptReadingRoom() {
   const marginBackdrop = document.getElementById('marginBackdrop');
   let activeDrawerTab = 'margins'; /* 'margins' | 'context' */
 
-  function setDrawerOpen(open) {
+  function setDrawerOpen(open, opts = {}) {
     if (!drawer || !marginBtn) return;
+    const wasOpen = !drawer.hidden;
+    const restoreFocus = opts.restoreFocus !== false;
     drawer.hidden = !open;
     if (marginBackdrop) marginBackdrop.hidden = !open;
     marginBtn.setAttribute('aria-expanded', String(open));
-    if (open && unitToolsDisc && window.innerWidth <= 720) unitToolsDisc.open = false;
+    if (open) {
+      if (unitToolsDisc && window.innerWidth <= 720) unitToolsDisc.open = false;
+      renderMarginDrawer();
+      const closeBtn = document.getElementById('closeMarginDrawer');
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
+    } else if (wasOpen && restoreFocus) {
+      if (marginBtn.offsetParent !== null) {
+        marginBtn.focus({ preventScroll: true });
+      } else if (unitToolsDisc) {
+        const sum = unitToolsDisc.querySelector('summary');
+        if (sum) sum.focus({ preventScroll: true });
+      }
+    }
   }
 
   function renderMarginDrawer() {
@@ -1636,12 +1650,14 @@ function wireManuscriptReadingRoom() {
       tabBtn.addEventListener('click', () => {
         activeDrawerTab = tabBtn.dataset.drawerTab || 'margins';
         renderMarginDrawer();
+        const activeBtn = drawer.querySelector(`[data-drawer-tab="${activeDrawerTab}"]`);
+        if (activeBtn) activeBtn.focus({ preventScroll: true });
       });
     });
 
     drawer.querySelectorAll('[data-jump-sec]').forEach((lnk) => {
       lnk.addEventListener('click', () => {
-        setDrawerOpen(false);
+        setDrawerOpen(false, { restoreFocus: false });
       });
     });
 
@@ -1801,7 +1817,6 @@ function wireManuscriptReadingRoom() {
   if (marginBtn && drawer) {
     marginBtn.addEventListener('click', () => {
       setDrawerOpen(drawer.hidden);
-      if (!drawer.hidden) renderMarginDrawer();
     });
   }
   if (marginBackdrop && drawer) {
