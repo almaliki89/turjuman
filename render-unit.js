@@ -1533,6 +1533,109 @@ function wireManuscriptReadingRoom() {
 
   const marginBackdrop = document.getElementById('marginBackdrop');
   let activeDrawerTab = 'margins'; /* 'margins' | 'context' */
+  let savedDrawerBgAttrs = null;
+  let savedDrawerScrollLock = null;
+  let drawerLiveMsg = '';
+
+  function getDrawerFocusable() {
+    if (!drawer || drawer.hidden) return [];
+    const nodes = Array.from(drawer.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    ));
+    return nodes.filter((el) => {
+      if (el.hidden || (el.hasAttribute && el.hasAttribute('hidden'))) return false;
+      if (typeof window.getComputedStyle === 'function') {
+        const cs = window.getComputedStyle(el);
+        if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return false;
+      }
+      return true;
+    });
+  }
+
+  function applyMarginDrawerIsolation() {
+    const targets = [];
+    const workspace = drawer.parentElement;
+    if (workspace) {
+      Array.from(workspace.children).forEach((el) => {
+        if (el !== drawer && el !== marginBackdrop && el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE') {
+          targets.push(el);
+        }
+      });
+      const shell = workspace.parentElement;
+      if (shell) {
+        Array.from(shell.children).forEach((el) => {
+          if (el !== workspace && el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE') {
+            targets.push(el);
+          }
+        });
+        Array.from(document.body.children).forEach((el) => {
+          if (el !== shell && el !== drawer && el !== marginBackdrop && el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE') {
+            targets.push(el);
+          }
+        });
+      }
+    }
+    savedDrawerBgAttrs = targets.map((el) => ({
+      el,
+      hadInert: el.hasAttribute ? el.hasAttribute('inert') : false,
+      inertProp: !!el.inert,
+      hadAriaHidden: el.hasAttribute ? el.hasAttribute('aria-hidden') : false,
+      ariaHiddenVal: el.getAttribute ? el.getAttribute('aria-hidden') : null
+    }));
+    targets.forEach((el) => {
+      el.inert = true;
+      if (el.setAttribute) {
+        el.setAttribute('inert', '');
+        el.setAttribute('aria-hidden', 'true');
+      }
+    });
+
+    const docEl = document.documentElement;
+    const bodyEl = document.body;
+    savedDrawerScrollLock = {
+      docOverflow: docEl && docEl.style ? docEl.style.overflow || '' : '',
+      docOverscroll: docEl && docEl.style ? docEl.style.overscrollBehavior || '' : '',
+      bodyOverflow: bodyEl && bodyEl.style ? bodyEl.style.overflow || '' : '',
+      bodyPaddingRight: bodyEl && bodyEl.style ? bodyEl.style.paddingRight || '' : ''
+    };
+    if (docEl && docEl.style) {
+      const scrollbarW = (typeof window.innerWidth === 'number' && typeof docEl.clientWidth === 'number')
+        ? Math.max(0, window.innerWidth - docEl.clientWidth)
+        : 0;
+      docEl.style.overflow = 'hidden';
+      docEl.style.overscrollBehavior = 'contain';
+      if (bodyEl && bodyEl.style) {
+        bodyEl.style.overflow = 'hidden';
+        if (scrollbarW > 0) bodyEl.style.paddingRight = `${scrollbarW}px`;
+      }
+    }
+  }
+
+  function restoreMarginDrawerIsolation() {
+    if (savedDrawerBgAttrs) {
+      savedDrawerBgAttrs.forEach((s) => {
+        s.el.inert = s.inertProp;
+        if (s.el.setAttribute && s.el.removeAttribute) {
+          if (!s.hadInert) s.el.removeAttribute('inert');
+          else s.el.setAttribute('inert', '');
+          if (s.hadAriaHidden && s.ariaHiddenVal !== null) s.el.setAttribute('aria-hidden', s.ariaHiddenVal);
+          else s.el.removeAttribute('aria-hidden');
+        }
+      });
+      savedDrawerBgAttrs = null;
+    }
+    if (savedDrawerScrollLock) {
+      if (document.documentElement && document.documentElement.style) {
+        document.documentElement.style.overflow = savedDrawerScrollLock.docOverflow;
+        document.documentElement.style.overscrollBehavior = savedDrawerScrollLock.docOverscroll;
+      }
+      if (document.body && document.body.style) {
+        document.body.style.overflow = savedDrawerScrollLock.bodyOverflow;
+        document.body.style.paddingRight = savedDrawerScrollLock.bodyPaddingRight;
+      }
+      savedDrawerScrollLock = null;
+    }
+  }
 
   function setDrawerOpen(open, opts = {}) {
     if (!drawer || !marginBtn) return;
@@ -1543,17 +1646,31 @@ function wireManuscriptReadingRoom() {
     marginBtn.setAttribute('aria-expanded', String(open));
     if (open) {
       if (unitToolsDisc && window.innerWidth <= 720) unitToolsDisc.open = false;
+      drawerLiveMsg = '';
+      if (!wasOpen) applyMarginDrawerIsolation();
       renderMarginDrawer();
       const closeBtn = document.getElementById('closeMarginDrawer');
       if (closeBtn) closeBtn.focus({ preventScroll: true });
-    } else if (wasOpen && restoreFocus) {
-      if (marginBtn.offsetParent !== null) {
-        marginBtn.focus({ preventScroll: true });
-      } else if (unitToolsDisc) {
-        const sum = unitToolsDisc.querySelector('summary');
-        if (sum) sum.focus({ preventScroll: true });
+    } else if (wasOpen) {
+      restoreMarginDrawerIsolation();
+      if (restoreFocus) {
+        const toolsHidden = unitToolsDisc && !unitToolsDisc.open && unitToolsDisc.contains(marginBtn);
+        const canFocusMargin = !toolsHidden && marginBtn.getBoundingClientRect().height > 0;
+        if (canFocusMargin) {
+          marginBtn.focus({ preventScroll: true });
+        } else if (unitToolsDisc) {
+          const sum = unitToolsDisc.querySelector('summary');
+          if (sum) sum.focus({ preventScroll: true });
+        }
       }
     }
+  }
+
+  function escapeAttrSelector(val) {
+    const str = String(val);
+    return (typeof CSS !== 'undefined' && typeof CSS.escape === 'function')
+      ? CSS.escape(str)
+      : str.replace(/["\\]/g, '\\$&');
   }
 
   function renderMarginDrawer() {
@@ -1567,10 +1684,10 @@ function wireManuscriptReadingRoom() {
     marginBtn.textContent = total ? `الهوامش والعلامات (${arNum(total)})` : 'الهوامش والعلامات';
 
     const marginsHtml = `
-      <div class="margin-group">
+      <div class="margin-group" data-margin-group="bookmarks">
         <h4>العلامات المرجعية المحفوظة (${arNum(bms.length)})</h4>
         ${bms.length ? bms.map((bm) => `
-          <div class="margin-card">
+          <div class="margin-card" data-bm-card="${bm.sectionIdx}">
             <div class="margin-card-top">
               <a href="#sec-${bm.sectionIdx}" data-jump-sec="${bm.sectionIdx}">${esc(bm.sectionTitle || 'القسم ' + arNum(bm.sectionIdx))}</a>
               <button type="button" class="link-btn" data-del-bm="${bm.sectionIdx}">إزالة</button>
@@ -1578,10 +1695,10 @@ function wireManuscriptReadingRoom() {
             ${bm.snippet ? `<p>${esc(bm.snippet)}</p>` : ''}
           </div>`).join('') : '<p class="margin-empty">استخدم «حفظ علامة» عند أي قسم للرجوع السريع إليه.</p>'}
       </div>
-      <div class="margin-group">
+      <div class="margin-group" data-margin-group="annotations">
         <h4>الحواشي والتظليلات الشخصية (${arNum(anns.length)})</h4>
         ${anns.length ? anns.map((an) => `
-          <div class="margin-card">
+          <div class="margin-card" data-ann-card="${esc(an.id)}">
             <div class="margin-card-top">
               <a href="#sec-${an.sectionIdx}" data-jump-sec="${an.sectionIdx}">${esc(an.tag || 'ملاحظة')} · ${esc(an.sectionTitle)}</a>
               <button type="button" class="link-btn" data-del-ann="${esc(an.id)}">حذف</button>
@@ -1592,7 +1709,7 @@ function wireManuscriptReadingRoom() {
       </div>`;
 
     const contextHtml = `
-      <div class="margin-group">
+      <div class="margin-group" data-margin-group="terms">
         <div class="margin-group-head">
           <h4>مصطلحات هذا الدرس (${arNum(unitTerms.length)})</h4>
           <a class="margin-group-link" href="glossary.html">كل القاموس ←</a>
@@ -1606,7 +1723,7 @@ function wireManuscriptReadingRoom() {
             <p>${esc(t.ar)}</p>
           </div>`).join('') : '<p class="margin-empty">لم تحفظ مصطلحات مرتبطة بهذا الدرس بعد. ستظهر اختياراتك المصطلحية هنا فور حفظها.</p>'}
       </div>
-      <div class="margin-group">
+      <div class="margin-group" data-margin-group="errors">
         <div class="margin-group-head">
           <h4>أخطاء مسجّلة في هذا الدرس (${arNum(unitErrors.length)})</h4>
           <a class="margin-group-link" href="notebook.html">مختبر الأخطاء ←</a>
@@ -1621,37 +1738,57 @@ function wireManuscriptReadingRoom() {
           </div>`).join('') : '<p class="margin-empty">لا أخطاء مسجّلة لهذا الدرس حتى الآن.</p>'}
       </div>`;
 
+    const isMargins = activeDrawerTab === 'margins';
     drawer.innerHTML = `
       <div class="margin-drawer-head">
         <div>
-          <strong>مكتب الهوامش والسياق</strong>
-          <small>${arNum(bms.length)} علامة · ${arNum(anns.length)} حاشية · ${arNum(unitTerms.length)} مصطلح</small>
+          <strong id="marginDrawerTitle">مكتب الهوامش والسياق</strong>
+          <small id="marginDrawerCounts">${arNum(bms.length)} علامة · ${arNum(anns.length)} حاشية · ${arNum(unitTerms.length)} مصطلح</small>
         </div>
         <button class="studio-ctrl-btn" type="button" id="closeMarginDrawer">إغلاق</button>
       </div>
       <div class="margin-drawer-tabs" role="tablist" aria-label="أقسام مكتب الهوامش">
-        <button type="button" role="tab" class="margin-tab-btn${activeDrawerTab === 'margins' ? ' is-on' : ''}" aria-selected="${activeDrawerTab === 'margins' ? 'true' : 'false'}" data-drawer-tab="margins">
+        <button type="button" role="tab" id="marginTab-margins" aria-controls="marginPanel-margins" class="margin-tab-btn${isMargins ? ' is-on' : ''}" aria-selected="${isMargins ? 'true' : 'false'}" tabindex="${isMargins ? '0' : '-1'}" data-drawer-tab="margins">
           الهوامش والعلامات${total ? ` (${arNum(total)})` : ''}
         </button>
-        <button type="button" role="tab" class="margin-tab-btn${activeDrawerTab === 'context' ? ' is-on' : ''}" aria-selected="${activeDrawerTab === 'context' ? 'true' : 'false'}" data-drawer-tab="context">
+        <button type="button" role="tab" id="marginTab-context" aria-controls="marginPanel-context" class="margin-tab-btn${!isMargins ? ' is-on' : ''}" aria-selected="${!isMargins ? 'true' : 'false'}" tabindex="${!isMargins ? '0' : '-1'}" data-drawer-tab="context">
           مصطلحات وأخطاء الدرس${ctxTotal ? ` (${arNum(ctxTotal)})` : ''}
         </button>
       </div>
-      <div class="margin-drawer-body" role="tabpanel">
-        ${activeDrawerTab === 'margins' ? marginsHtml : contextHtml}
-      </div>`;
+      <div class="margin-drawer-body" id="marginPanel-${activeDrawerTab}" role="tabpanel" aria-labelledby="marginTab-${activeDrawerTab}" tabindex="0">
+        ${isMargins ? marginsHtml : contextHtml}
+      </div>
+      <span class="sr-only" id="marginDrawerStatus" role="status" aria-live="polite">${esc(drawerLiveMsg)}</span>`;
 
     const closeBtn = document.getElementById('closeMarginDrawer');
     if (closeBtn) {
       closeBtn.addEventListener('click', () => setDrawerOpen(false));
     }
 
-    drawer.querySelectorAll('[data-drawer-tab]').forEach((tabBtn) => {
+    const tabBtns = Array.from(drawer.querySelectorAll('[data-drawer-tab]'));
+    const switchTab = (nextTab) => {
+      activeDrawerTab = nextTab === 'context' ? 'context' : 'margins';
+      drawerLiveMsg = '';
+      renderMarginDrawer();
+      const activeBtn = drawer.querySelector(`[data-drawer-tab="${activeDrawerTab}"]`);
+      if (activeBtn) activeBtn.focus({ preventScroll: true });
+    };
+    tabBtns.forEach((tabBtn, tIdx) => {
       tabBtn.addEventListener('click', () => {
-        activeDrawerTab = tabBtn.dataset.drawerTab || 'margins';
-        renderMarginDrawer();
-        const activeBtn = drawer.querySelector(`[data-drawer-tab="${activeDrawerTab}"]`);
-        if (activeBtn) activeBtn.focus({ preventScroll: true });
+        switchTab(tabBtn.dataset.drawerTab || 'margins');
+      });
+      tabBtn.addEventListener('keydown', (ev) => {
+        if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+          ev.preventDefault();
+          const nextIdx = (tIdx + 1) % tabBtns.length;
+          switchTab(tabBtns[nextIdx].dataset.drawerTab || 'margins');
+        } else if (ev.key === 'Home') {
+          ev.preventDefault();
+          switchTab('margins');
+        } else if (ev.key === 'End') {
+          ev.preventDefault();
+          switchTab('context');
+        }
       });
     });
 
@@ -1661,23 +1798,43 @@ function wireManuscriptReadingRoom() {
       });
     });
 
-    drawer.querySelectorAll('[data-del-bm]').forEach((btn) => {
+    drawer.querySelectorAll('[data-del-bm]').forEach((btn, bmIdx) => {
       btn.addEventListener('click', () => {
-        PF.toggleBookmark({ unitId: UNIT.id, sectionIdx: Number(btn.dataset.delBm) });
+        const secIdx = Number(btn.dataset.delBm);
+        PF.toggleBookmark({ unitId: UNIT.id, sectionIdx: secIdx });
+        drawerLiveMsg = 'تمت إزالة العلامة المرجعية.';
         renderAllSectionMargins();
+        if (!drawer.hidden) {
+          const nextBms = drawer.querySelectorAll('[data-del-bm]');
+          const nextAnns = drawer.querySelectorAll('[data-del-ann]');
+          const target = nextBms.length
+            ? nextBms[Math.min(bmIdx, nextBms.length - 1)]
+            : (nextAnns.length ? nextAnns[0] : document.getElementById('closeMarginDrawer'));
+          if (target) target.focus({ preventScroll: true });
+        }
       });
     });
 
-    drawer.querySelectorAll('[data-del-ann]').forEach((btn) => {
+    drawer.querySelectorAll('[data-del-ann]').forEach((btn, annIdx) => {
       btn.addEventListener('click', () => {
-        PF.removeAnnotation(btn.dataset.delAnn);
-        stage.querySelectorAll(`mark.manuscript-hl[data-ann-id="${CSS.escape(btn.dataset.delAnn)}"]`).forEach((mk) => {
+        const annId = btn.dataset.delAnn;
+        PF.removeAnnotation(annId);
+        stage.querySelectorAll(`mark.manuscript-hl[data-ann-id="${escapeAttrSelector(annId)}"]`).forEach((mk) => {
           const parent = mk.parentNode;
           if (!parent) return;
           parent.replaceChild(document.createTextNode(mk.textContent || ''), mk);
           parent.normalize();
         });
+        drawerLiveMsg = 'تم حذف الحاشية.';
         renderAllSectionMargins();
+        if (!drawer.hidden) {
+          const nextAnns = drawer.querySelectorAll('[data-del-ann]');
+          const nextBms = drawer.querySelectorAll('[data-del-bm]');
+          const target = nextAnns.length
+            ? nextAnns[Math.min(annIdx, nextAnns.length - 1)]
+            : (nextBms.length ? nextBms[0] : document.getElementById('closeMarginDrawer'));
+          if (target) target.focus({ preventScroll: true });
+        }
       });
     });
   }
@@ -1823,8 +1980,30 @@ function wireManuscriptReadingRoom() {
     marginBackdrop.addEventListener('click', () => setDrawerOpen(false));
   }
   document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape' && drawer && !drawer.hidden) {
+    if (!drawer || drawer.hidden) return;
+    if (ev.key === 'Escape') {
+      ev.preventDefault();
       setDrawerOpen(false);
+      return;
+    }
+    if (ev.key === 'Tab') {
+      const focusables = getDrawerFocusable();
+      if (!focusables.length) {
+        ev.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (ev.shiftKey) {
+        if (!drawer.contains(active) || active === first) {
+          ev.preventDefault();
+          last.focus({ preventScroll: true });
+        }
+      } else if (!drawer.contains(active) || active === last) {
+        ev.preventDefault();
+        first.focus({ preventScroll: true });
+      }
     }
   });
 

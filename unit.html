@@ -27,7 +27,7 @@
             <button class="studio-ctrl-btn" id="unitFontUp" type="button" title="تكبير خط القراءة">أ+<span class="sr-only"> تكبير خط القراءة</span></button>
             <button class="studio-ctrl-btn" id="unitLeadingBtn" type="button" title="تبديل تباعد الأسطر">تباعد: أكاديمي<span class="sr-only"> — تبديل تباعد الأسطر</span></button>
             <button class="studio-ctrl-btn" id="unitBilingualBtn" type="button" title="تبديل عرض النصوص الثنائية">عرض: متتابع<span class="sr-only"> — تبديل عرض النصوص الثنائية</span></button>
-            <button class="studio-ctrl-btn" id="unitMarginBtn" type="button" aria-expanded="false">الهوامش والعلامات</button>
+            <button class="studio-ctrl-btn" id="unitMarginBtn" type="button" aria-haspopup="dialog" aria-controls="marginDrawer" aria-expanded="false">الهوامش والعلامات</button>
             <button class="studio-ctrl-btn" id="unitFocusBtn" type="button" aria-pressed="false">وضع التركيز</button>
           </div>
         </details>
@@ -39,7 +39,7 @@
     </div>
 
     <div class="margin-backdrop" id="marginBackdrop" hidden></div>
-    <aside class="margin-drawer" id="marginDrawer" hidden aria-label="هوامش القراءة والعلامات المرجعية"></aside>
+    <div class="margin-drawer" id="marginDrawer" role="dialog" aria-modal="true" aria-labelledby="marginDrawerTitle" hidden></div>
 
     <main class="wrap" id="stage">
       <p class="helper">جارٍ تحميل الدرس…</p>

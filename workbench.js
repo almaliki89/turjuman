@@ -89,8 +89,9 @@
 
   /* حالة مكتب ضمان الجودة */
   let qaEntryId = paramUnitId ? `unit:${paramUnitId}` : 'custom';
-  let qaSourceEn = initPreset.sourceEn;
-  let qaTargetAr = (paramUnitId && PF.studioDraft(paramUnitId).translation) || initPreset.draftB;
+  const savedInitialQa = PF.qaStates()[qaEntryId] || null;
+  let qaSourceEn = (savedInitialQa && savedInitialQa.sourceEn) || initPreset.sourceEn;
+  let qaTargetAr = (savedInitialQa && savedInitialQa.targetAr) || (paramUnitId && PF.studioDraft(paramUnitId).translation) || initPreset.draftB;
   let qaStatusMsg = '';
 
   function syncUrlTool() {
@@ -1339,7 +1340,11 @@
     document.getElementById('qaSourceSelect').addEventListener('change', (e) => {
       const val = e.target.value;
       qaEntryId = val;
-      if (val.startsWith('pf:')) {
+      const savedEntry = PF.qaStates()[val];
+      if (savedEntry && (savedEntry.sourceEn || savedEntry.targetAr)) {
+        qaSourceEn = savedEntry.sourceEn || '';
+        qaTargetAr = savedEntry.targetAr || '';
+      } else if (val.startsWith('pf:')) {
         const p = portfolio.find((x) => `pf:${x.id}` === val);
         if (p) { qaSourceEn = p.sourceText || ''; qaTargetAr = p.finalText || ''; }
       } else if (val.startsWith('rev:')) {
