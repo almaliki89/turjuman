@@ -14,25 +14,27 @@
 <body>
 <div class="at-shell" id="atelierShell">
   <div class="at-workspace">
-    <main class="wrap wrap-wide">
-      <section class="page-hero">
-        <div class="hero-masthead">
-          <p class="eyebrow">مرصد التقدّم</p>
-          <span class="masthead-rule" aria-hidden="true"></span>
-          <span class="hero-counterpoint" dir="ltr">Linguistic Observatory &amp; Progress</span>
+    <main class="wrap wrap-wide prog-v4-main">
+
+      <section class="prog-v4-hero">
+        <div class="prog-v4-hero-copy">
+          <div class="hero-masthead">
+            <p class="eyebrow">مرصد التقدّم</p>
+            <span class="masthead-rule" aria-hidden="true"></span>
+            <span class="hero-counterpoint" dir="ltr">Linguistic Observatory &amp; Mastery Sheet</span>
+          </div>
+          <h1 id="profName">مسارك في المنصة</h1>
+          <p class="lede">رصد حقيقي لوحداتك المنجزة، ودقة قراراتك في الاختبارات، وإيقاع تدريبك اليومي، وتوزيع مهاراتك — محفوظ محلياً في متصفحك.</p>
         </div>
-        <h1 id="profName">مسارك في المنصة</h1>
-        <p class="lede">رصد حقيقي لوحداتك المنجزة، ودقة قراراتك في الاختبارات، وإيقاع تدريبك اليومي، وتوزيع مهاراتك — محفوظ محلياً في متصفحك.</p>
+        <section class="stat-grid prog-v4-stats" id="profStats" aria-label="ملخص التقدّم"></section>
       </section>
 
-      <section class="stat-grid" id="profStats" aria-label="ملخص التقدّم"></section>
-
-      <section class="obs-workspace-strip" id="obsWorkspaceStrip" aria-label="حصيلة المرسم الشخصي"></section>
+      <section class="obs-workspace-strip prog-v4-ws" id="obsWorkspaceStrip" aria-label="حصيلة المرسم الشخصي"></section>
 
       <section class="obs-action-cues" id="obsActionCues" aria-label="خطوات المراجعة المباشرة" hidden></section>
 
-      <section class="obs-observatory-grid" aria-label="خريطة المهارات والمرصد اللغوي">
-        <article class="ed-section obs-radar-panel">
+      <section class="obs-observatory-grid prog-v4-grid" aria-label="خريطة المهارات والمرصد اللغوي">
+        <article class="ed-section obs-radar-panel prog-v4-card">
           <div class="ed-section-head">
             <div class="ed-section-title">
               <span class="ed-idx">01</span>
@@ -49,7 +51,7 @@
           </div>
         </article>
 
-        <article class="ed-section obs-taxonomy-panel">
+        <article class="ed-section obs-taxonomy-panel prog-v4-card">
           <div class="ed-section-head">
             <div class="ed-section-title">
               <span class="ed-idx">02</span>
@@ -64,10 +66,10 @@
         </article>
       </section>
 
-      <section class="activity-panel" id="obsActivity" aria-label="سجل ٣٠ يوماً"></section>
+      <section class="activity-panel prog-v4-card prog-v4-activity" id="obsActivity" aria-label="سجل ٣٠ يوماً"></section>
 
-      <div class="obs-split">
-        <section class="ed-section">
+      <div class="obs-split prog-v4-split">
+        <section class="ed-section prog-v4-card">
           <div class="ed-section-head">
             <div class="ed-section-title">
               <span class="ed-idx">03</span>
@@ -77,7 +79,7 @@
           <div id="domainBars" class="domain-bars"></div>
         </section>
 
-        <section class="ed-section">
+        <section class="ed-section prog-v4-card">
           <div class="ed-section-head">
             <div class="ed-section-title">
               <span class="ed-idx">04</span>
@@ -89,46 +91,54 @@
         </section>
       </div>
 
-      <h2 class="sec-title">الخطوة التالية المقترحة</h2>
-      <div id="nextCard" class="continue-card continue-card-sm"></div>
+      <section class="prog-v4-next">
+        <h2 class="sec-title">الخطوة التالية المقترحة</h2>
+        <div id="nextCard" class="continue-card continue-card-sm"></div>
+      </section>
 
-      <div class="obs-bp-head">
-        <h2 class="sec-title">تقدّمك في كل كتاب</h2>
-        <div class="obs-bp-filter" id="bookProgFilter" role="tablist" aria-label="تصفية الكتب حسب الحالة"></div>
-      </div>
-      <div class="book-progress" id="bookProgress"></div>
-
-      <div class="obs-top-split" aria-label="إعدادات الهوية والواجهة">
-        <form class="name-form" id="nameForm">
-          <label>
-            <span>اسمك في المرصد</span>
-            <input id="nameInput" placeholder="مثال: أحمد المالكي">
-          </label>
-          <button class="btn" type="submit">حفظ الهوية</button>
-          <span class="form-msg" id="nameMsg" role="status"></span>
-        </form>
-
-        <section class="obs-prefs-card" aria-label="تخصيص تجربة القراءة والواجهة">
-          <div class="obs-prefs-head">
-            <h2>إعدادات الواجهة الحالية</h2>
-            <button class="btn btn-sm btn-ghost" type="button" id="openPrefsFromObs">تخصيص الواجهة</button>
-          </div>
-          <div class="obs-prefs-grid" id="obsPrefsGrid"></div>
-        </section>
-      </div>
-
-      <h2 class="sec-title">النسخ الاحتياطي والاستعادة</h2>
-      <section class="backup-box">
-        <p class="backup-lede">تقدّمك محفوظ في هذا المتصفح فقط. نزّل ملف JSON يحفظ كل شيء (الوحدات، الاختبارات، القاموس، دفتر الأخطاء، قرارات البوصلة، وتفضيلات القراءة)، واستعده في أي وقت أو على جهاز آخر.</p>
-        <p class="backup-summary" id="backupSummary" aria-live="polite"></p>
-        <div class="backup-actions">
-          <button class="btn" type="button" id="backupBtn">تنزيل النسخة الاحتياطية</button>
-          <label class="btn btn-ghost backup-import" tabindex="0">
-            <input type="file" id="restoreInput" accept="application/json,.json" hidden>
-            استعادة من ملف
-          </label>
-          <span class="form-msg" id="backupMsg" role="status"></span>
+      <section class="prog-v4-ledger-wrap">
+        <div class="obs-bp-head">
+          <h2 class="sec-title">تقدّمك في كل كتاب</h2>
+          <div class="obs-bp-filter" id="bookProgFilter" role="tablist" aria-label="تصفية الكتب حسب الحالة"></div>
         </div>
+        <div class="book-progress" id="bookProgress"></div>
+      </section>
+
+      <section class="prog-v4-settings" aria-label="إعدادات الهوية والواجهة والنسخ الاحتياطي">
+        <div class="obs-top-split prog-v4-top-split">
+          <form class="name-form" id="nameForm">
+            <label>
+              <span>اسمك في المرصد</span>
+              <input id="nameInput" placeholder="مثال: أحمد المالكي">
+            </label>
+            <button class="btn" type="submit">حفظ الهوية</button>
+            <span class="form-msg" id="nameMsg" role="status"></span>
+          </form>
+
+          <section class="obs-prefs-card" aria-label="تخصيص تجربة القراءة والواجهة">
+            <div class="obs-prefs-head">
+              <h2>إعدادات الواجهة الحالية</h2>
+              <button class="btn btn-sm btn-ghost" type="button" id="openPrefsFromObs">تخصيص الواجهة</button>
+            </div>
+            <div class="obs-prefs-grid" id="obsPrefsGrid"></div>
+          </section>
+        </div>
+
+        <section class="backup-box prog-v4-backup">
+          <div>
+            <h2>النسخ الاحتياطي والاستعادة</h2>
+            <p class="backup-lede">تقدّمك محفوظ في هذا المتصفح فقط. نزّل ملف JSON يحفظ كل شيء (الوحدات، الاختبارات، القاموس، دفتر الأخطاء، قرارات البوصلة، وتفضيلات القراءة)، واستعده في أي وقت أو على جهاز آخر.</p>
+            <p class="backup-summary" id="backupSummary" aria-live="polite"></p>
+          </div>
+          <div class="backup-actions">
+            <button class="btn" type="button" id="backupBtn">تنزيل النسخة الاحتياطية</button>
+            <label class="btn btn-ghost backup-import" tabindex="0">
+              <input type="file" id="restoreInput" accept="application/json,.json" hidden>
+              استعادة من ملف
+            </label>
+            <span class="form-msg" id="backupMsg" role="status"></span>
+          </div>
+        </section>
       </section>
 
       <footer class="foot">

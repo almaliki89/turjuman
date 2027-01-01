@@ -14,104 +14,111 @@
 <body>
 <div class="at-shell" id="atelierShell">
   <div class="at-workspace">
-    <main class="wrap wrap-wide">
-      <section class="page-hero page-hero-tabbed">
-        <div class="hero-masthead">
-          <p class="eyebrow">الذاكرة المصطلحية وذاكرة الترجمة</p>
-          <span class="masthead-rule" aria-hidden="true"></span>
-          <span class="hero-counterpoint" dir="ltr">Terminology &amp; Translation Memory</span>
-        </div>
-        <h1 id="glossaryHeroTitle">قاموسك الشخصي: ذاكرة قراراتك لا قوائم جاهزة</h1>
-        <p class="lede" id="termIntro">كل مصطلح تقرّره في درس أو تضيفه هنا يُحفظ مع مصدره وتعليله وحالة إتقانه.</p>
-        <div class="lib-status-tabs tm-mode-tabs" id="glossaryModeTabs">
-          <div class="tm-tablist" role="tablist" aria-label="عرض الذاكرة اللغوية">
-            <button class="status-tab is-on" id="tabGlossaryBtn" type="button" role="tab" aria-selected="true" tabindex="0" aria-controls="glossaryPane" data-tab="glossary">القاموس الشخصي</button>
-            <button class="status-tab" id="tabClustersBtn" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="clustersPane" data-tab="clusters">خريطة الحقول الدلالية</button>
-            <button class="status-tab" id="tabMemoryBtn" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="memoryPane" data-tab="memory">ذاكرة الترجمة وتطور المحاولات</button>
-          </div>
-          <div class="tm-ext-links" aria-label="أدوات تحليلية مكملة">
-            <a class="status-tab status-tab-link" href="lab.html?tool=spectrum">طيف المعنى ←</a>
-            <a class="status-tab status-tab-link" href="lab.html?tool=collocations">التلازمات اللفظية ←</a>
-          </div>
-        </div>
-      </section>
+    <main class="wrap wrap-wide gl-v4-main">
 
-      <div id="glossaryPane" role="tabpanel" aria-labelledby="tabGlossaryBtn">
-        <form class="term-form" id="termForm">
-          <label>
-            <span>المصطلح الإنجليزي</span>
-            <input id="termEn" dir="ltr" required placeholder="consideration">
-          </label>
-          <label>
-            <span>المقابل العربي</span>
-            <input id="termAr" required placeholder="مقابل / عِوَض">
-          </label>
-          <label class="term-note">
-            <span>السياق أو سبب الاختيار (اختياري)</span>
-            <input id="termNote" placeholder="سياق المصطلح أو الملاحظة المنهجية">
-          </label>
-          <label>
-            <span>المجال</span>
-            <select id="termCatInput">
-              <option value="">إضافة شخصية</option>
-              <option value="ترجمة">ترجمة</option>
-              <option value="ترجمة أدبية">ترجمة أدبية</option>
-              <option value="ترجمة قانونية">ترجمة قانونية</option>
-              <option value="ترجمة إعلامية">ترجمة إعلامية</option>
-              <option value="لسانيات">لسانيات</option>
-              <option value="قواعد">قواعد</option>
-              <option value="بلاغة">بلاغة</option>
-            </select>
-          </label>
-          <button class="btn" type="submit">أضف إلى القاموس</button>
-        </form>
-        <p class="form-msg" id="formMsg" role="status"></p>
-
-        <section class="recall-box" id="recallBox" hidden aria-label="تمرين الاستدعاء النشط">
-          <div class="recall-top">
-            <div>
-              <strong class="recall-title">تمرين الاستدعاء النشط</strong>
-              <span class="draft-status recall-meta" id="recallMeta"></span>
+      <div class="gl-v4-shell">
+        <header class="gl-v4-head">
+          <div class="gl-v4-head-copy">
+            <div class="hero-masthead">
+              <p class="eyebrow">الذاكرة المصطلحية وذاكرة الترجمة</p>
+              <span class="masthead-rule" aria-hidden="true"></span>
+              <span class="hero-counterpoint" dir="ltr">Terminology &amp; Translation Memory</span>
             </div>
-            <button class="btn btn-ghost btn-sm" id="recallCloseBtn" type="button">إنهاء المراجعة</button>
+            <h1 id="glossaryHeroTitle">قاموسك الشخصي: ذاكرة قراراتك لا قوائم جاهزة</h1>
+            <p class="lede" id="termIntro">كل مصطلح تقرّره في درس أو تضيفه هنا يُحفظ مع مصدره وتعليله وحالة إتقانه.</p>
           </div>
-          <div id="recallCardHost" class="recall-card"></div>
-        </section>
-
-        <div class="lib-tools">
-          <div class="lib-tools-row">
-            <label class="search">
-              <span>ابحث في مصطلحاتك</span>
-              <input id="termSearch" type="search" placeholder="ابحث بالعربية أو الإنجليزية أو في الملاحظات…">
-            </label>
-            <label class="search search-md">
-              <span>صفِّ حسب المرجع</span>
-              <select id="termBookFilter"></select>
-            </label>
-            <label class="search search-sm">
-              <span>صفِّ حسب المجال</span>
-              <select id="termCatFilter"></select>
-            </label>
-            <div class="nb-actions-group">
-              <button class="btn btn-ghost" id="recallStartBtn" type="button">تمرين الاستدعاء النشط</button>
-              <button class="btn btn-ghost" id="exportBtn" type="button">تصدير CSV</button>
+          <div class="lib-status-tabs tm-mode-tabs gl-v4-tabs" id="glossaryModeTabs">
+            <div class="tm-tablist" role="tablist" aria-label="عرض الذاكرة اللغوية">
+              <button class="status-tab is-on" id="tabGlossaryBtn" type="button" role="tab" aria-selected="true" tabindex="0" aria-controls="glossaryPane" data-tab="glossary">القاموس الشخصي</button>
+              <button class="status-tab" id="tabClustersBtn" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="clustersPane" data-tab="clusters">خريطة الحقول الدلالية</button>
+              <button class="status-tab" id="tabMemoryBtn" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="memoryPane" data-tab="memory">ذاكرة الترجمة وتطور المحاولات</button>
+            </div>
+            <div class="tm-ext-links" aria-label="أدوات تحليلية مكملة">
+              <a class="status-tab status-tab-link" href="lab.html?tool=spectrum">طيف المعنى ←</a>
+              <a class="status-tab status-tab-link" href="lab.html?tool=collocations">التلازمات اللفظية ←</a>
             </div>
           </div>
-          <div class="chips" id="termStatusTabs" role="group" aria-label="تصفية بحالة المراجعة">
-            <button class="chip is-on" type="button" data-st="all">الكل</button>
-            <button class="chip" type="button" data-st="new">جديد</button>
-            <button class="chip" type="button" data-st="learning">قيد التثبيت</button>
-            <button class="chip" type="button" data-st="mastered">متقَن</button>
-          </div>
-        </div>
+        </header>
 
-        <div class="term-mastery-strip" id="termMasteryStrip"></div>
-        <div class="term-list" id="termList"></div>
-        <p class="empty" id="termEmpty" hidden>لا مصطلحات مطابقة هنا. أضف من قسم «قابل» أو «بوصلة القرار الترجمي» داخل أي درس، أو من النموذج أعلاه.</p>
+        <div class="gl-v4-body">
+          <div id="glossaryPane" role="tabpanel" aria-labelledby="tabGlossaryBtn">
+            <form class="term-form gl-v4-form" id="termForm">
+              <label>
+                <span>المصطلح الإنجليزي</span>
+                <input id="termEn" dir="ltr" required placeholder="consideration">
+              </label>
+              <label>
+                <span>المقابل العربي</span>
+                <input id="termAr" required placeholder="مقابل / عِوَض">
+              </label>
+              <label class="term-note">
+                <span>السياق أو سبب الاختيار (اختياري)</span>
+                <input id="termNote" placeholder="سياق المصطلح أو الملاحظة المنهجية">
+              </label>
+              <label>
+                <span>المجال</span>
+                <select id="termCatInput">
+                  <option value="">إضافة شخصية</option>
+                  <option value="ترجمة">ترجمة</option>
+                  <option value="ترجمة أدبية">ترجمة أدبية</option>
+                  <option value="ترجمة قانونية">ترجمة قانونية</option>
+                  <option value="ترجمة إعلامية">ترجمة إعلامية</option>
+                  <option value="لسانيات">لسانيات</option>
+                  <option value="قواعد">قواعد</option>
+                  <option value="بلاغة">بلاغة</option>
+                </select>
+              </label>
+              <button class="btn" type="submit">أضف إلى القاموس</button>
+            </form>
+            <p class="form-msg" id="formMsg" role="status"></p>
+
+            <section class="recall-box" id="recallBox" hidden aria-label="تمرين الاستدعاء النشط">
+              <div class="recall-top">
+                <div>
+                  <strong class="recall-title">تمرين الاستدعاء النشط</strong>
+                  <span class="draft-status recall-meta" id="recallMeta"></span>
+                </div>
+                <button class="btn btn-ghost btn-sm" id="recallCloseBtn" type="button">إنهاء المراجعة</button>
+              </div>
+              <div id="recallCardHost" class="recall-card"></div>
+            </section>
+
+            <div class="lib-tools gl-v4-filters">
+              <div class="lib-tools-row">
+                <label class="search">
+                  <span>ابحث في مصطلحاتك</span>
+                  <input id="termSearch" type="search" placeholder="ابحث بالعربية أو الإنجليزية أو في الملاحظات…">
+                </label>
+                <label class="search search-md">
+                  <span>صفِّ حسب المرجع</span>
+                  <select id="termBookFilter"></select>
+                </label>
+                <label class="search search-sm">
+                  <span>صفِّ حسب المجال</span>
+                  <select id="termCatFilter"></select>
+                </label>
+                <div class="nb-actions-group">
+                  <button class="btn btn-ghost" id="recallStartBtn" type="button">تمرين الاستدعاء النشط</button>
+                  <button class="btn btn-ghost" id="exportBtn" type="button">تصدير CSV</button>
+                </div>
+              </div>
+              <div class="chips" id="termStatusTabs" role="group" aria-label="تصفية بحالة المراجعة">
+                <button class="chip is-on" type="button" data-st="all">الكل</button>
+                <button class="chip" type="button" data-st="new">جديد</button>
+                <button class="chip" type="button" data-st="learning">قيد التثبيت</button>
+                <button class="chip" type="button" data-st="mastered">متقَن</button>
+              </div>
+            </div>
+
+            <div class="term-mastery-strip" id="termMasteryStrip"></div>
+            <div class="term-list" id="termList"></div>
+            <p class="empty" id="termEmpty" hidden>لا مصطلحات مطابقة هنا. أضف من قسم «قابل» أو «بوصلة القرار الترجمي» داخل أي درس، أو من النموذج أعلاه.</p>
+          </div>
+
+          <section id="clustersPane" class="tm-pane" role="tabpanel" aria-labelledby="tabClustersBtn" hidden aria-label="خريطة الحقول الدلالية للمصطلحات"></section>
+          <section id="memoryPane" class="tm-pane" role="tabpanel" aria-labelledby="tabMemoryBtn" hidden aria-label="ذاكرة الترجمة وتطور المحاولات"></section>
+        </div>
       </div>
-
-      <section id="clustersPane" class="tm-pane" role="tabpanel" aria-labelledby="tabClustersBtn" hidden aria-label="خريطة الحقول الدلالية للمصطلحات"></section>
-      <section id="memoryPane" class="tm-pane" role="tabpanel" aria-labelledby="tabMemoryBtn" hidden aria-label="ذاكرة الترجمة وتطور المحاولات"></section>
 
       <footer class="foot">
         <p>الذاكرة المصطلحية محفوظة في متصفحك، وتُصدَّر كملف CSV بترميز UTF-8 يفتح مباشرةً في Excel أو Sheets.</p>

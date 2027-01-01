@@ -14,34 +14,58 @@
 <body>
 <div class="at-shell" id="atelierShell">
   <div class="at-workspace">
-    <main class="wrap wrap-wide">
+    <main class="wrap wrap-wide home-v4-main">
 
-      <section class="dash-hero living-hero">
-        <div class="dash-hero-text">
-          <div class="hero-masthead">
-            <p class="eyebrow">تُرْجُمان · مَرْصَد المَعنى</p>
-            <span class="masthead-rule" aria-hidden="true"></span>
-            <span class="hero-counterpoint" dir="ltr">Observatory of Meaning</span>
-          </div>
-          <h1 id="greet">مساحتك الهادئة لممارسة الترجمة</h1>
-          <p class="lede">اقرأ الفصل، قابل بين الترجمتين، حرّر قرارك، اختبر فهمك، ثم اجمع مصطلحاتك وأخطاءك في مكان واحد.</p>
-          <p class="dash-context" id="dashContext">«المعنى لا يُنقل، بل يُكتشف.»</p>
-          <div class="hero-action-bar">
-            <div class="hero-actions">
-              <a class="btn" id="heroPrimaryCta" href="library.html">ابدأ رحلتك ←</a>
-              <a class="btn btn-ghost" href="library.html">استكشف المكتبة</a>
+      <section class="home-opening-desk" aria-label="مكتب التعلّم الشخصي">
+        <div class="home-desk-primary">
+          <header class="home-desk-head">
+            <div class="home-desk-title">
+              <div class="hero-masthead">
+                <p class="eyebrow">تُرْجُمان · مَرْصَد المَعنى</p>
+                <span class="masthead-rule" aria-hidden="true"></span>
+                <span class="hero-counterpoint" dir="ltr">Personal Translation Desk</span>
+              </div>
+              <h1 id="greet">مساحتك الهادئة لممارسة الترجمة</h1>
+              <p class="dash-context" id="dashContext">«المعنى لا يُنقل، بل يُكتشف.»</p>
             </div>
-            <aside class="streak-card hero-streak" aria-label="سلسلة التعلّم اليومية">
+            <aside class="streak-card hero-streak home-streak" aria-label="سلسلة التعلّم اليومية">
               <span class="streak-num" id="streakNum">٠</span>
               <div class="streak-meta">
                 <span class="streak-label">يوم متواصل</span>
                 <span class="streak-sub" id="streakSub">استمرارية التدريب</span>
               </div>
             </aside>
+          </header>
+
+          <div id="continueCard" class="continue-card home-continue" aria-live="polite"></div>
+
+          <div class="home-desk-actions">
+            <a class="btn" id="heroPrimaryCta" href="library.html">ابدأ رحلتك ←</a>
+            <a class="btn btn-ghost" href="library.html">استكشف المكتبة</a>
           </div>
         </div>
 
-        <div class="living-book-stage" id="livingBookStage" aria-label="مخطوط تُرْجُمان ثلاثي الأبعاد التفاعلي">
+        <aside id="dailyChallengeCard" class="daily-card home-daily" aria-label="تحدي اليوم الترجمي">
+          <div class="daily-head">
+            <span class="daily-kicker">تحدّي اليوم الترجمي</span>
+            <span class="daily-source" id="dailySource">جارٍ التحضير…</span>
+          </div>
+          <p class="helper daily-intro">جملة حقيقية من منهج اليوم لتختبر حدسك قبل فتح الدرس.</p>
+        </aside>
+      </section>
+
+      <section class="stat-grid home-ledger" id="statGrid" aria-label="إحصاءاتك"></section>
+
+      <section class="home-shelf-band" aria-label="المراجع النشطة والمخطوط التفاعلي">
+        <div class="home-shelf-col">
+          <div class="ed-section-head home-band-head">
+            <h2 class="ed-section-title"><span class="ed-idx" aria-hidden="true">01</span><span>كتب مسارك النشطة</span></h2>
+            <a href="library.html">المكتبة كاملة ←</a>
+          </div>
+          <div id="miniBooks" class="mini-books home-mini-books"></div>
+        </div>
+
+        <div class="living-book-stage home-manuscript-card" id="livingBookStage" aria-label="مخطوط تُرْجُمان ثلاثي الأبعاد التفاعلي">
           <div class="living-book-mount" id="livingBookCanvasMount" tabindex="0" role="button" aria-label="انقر أو اضغط Enter لفتح أو إغلاق مخطوط تُرْجُمان"></div>
 
           <div class="living-book-fallback" id="livingBookFallback" hidden>
@@ -68,23 +92,17 @@
         </div>
       </section>
 
-      <section class="dash-hero-split">
-        <div id="continueCard" class="continue-card" aria-live="polite"></div>
-        <aside id="dailyChallengeCard" class="daily-card" aria-label="تحدي اليوم الترجمي">
-          <div class="daily-head">
-            <span class="daily-kicker">تحدّي اليوم الترجمي</span>
-            <span class="daily-source" id="dailySource">جارٍ التحضير…</span>
-          </div>
-          <p class="helper daily-intro">جملة حقيقية من منهج اليوم لتختبر حدسك قبل فتح الدرس.</p>
-        </aside>
+      <section class="home-tools-band" aria-label="وصول سريع للأدوات البحثية">
+        <div class="ed-section-head home-band-head">
+          <h2 class="ed-section-title"><span class="ed-idx" aria-hidden="true">02</span><span>أدوات البحث والتحرير والمراجعة</span></h2>
+        </div>
+        <div class="tool-grid tool-grid-strip home-tool-strip" id="toolGrid"></div>
       </section>
 
-      <section class="stat-grid" id="statGrid" aria-label="إحصاءاتك"></section>
-
-      <section class="dash-perf-split">
+      <section class="dash-perf-split home-insights-grid">
         <section class="ed-section" aria-label="مؤشرات الأداء الترجمي">
           <div class="ed-section-head">
-            <h2 class="ed-section-title"><span class="ed-idx" aria-hidden="true">01</span><span>أبعاد الأداء الترجمي</span></h2>
+            <h2 class="ed-section-title"><span class="ed-idx" aria-hidden="true">03</span><span>أبعاد الأداء الترجمي</span></h2>
             <a href="progress.html">المرصد الكامل ←</a>
           </div>
           <div id="perfPanel" class="perf-list"></div>
@@ -92,7 +110,7 @@
 
         <section class="ed-section" aria-label="رؤى التعلّم وخريطة النشاط">
           <div class="ed-section-head">
-            <h2 class="ed-section-title"><span class="ed-idx" aria-hidden="true">02</span><span>رؤى التعلّم وإيقاع الأسابيع</span></h2>
+            <h2 class="ed-section-title"><span class="ed-idx" aria-hidden="true">04</span><span>رؤى التعلّم وإيقاع الأسابيع</span></h2>
             <a href="progress.html#obsActivity">سجل ٣٠ يوماً ←</a>
           </div>
           <div id="insightsList" class="insights-list"></div>
@@ -100,10 +118,10 @@
         </section>
       </section>
 
-      <div class="dash-split">
+      <div class="dash-split home-knowledge-grid">
         <section class="ed-section">
           <div class="ed-section-head">
-            <h2 class="ed-section-title"><span class="ed-idx" aria-hidden="true">03</span><span>أخطاء وقرارات تستحق المراجعة</span></h2>
+            <h2 class="ed-section-title"><span class="ed-idx" aria-hidden="true">05</span><span>أخطاء وقرارات تستحق المراجعة</span></h2>
             <a href="notebook.html">مختبر الأخطاء ←</a>
           </div>
           <div id="recentNotes" class="recent-notes"></div>
@@ -112,20 +130,12 @@
 
         <section class="ed-section">
           <div class="ed-section-head">
-            <h2 class="ed-section-title"><span class="ed-idx" aria-hidden="true">04</span><span>من ذاكرتك المصطلحية</span></h2>
+            <h2 class="ed-section-title"><span class="ed-idx" aria-hidden="true">06</span><span>من ذاكرتك المصطلحية</span></h2>
             <a href="glossary.html">فتح قاموسي ←</a>
           </div>
           <div id="recentGlossary" class="recent-terms"></div>
         </section>
       </div>
-
-      <div class="tool-grid tool-grid-strip" id="toolGrid" aria-label="وصول سريع للأدوات البحثية"></div>
-
-      <h2 class="sec-title">
-        <span><span class="ed-idx" aria-hidden="true">05</span> كتب مسارك النشطة</span>
-        <small><a href="library.html">تصفّح المكتبة كاملة</a></small>
-      </h2>
-      <div id="miniBooks" class="mini-books"></div>
 
       <footer class="foot">
         <p>تُرْجُمان — من اللفظ إلى المعنى. بيئة تدريب محلية: ٢٣ مرجعاً في الترجمة واللغة، وكل وحدة درس تفاعلي متكامل.</p>

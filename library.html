@@ -14,74 +14,88 @@
 <body>
 <div class="at-shell" id="atelierShell">
   <div class="at-workspace">
-    <main class="wrap wrap-wide">
-      <div class="lib-intro">
-      <section class="page-hero">
-        <div class="hero-masthead">
-          <p class="eyebrow">المكتبة الأكاديمية</p>
-          <span class="masthead-rule" aria-hidden="true"></span>
-          <span class="hero-counterpoint" dir="ltr">Monographs &amp; Knowledge Constellation</span>
+    <main class="wrap wrap-wide lib-v4-main">
+
+      <header class="lib-v4-head">
+        <div class="lib-v4-head-copy">
+          <div class="hero-masthead">
+            <p class="eyebrow">المكتبة الأكاديمية</p>
+            <span class="masthead-rule" aria-hidden="true"></span>
+            <span class="hero-counterpoint" dir="ltr">Curatorial Monograph Catalogue</span>
+          </div>
+          <h1>مكتبة المترجم — ٢٣ مرجعاً في الترجمة واللغة</h1>
+          <p class="lede" id="statLine">جارٍ التحميل…</p>
         </div>
-        <h1>مكتبة المترجم — ٢٣ مرجعاً في الترجمة واللغة</h1>
-        <p class="lede" id="statLine">جارٍ التحميل…</p>
-      </section>
-
-      <section class="recent-opened-wrap" id="recentOpenedWrap" hidden>
-        <div class="recent-opened-head">
-          <h2>مراجع فتحتها مؤخراً</h2>
+        <div class="lib-v4-head-end">
+          <div class="lib-status-tabs lib-view-switcher" id="viewModeTabs" role="group" aria-label="طريقة عرض المكتبة">
+            <button class="status-tab is-on" type="button" data-view="editorial">عرض المجلة</button>
+            <button class="status-tab" type="button" data-view="shelf">رف المجلدات</button>
+            <button class="status-tab" type="button" data-view="catalogue">الفهرس المختصر</button>
+            <button class="status-tab" type="button" data-view="constellation">كوكبة المعرفة</button>
+          </div>
         </div>
-        <div class="recent-opened-strip" id="recentOpenedStrip"></div>
-      </section>
+      </header>
 
-      <section class="lib-paths-band" id="libGuidedPaths" aria-label="مسارات اكتشاف موجّهة">
-        <span class="lib-paths-label">مسارات سريعة:</span>
-        <button class="lib-path-btn is-on" type="button" data-path="all">كل المراجع</button>
-        <button class="lib-path-btn" type="button" data-path="foundation">التأسيس والترجمة العامة</button>
-        <button class="lib-path-btn" type="button" data-path="applied">التخصص والترجمة المهنية</button>
-        <button class="lib-path-btn" type="button" data-path="theory">النظرية واللسانيات والبلاغة</button>
-        <button class="lib-path-btn" type="button" data-path="active">قيد الدراسة</button>
-        <button class="lib-path-btn" type="button" data-path="new">لم أبدأها بعد</button>
-      </section>
-
-      <div class="lib-tools">
-        <div class="lib-tools-row">
-          <label class="search search-grow">
-            <span>بحث المكتبة</span>
-            <input id="libSearch" type="search" placeholder="ابحث باسم الكتاب أو المؤلف أو الميدان — مثال: الترجمة القانونية، غزالة، لاندرز…">
-          </label>
-          <details class="lib-filters-disclosure" id="libFiltersDisclosure" open>
-            <summary class="lib-filters-toggle">تصفية متقدمة</summary>
-            <div class="lib-filters-body">
-              <div class="lib-status-tabs" id="statusTabs" role="group" aria-label="تصفية بحالة الدراسة">
-                <button class="status-tab is-on" type="button" data-status="all">الكل</button>
-                <button class="status-tab" type="button" data-status="active">قيد الدراسة</button>
-                <button class="status-tab" type="button" data-status="done">مكتمل</button>
-                <button class="status-tab" type="button" data-status="new">لم يبدأ</button>
-              </div>
-              <div class="chips" id="domainChips" aria-label="تصفية بالميدان"></div>
+      <div class="lib-v4-workspace">
+        <aside class="lib-v4-rail" aria-label="البحث والتصنيف والتصفية">
+          <div class="lib-intro">
+            <div class="lib-tools lib-rail-search">
+              <label class="search">
+                <span>بحث المكتبة</span>
+                <input id="libSearch" type="search" placeholder="ابحث بالكتاب أو المؤلف أو الميدان…">
+              </label>
             </div>
-          </details>
-        </div>
-      </div>
 
-      <div class="lib-view-bar">
-        <div class="lib-view-meta">
-          <span class="lib-count-note" id="libCountNote"></span>
-          <button class="lib-reset-btn" id="libResetFilters" type="button" hidden>مسح التصفية</button>
-        </div>
-        <div class="lib-status-tabs" id="viewModeTabs" role="group" aria-label="طريقة عرض المكتبة">
-          <button class="status-tab is-on" type="button" data-view="editorial">عرض المجلة</button>
-          <button class="status-tab" type="button" data-view="shelf">رف المجلدات</button>
-          <button class="status-tab" type="button" data-view="catalogue">الفهرس المختصر</button>
-          <button class="status-tab" type="button" data-view="constellation">كوكبة المعرفة</button>
-        </div>
-      </div>
-      </div>
+            <div class="lib-rail-status">
+              <span class="lib-rail-count" id="libCountNote"></span>
+              <button class="lib-reset-btn" id="libResetFilters" type="button" hidden>مسح التصفية</button>
+            </div>
 
-      <section class="shelf-shell" id="shelfShell" hidden aria-label="رف المجلدات ومعاينة المراجع"></section>
-      <section class="constellation-shell" id="constellationShell" hidden aria-label="كوكبة المعرفة والعلاقات المنهجية"></section>
-      <div class="book-grid" id="bookGrid"></div>
-      <p class="empty" id="noBooks" hidden>لا كتاب يطابق بحثك الحالي. جرّب كلمة أخرى أو أعد التصفية إلى «الكل».</p>
+            <section class="lib-paths-band lib-rail-paths" id="libGuidedPaths" aria-label="مسارات اكتشاف موجّهة">
+              <span class="lib-paths-label">مسارات الاكتشاف</span>
+              <button class="lib-path-btn is-on" type="button" data-path="all">كل المراجع</button>
+              <button class="lib-path-btn" type="button" data-path="foundation">التأسيس والترجمة العامة</button>
+              <button class="lib-path-btn" type="button" data-path="applied">التخصص والترجمة المهنية</button>
+              <button class="lib-path-btn" type="button" data-path="theory">النظرية واللسانيات والبلاغة</button>
+              <button class="lib-path-btn" type="button" data-path="active">قيد الدراسة</button>
+              <button class="lib-path-btn" type="button" data-path="new">لم أبدأها بعد</button>
+            </section>
+
+            <details class="lib-filters-disclosure lib-rail-filters" id="libFiltersDisclosure" open>
+              <summary class="lib-filters-toggle">الحالة والميادين</summary>
+              <div class="lib-filters-body">
+                <div class="lib-rail-group">
+                  <span class="lib-paths-label">حالة الدراسة</span>
+                  <div class="lib-status-tabs lib-rail-tabs" id="statusTabs" role="group" aria-label="تصفية بحالة الدراسة">
+                    <button class="status-tab is-on" type="button" data-status="all">الكل</button>
+                    <button class="status-tab" type="button" data-status="active">قيد الدراسة</button>
+                    <button class="status-tab" type="button" data-status="done">مكتمل</button>
+                    <button class="status-tab" type="button" data-status="new">لم يبدأ</button>
+                  </div>
+                </div>
+                <div class="lib-rail-group">
+                  <span class="lib-paths-label">الميدان المعرفي</span>
+                  <div class="chips lib-rail-chips" id="domainChips" aria-label="تصفية بالميدان"></div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </aside>
+
+        <section class="lib-v4-stage" aria-label="نتائج ومراجع المكتبة">
+          <section class="recent-opened-wrap" id="recentOpenedWrap" hidden>
+            <div class="recent-opened-head">
+              <h2>مراجع فتحتها مؤخراً</h2>
+            </div>
+            <div class="recent-opened-strip" id="recentOpenedStrip"></div>
+          </section>
+
+          <section class="shelf-shell" id="shelfShell" hidden aria-label="رف المجلدات ومعاينة المراجع"></section>
+          <section class="constellation-shell" id="constellationShell" hidden aria-label="كوكبة المعرفة والعلاقات المنهجية"></section>
+          <div class="book-grid" id="bookGrid"></div>
+          <p class="empty" id="noBooks" hidden>لا كتاب يطابق بحثك الحالي. جرّب كلمة أخرى أو أعد التصفية إلى «الكل».</p>
+        </section>
+      </div>
 
       <footer class="foot">
         <p>كل كتاب يُدرَّس بمنهجه الأصلي: أقسام الوحدة وأسماء الدروس تتبع طريقة مؤلفه، لا قالباً واحداً مفروضاً.</p>

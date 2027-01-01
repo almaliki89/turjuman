@@ -15,29 +15,34 @@
 <body>
 <div class="at-shell" id="atelierShell">
   <div class="at-workspace">
-    <main class="wrap wrap-wide">
-      <section class="v4-hero">
-        <div>
-          <div class="hero-masthead">
-            <p class="eyebrow">المختبر اللغوي والمدوّنة</p>
-            <span class="masthead-rule" aria-hidden="true"></span>
-            <span class="hero-counterpoint" dir="ltr">Linguistic Laboratory &amp; Parallel Corpus</span>
+    <main class="wrap wrap-wide lab-v4-main">
+
+      <div class="lab-v4-split">
+        <aside class="lab-v4-rail" aria-label="أدوات المختبر اللغوي">
+          <div class="lab-v4-rail-head">
+            <span class="eyebrow">المختبر اللغوي</span>
+            <h1>بيئة التحليل والمدوّنة</h1>
+            <p class="lab-v4-rail-desc">٥ أدوات بحثية مبنية على مراجع المنهج لتشريح الجمل وطيف المعنى والسجلات والتلازمات.</p>
           </div>
-          <h1>فكّك البنية، واستكشف طيف المعنى، وابحث في شواهد المنهج</h1>
-          <p class="lede">خمس بيئات تفاعلية مبنية على مراجع تُرْجُمان الـ ٢٣ ووحداتها الـ ٦٧٢ لتحليل الجمل، وتبدّل المعاني السياقية، وتقلّب السجلات، والتلازمات، والمدوّنة المتوازية.</p>
-        </div>
-        <div class="v4-tool-tabs" id="labToolTabs" role="tablist" aria-label="أدوات المختبر اللغوي">
-          <button class="v4-tab-btn is-on" type="button" role="tab" aria-selected="true" data-tool="anatomy">٠١. تشريح الجملة</button>
-          <button class="v4-tab-btn" type="button" role="tab" aria-selected="false" data-tool="spectrum">٠٢. طيف المعنى</button>
-          <button class="v4-tab-btn" type="button" role="tab" aria-selected="false" data-tool="register">٠٣. مرسم الأسلوب</button>
-          <button class="v4-tab-btn" type="button" role="tab" aria-selected="false" data-tool="collocations">٠٤. التلازمات اللفظية</button>
-          <button class="v4-tab-btn" type="button" role="tab" aria-selected="false" data-tool="corpus">٠٥. المدوّنة المتوازية</button>
-        </div>
-      </section>
 
-      <div class="v4-guide-strip" id="labToolGuide" aria-live="polite"></div>
+          <div class="v4-tool-tabs lab-v4-tabs" id="labToolTabs" role="tablist" aria-label="أدوات المختبر اللغوي">
+            <button class="v4-tab-btn is-on" type="button" role="tab" aria-selected="true" data-tool="anatomy">٠١. تشريح الجملة</button>
+            <button class="v4-tab-btn" type="button" role="tab" aria-selected="false" data-tool="spectrum">٠٢. طيف المعنى</button>
+            <button class="v4-tab-btn" type="button" role="tab" aria-selected="false" data-tool="register">٠٣. مرسم الأسلوب</button>
+            <button class="v4-tab-btn" type="button" role="tab" aria-selected="false" data-tool="collocations">٠٤. التلازمات اللفظية</button>
+            <button class="v4-tab-btn" type="button" role="tab" aria-selected="false" data-tool="corpus">٠٥. المدوّنة المتوازية</button>
+          </div>
 
-      <section id="labStage" class="v4-stage" aria-live="polite"></section>
+          <div class="lab-v4-rail-foot">
+            <a class="btn btn-ghost btn-sm lab-v4-bridge" href="workbench.html">انتقل إلى محترف المترجم ←</a>
+          </div>
+        </aside>
+
+        <div class="lab-v4-canvas">
+          <div class="v4-guide-strip lab-v4-guide" id="labToolGuide" aria-live="polite"></div>
+          <section id="labStage" class="v4-stage lab-v4-stage" aria-live="polite"></section>
+        </div>
+      </div>
 
       <footer class="foot">
         <p>جميع الشواهد والمقارنات في المختبر مستمدة مباشرةً من وحدات المنهج ومصادره دون اختلاق إحصاءات أو إحالات.</p>

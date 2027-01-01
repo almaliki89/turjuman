@@ -14,55 +14,67 @@
 <body>
 <div class="at-shell" id="atelierShell">
   <div class="at-workspace">
-    <main class="wrap wrap-wide">
-      <section class="page-hero">
-        <div class="hero-masthead">
-          <p class="eyebrow">مختبر الأخطاء الترجمية</p>
-          <span class="masthead-rule" aria-hidden="true"></span>
-          <span class="hero-counterpoint" dir="ltr">Error Lab &amp; Diagnostic Taxonomy</span>
-        </div>
-        <h1>دفتر الأخطاء: تحليل الأنماط واستيعاب القاعدة</h1>
-        <p class="lede" id="nbIntro">كل خيار خاطئ في أي اختبار يُسجَّل هنا تلقائياً مع تعليله ومصدره، ويُصنَّف وفق الشواهد اللغوية المتاحة.</p>
-      </section>
+    <main class="wrap wrap-wide nb-v4-main">
 
-      <div class="lib-tools">
-        <div class="lib-tools-row">
-          <label class="search search-grow">
-            <span>ابحث في الأخطاء</span>
-            <input id="nbSearch" type="search" placeholder="ابحث في السؤال أو الإجابة أو التعليل…">
-          </label>
-          <label class="search search-md">
-            <span>صفِّ حسب الكتاب</span>
-            <select id="nbBook"></select>
-          </label>
-          <label class="search search-sm">
-            <span>الترتيب</span>
-            <select id="nbSort">
-              <option value="recent">الأحدث أولاً</option>
-              <option value="unresolved">غير المستوعب أولاً</option>
-              <option value="repeat">الأكثر تكراراً بالوحدة</option>
-            </select>
-          </label>
-          <div class="nb-actions-group">
-            <button class="btn btn-ghost" id="nbSelfTestBtn" type="button" aria-pressed="false">وضع المراجعة: إخفاء الصواب</button>
-            <button class="btn btn-ghost" id="nbExport" type="button">تصدير CSV</button>
-          </div>
-        </div>
-        <div class="chips" id="nbCatChips" aria-label="تصفية بنوع الخطأ"></div>
-      </div>
-
-      <div class="nb-summary-strip" id="nbSummaryStrip"></div>
-      <section class="nb-taxonomy-visual" id="nbTaxonomyVisual" aria-label="التوزيع التشخيصي لأنماط الأخطاء"></section>
-      <p class="form-msg" id="nbMsg" role="status"></p>
-      <div id="nbList" class="nb-list"></div>
-      <p class="empty" id="nbEmpty" hidden>لا أخطاء مطابقة هنا. جرّب اختبار أي وحدة؛ أي خطأ يُسجَّل تلقائياً هنا مع تعليله.</p>
-
-      <div class="nb-danger-zone" aria-label="إدارة سجل الدفتر">
+      <header class="nb-v4-head">
         <div>
-          <strong>إعادة ضبط السجل المحلي</strong>
-          <span>يمسح هذا الإجراء جميع الأخطاء المحفوظة في المتصفح بعد تأكيد مزدوج.</span>
+          <div class="hero-masthead">
+            <p class="eyebrow">مختبر الأخطاء الترجمية</p>
+            <span class="masthead-rule" aria-hidden="true"></span>
+            <span class="hero-counterpoint" dir="ltr">Error Lab &amp; Diagnostic Taxonomy</span>
+          </div>
+          <h1>دفتر الأخطاء: تحليل الأنماط واستيعاب القاعدة</h1>
+          <p class="lede" id="nbIntro">كل خيار خاطئ في أي اختبار يُسجَّل هنا تلقائياً مع تعليله ومصدره، ويُصنَّف وفق الشواهد اللغوية المتاحة.</p>
         </div>
-        <button class="btn btn-danger" id="nbClear" type="button">مسح الدفتر كله</button>
+        <div class="nb-v4-head-actions">
+          <button class="btn btn-ghost" id="nbSelfTestBtn" type="button" aria-pressed="false">وضع المراجعة: إخفاء الصواب</button>
+          <button class="btn btn-ghost" id="nbExport" type="button">تصدير CSV</button>
+        </div>
+      </header>
+
+      <div class="nb-v4-split">
+        <aside class="nb-v4-rail" aria-label="أدوات الفرز والتصنيف التشخيصي">
+          <div class="nb-rail-block">
+            <label class="search">
+              <span>ابحث في الأخطاء</span>
+              <input id="nbSearch" type="search" placeholder="السؤال أو الإجابة أو التعليل…">
+            </label>
+            <label class="search">
+              <span>صفِّ حسب الكتاب</span>
+              <select id="nbBook"></select>
+            </label>
+            <label class="search">
+              <span>الترتيب</span>
+              <select id="nbSort">
+                <option value="recent">الأحدث أولاً</option>
+                <option value="unresolved">غير المستوعب أولاً</option>
+                <option value="repeat">الأكثر تكراراً بالوحدة</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="nb-rail-block">
+            <span class="lib-paths-label">تصنيف نوع الخطأ</span>
+            <div class="chips nb-rail-chips" id="nbCatChips" aria-label="تصفية بنوع الخطأ"></div>
+          </div>
+
+          <section class="nb-taxonomy-visual nb-v4-tax" id="nbTaxonomyVisual" aria-label="التوزيع التشخيصي لأنماط الأخطاء"></section>
+        </aside>
+
+        <section class="nb-v4-stream" aria-label="سجل الأخطاء والمراجعة">
+          <div class="nb-summary-strip nb-v4-summary" id="nbSummaryStrip"></div>
+          <p class="form-msg" id="nbMsg" role="status"></p>
+          <div id="nbList" class="nb-list"></div>
+          <p class="empty" id="nbEmpty" hidden>لا أخطاء مطابقة هنا. جرّب اختبار أي وحدة؛ أي خطأ يُسجَّل تلقائياً هنا مع تعليله.</p>
+
+          <div class="nb-danger-zone nb-v4-danger" aria-label="إدارة سجل الدفتر">
+            <div>
+              <strong>إعادة ضبط السجل المحلي</strong>
+              <span>يمسح هذا الإجراء جميع الأخطاء المحفوظة في المتصفح بعد تأكيد مزدوج.</span>
+            </div>
+            <button class="btn btn-danger" id="nbClear" type="button">مسح الدفتر كله</button>
+          </div>
+        </section>
       </div>
 
       <footer class="foot">

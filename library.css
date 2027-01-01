@@ -2930,3 +2930,325 @@
 .book-part-section {
   scroll-margin-top: 84px;
 }
+
+/* ==========================================================================
+   V4 ARCHITECTURE — LIBRARY TWO-PANE CURATORIAL CATALOGUE
+   ========================================================================== */
+.lib-v4-main {
+  padding-top: 22px;
+}
+
+.lib-v4-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.lib-v4-head-copy {
+  min-width: 0;
+  flex: 1 1 360px;
+}
+
+.lib-v4-head-copy .hero-masthead {
+  margin-bottom: 8px;
+}
+
+.lib-v4-head-copy h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.5rem, 2.4vw, 2.02rem);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.lib-v4-head-copy .lede {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.lib-v4-head-end {
+  flex: 0 0 auto;
+}
+
+.lib-view-switcher {
+  background: var(--surface);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  gap: 2px;
+}
+
+.lib-view-switcher .status-tab {
+  min-height: 34px;
+  padding: 5px 12px;
+  margin-bottom: 0;
+  border: 0;
+  border-radius: 3px;
+  font-size: 12.5px;
+}
+
+.lib-view-switcher .status-tab.is-on {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.lib-v4-workspace {
+  display: grid;
+  grid-template-columns: 276px minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+
+.lib-v4-workspace:has(#constellationShell:not([hidden])) {
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.lib-v4-workspace:has(#constellationShell:not([hidden])) .lib-v4-rail {
+  position: static;
+  max-height: none;
+}
+
+.lib-v4-workspace:has(#constellationShell:not([hidden])) .lib-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+
+.lib-v4-workspace:has(#constellationShell:not([hidden])) .lib-rail-search {
+  border-bottom: 0;
+  padding: 0;
+  flex: 1 1 240px;
+}
+
+.lib-v4-workspace:has(#constellationShell:not([hidden])) .lib-rail-paths {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border-bottom: 0;
+  padding: 0;
+  gap: 6px;
+}
+
+.lib-v4-workspace:has(#constellationShell:not([hidden])) .lib-rail-paths .lib-path-btn {
+  width: auto;
+}
+
+.lib-v4-workspace:has(#constellationShell:not([hidden])) .lib-rail-filters {
+  display: none;
+}
+
+.lib-v4-rail {
+  position: sticky;
+  top: calc(var(--nav-h, 58px) + 18px);
+  max-height: calc(100vh - var(--nav-h, 58px) - 32px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 18px 16px;
+}
+
+.lib-v4-rail .lib-intro {
+  display: grid;
+  gap: 16px;
+  padding: 0;
+}
+
+.lib-rail-search {
+  margin: 0;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.lib-rail-search .search {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.lib-rail-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.lib-rail-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.lib-rail-paths {
+  margin: 0;
+  padding: 0 0 14px;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 5px;
+}
+
+.lib-rail-paths .lib-paths-label {
+  margin: 0 0 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.lib-rail-paths .lib-path-btn {
+  width: 100%;
+  justify-content: flex-start;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--body);
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.lib-rail-paths .lib-path-btn:hover {
+  background: var(--bg);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.lib-rail-paths .lib-path-btn.is-on {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.lib-rail-filters {
+  border: 0;
+  background: transparent;
+}
+
+.lib-rail-filters > summary.lib-filters-toggle {
+  padding: 4px 0 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.lib-rail-filters .lib-filters-body {
+  display: grid;
+  gap: 14px;
+  padding-top: 6px;
+}
+
+.lib-rail-group {
+  display: grid;
+  gap: 7px;
+}
+
+.lib-rail-group .lib-paths-label {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.lib-rail-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-sm);
+}
+
+.lib-rail-tabs .status-tab {
+  min-height: 32px;
+  padding: 5px 8px;
+  margin-bottom: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  font-size: 12px;
+  text-align: center;
+}
+
+.lib-rail-tabs .status-tab.is-on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.lib-rail-chips {
+  padding-top: 0;
+  border-top: 0;
+  gap: 5px;
+}
+
+.lib-rail-chips .chip {
+  min-height: 29px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+}
+
+.lib-v4-stage {
+  min-width: 0;
+  display: grid;
+  gap: 18px;
+}
+
+/* Book Detail V4 Architectural Monograph Spread */
+.book-hero {
+  margin-top: 22px;
+  padding: 28px 30px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius-md);
+}
+
+.book-folio-strip {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 1023px) {
+  .lib-v4-workspace {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .lib-v4-rail {
+    position: static;
+    max-height: none;
+  }
+  .lib-rail-paths {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .lib-rail-paths .lib-paths-label {
+    width: 100%;
+  }
+  .lib-rail-paths .lib-path-btn {
+    width: auto;
+    border-color: var(--line-control);
+  }
+  .lib-view-switcher {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .book-hero {
+    padding: 20px 18px;
+  }
+}
+

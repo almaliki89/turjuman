@@ -1350,3 +1350,236 @@
   transition: none;
 }
 
+/* ==========================================================================
+   V4 ARCHITECTURE — DISTINCT SILHOUETTES: LAB (INSTRUMENT RAIL) vs WORKBENCH (IDE)
+   ========================================================================== */
+
+/* --- LAB: Split Vertical Research Instrument Layout --- */
+.lab-v4-main {
+  padding-top: 22px;
+}
+
+.lab-v4-split {
+  display: grid;
+  grid-template-columns: 276px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.lab-v4-rail {
+  position: sticky;
+  top: calc(var(--nav-h, 58px) + 18px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--accent-2);
+  border-radius: var(--radius-md);
+  padding: 20px 16px;
+  display: grid;
+  gap: 18px;
+}
+
+.lab-v4-rail-head {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.lab-v4-rail-head .eyebrow {
+  margin: 0;
+  color: var(--accent-2);
+}
+
+.lab-v4-rail-head h1 {
+  margin: 0;
+  font-size: 1.24rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.lab-v4-rail-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.lab-v4-tabs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-sm);
+  overflow: visible;
+}
+
+.lab-v4-tabs .v4-tab-btn {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: start;
+  min-height: 42px;
+  padding: 9px 12px;
+  margin-bottom: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  white-space: normal;
+}
+
+.lab-v4-tabs .v4-tab-btn:hover {
+  background: var(--bg);
+  border-color: var(--line);
+}
+
+.lab-v4-tabs .v4-tab-btn.is-on {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent-text);
+}
+
+.lab-v4-rail-foot {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.lab-v4-bridge {
+  width: 100%;
+  justify-content: center;
+  font-size: 12.5px;
+}
+
+.lab-v4-canvas {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.lab-v4-guide {
+  margin: 0;
+  background: var(--specimen-bg);
+  border: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.lab-v4-stage {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 24px 26px;
+}
+
+/* --- WORKBENCH: Professional IDE Studio Layout --- */
+.wb-v4-main {
+  padding-top: 18px;
+}
+
+.wb-v4-shell {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.wb-v4-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 14px 22px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.wb-v4-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wb-v4-brand .eyebrow {
+  margin: 0;
+  font-size: 11px;
+}
+
+.wb-v4-brand h1 {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+
+.wb-v4-tabs {
+  border-bottom: 0;
+  gap: 4px;
+  background: var(--bg);
+  padding: 3px;
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-sm);
+}
+
+.wb-v4-tabs .v4-tab-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  margin-bottom: 0;
+  border: 0;
+  border-radius: 3px;
+  font-size: 12.5px;
+}
+
+.wb-v4-tabs .v4-tab-btn.is-on {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.wb-v4-pipeline {
+  margin: 0;
+  padding: 8px 22px;
+  background: var(--bg);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-inline-start: 0;
+  border-radius: 0;
+}
+
+.wb-v4-stage {
+  padding: 24px 26px;
+}
+
+@media (max-width: 1023px) {
+  .lab-v4-split {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .lab-v4-rail {
+    position: static;
+  }
+  .lab-v4-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .lab-v4-tabs .v4-tab-btn {
+    width: auto;
+    border-color: var(--line);
+    background: var(--bg);
+  }
+  .lab-v4-stage,
+  .wb-v4-stage {
+    padding: 18px 16px;
+  }
+  .wb-v4-bar {
+    padding: 14px 16px;
+  }
+  .wb-v4-pipeline {
+    padding: 8px 16px;
+  }
+}
+
