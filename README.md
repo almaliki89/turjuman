@@ -81,7 +81,7 @@ npx playwright install --with-deps chromium
 
 ### Why Visual Baselines Are Platform-Aware
 
-The canonical `tests/visual-baseline.json` is captured on Linux Chromium. Native Windows Chromium uses DirectWrite font rasterization, subpixel anti-aliasing, and OS fallback fonts that legitimately differ from Linux FreeType rendering. Comparing Windows pixels directly against a Linux baseline would create false positives; therefore Windows runs `npm run test:visual:capture` (native Chromium execution + structural PNG validation) while Ubuntu runs `npm run test:visual` against `tests/visual-baseline.json`.
+The canonical `tests/visual-baseline.json` is captured on Linux Chromium. Native Windows Chromium uses DirectWrite font rasterization, subpixel anti-aliasing, and OS fallback fonts that legitimately differ from Linux FreeType rendering. Comparing Windows pixels directly against a Linux baseline would create false positives. The current GitHub Actions workflow defines a Windows-only job and runs `npm run test:visual:capture` (native Chromium execution + structural PNG validation); `npm run test:visual` remains available for local Linux/macOS verification against the Linux baseline. No Ubuntu CI job is currently configured.
 
 ### Windows (PowerShell)
 
@@ -117,11 +117,10 @@ $env:TURJUMAN_URL="http://127.0.0.1:3000"; npm run test:browser; Remove-Item Env
 
 ### CI & Artifacts
 
-GitHub Actions (`.github/workflows/ci.yml`) runs two native jobs on `push` to `main`, `pull_request` targeting `main`, and `workflow_dispatch` (Node.js `22`):
+GitHub Actions (`.github/workflows/ci.yml`) currently runs one native Windows job on `push` to `main`, `pull_request` targeting `main`, and `workflow_dispatch` (Node.js `22`):
 
-- **`ubuntu` (`ubuntu-latest`)** — Runs `npm ci`, `npx playwright install --with-deps chromium`, `build`, `lint`, `test`, `test:browser`, and `test:visual`, uploading **`turjuman-qa-artifacts-ubuntu`**.
-- **`windows` (`windows-latest`)** — Runs `npm ci`, `npm run test:setup`, `build`, `lint`, `test`, `test:browser`, and `test:visual:capture`, uploading **`turjuman-qa-artifacts-windows`**.
+- **`windows` (`windows-latest`)** — Runs `npm ci`, installs Playwright Chromium, then executes `build`, `lint`, unit/integration tests, browser tests, the V3 end-to-end journey suite, V4 core-experience verification, semantic capture, structural visual capture, and the matched V3.2/V4 Book and Reading Studio screenshot comparison. It uploads **`turjuman-qa-artifacts-windows`**.
 
-Each artifact bundle preserves `tests/artifacts/screenshots/*.png`, `tests/artifacts/browser-report.json`, `tests/artifacts/visual-report.json`, and (on capture-only runs) `tests/artifacts/visual-capture-report.json`.
+There is currently no Ubuntu job in the workflow. Linux/macOS checks remain available locally using the commands above. The Windows artifact preserves screenshots, browser and visual reports, journey diagnostics, V4 matched-comparison captures, and other files under `tests/artifacts/`.
 
 
