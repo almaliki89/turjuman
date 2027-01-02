@@ -4,13 +4,13 @@
 **Date:** 2027-01-02  
 **Phase:** V4 — Complete Product UI/UX Redesign (Full Experience Rebuild)  
 **Environment:** Local Linux sandbox (`/app/applet` — Linux `x64`, Node `v22.24.0`, Playwright Headless Chromium).  
-**Verdict:** **PENDING NATIVE WINDOWS CI (Local Linux Verified; NOT Fully Accepted Until Windows CI Passes)**
+**Verdict:** **AUTOMATED V4 ACCEPTED — WINDOWS CI #34 PASSED; POST-MERGE CI #35 RUNNING; MANUAL NVDA/NARRATOR REVIEW REMAINS**
 
 ---
 
 ## 1. Remote Windows CI Reference (Historical V3.1 Baseline)
 - **Latest Remote Verified Run:** `Turjuman CI (Windows)` **#28** (`id: 52264777952`, commit `c2866a625002e5ff3dc7b55fd83059d4dc0af568`, `windows-latest`, Node 22) — **SUCCESS** (V3.1).
-- **V4 Windows CI Run:** **NOT YET EXECUTED** (this sandbox has no `.git`, no `gh` CLI credentials, and no Windows runner).
+- **V4 Windows CI Run #34:** **SUCCESS** (`53283974938`, PR #1 head `546d09bb1d03660f49338676ab405a41eb2f30ba`, `windows-latest`, Node 22). All configured stages passed, including V4 core experience, legacy UX journey, semantic capture, structural visual QA, and matched V3.2/V4 comparison. PR #1 was merged to `main` as `a80ffc2101dbcadf156ac036598adb0e76d5d8e2`.
 
 ---
 
@@ -48,12 +48,12 @@
 ## 4. Protected Files & Integrity
 - **`tests/visual-baseline.json`:** Untouched (`sha256:7b53cd06a4bd38c7977f72daeb23c6de2865138d6657ea95c967d2c8bbdb1373`).
 - **`redesign-v3-review/manifest.json`:** Untouched (`sha256:d7169b62e12262838b6f1630808cb1027ca764defbc2c16468486e4106c8e296`).
-- **`data/*`, `/audit-report/`, `.github/workflows/ci.yml` (Windows-only), and `workbench.js` standalone export palette:** Untouched.
+- **`data/*`, `/audit-report/`, and `workbench.js` standalone export palette:** Untouched. `.github/workflows/ci.yml` was updated while preserving Windows-only `windows-latest` / Node 22 execution; no Ubuntu job was added.
 
 ---
 
-## 5. Required Next Step Outside Sandbox
-Commit and push the V4 redesign to `main`, execute **`Turjuman CI (Windows)`** on `windows-latest`, review the generated Windows visual QA artifacts (`turjuman-qa-artifacts-windows`), and perform a manual screen-reader check (NVDA/Narrator) before promoting any new visual baseline.
+## 5. Final Required Manual Review
+V4 and its follow-up fixes have been merged to `main`. Windows CI #34 and matched visual evidence passed. The only remaining non-automated acceptance item is a manual screen-reader review with NVDA or Narrator. Do not promote or overwrite `tests/visual-baseline.json` without explicit manual visual review.
 
 ---
 
@@ -61,8 +61,8 @@ Commit and push the V4 redesign to `main`, execute **`Turjuman CI (Windows)`** o
 
 ### Modified Files
 - **`book.js`, `library.css`**: Rebuilt Book Detail as a scholarly Monograph Home with scaled cover identity spread, RTL-aligned English counterpoint (`.bd-en-title.book-en-hero`), bibliographic line, inline overview metrics with `is-unmeasured` / `'لم تُنهِ وحدة بعد'` clarity prose, progress bar, primary Resume/Start CTA, collapsible methodology disclosure, expandable `<details>` chapter accordions (auto-expanding all for short books `<= 4` chapters; active + chapter 0 for long books), instant unit/chapter search, 4-state filter tabs (`الكل`/`قيد الدراسة`/`مكتملة`/`لم تبدأ`), Expand All / Collapse All buttons, sticky synced chapter rail, and `.unit-row.is-next` highlight.
-- **`render-unit.js`, `styles.css`**: Rebuilt Reading Studio with a 2-column desktop layout (dominant `.rs-folio` + sticky `.rs-rail` study rail housing `.lesson-plan`, live progress meter, quick-jump stations, and synced `#rsRailMarginBtn`), cohesive lesson opening (`Book · Chapter · Unit` breadcrumb, learning objective, metadata, primary start CTA, inline reading progress bar, and **4-mode bilingual switcher** `متتابع`/`متوازي`/`المصدر`/`الترجمة` synced with `#unitBilingualBtn` & `turjuman:prefs`), distinct phase openers with completion states and smooth next-phase / back-to-source links, framed `Source Serif 4` English plate (Phase 1), ruled editorial ledger (Phase 2), unified bilingual comparison spread with true 2-column parallel divider and hover/focus source/target focus modes (Phase 3), tonal drafting shift (Phase 4), and dedicated mobile Reading Studio (`<= 600px`: collapsed `#unitToolsDisclosure` with 2-column `44px` grid when expanded, unclipped 5-column equal phase stepper grid fitting `360×800`, full-width stacked bilingual cards, zero horizontal overflow). Preserved all V3.2 `#marginDrawer` modal accessibility logic and all `mutarjim.*` `localStorage` keys untouched.
-- **`tests/journey.test.js`**: Narrowly mirrored `tests/browser.test.js` benign `net::ERR_ABORTED` handling for local bundled `/fonts/files/*.woff2` requests aborted mid-navigation (root cause of Windows CI #30 `ibm-plex-mono-latin-700-normal.woff2` abort; asset verified present on disk at 14,884 bytes). All real network errors, non-abort failures, and HTTP 4xx/5xx responses still fail strictly.
+- **`render-unit.js`, `styles.css`**: Rebuilt Reading Studio with a 2-column desktop layout (dominant `.rs-folio` + sticky `.rs-rail` study rail housing `.lesson-plan`, live progress meter, quick-jump stations, and synced `#rsRailMarginBtn`), cohesive lesson opening (`Book · Chapter · Unit` breadcrumb, learning objective, metadata, primary start CTA, inline reading progress bar, and **4-mode bilingual switcher** `متتابع`/`متوازي`/`المصدر`/`الترجمة` synced with `#unitBilingualBtn` & `turjuman:prefs`), distinct phase openers with completion states and deterministic next-phase / back-to-source navigation, framed `Source Serif 4` English plate (Phase 1), ruled editorial ledger (Phase 2), unified bilingual comparison spread with true 2-column parallel divider and hover/focus source/target focus modes (Phase 3), tonal drafting shift (Phase 4), and dedicated mobile Reading Studio (`<= 600px`: collapsed `#unitToolsDisclosure` with 2-column `44px` grid when expanded, unclipped 5-column equal phase stepper grid fitting `360×800`, full-width stacked bilingual cards, zero horizontal overflow). Preserved all V3.2 `#marginDrawer` modal accessibility logic and all `mutarjim.*` `localStorage` keys untouched.
+- **`tests/request-tracker.js`, `tests/journey.test.js`**: Replaced extension-specific request-cancellation exceptions with navigation-aware document-epoch tracking. A cancellation is ignored only when it belongs to a replaced/unloaded document; active-document aborts, real resource failures, HTTP 4xx/5xx, console errors, and uncaught page errors remain failures.
 
 ### Matched Verification Screenshots (`redesign-v4-review/after/`)
 - **`viewport/` (14 PNGs):** `book-1440x900.png`, `book-390x844.png`, `book-360x800.png`, `book-expanded-1440x900.png`, `unit-1440x900.png`, `unit-390x844.png`, `unit-360x800.png`, `unit-parallel-1440x900.png`, `unit-source-1440x900.png`, `unit-phase-p3-1440x900.png`, `unit-drawer-1440x900.png`, `unit-quiz-1440x900.png`, `unit-reading-theme-1440x900.png`, `unit-dark-1440x900.png`.
@@ -74,7 +74,7 @@ Commit and push the V4 redesign to `main`, execute **`Turjuman CI (Windows)`** o
 - **`npm run test:browser`:** **19 / 19 PASS** (zero axe-core / WCAG 2.2 AA violations in Light & Dark)
 - **`npm run test:journey`:** **9 / 9 PASS**
 - **Protected Hashes:** `tests/visual-baseline.json` (`7b53cd06...8bbdb1373`) and `redesign-v3-review/manifest.json` (`d7169b62...6c8e296`) verified unchanged.
-- **Sandbox Limitation:** This environment has no `.git` directory, no `gh` CLI credentials, and no Windows runner; therefore remote Windows CI #31 (`53272221098`) and checkout of baseline commit `35aa98e5260dd538045d5d402139750597e8a7a3` for fresh V3.2 viewport before-captures cannot be performed from here. Existing V3.2 baseline images remain untouched in `redesign-v4-review/before/`.
+- **Windows matched visual comparison:** Completed in CI #34. The newly generated evidence is stored in the `turjuman-qa-artifacts-windows` artifact under `v4-visual-comparison/`; previous repository captures remain untouched.
 
 ---
 
@@ -96,10 +96,9 @@ Commit and push the V4 redesign to `main`, execute **`Turjuman CI (Windows)`** o
 11. **Windows CI Status & Automated Suite Results:**
     - **Local Linux Verification:** `rm -f bun.lock && npm test` (**25 / 25 PASS**), `npm run test:v4` (**6 / 6 subtests, 7 / 7 test entries PASS**), `npm run test:journey` (**8 / 8 subtests, 9 / 9 test entries PASS**), `npm run test:browser` (**19 / 19 PASS**, zero axe-core / WCAG 2.2 AA violations in Light & Dark).
     - **CI Wiring:** Added `npm run test:v4` step to Windows-only `.github/workflows/ci.yml` (`windows-latest`, Node 22) and added `tests/request-tracker.js` and `tests/v4-core-experience.test.js` to `package.json` `lint`.
-    - **Remote Windows CI Run `53279971587`:** **NOT VERIFIED / NOT EXECUTED** — no remote Git/GitHub CLI/Windows runner access exists in this sandbox. Overall acceptance remains **PENDING NATIVE WINDOWS CI**.
+    - **Remote Windows CI #34 (`53283974938`):** **SUCCESS** — Build, Lint, Unit/Integration, native Chromium, legacy UX Journey, V4 Core Experience (7/7 test entries passed), semantic capture, structural visual QA, matched V3.2/V4 comparison, and artifact upload all passed. Main-branch CI #35 (`53284835837`) is the additional post-merge confirmation run.
 12. **Remaining Limitations:**
-    - Remote Git push, querying/running native Windows CI (`windows-latest`, run `53279971587` and subsequent run with `test:v4`), and inspecting Windows artifacts cannot be executed inside this sandbox.
-    - Fresh matched V3.2 (`35aa98e5260dd538045d5d402139750597e8a7a3`) viewport `before/` captures require git checkout outside this sandbox.
+    - Manual NVDA/Narrator screen-reader verification remains pending; automated browser and WCAG checks passed.
     - Container runtime may regenerate `bun.lock`; run `rm -f bun.lock && npm test` before lockfile checks.
     - Manual screen-reader testing (NVDA/Narrator) remains pending outside automated checks.
 
@@ -110,6 +109,17 @@ Commit and push the V4 redesign to `main`, execute **`Turjuman CI (Windows)`** o
 
 - CI #32 (`53279971587`, commit `e2b7c68`) passed all configured Windows stages, including the legacy UX journey and screenshot structural capture.
 - CI #33 (`53282909332`, commit `32f8c76`) passed build, lint, unit/integration, Windows Chromium, and the legacy UX journey. The new V4 suite exposed a phase-navigation race: a queued `IntersectionObserver` callback from the prior smooth scroll could clear the explicit `Alt+4` selection (`aria-current` became null). The other V4 subtests passed in that Windows run, including seven book-state fixtures, four bilingual modes, mobile/theme checks, and request-lifecycle tracking.
-- Follow-up branch `fix/v4-final-verification` makes explicit phase navigation deterministic and prevents stale observer entries from overriding the selected phase until the requested stage is observed. The phase test now waits for the real selected state and verifies the scroll destination instead of relying on a fixed 100 ms delay.
+- Follow-up branch `fix/v4-final-verification` (merged as `a80ffc2`) makes explicit phase navigation deterministic and prevents stale observer entries from overriding the selected phase until the requested stage is observed. The phase test waits for the real selected state and verifies the scroll destination instead of relying on a fixed 100 ms delay.
 - Added a Windows capture script that checks out V3.2 commit `35aa98e5260dd538045d5d402139750597e8a7a3` in a temporary Git worktree and captures V3.2/V4 Book Detail and Reading Studio at matching 1440×900, 390×844, and 360×800 viewports using one Chromium version, device scale factor, locale, theme, and font-readiness procedure. Full-page captures are stored separately from viewport captures.
-- Final acceptance remains pending until the follow-up Windows CI run and matched visual-comparison artifact both complete successfully.
+- Windows CI #34 completed successfully, including the matched visual-comparison capture. The post-merge main run #35 is the final branch-head confirmation.
+
+
+## 9. Final V4 Closure — Windows CI #34 and Matched Visual Evidence
+
+- **Merged to main:** PR #1, [Fix V4 phase navigation and add matched visual comparison](https://github.com/almaliki89/turjuman/pull/1), merged as `a80ffc2101dbcadf156ac036598adb0e76d5d8e2`.
+- **Windows CI #34:** [Successful run](https://github.com/almaliki89/turjuman/actions/runs/53283974938). All configured steps completed successfully. The V4 core suite passed **7/7 test entries** (including seven Book Detail availability/completion cases, four bilingual modes, five learning phases, translation editor persistence, mobile/theme matrix, and request-lifecycle negative controls).
+- **Phase-navigation race:** Fixed by routing phase rail, next-phase links, and Alt+1..5 shortcuts through deterministic navigation, and preventing stale IntersectionObserver callbacks from overriding the requested phase. The test now waits for the selected phase state and verifies the scroll destination rather than sleeping for 100 ms.
+- **Request lifecycle:** The legacy UX journey passed with navigation-aware tracking. The tracker distinguishes previous-document unload cancellations from active-document request failures; it does not blanket-ignore `ERR_ABORTED`, asset types, or extensions.
+- **Matched screenshot evidence:** CI captured **12 viewport screenshots** (six Before/After pairs) and **12 separate full-page screenshots** for Book Detail and Reading Studio at 1440×900, 390×844, and 360×800. All captures used Chromium `161.0.8219.4`, DPR 1, locale `ar-SA`, UTC, light theme, and reduced motion. Manifest: `v4-visual-comparison/manifest.json` inside artifact `18460078784` (`turjuman-qa-artifacts-windows`, 21,471,702 bytes).
+- **Protected baseline:** `tests/visual-baseline.json` was not overwritten or auto-promoted. The workflow's candidate baseline step remained skipped as intended.
+- **Remaining manual check:** NVDA/Narrator screen-reader review was not performed by this environment and remains the only outstanding manual verification item.

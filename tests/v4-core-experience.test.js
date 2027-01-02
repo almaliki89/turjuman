@@ -27,7 +27,7 @@ async function openTrackedPage(browser, baseUrl, viewport = { width: 1440, heigh
   return { context, page, tracker, errors: tracker.errors };
 }
 
-test('V4 Core Experience: Book Detail 6 completion states, interactions, 4 bilingual modes, 5 phases, Translation Studio persistence, mobile & request tracker', async (t) => {
+test('V4 Core Experience: Book Detail 7 completion states, interactions, 4 bilingual modes, 5 phases, Translation Studio persistence, mobile & request tracker', async (t) => {
   const srv = await startEphemeralTestServer();
   const baseUrl = srv.baseUrl || srv.url;
   let browser;
@@ -35,7 +35,7 @@ test('V4 Core Experience: Book Detail 6 completion states, interactions, 4 bilin
   try {
     browser = await chromium.launch({ headless: true, executablePath: resolveExecPath() });
 
-    await t.test('Book Detail handles all 6 completion and availability states without false continuation CTAs', async () => {
+    await t.test('Book Detail handles all 7 completion and availability states without false continuation CTAs', async () => {
       const { context, page, tracker, errors } = await openTrackedPage(browser, baseUrl);
       try {
         // Use a real curriculum book (legalterms: 26 ready units) for fresh, partial, in-progress, and completed
