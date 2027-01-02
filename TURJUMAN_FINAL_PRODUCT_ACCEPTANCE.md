@@ -1,66 +1,56 @@
-# TURJUMAN — Final Product Acceptance Report (V3.2)
-## صالة القراءة والمطبعة · The Archival Press & Daylight Scholar's Desk
+# TURJUMAN — Final Product Acceptance Report (V4)
+## تُرْجُمان — مرصد المعنى · Cool Alabaster Observatory
 
-**Date:** 2026-12-28  
-**Phase:** V3.2 — Functional Reliability, Accessibility & CI Completion (NOT a redesign)  
-**Environment:** Local Linux sandbox (`/app/applet` — Linux `x64`, Node `v22.24.0`, Playwright Chromium `155.0.8059.12`).  
-**Verdict:** **ACCEPTED WITH LIMITATIONS** (previous V3.1 commit passed native Windows CI #28, and all local Linux V3.2 fixes and expanded suites pass with zero WCAG 2.2 AA / axe-core violations; however, V3.2 edits cannot be committed, pushed, or executed on a new Windows CI run from inside this sandbox, baseline comparison remains skipped, and manual screen-reader verification was not performed).
-
----
-
-## 1. Remote Windows CI Verification — Run #28 (V3.1 Commit)
-Verified via GitHub REST API against `almaliki89/turjuman`:
-- **Run #28 (`Turjuman CI (Windows)`):** `id: 52264777952`, `status: completed`, `conclusion: success`, `head_branch: main`, `head_sha: c2866a625002e5ff3dc7b55fd83059d4dc0af568`.
-- **Title:** `test(ci, ux): integrate V3 journey and UX capture suites into CI`.
-- **Timestamps:** `created_at: 2026-12-28T09:19:30Z`, `updated_at: 2026-12-28T09:27:56Z`.
-- **URL:** `https://github.com/almaliki89/turjuman/actions/runs/52264777952`
-- **Runner:** `windows-latest` (`GitHub Actions 1000000888`), Node 22.
-- **Step Outcomes (all active steps `success`):** Checkout, Set up Node.js 22, `npm ci`, Playwright Chromium native install, Syntax check (`build`), Lint checks, Unit & integration tests, Native Windows Chromium browser test suite, **V3 end-to-end UX journey test suite**, **V3 dedicated UX semantic capture (Windows artifacts)**, Windows visual screenshot capture & structural validation (capture-only), Upload `turjuman-qa-artifacts-windows` (`id: 18038146019`, `16,328,824` bytes, `expired: false`). Candidate baseline generation/upload steps (13 & 15) were **`skipped`**.
-- **Correction to prior V3.1 report:** V3.1 **has** been committed, pushed, and verified green on native Windows CI (#28).
-- **Access Limitation:** Unauthenticated GitHub REST API does not permit downloading raw job log archives or artifact ZIPs; therefore artifact contents from Run #28 were verified only at the API metadata level (status/size/expiry).
-- **Pending V3.2 Windows CI Run (#29):** **NOT YET EXECUTED** (this sandbox has no `.git`, no `gh` CLI credentials, and no Windows runner).
+**Date:** 2027-01-02  
+**Phase:** V4 — Complete Product UI/UX Redesign (Full Experience Rebuild)  
+**Environment:** Local Linux sandbox (`/app/applet` — Linux `x64`, Node `v22.24.0`, Playwright Headless Chromium).  
+**Verdict:** **ACCEPTED WITH LIMITATIONS (Local Linux Verified; Pending Native Windows CI)**
 
 ---
 
-## 2. Automated Verification Results (Local Linux Sandbox — V3.2)
+## 1. Remote Windows CI Reference (Historical V3.1 Baseline)
+- **Latest Remote Verified Run:** `Turjuman CI (Windows)` **#28** (`id: 52264777952`, commit `c2866a625002e5ff3dc7b55fd83059d4dc0af568`, `windows-latest`, Node 22) — **SUCCESS** (V3.1).
+- **V4 Windows CI Run:** **NOT YET EXECUTED** (this sandbox has no `.git`, no `gh` CLI credentials, and no Windows runner).
+
+---
+
+## 2. Automated Verification Results (Local Linux Sandbox — V4)
 
 | Suite | Command | Result | Notes |
-|---|---|---|---|
-| Production Build | `npm run build` | **PASS** | All syntax checks pass |
-| Lint | `npm run lint` | **PASS** | Zero errors |
-| Unit & Integrity | `npm test` | **25 / 25 PASS** | 0 failed, 0 skipped (incl. lockfile, server parity, asset integrity) |
-| Full Browser Suite | `npm run test:browser` | **19 / 19 PASS** | 72 matrix checks (12 routes × 6 viewports), Mobile More modal trap, visual mutation suite, determinism regressions |
-| WCAG 2.2 AA & axe-core | *(inside `test:browser`)* | **0 violations / 50 checks** | `13` desktop routes (`dark` & `light`), `4` mobile routes, interactive states: `margin-drawer-dark`, `margin-drawer-light`, `mobile-more-sheet-dark`, `mobile-more-sheet-light` |
-| V3.2 E2E Journey Suite | `npm run test:journey` | **9 / 9 PASS (8/8 subtests)** | Report written to `tests/artifacts/ux-v3/journey-results.json` (`schemaVersion: 2`, `passedCount: 8, failedCount: 0`) |
-| V3 UX Semantic Capture | `npm run test:ux:capture` | **18 / 18 PASS** | CI-mode output under `tests/artifacts/ux-v3/` (`manifest.json` `schemaVersion: 4`, `diagnostics.json`: `0` errors, `0` overflow, `firstPartyHttpErrors: 0`) |
-| Structural Visual Capture | `CAPTURE_VISUALS=1 VISUAL_CAPTURE_ONLY=1` | **PASS** | Mutation suite (3/3) + capture/validation subtest (1/1) verified separately after initial chained shell stream hit proxy timeout at ~6m |
+| --- | --- | --- | --- |
+| Build Syntax Check | `compile_applet` / `npm run build` | **PASS** | All JS/server modules pass |
+| Lint | `lint_applet` / `npm run lint` | **PASS** | Zero errors |
+| Unit & Integrity | `npm test` (with `bun.lock` removed) | **25 / 25 PASS** | Balanced CSS, zero `999px` radii, zero banned `#F7F3EA`/`#FAF8F3`/`#EFECE4` hexes, Arabic `letter-spacing: 0`, all required DOM IDs, server parity, lockfile integrity |
+| Browser & WCAG 2.2 AA Suite | `npm run test:browser` | **19 / 19 PASS** | 12 routes × 6 viewports matrix (72 checks), axe-core & WCAG 2.2 AA (light & dark), Knowledge Constellation legibility, Mobile More modal focus trap, determinism & visual mutation suites |
+| End-to-End UX Journey | `npm run test:journey` | **9 / 9 PASS** | Dynamic 23 books / 672 units, Reading Studio modal drawer accessibility & live deletion, all 5 Lab tools, all 5 Workbench tools persistence (incl. QA reload hydration), Knowledge integration, 6-viewport matrix |
+
+*(Note: `bun.lock` is re-created by the container runtime across sessions; remove it with `rm -f bun.lock` before running `npm test` when verifying lockfile integrity.)*
 
 ---
 
-## 3. V3.2 Verified Fixes & Functional Evidence
+## 3. V4 Visual & UX Verification Evidence
 
-### A. Reading Studio Margin Drawer Reliability & Modal Accessibility (`unit.html`, `render-unit.js`)
-- **Modal Dialog Semantics & Isolation:** `#unitMarginBtn` exposes `aria-haspopup="dialog" aria-controls="marginDrawer" aria-expanded`. `#marginDrawer` uses `role="dialog" aria-modal="true" aria-labelledby="marginDrawerTitle"`, applies `inert` + `aria-hidden="true"` to background siblings (restoring original attributes cleanly on close), and locks document scroll with scrollbar-width compensation.
-- **Keyboard & Focus Management:** Opening focuses `#closeMarginDrawer`; `Tab` and `Shift+Tab` wrap cleanly inside the drawer; `Escape`, `#marginBackdrop` click, and `#closeMarginDrawer` close the drawer and restore focus to `#unitMarginBtn` on desktop or `#unitToolsDisclosure summary` on mobile when desktop controls are inside a collapsed `<details>` (verified directly via `getBoundingClientRect().height > 0` + `!unitToolsDisc.open`).
-- **ARIA Tablist/Tabpanel:** Both contextual tabs (`الهوامش والعلامات` / `مصطلحات وأخطاء الدرس`) expose `id`, `aria-controls`, `aria-labelledby`, `aria-selected`, roving `tabindex`, and `ArrowLeft`/`ArrowRight`/`Home`/`End` navigation without dropping focus.
-- **Live Deletion Reliability:** Deleting a bookmark or annotation (created via real UI, never seeded) updates `PF` persistence, updates inline section controls and unwraps inline `<mark class="manuscript-hl">` highlights, immediately re-renders the open drawer preserving the active tab, updates trigger and header counts, displays the empty state after removing the final item, announces deletion politely via `#marginDrawerStatus`, retains meaningful focus inside the drawer, and persists across reload.
+- **Design System & Navigation:** Rebuilt in `atelier.css` + `shell.js` with **Cool Alabaster `#F6F8FB` × Deep Academic Cobalt `#0F4C81` × Warm Archival Ochre `#8A5316`**, Obsidian Slate dark mode (`#0B1017`), Neutral Ivory reading mode (`#F2EFE9`), and a single-row sticky horizontal desktop top bar (`58px`, collapsing cleanly to compact `46px` rail density and icons hiding gracefully at `1024px`).
+- **Workspace Silhouettes:** Rebuilt across all 9 primary pages (Home asymmetric translation desk, Library two-pane curatorial catalogue with full-width Knowledge Constellation expansion, Book monograph spread, Reading Studio floating white folio, Lab vertical research split, Workbench IDE segmented bar + pipeline ribbon, Glossary unified console, Notebook 2-column diagnostic error lab, and Progress observatory insights sheet).
+- **Screenshots Captured & Inspected:**
+  - **Before (V3.2):** `redesign-v4-review/before/` (`11` PNG captures)
+  - **After (V4):** `redesign-v4-review/after/` (`23` PNG captures covering light, dark, reading theme, desktop `1440px`/`1024px`, mobile `390px`, Library Constellation & Shelf modes, Workbench QA Desk, and open Reading Studio `#marginDrawer`)
 
-### B. Workbench QA Persistence Defect Fixed (`workbench.js`)
-- **Root Cause Found:** `PF.saveQaState()` saved `sourceEn`, `targetAr`, `note`, and `checks`, but `workbench.js` initialized `qaSourceEn` and `qaTargetAr` from `initPreset` on page load and did not restore saved entries on `#qaSourceSelect` changes.
-- **Fix:** Hydrated `qaSourceEn` and `qaTargetAr` from `PF.qaStates()[qaEntryId]` on initial load and when selecting a saved entry, verified by full reload recovery tests in `tests/journey.test.js`.
-
-### C. Workbench & Lab Persistence Verification (`tests/journey.test.js`)
-- **Workbench:** Diff compare/swap/transfer-to-QA; QA save + switch + reload recovery (`sourceEn`, `targetAr`, `note`, checklist state); Radar `workTitle`/notes/scores persistence leaving unmeasured dimensions unfabricated; **sequential Simulator walkthrough** through every gate with back-step answer check + reload persistence; Portfolio creation + reload + parsed JSON export matching saved fields.
-- **Lab (all 5 tools):** Anatomy token/variant updates; Spectrum save + reload persistence in `PF.glossary()`; Register comparison output + `PF.portfolioItems()` save; Collocations save/saved tab/removal persistence; Corpus deterministic query (no silent skip) + save/saved view/removal persistence.
-- **Data Integrity:** Dynamic **23 books / 672 units** verified from `window.BOOKS`, zero duplication across reload, `mutarjim.*` storage keys preserved, real UI Knowledge integration (`glossary.html` → Studio → `progress.html` → Studio context tab with clean plain-text error), and 6-viewport matrix (`360×800` through `1440×900`) + 3 themes (`light`, `dark`, `reading`).
+### Verified V4 QA Fixes Applied
+1. **Library Search Rail Height (`library.css`):** Reset `.lib-rail-search .search` to `flex: 0 0 auto; width: 100%;` eliminating the `280px` vertical gap inherited from `.lib-tools` column flex.
+2. **Notebook Diagnostic Taxonomy Stack (`platform.css`):** Stacked `#nbTaxonomyVisual` grids into a single readable column inside `.nb-v4-rail`.
+3. **Knowledge Constellation Full-Width Canvas (`library.css`):** Added `.lib-v4-workspace:has(#constellationShell:not([hidden]))` full-width layout so desktop SVG labels remain crisp above `8.2px` with zero overlap or clipping.
+4. **WCAG 2.2 AA Non-Text Contrast (`library.css`, `lab-workbench.css`):** Upgraded segmented rail boundaries on `.lib-view-switcher`, `.lib-rail-tabs`, `.lab-v4-tabs`, and `.wb-v4-tabs` to `var(--line-control)` (`>= 3.0:1`).
+5. **Mobile Lab & Workbench Alignment (`lab-workbench.css`):** Converted 5-tab tool tracks and Workbench pipeline steps at `<= 680px` into balanced 2-column grids (5th item spanning full width), eliminating ragged wrapping at `390px`.
 
 ---
 
-## 4. Protected Files & Evidence Separation
-- **`tests/visual-baseline.json`:** Untouched (`sha256:7b53cd06a4bd38c7977f72daeb23c6de2865138d6657ea95c967d2c8bbdb1373`). Visual baseline comparison remains **SKIPPED**.
+## 4. Protected Files & Integrity
+- **`tests/visual-baseline.json`:** Untouched (`sha256:7b53cd06a4bd38c7977f72daeb23c6de2865138d6657ea95c967d2c8bbdb1373`).
 - **`redesign-v3-review/manifest.json`:** Untouched (`sha256:d7169b62e12262838b6f1630808cb1027ca764defbc2c16468486e4106c8e296`).
-- **Historical Findings Preserved:** Prior V2 capture defect fixes (`redesign-v2-review/`, `27/27 PASS`) and V3 reconstruction remain documented in `TURJUMAN_REDESIGN_IMPLEMENTATION.md`.
-- **Manual Screen-Reader Testing:** **NOT PERFORMED** (NVDA / Narrator / JAWS / VoiceOver unavailable).
+- **`data/*`, `/audit-report/`, `.github/workflows/ci.yml` (Windows-only), and `workbench.js` standalone export palette:** Untouched.
+
+---
 
 ## 5. Required Next Step Outside Sandbox
-Commit and push the V3.2 changes (`unit.html`, `render-unit.js`, `workbench.js`, `tests/journey.test.js`, `TURJUMAN_FINAL_PRODUCT_ACCEPTANCE.md`, `TURJUMAN_REDESIGN_IMPLEMENTATION.md`) to `main`, execute `Turjuman CI (Windows)` (#29) on `windows-latest`, download and inspect `turjuman-qa-artifacts-windows` (including `tests/artifacts/ux-v3/`), and complete a manual screen-reader pass before promoting any new Windows visual baseline.
+Commit and push the V4 redesign to `main`, execute **`Turjuman CI (Windows)`** on `windows-latest`, review the generated Windows visual QA artifacts (`turjuman-qa-artifacts-windows`), and perform a manual screen-reader check (NVDA/Narrator) before promoting any new visual baseline.

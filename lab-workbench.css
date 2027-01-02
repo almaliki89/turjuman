@@ -1583,3 +1583,43 @@
   }
 }
 
+@media (max-width: 680px) {
+  .lab-v4-tabs,
+  .wb-v4-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+  }
+  .lab-v4-tabs .v4-tab-btn,
+  .wb-v4-tabs .v4-tab-btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+  .lab-v4-tabs .v4-tab-btn:last-child,
+  .wb-v4-tabs .v4-tab-btn:last-child {
+    grid-column: 1 / -1;
+  }
+  .wb-v4-pipeline .v4-wf-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+  }
+  .wb-v4-pipeline .v4-wf-step {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .wb-v4-pipeline .v4-wf-step:last-child {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}
+
