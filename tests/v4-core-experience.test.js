@@ -346,10 +346,18 @@ test('V4 Core Experience: Book Detail 6 completion states, interactions, 4 bilin
         assert.equal(await page.locator('#p2 .rs-back-ref').getAttribute('href'), '#sec-1');
         assert.equal(await page.locator('.lesson-plan a[data-phase="p2"]').getAttribute('aria-current'), 'location');
 
-        // Alt+4 navigates to Phase 4
+        // Alt+4 navigates deterministically, without allowing a queued observer
+        // entry from the previous scroll to clear the selected phase.
         await page.keyboard.press('Alt+4');
-        await page.waitForTimeout(100);
-        assert.equal(await page.locator('.lesson-plan a[data-phase="p4"]').getAttribute('aria-current'), 'location');
+        await page.waitForFunction(() =>
+          document.querySelector('.lesson-plan a[data-phase="p4"]')?.getAttribute('aria-current') === 'location'
+        );
+        const p4Position = await page.locator('#p4').evaluate((el) => ({
+          top: el.getBoundingClientRect().top,
+          scrollY: window.scrollY
+        }));
+        assert.ok(p4Position.scrollY > 0, 'Alt+4 must scroll the requested phase into view');
+        assert.ok(p4Position.top < 120, 'Alt+4 must align the requested phase instead of leaving an older scroll active');
 
         // Typing Alt+2 while focused inside textarea MUST NOT switch phase away from p4
         await page.focus('#studioEditorTa');
