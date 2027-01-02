@@ -18,3 +18,6 @@ tests/artifacts/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Generated GitHub Pages deployment output
+site/
