@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js 22
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -33,6 +35,7 @@ jobs:
         run: npm ci
 
       - name: Install Playwright Chromium natively on Windows
+        id: install_playwright
         run: npm run test:setup
 
       - name: Syntax check (build)
@@ -91,6 +94,10 @@ jobs:
             '4. Update .github/workflows/ci.yml to run `npm run test:visual` for pushes and pull requests.'
           )
           Set-Content -Path (Join-Path $candidateDir 'CANDIDATE-REVIEW-REQUIRED.txt') -Value $notes -Encoding utf8
+
+      - name: Capture matched V3.2 and V4 Book / Reading Studio screenshots
+        if: ${{ always() && steps.install_playwright.outcome == 'success' }}
+        run: node tests/v4-visual-comparison.capture.js
 
       - name: Upload Windows QA screenshots and diagnostic reports
         if: always()

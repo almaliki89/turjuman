@@ -104,3 +104,12 @@ Commit and push the V4 redesign to `main`, execute **`Turjuman CI (Windows)`** o
     - Manual screen-reader testing (NVDA/Narrator) remains pending outside automated checks.
 
 
+
+
+## 8. Follow-up remediation after Windows CI #33
+
+- CI #32 (`53279971587`, commit `e2b7c68`) passed all configured Windows stages, including the legacy UX journey and screenshot structural capture.
+- CI #33 (`53282909332`, commit `32f8c76`) passed build, lint, unit/integration, Windows Chromium, and the legacy UX journey. The new V4 suite exposed a phase-navigation race: a queued `IntersectionObserver` callback from the prior smooth scroll could clear the explicit `Alt+4` selection (`aria-current` became null). The other V4 subtests passed in that Windows run, including seven book-state fixtures, four bilingual modes, mobile/theme checks, and request-lifecycle tracking.
+- Follow-up branch `fix/v4-final-verification` makes explicit phase navigation deterministic and prevents stale observer entries from overriding the selected phase until the requested stage is observed. The phase test now waits for the real selected state and verifies the scroll destination instead of relying on a fixed 100 ms delay.
+- Added a Windows capture script that checks out V3.2 commit `35aa98e5260dd538045d5d402139750597e8a7a3` in a temporary Git worktree and captures V3.2/V4 Book Detail and Reading Studio at matching 1440×900, 390×844, and 360×800 viewports using one Chromium version, device scale factor, locale, theme, and font-readiness procedure. Full-page captures are stored separately from viewport captures.
+- Final acceptance remains pending until the follow-up Windows CI run and matched visual-comparison artifact both complete successfully.
