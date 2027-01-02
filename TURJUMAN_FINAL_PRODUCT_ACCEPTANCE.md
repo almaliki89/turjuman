@@ -4,13 +4,15 @@
 **Date:** 2027-01-02  
 **Phase:** V4 — Complete Product UI/UX Redesign (Full Experience Rebuild)  
 **Environment:** Local Linux sandbox (`/app/applet` — Linux `x64`, Node `v22.24.0`, Playwright Headless Chromium).  
-**Verdict:** **AUTOMATED V4 ACCEPTED — WINDOWS CI #34 PASSED; POST-MERGE CI #35 RUNNING; MANUAL NVDA/NARRATOR REVIEW REMAINS**
+**Verdict:** **AUTOMATED V4 ACCEPTED — WINDOWS CI #34, #35, AND #36 ALL PASSED; MANUAL NVDA/NARRATOR REVIEW REMAINS**
 
 ---
 
 ## 1. Remote Windows CI Reference (Historical V3.1 Baseline)
 - **Latest Remote Verified Run:** `Turjuman CI (Windows)` **#28** (`id: 52264777952`, commit `c2866a625002e5ff3dc7b55fd83059d4dc0af568`, `windows-latest`, Node 22) — **SUCCESS** (V3.1).
 - **V4 Windows CI Run #34:** **SUCCESS** (`53283974938`, PR #1 head `546d09bb1d03660f49338676ab405a41eb2f30ba`, `windows-latest`, Node 22). All configured stages passed, including V4 core experience, legacy UX journey, semantic capture, structural visual QA, and matched V3.2/V4 comparison. PR #1 was merged to `main` as `a80ffc2101dbcadf156ac036598adb0e76d5d8e2`.
+- **Post-merge Windows CI Run #35:** **SUCCESS** (`53284835837`, merge commit `a80ffc2101dbcadf156ac036598adb0e76d5d8e2`, `windows-latest`, Node 22). Every configured job step passed.
+- **Documentation/test-label Windows CI Run #36:** **SUCCESS** (`53285163273`, `main` commit `b38523d8a3fb84a63cfa2ee6af1dae8c20feb115`, `windows-latest`, Node 22). Every configured job step passed.
 
 ---
 
