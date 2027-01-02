@@ -52,6 +52,9 @@ jobs:
           TURJUMAN_JOURNEY_REPORT_PATH: tests/artifacts/ux-v3/journey-results.json
         run: npm run test:journey
 
+      - name: Run V4 core-experience verification suite
+        run: npm run test:v4
+
       - name: Run V3 dedicated UX semantic capture (Windows artifacts)
         env:
           TURJUMAN_UX_CAPTURE_DIR: tests/artifacts/ux-v3/screenshots

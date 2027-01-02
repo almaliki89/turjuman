@@ -4,7 +4,7 @@
 **Date:** 2027-01-02  
 **Phase:** V4 — Complete Product UI/UX Redesign (Full Experience Rebuild)  
 **Environment:** Local Linux sandbox (`/app/applet` — Linux `x64`, Node `v22.24.0`, Playwright Headless Chromium).  
-**Verdict:** **ACCEPTED WITH LIMITATIONS (Local Linux Verified; Pending Native Windows CI)**
+**Verdict:** **PENDING NATIVE WINDOWS CI (Local Linux Verified; NOT Fully Accepted Until Windows CI Passes)**
 
 ---
 
@@ -75,4 +75,32 @@ Commit and push the V4 redesign to `main`, execute **`Turjuman CI (Windows)`** o
 - **`npm run test:journey`:** **9 / 9 PASS**
 - **Protected Hashes:** `tests/visual-baseline.json` (`7b53cd06...8bbdb1373`) and `redesign-v3-review/manifest.json` (`d7169b62...6c8e296`) verified unchanged.
 - **Sandbox Limitation:** This environment has no `.git` directory, no `gh` CLI credentials, and no Windows runner; therefore remote Windows CI #31 (`53272221098`) and checkout of baseline commit `35aa98e5260dd538045d5d402139750597e8a7a3` for fresh V3.2 viewport before-captures cannot be performed from here. Existing V3.2 baseline images remain untouched in `redesign-v4-review/before/`.
+
+---
+
+## 7. V4 Final Product Verification & Completion
+
+1. **Files Modified:** `book.js`, `library.css`, `tests/request-tracker.js` (new), `tests/journey.test.js`, `tests/v4-core-experience.test.js` (new), `package.json`, `.github/workflows/ci.yml`, `TURJUMAN_FINAL_PRODUCT_ACCEPTANCE.md`. Added viewport screenshots: `redesign-v4-review/after/viewport/book-completed-1440x900.png` and `redesign-v4-review/after/viewport/unit-target-1440x900.png`.
+2. **Book Completion-State Fix (`book.js`, `library.css`):** Implemented explicit 6-state machine (`data-book-state`: `empty`, `planned-only`, `completed`, `completed-with-planned`, `in-progress`, `partial`, `fresh`). Prefers most recently visited started unfinished unit (`PF.visits()` + `PF.unitState`, tie-broken by `PF.unitPct`). Eliminates false continuation CTAs on completed books (displays review CTA + suggested unfinished book or library link, zero `.is-next` rows, zero `الفصل الحالي` badges, and `activeChapterIdx = -1`). Never links to planned units. Fixed initial `<details open>` `toggle` event and initial `IntersectionObserver` callback so chapter 0 is no longer erroneously marked `.is-active` / `aria-current="location"` on initial load when `activeChapterIdx === -1` (only explicit user `<summary>` click or scrolling `>= 40px` updates the rail). Added WCAG AA `.bd-state-note` and `.bd-ch-status.is-planned` styles.
+3. **Book Interactions & ARIA (`tests/v4-core-experience.test.js` — PASS):** Verified initial `aria-pressed="true"/"false"` on `#bookStatusFilter .bd-ftab`, `aria-label` on expand/collapse controls, `role="status" aria-live="polite"` on `#bookUnitFilterCount` and `#bookFilterEmpty`, chapter rail click expansion, search auto-expand, combined status filters, and citation copy.
+4. **Four Bilingual Modes (`tests/v4-core-experience.test.js` — PASS):** Verified `stacked`, `parallel` (2-column grid at `1440px`, `dir="ltr"` source), `source` (dims target rows after transition), and `target` (dims source rows, keeps Arabic at full opacity), plus synchronization with `PF.prefs().bilingualLayout`, `#unitBilingualBtn`, reload persistence, and cross-unit navigation persistence.
+5. **Five-Phase Journey (`tests/v4-core-experience.test.js` — PASS):** Verified all 5 learning phases (`ابدأ`/`افهم`/`قابل`/`طبّق`/`ثبّت`), `Alt+1–5` shortcuts (explicitly verified not to hijack typing inside `#studioEditorTa`), next-phase / back-to-source links, and draft/bookmark safety across transitions.
+6. **Translation Studio Persistence (`tests/v4-core-experience.test.js` — PASS):** Verified editor input, RTL/LTR toggle, counts, notes, insight tabs, glossary insertion, draft autosave/restore, revision create/restore/delete, and decision persistence across reload.
+7. **Responsive & Mobile Reading Studio (`tests/v4-core-experience.test.js` — PASS):** Verified `360×800`, `390×844`, and `430×932` across `light`, `dark`, and `reading` themes — unclipped 5-phase navigation, collapsed `#unitToolsDisclosure`, readable parallel stack, and zero horizontal overflow.
+8. **Request Lifecycle Tracking (`tests/request-tracker.js`, `tests/journey.test.js` — PASS):** Replaced the narrow `.woff2` abort whitelist with navigation-aware main-frame document epoch tracking (`requestedEpoch` / `committedEpoch` / `pendingMainFrameNav`). Fixes Windows CI #31 `GET /assets/logo-mark.svg` `net::ERR_ABORTED` on document unload without whitelisting any file type or extension. Active-document aborts, non-abort failures, HTTP 4xx/5xx, console errors, and uncaught page errors still fail strictly. Added `verifyActiveDocumentAssets()` (`document.fonts.ready`, `/assets/logo-mark.svg` HTTP 200, decoded `<img>` check) and verified both positive and negative cases in a dedicated self-test subtest.
+9. **Screenshots (`redesign-v4-review/after/`):** `16` viewport PNGs (including newly captured and visually inspected `book-completed-1440x900.png` and `unit-target-1440x900.png`) + `4` full-page PNGs. Existing V3.2 files in `redesign-v4-review/before/` (`11` PNGs) remain untouched; matched V3.2 viewport before-captures from commit `35aa98e5260dd538045d5d402139750597e8a7a3` could not be generated because this sandbox has no `.git` repository or remote fetch access.
+10. **Protected-File Integrity (`sha256sum` verified):**
+    - `tests/visual-baseline.json`: `7b53cd06a4bd38c7977f72daeb23c6de2865138d6657ea95c967d2c8bbdb1373` (unchanged)
+    - `redesign-v3-review/manifest.json`: `d7169b62e12262838b6f1630808cb1027ca764defbc2c16468486e4106c8e296` (unchanged)
+    - `data/*`, `/audit-report/`, and `workbench.js` export palette remain untouched.
+11. **Windows CI Status & Automated Suite Results:**
+    - **Local Linux Verification:** `rm -f bun.lock && npm test` (**25 / 25 PASS**), `npm run test:v4` (**6 / 6 subtests, 7 / 7 test entries PASS**), `npm run test:journey` (**8 / 8 subtests, 9 / 9 test entries PASS**), `npm run test:browser` (**19 / 19 PASS**, zero axe-core / WCAG 2.2 AA violations in Light & Dark).
+    - **CI Wiring:** Added `npm run test:v4` step to Windows-only `.github/workflows/ci.yml` (`windows-latest`, Node 22) and added `tests/request-tracker.js` and `tests/v4-core-experience.test.js` to `package.json` `lint`.
+    - **Remote Windows CI Run `53279971587`:** **NOT VERIFIED / NOT EXECUTED** — no remote Git/GitHub CLI/Windows runner access exists in this sandbox. Overall acceptance remains **PENDING NATIVE WINDOWS CI**.
+12. **Remaining Limitations:**
+    - Remote Git push, querying/running native Windows CI (`windows-latest`, run `53279971587` and subsequent run with `test:v4`), and inspecting Windows artifacts cannot be executed inside this sandbox.
+    - Fresh matched V3.2 (`35aa98e5260dd538045d5d402139750597e8a7a3`) viewport `before/` captures require git checkout outside this sandbox.
+    - Container runtime may regenerate `bun.lock`; run `rm -f bun.lock && npm test` before lockfile checks.
+    - Manual screen-reader testing (NVDA/Narrator) remains pending outside automated checks.
+
 

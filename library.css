@@ -3839,4 +3839,32 @@
   }
 }
 
+/* Book Detail completion / empty / planned-only state notes */
+.bd-state-note {
+  margin: 0;
+  padding: 9px 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 600;
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.bd-state-note.is-completed {
+  border-color: var(--good);
+  color: var(--good);
+}
+
+.bd-state-note.is-planned,
+.bd-state-note.is-empty {
+  color: var(--muted);
+}
+
+.bd-ch-status.is-planned {
+  color: var(--muted);
+}
+
+
 

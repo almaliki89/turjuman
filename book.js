@@ -67,14 +67,58 @@ function renderBookMain(book) {
   const st = PF.bookStats(book.id);
   const done = PF.results();
   const flat = book.parts.reduce((a, p) => a.concat(p.units.filter((u) => typeof u === 'object')), []);
-  const nextU = flat.find((u) => !done[u.id]) || flat[0] || null;
+  const visits = PF.visits ? PF.visits() : {};
+  const startedUnfinished = flat.filter((u) => !done[u.id] && PF.unitState(u.id).key === 'started');
+  const resumeU = startedUnfinished.length
+    ? startedUnfinished.reduce((best, cur) => {
+        if (!best) return cur;
+        const bAt = String(visits[best.id] || '');
+        const cAt = String(visits[cur.id] || '');
+        if (cAt !== bAt) return cAt > bAt ? cur : best;
+        return PF.unitPct(cur.id) > PF.unitPct(best.id) ? cur : best;
+      }, null)
+    : null;
+  const firstUnfinished = flat.find((u) => !done[u.id]) || null;
   const doneCount = flat.filter((u) => PF.unitState(u.id).key === 'done').length;
   const startedCount = flat.filter((u) => PF.unitState(u.id).key === 'started').length;
   const remainingCount = Math.max(0, ready - doneCount);
   const tone = DOMAIN_TONES[book.domain] || 'tone-ink';
 
-  // Identify which chapter contains the next/active unit
-  let activeChapterIdx = 0;
+  // Determine exact book learning state (Cases A–F)
+  let bookState = 'fresh';
+  let nextU = null;
+  if (ready === 0 && planned === 0) {
+    bookState = 'empty';
+  } else if (ready === 0 && planned > 0) {
+    bookState = 'planned-only';
+  } else if (doneCount >= ready) {
+    bookState = planned > 0 ? 'completed-with-planned' : 'completed';
+  } else if (resumeU) {
+    bookState = 'in-progress';
+    nextU = resumeU;
+  } else if (doneCount > 0) {
+    bookState = 'partial';
+    nextU = firstUnfinished;
+  } else {
+    bookState = 'fresh';
+    nextU = firstUnfinished || flat[0] || null;
+  }
+
+  // Pick another relevant book when all ready lessons in this book are completed
+  const otherBook = (bookState === 'completed' || bookState === 'completed-with-planned')
+    ? ((window.BOOKS || []).find((other) => {
+        if (other.id === book.id) return false;
+        const ost = PF.bookStats(other.id);
+        return other.domain === book.domain && ost.total > 0 && ost.done < ost.total;
+      }) || (window.BOOKS || []).find((other) => {
+        if (other.id === book.id) return false;
+        const ost = PF.bookStats(other.id);
+        return ost.total > 0 && ost.done < ost.total;
+      }) || null)
+    : null;
+
+  // Identify active learning chapter; -1 when no unfinished lesson exists
+  let activeChapterIdx = -1;
   if (nextU) {
     const foundPi = book.parts.findIndex((p) => p.units.some((u) => typeof u === 'object' && u.id === nextU.id));
     if (foundPi >= 0) activeChapterIdx = foundPi;
@@ -96,7 +140,44 @@ function renderBookMain(book) {
     methodMeta && methodMeta.tag ? `منهج: ${methodMeta.tag}` : ''
   ].filter(Boolean);
 
-  document.getElementById('bookHero').innerHTML = `
+  let stateNoteHtml = '';
+  let progressLineHtml = '';
+  let primaryCtaHtml = '';
+
+  if (bookState === 'empty') {
+    stateNoteHtml = `<p class="bd-state-note is-empty" role="status">لا توجد وحدات جاهزة في هذا المرجع بعد — المحتوى قيد الإعداد والتحرير.</p>`;
+    primaryCtaHtml = `<a class="btn bd-primary-cta" href="library.html">استكشف المراجع الجاهزة في المكتبة ←</a>`;
+  } else if (bookState === 'planned-only') {
+    stateNoteHtml = `<p class="bd-state-note is-planned" role="status">الوحدات الجاهزة غير متاحة بعد؛ يضم هذا المرجع ${arNum(planned)} ${planned === 1 ? 'وحدة' : 'وحدات'} قيد الإعداد.</p>`;
+    primaryCtaHtml = `<a class="btn bd-primary-cta" href="library.html">تصفّح المراجع الجاهزة في المكتبة ←</a>`;
+  } else if (bookState === 'completed' || bookState === 'completed-with-planned') {
+    const completeMsg = bookState === 'completed-with-planned'
+      ? `أكملت جميع الوحدات المتاحة حالياً في هذا المرجع ✓ · وتوجد ${arNum(planned)} ${planned === 1 ? 'وحدة' : 'وحدات'} قيد الإعداد.`
+      : 'أكملت جميع الوحدات المتاحة في هذا المرجع ✓ — يمكنك المراجعة أو الانتقال إلى مرجع آخر.';
+    stateNoteHtml = `<p class="bd-state-note is-completed" role="status">${esc(completeMsg)}</p>`;
+    progressLineHtml = `
+      <div class="bd-progress-line">
+        <div class="bar bd-bar" aria-hidden="true"><span style="width:100%"></span></div>
+        <span class="bd-pct tabular">مكتمل بالكامل · ${arNum(doneCount)}/${arNum(ready)}</span>
+      </div>`;
+    primaryCtaHtml = `
+      <a class="btn bd-primary-cta" href="unit.html?u=${esc(flat[0].id)}">مراجعة من الوحدة الأولى: ${esc(flat[0].title)} ←</a>
+      ${otherBook ? `<a class="btn btn-ghost" href="book.html?b=${esc(otherBook.id)}">مرجع مقترح: ${esc(otherBook.title)} ←</a>` : `<a class="btn btn-ghost" href="library.html">العودة إلى المكتبة ←</a>`}`;
+  } else {
+    progressLineHtml = `
+      <div class="bd-progress-line">
+        <div class="bar bd-bar" aria-hidden="true"><span style="width:${st.pct}%"></span></div>
+        <span class="bd-pct tabular">${st.done > 0 ? `${pctText} منجز` : `لم تُنهِ وحدة بعد · ${arNum(ready)} وحدة متاحة`}</span>
+      </div>`;
+    const ctaPrefix = bookState === 'in-progress' || bookState === 'partial' ? 'تابع الدراسة' : 'ابدأ القراءة';
+    primaryCtaHtml = nextU
+      ? `<a class="btn bd-primary-cta" href="unit.html?u=${esc(nextU.id)}">${ctaPrefix}: ${esc(nextU.title)} ←</a>`
+      : '';
+  }
+
+  const heroEl = document.getElementById('bookHero');
+  heroEl.setAttribute('data-book-state', bookState);
+  heroEl.innerHTML = `
     <div class="bd-identity-spread">
       <div class="book-cover book-cover-lg bd-cover ${tone}" aria-hidden="true">
         <span class="book-cover-motif">${coverMotif(book.domain)}</span>
@@ -128,18 +209,15 @@ function renderBookMain(book) {
             <div class="bd-metric${doneCount === 0 ? ' is-unmeasured' : ''}"><b class="tabular">${arNum(doneCount)}</b><span>مكتملة</span></div>
             <div class="bd-metric${startedCount === 0 ? ' is-unmeasured' : ''}"><b class="tabular">${arNum(startedCount)}</b><span>قيد الدراسة</span></div>
             <div class="bd-metric"><b class="tabular">${arNum(remainingCount)}</b><span>متبقية</span></div>
+            ${planned ? `<div class="bd-metric is-planned"><b class="tabular">${arNum(planned)}</b><span>قيد الإعداد</span></div>` : ''}
           </div>
-
-          ${ready ? `
-            <div class="bd-progress-line">
-              <div class="bar bd-bar" aria-hidden="true"><span style="width:${st.pct}%"></span></div>
-              <span class="bd-pct tabular">${st.done > 0 ? `${pctText} منجز` : `لم تُنهِ وحدة بعد · ${arNum(ready)} وحدة متاحة`}</span>
-            </div>` : ''}
+          ${progressLineHtml}
+          ${stateNoteHtml}
         </div>
 
         <div class="bd-cta-row">
-          ${nextU ? `<a class="btn bd-primary-cta" href="unit.html?u=${esc(nextU.id)}">${doneCount > 0 ? 'تابع الدراسة' : 'ابدأ القراءة'}: ${esc(nextU.title)} ←</a>` : ''}
-          <a class="btn btn-ghost" href="#bookParts">تصفّح الفصول (${arNum(book.parts.length)})</a>
+          ${primaryCtaHtml}
+          ${book.parts.length ? `<a class="btn btn-ghost" href="#bookParts">تصفّح الفصول (${arNum(book.parts.length)})</a>` : ''}
           <a class="btn btn-ghost" href="#researchDesk">الإسناد والمصادر</a>
         </div>
       </div>
@@ -159,24 +237,25 @@ function renderBookMain(book) {
     return { chObjUnits, chPlannedCount, chDone, chStarted, chPct, isAllDone, isActiveCh, chStateKey };
   });
 
-  // Expand all if short book (<= 4 chapters), otherwise open active chapter + chapter 0 (if distinct)
+  // Expand all if short book (<= 4 chapters), otherwise open active chapter (if any) + chapter 0
   const autoExpandSet = new Set();
   if (book.parts.length <= 4) {
     book.parts.forEach((_, i) => autoExpandSet.add(i));
   } else {
-    autoExpandSet.add(activeChapterIdx);
-    if (activeChapterIdx !== 0) autoExpandSet.add(0);
+    if (activeChapterIdx >= 0) autoExpandSet.add(activeChapterIdx);
+    autoExpandSet.add(0);
   }
 
   const chapterItemsHtml = book.parts.map((part, pi) => {
     const cm = chapterMeta[pi];
+    const isActiveLink = activeChapterIdx >= 0 && pi === activeChapterIdx;
     const chClass = cm.isAllDone ? ' is-done' : (cm.chDone > 0 || cm.chStarted > 0) ? ' has-progress' : '';
     const progBadge = cm.chDone > 0
       ? `<em class="chapter-prog tabular">${cm.isAllDone ? '✓' : `${arNum(cm.chDone)}/${arNum(cm.chObjUnits.length)}`}</em>`
       : cm.chStarted > 0
         ? `<em class="chapter-prog is-started tabular">جارٍ</em>`
         : `<em class="chapter-prog is-count tabular">${arNum(part.units.length)}</em>`;
-    return `<a class="chapter-link${pi === activeChapterIdx ? ' is-active' : ''}${chClass}" href="#part-${pi}" data-chapter-idx="${pi}"${pi === activeChapterIdx ? ' aria-current="location"' : ''}><b>${arNum(String(pi + 1).padStart(2, '0'))}</b><span>${esc(part.title)}</span>${progBadge}</a>`;
+    return `<a class="chapter-link${isActiveLink ? ' is-active' : ''}${chClass}" href="#part-${pi}" data-chapter-idx="${pi}"${isActiveLink ? ' aria-current="location"' : ''}><b>${arNum(String(pi + 1).padStart(2, '0'))}</b><span>${esc(part.title)}</span>${progBadge}</a>`;
   }).join('');
 
   const hasRail = book.parts.length > 1;
@@ -235,13 +314,17 @@ function renderBookMain(book) {
 
     const statusBadge = cm.isAllDone
       ? `<span class="bd-ch-status is-done">مكتمل ✓</span>`
-      : cm.chDone > 0
-        ? `<span class="bd-ch-status is-started tabular">${arNum(cm.chDone)} من ${arNum(cm.chObjUnits.length)} منجزة</span>`
-        : cm.chStarted > 0
-          ? `<span class="bd-ch-status is-started">قيد الدراسة</span>`
-          : cm.isActiveCh
-            ? `<span class="bd-ch-status is-next">الفصل الحالي</span>`
-            : `<span class="bd-ch-status">لم يبدأ</span>`;
+      : cm.chObjUnits.length === 0 && cm.chPlannedCount > 0
+        ? `<span class="bd-ch-status is-planned">قيد الإعداد</span>`
+        : cm.chObjUnits.length === 0
+          ? `<span class="bd-ch-status">بانتظار المحتوى</span>`
+          : cm.chDone > 0
+            ? `<span class="bd-ch-status is-started tabular">${arNum(cm.chDone)} من ${arNum(cm.chObjUnits.length)} منجزة</span>`
+            : cm.chStarted > 0
+              ? `<span class="bd-ch-status is-started">قيد الدراسة</span>`
+              : cm.isActiveCh
+                ? `<span class="bd-ch-status is-next">الفصل الحالي</span>`
+                : `<span class="bd-ch-status">لم يبدأ</span>`;
 
     const countSummary = [
       cm.chObjUnits.length ? `${arNum(cm.chObjUnits.length)} ${cm.chObjUnits.length === 1 ? 'وحدة' : 'وحدات'}` : '',
@@ -293,21 +376,21 @@ function renderBookMain(book) {
           </label>
           <div class="bd-toolbar-controls">
             <div class="bd-filter-tabs" id="bookStatusFilter" role="group" aria-label="تصفية الوحدات حسب الحالة">
-              <button class="bd-ftab is-on" type="button" data-bfilter="all">الكل</button>
-              <button class="bd-ftab" type="button" data-bfilter="started">قيد الدراسة</button>
-              <button class="bd-ftab" type="button" data-bfilter="done">مكتملة</button>
-              <button class="bd-ftab" type="button" data-bfilter="new">لم تبدأ</button>
+              <button class="bd-ftab is-on" type="button" data-bfilter="all" aria-pressed="true">الكل</button>
+              <button class="bd-ftab" type="button" data-bfilter="started" aria-pressed="false">قيد الدراسة</button>
+              <button class="bd-ftab" type="button" data-bfilter="done" aria-pressed="false">مكتملة</button>
+              <button class="bd-ftab" type="button" data-bfilter="new" aria-pressed="false">لم تبدأ</button>
             </div>
             ${book.parts.length > 1 ? `
               <div class="bd-expand-actions">
-                <button class="btn btn-sm btn-ghost" type="button" id="bdExpandAllBtn">توسيع الكل</button>
-                <button class="btn btn-sm btn-ghost" type="button" id="bdCollapseAllBtn">طي الكل</button>
+                <button class="btn btn-sm btn-ghost" type="button" id="bdExpandAllBtn" aria-label="توسيع جميع فصول الكتاب">توسيع الكل</button>
+                <button class="btn btn-sm btn-ghost" type="button" id="bdCollapseAllBtn" aria-label="طي جميع فصول الكتاب">طي الكل</button>
               </div>` : ''}
           </div>
         </div>
-        <p class="book-toc-count bd-toc-count tabular" id="bookUnitFilterCount">${arNum(ready)} وحدة في ${arNum(book.parts.length)} ${book.parts.length === 1 ? 'فصل' : 'فصول'}${book.parts.length > 4 ? ' · الفصول المفعّلة مفتوحة افتراضياً لتسهيل التصفح' : ''}</p>
+        <p class="book-toc-count bd-toc-count tabular" id="bookUnitFilterCount" role="status" aria-live="polite">${arNum(ready)} وحدة في ${arNum(book.parts.length)} ${book.parts.length === 1 ? 'فصل' : 'فصول'}${planned ? ` · ${arNum(planned)} قيد الإعداد` : ''}${book.parts.length > 4 ? ' · الفصول المفعّلة مفتوحة افتراضياً لتسهيل التصفح' : ''}</p>
         <div class="bd-chapters-stack" id="bdChaptersStack">${partsMarkup}</div>
-        <p class="empty" id="bookFilterEmpty" hidden>لا وحدة تطابق البحث أو التصفية الحالية داخل هذا الكتاب.</p>
+        <p class="empty" id="bookFilterEmpty" role="status" aria-live="polite" hidden>لا وحدة تطابق البحث أو التصفية الحالية داخل هذا الكتاب.</p>
       </div>
     </div>`;
 
@@ -340,10 +423,18 @@ function renderBookMain(book) {
       }
     });
 
-    // Also update rail active state when a user toggles an accordion open
+    // Only update rail active state when the user explicitly toggles a chapter summary
+    let pendingUserToggleIdx = -1;
     partsHost.querySelectorAll('.bd-chapter-acc').forEach((acc) => {
+      const idx = Number(acc.getAttribute('data-chapter-idx'));
+      const summary = acc.querySelector('.bd-chapter-summary');
+      if (summary) {
+        summary.addEventListener('click', () => { pendingUserToggleIdx = idx; });
+      }
       acc.addEventListener('toggle', () => {
-        if (acc.open) setActiveChapter(Number(acc.getAttribute('data-chapter-idx')));
+        if (pendingUserToggleIdx !== idx) return;
+        pendingUserToggleIdx = -1;
+        if (acc.open) setActiveChapter(idx);
       });
     });
 
@@ -352,7 +443,13 @@ function renderBookMain(book) {
     }
     if (typeof IntersectionObserver === 'function') {
       const secs = partsHost.querySelectorAll('.book-part-section');
+      let userScrolled = window.scrollY >= 40;
+      const onScroll = () => {
+        if (window.scrollY >= 40) userScrolled = true;
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
       const chIo = new IntersectionObserver((entries) => {
+        if (!userScrolled && window.scrollY < 40) return;
         entries.forEach((entry) => {
           if (!entry.isIntersecting || entry.target.hidden) return;
           const mIdx = /^part-(\d+)$/.exec(entry.target.id || '');
@@ -658,8 +755,12 @@ if (!book) {
   };
   paintBook();
 
-  document.getElementById('bookFoot').innerHTML =
-    `<p>${readyCount ? 'ابدأ بالوحدة الأولى ثم تابع بالترتيب؛ كل وحدة تفترض ما قبلها.' : 'هذا الكتاب في قائمة العمل: تُستخرج فصوله ثم تُكتب وحداته.'}</p>`;
+  const footText = readyCount === 0
+    ? (plannedCount > 0
+      ? `هذا المرجع قيد الإعداد حالياً (${arNum(plannedCount)} وحدة مخططة).`
+      : 'هذا الكتاب في قائمة العمل: تُستخرج فصوله ثم تُكتب وحداته.')
+    : 'ابدأ بالوحدة الأولى ثم تابع بالترتيب؛ كل وحدة تفترض ما قبلها.';
+  document.getElementById('bookFoot').innerHTML = `<p>${footText}</p>`;
 
   window.addEventListener('turjuman:prefs', paintBook);
 }

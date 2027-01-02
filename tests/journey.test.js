@@ -6,6 +6,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const { startEphemeralTestServer } = require('./test-server');
+const { attachRequestLifecycleTracker } = require('./request-tracker');
 
 const REPORT_PATH = process.env.TURJUMAN_JOURNEY_REPORT_PATH
   ? path.resolve(process.env.TURJUMAN_JOURNEY_REPORT_PATH)
@@ -37,45 +38,15 @@ async function openFreshPage(browser, baseUrl, viewport = { width: 1440, height:
   const baseOrigin = new URL(baseUrl).origin;
   const context = await browser.newContext({ viewport, acceptDownloads: true });
   const page = await context.newPage();
-  const errors = [];
-  page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
-  page.on('console', (msg) => {
-    if (msg.type() === 'error') {
-      const txt = msg.text();
-      if (!/fonts\.googleapis|fonts\.gstatic/i.test(txt)) {
-        errors.push(`console.error: ${txt}`);
-      }
-    }
+  const tracker = attachRequestLifecycleTracker(page, baseOrigin, {
+    allowedExternalHosts: ALLOWED_EXTERNAL_HOSTS
   });
-  page.on('requestfailed', (req) => {
-    const reqUrl = req.url();
-    const errText = req.failure()?.errorText || 'failed';
-    if (isAllowedExternalFontUrl(reqUrl)) return;
-    // Mirror browser.test.js: local bundled .woff2 font requests can emit net::ERR_ABORTED
-    // when Playwright navigates away or reloads before the font download completes.
-    const isBenignLocalFontAbort =
-      errText === 'net::ERR_ABORTED' &&
-      reqUrl.startsWith(baseOrigin) &&
-      /\/fonts\/files\/[^/?#]+\.woff2(?:[?#].*)?$/i.test(reqUrl);
-    if (isBenignLocalFontAbort) return;
-    errors.push(`requestfailed: ${req.method()} ${reqUrl} (${errText})`);
-  });
-  page.on('response', (res) => {
-    const status = res.status();
-    if (status < 400 || status >= 600) return;
-    const u = res.url();
-    let firstParty = false;
-    try {
-      firstParty = new URL(u).origin === baseOrigin;
-    } catch {
-      firstParty = false;
-    }
-    if (!firstParty && isAllowedExternalFontUrl(u)) return;
-    if (firstParty) {
-      errors.push(`http ${status}: ${res.request().method()} ${u}`);
-    }
-  });
-  return { context, page, errors };
+  return {
+    context,
+    page,
+    errors: tracker.errors,
+    tracker
+  };
 }
 
 test('V3.2 E2E UX journey, modal drawer accessibility & deletion reliability, full Lab/Workbench persistence, Knowledge integration & 6-viewport matrix', async (t) => {
@@ -753,7 +724,7 @@ test('V3.2 E2E UX journey, modal drawer accessibility & deletion reliability, fu
     });
 
     await recordSubtest('Seeded fixture check: unit-linked glossary term renders in Studio context drawer', async () => {
-      const { context, page, errors } = await openFreshPage(browser, baseUrl);
+      const { context, page, errors, tracker } = await openFreshPage(browser, baseUrl);
       try {
         await page.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
         await page.evaluate(() => {
@@ -763,10 +734,12 @@ test('V3.2 E2E UX journey, modal drawer accessibility & deletion reliability, fu
         });
         await page.goto(`${baseUrl}/unit.html?u=basics-01`, { waitUntil: 'domcontentloaded' });
         await page.waitForSelector('#unitMarginBtn');
+        await tracker.verifyActiveDocumentAssets('/unit.html?u=basics-01');
         await page.click('#unitMarginBtn');
         await page.click('#marginDrawer [data-drawer-tab="context"]');
         const ctxText = (await page.locator('#marginDrawer .margin-drawer-body').textContent()) || '';
         assert.ok(ctxText.includes('equivalence') && ctxText.includes('التكافؤ'));
+        tracker.flushPendingAborts();
         assert.deepEqual(errors, [], `Seeded context fixture errors: ${errors.join('; ')}`);
       } finally {
         await context.close();
