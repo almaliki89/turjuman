@@ -48,8 +48,17 @@ async function openFreshPage(browser, baseUrl, viewport = { width: 1440, height:
     }
   });
   page.on('requestfailed', (req) => {
-    if (isAllowedExternalFontUrl(req.url())) return;
-    errors.push(`requestfailed: ${req.method()} ${req.url()} (${req.failure()?.errorText || 'failed'})`);
+    const reqUrl = req.url();
+    const errText = req.failure()?.errorText || 'failed';
+    if (isAllowedExternalFontUrl(reqUrl)) return;
+    // Mirror browser.test.js: local bundled .woff2 font requests can emit net::ERR_ABORTED
+    // when Playwright navigates away or reloads before the font download completes.
+    const isBenignLocalFontAbort =
+      errText === 'net::ERR_ABORTED' &&
+      reqUrl.startsWith(baseOrigin) &&
+      /\/fonts\/files\/[^/?#]+\.woff2(?:[?#].*)?$/i.test(reqUrl);
+    if (isBenignLocalFontAbort) return;
+    errors.push(`requestfailed: ${req.method()} ${reqUrl} (${errText})`);
   });
   page.on('response', (res) => {
     const status = res.status();

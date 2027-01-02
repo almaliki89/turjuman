@@ -55,28 +55,86 @@ function section(n, title, inner) {
 }
 
 const PHASES = [
-  { id: 'p1', name: 'ابدأ', hint: 'موقف يفتح السؤال' },
-  { id: 'p2', name: 'افهم', hint: 'الفكرة والقاعدة والتفصيل' },
-  { id: 'p3', name: 'قابل', hint: 'مقارنة ومبارزة وبوصلة' },
-  { id: 'p4', name: 'طبّق', hint: 'مرسم الترجمة والاختبار' },
-  { id: 'p5', name: 'ثبّت', hint: 'دفترك وبطاقاتك' }
+  { id: 'p1', name: 'ابدأ', hint: 'موقف يفتح السؤال', action: 'تأمّل النص المصدر والسؤال المفتاحي' },
+  { id: 'p2', name: 'افهم', hint: 'الفكرة والقاعدة والتفصيل', action: 'استخلص المبدأ قبل النظر إلى البدائل' },
+  { id: 'p3', name: 'قابل', hint: 'مقارنة ومبارزة وبوصلة', action: 'قارن الحرفي بالتواصلي وحدّد القرار' },
+  { id: 'p4', name: 'طبّق', hint: 'مرسم الترجمة والاختبار', action: 'صُغ ترجمتك ثم تحقّق بالفهم' },
+  { id: 'p5', name: 'ثبّت', hint: 'دفترك وبطاقاتك', action: 'راجع الأخطاء واسترجع الخلاصات' }
 ];
 
+const BILINGUAL_MODES = [
+  { id: 'stacked', label: 'متتابع', short: 'الكل متتابعاً' },
+  { id: 'parallel', label: 'متوازي', short: 'جنباً إلى جنب' },
+  { id: 'source', label: 'المصدر', short: 'تركيز إنجليزي' },
+  { id: 'target', label: 'الترجمة', short: 'تركيز عربي' }
+];
+
+function findBookChapter(book) {
+  if (!book || !Array.isArray(book.parts) || !UNIT) return null;
+  for (let i = 0; i < book.parts.length; i++) {
+    const p = book.parts[i];
+    if (p && Array.isArray(p.units) && p.units.some((u) => typeof u === 'object' && u.id === UNIT.id)) {
+      return { part: p, index: i };
+    }
+  }
+  return null;
+}
+
 function planHtml() {
-  return `<nav class="lesson-plan" aria-label="خطة الدرس">
-    <div class="plan-title"><span>مراحل الدرس الخمس</span><span class="plan-kbd">انتقال سريع: <kbd dir="ltr">Alt+1–5</kbd></span></div>
-    <ol>${PHASES.map((p, i) => `<li><a href="#${p.id}" data-phase="${p.id}"${i === 0 ? ' class="is-current" aria-current="location"' : ''}><div class="lesson-plan-top"><b>${AR[i]}</b> ${p.name}</div><span>${p.hint}</span></a></li>`).join('')}</ol>
-  </nav>`;
+  return `<aside class="rs-rail" aria-label="دليل الدراسة ومراحل الدرس">
+    <nav class="lesson-plan" aria-label="خطة الدرس">
+      <div class="plan-title"><span>مراحل الدرس الخمس</span><span class="plan-kbd"><kbd dir="ltr">Alt+1–5</kbd></span></div>
+      <ol>${PHASES.map((p, i) => `<li><a href="#${p.id}" data-phase="${p.id}"${i === 0 ? ' class="is-current" aria-current="location"' : ''}><div class="lesson-plan-top"><b>${AR[i]}</b> ${p.name}<span class="rs-phase-dot" aria-hidden="true"></span></div><span>${p.hint}</span></a></li>`).join('')}</ol>
+    </nav>
+    <div class="rs-rail-panel">
+      <div class="rs-rail-progress" aria-hidden="true">
+        <div class="rs-rail-progress-head">
+          <span>تقدّم القراءة</span>
+          <strong id="rsRailPct">بداية الدرس</strong>
+        </div>
+        <div class="rs-rail-bar"><span id="rsRailBarFill"></span></div>
+      </div>
+      <div class="rs-rail-stations" aria-label="محطات العمل داخل الدرس">
+        <span class="rs-rail-label">محطات العمل</span>
+        <a href="#sec-1">النص المصدر</a>
+        <a href="#decisionMap">بوصلة القرار</a>
+        <a href="#translationDuel">مبارزة الترجمات</a>
+        <a href="#trStudio">مرسم الترجمة</a>
+        <a href="#quiz">الاختبار التفاعلي</a>
+        <a href="#sec-8">بطاقات التثبيت</a>
+      </div>
+      <button class="rs-rail-margin-btn" id="rsRailMarginBtn" type="button" aria-controls="marginDrawer">
+        <span>الهوامش والعلامات</span>
+        <b id="rsRailMarginCount">٠</b>
+      </button>
+    </div>
+  </aside>`;
 }
 
 function phase(i, inner) {
   const p = PHASES[i];
-  return `<section class="phase" id="${p.id}">
-    <header class="phase-head">
-      <h2><span class="pnum">${AR[i]}</span>${p.name}</h2>
-      <p>${p.hint}</p>
+  const nextP = PHASES[i + 1] || null;
+  const phaseNum = arNum(String(i + 1).padStart(2, '0'));
+  const backToSource = i === 1
+    ? '<a class="rs-back-ref" href="#sec-1">العودة إلى النص المصدر ↑</a>'
+    : '';
+  const nextLink = nextP
+    ? `<div class="rs-phase-next"><a href="#${nextP.id}">المرحلة التالية: <strong>${AR[i + 1]} · ${nextP.name}</strong> <span>— ${nextP.hint}</span> ←</a></div>`
+    : `<div class="rs-phase-next rs-phase-done"><span>ختام الوحدة: راجع دفترك أو انتقل إلى الدرس التالي في أسفل الصفحة.</span></div>`;
+  return `<section class="phase rs-phase rs-phase-${i + 1}" id="${p.id}" data-phase-idx="${i}">
+    <header class="phase-head rs-phase-head">
+      <div class="rs-phase-head-main">
+        <span class="rs-phase-kicker">المرحلة ${phaseNum} من ٠٥</span>
+        <h2><span class="pnum">${AR[i]}</span>${p.name}</h2>
+        <p>${p.action || p.hint}</p>
+      </div>
+      <div class="rs-phase-head-side">
+        <span class="rs-phase-state" data-phase-state="${p.id}">قيد الاستكشاف</span>
+        ${backToSource}
+      </div>
     </header>
-    ${inner}
+    <div class="rs-phase-body">${inner}</div>
+    ${nextLink}
   </section>`;
 }
 
@@ -90,7 +148,7 @@ function label(n, fallback) {
 function methodStrip() {
   const m = METHOD();
   if (!m) return '';
-  return `<details class="method-strip">
+  return `<details class="method-strip rs-method-strip">
     <summary>منهج الكتاب${m.tag ? ' · ' + m.tag : ''}</summary>
     <p class="method-approach">${m.approach}</p>
     <ol class="method-list">${m.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
@@ -100,26 +158,42 @@ function methodStrip() {
 
 function hero(book) {
   const esc = window.PF ? PF.esc : (s) => String(s || '');
+  const chapterHit = findBookChapter(book);
+  const chapterLabel = chapterHit && chapterHit.part && chapterHit.part.title ? chapterHit.part.title : '';
+  const unitNumStr = AR[UNIT.num - 1] || arNum(UNIT.num);
   const cp = (book && book.en ? book.en : 'Translation Studio') + ' · Unit ' + String(UNIT.num || 1).padStart(2, '0');
-  return `<section class="hero">
-    <div class="hero-masthead">
-      <p class="eyebrow">الوحدة ${AR[UNIT.num - 1] || arNum(UNIT.num)}</p>
-      <span class="masthead-rule" aria-hidden="true"></span>
+  const currentMode = document.documentElement.getAttribute('data-bilingual') || 'stacked';
+  return `<section class="hero rs-opening">
+    <div class="rs-opening-crumbs">
+      <div class="rs-crumb-chain">
+        ${book && book.id ? `<a href="book.html?b=${esc(book.id)}">${esc(book.title || 'الكتاب')}</a>` : `<span>${esc(book.title || 'المكتبة')}</span>`}
+        ${chapterLabel ? `<span class="rs-crumb-sep" aria-hidden="true">/</span><span>${esc(chapterLabel)}</span>` : ''}
+        <span class="rs-crumb-sep" aria-hidden="true">/</span><span class="rs-crumb-unit">الوحدة ${unitNumStr}</span>
+      </div>
       <span class="hero-counterpoint" dir="ltr">${esc(cp)}</span>
     </div>
     <h1>${UNIT.title}</h1>
     <p class="lede">${UNIT.lede}</p>
-    <ul class="meta">
+    <ul class="meta rs-meta">
       <li>${UNIT.minutes}</li>
       <li>${UNIT.level}</li>
       <li>${UNIT.skill}</li>
     </ul>
-    <div class="unit-quick-strip" aria-label="وصول سريع داخل الوحدة">
-      <span class="unit-quick-label">محطات العمل:</span>
-      <a class="unit-quick-link" href="#decisionMap">بوصلة القرار</a>
-      <a class="unit-quick-link" href="#trStudio">مرسم الترجمة</a>
-      <a class="unit-quick-link" href="#quiz">الاختبار التفاعلي</a>
-      <a class="unit-quick-link" href="#sec-8">بطاقات التثبيت</a>
+    <div class="rs-opening-actions">
+      <a class="btn rs-start-cta" href="#p1">ابدأ المرحلة الأولى ←</a>
+      <a class="btn btn-ghost" href="#trStudio">انتقل إلى مرسم الترجمة</a>
+    </div>
+    <div class="rs-opening-bar" aria-label="أوضاع القراءة الثنائية">
+      <div class="rs-mode-group" role="group" aria-label="نمط عرض النصوص الثنائية">
+        <span class="rs-mode-label">نمط القراءة:</span>
+        <div class="rs-mode-btns">
+          ${BILINGUAL_MODES.map((m) => `<button class="rs-mode-btn${currentMode === m.id ? ' is-active' : ''}" type="button" data-bilingual-mode="${m.id}" aria-pressed="${currentMode === m.id}" title="${m.short}">${m.label}</button>`).join('')}
+        </div>
+      </div>
+      <div class="rs-open-progress" aria-hidden="true">
+        <span class="rs-open-progress-lbl" id="rsOpenPct">بداية الدرس</span>
+        <div class="rs-open-progress-track"><span id="rsOpenBarFill"></span></div>
+      </div>
     </div>
   </section>`;
 }
@@ -127,7 +201,11 @@ function hero(book) {
 function hookSection() {
   const h = UNIT.hook;
   return section(1, label(1, 'الخطّاف'), `
-    <figure class="notice">
+    <figure class="notice rs-source-plate">
+      <div class="rs-plate-head">
+        <span dir="ltr">EN · SOURCE PLATE</span>
+        <span>النص المصدر للدراسة</span>
+      </div>
       <div class="notice-en" dir="ltr">${h.en}</div>
       <figcaption>${h.caption}</figcaption>
     </figure>
@@ -150,7 +228,7 @@ function ideaSection() {
 function rulesSection() {
   const r = UNIT.rules;
   return section(3, r.title, `
-    <div class="rules">
+    <div class="rules rs-rules-ledger">
       ${r.items.map((it) => `
         <div class="rule ${it.soft ? '' : 'rule-b'}">
           <p class="rule-q">${it.q}</p>
@@ -166,11 +244,15 @@ function compareSection() {
   const goodLabel = c.goodLabel || 'ترجمة تواصلية';
   return section(4, c.title, `
     <p class="helper">${c.helper}</p>
+    <div class="rs-mode-hint" aria-live="polite" id="rsModeHint"></div>
     <div class="examples" id="examples">
       ${c.items.map((ex, i) => {
         const same = ex.literal === ex.comm;
-        return `<article class="ex" id="ex-${i}">
-          <p class="ex-en" dir="ltr">${ex.en}</p>
+        return `<article class="ex" id="ex-${i}" tabindex="-1">
+          <div class="rs-ex-source">
+            <span class="rs-ex-lang" dir="ltr">EN · ${arNum(i + 1)}</span>
+            <p class="ex-en" dir="ltr">${ex.en}</p>
+          </div>
           <div class="ex-row">
             <div class="ex-item ${same ? 'ex-good' : 'ex-bad'}">
               <span>${same ? 'الحرفية هنا صحيحة ✓' : '✕ ' + badLabel}</span><span class="ex-txt">${ex.literal}</span>
@@ -1304,7 +1386,13 @@ function wireProgress() {
       if (!pEl) return;
       const pBlocks = [...pEl.querySelectorAll('[data-track]')];
       const visited = pBlocks.length > 0 && pBlocks.every((blk) => seen.has(blocks.indexOf(blk)));
+      const someVisited = pBlocks.some((blk) => seen.has(blocks.indexOf(blk)));
       a.classList.toggle('is-visited', visited);
+      const stateEl = pEl.querySelector(`[data-phase-state="${pid}"]`);
+      if (stateEl) {
+        stateEl.textContent = visited ? '✓ مكتملة' : someVisited ? 'قيد القراءة' : 'جاهزة للدراسة';
+        stateEl.classList.toggle('is-done', visited);
+      }
     });
   };
 
@@ -1319,16 +1407,25 @@ function wireProgress() {
 
   const paint = () => {
     const pct = blocks.length ? Math.round((seen.size / blocks.length) * 100) : 0;
+    const statusTxt = pct === 0
+      ? 'بداية الدرس'
+      : pct >= 100
+        ? 'اكتملت القراءة ✓'
+        : `${arNum(pct)}٪ مقروء`;
     if (bar) bar.style.width = pct + '%';
     if (pctLabel) {
       pctLabel.classList.toggle('is-start', pct === 0);
       pctLabel.classList.toggle('is-complete', pct >= 100);
-      pctLabel.textContent = pct === 0
-        ? 'بداية الدرس'
-        : pct >= 100
-          ? 'اكتملت القراءة ✓'
-          : `${arNum(pct)}٪ مقروء`;
+      pctLabel.textContent = statusTxt;
     }
+    const railPct = document.getElementById('rsRailPct');
+    const railFill = document.getElementById('rsRailBarFill');
+    const openPct = document.getElementById('rsOpenPct');
+    const openFill = document.getElementById('rsOpenBarFill');
+    if (railPct) railPct.textContent = statusTxt;
+    if (railFill) railFill.style.width = pct + '%';
+    if (openPct) openPct.textContent = statusTxt;
+    if (openFill) openFill.style.width = pct + '%';
     syncVisitedPhases();
     if (window.PF) PF.setPct(UNIT.id, pct);
   };
@@ -1434,22 +1531,48 @@ function wireReadingAndFocusControls() {
   const biBtn = document.getElementById('unitBilingualBtn');
   const focusBtn = document.getElementById('unitFocusBtn');
 
+  const biLabels = { stacked: 'متتابع', parallel: 'متوازي', source: 'المصدر', target: 'الترجمة' };
+  const biHints = {
+    stacked: '',
+    parallel: 'عرض متوازي: قارن الترجمة الحرفية والتواصلية جنباً إلى جنب مع النص المصدر.',
+    source: 'وضع التركيز على المصدر: اقرأ النص الإنجليزي أولاً، ومرّر أو ركّز على المثال لمعاينة الترجمات العربية.',
+    target: 'وضع التركيز على الترجمة: اقرأ الصياغة العربية أولاً، ومرّر أو ركّز على المثال لإظهار النص الإنجليزي كاملاً.'
+  };
   const syncLabels = () => {
     if (!window.PF) return;
     const p = PF.prefs();
+    const biMode = p.bilingualLayout || 'stacked';
     if (leadBtn) {
       const txt = `تباعد: ${leadingNames[p.lineHeight] || 'أكاديمي'}`;
       leadBtn.removeAttribute('aria-label');
       leadBtn.innerHTML = `${PF.esc(txt)}<span class="sr-only"> — تبديل تباعد الأسطر</span>`;
     }
     if (biBtn) {
-      const txt = p.bilingualLayout === 'parallel' ? 'عرض: متوازي' : 'عرض: متتابع';
+      const txt = `عرض: ${biLabels[biMode] || 'متتابع'}`;
       biBtn.removeAttribute('aria-label');
       biBtn.innerHTML = `${PF.esc(txt)}<span class="sr-only"> — تبديل عرض النصوص الثنائية</span>`;
+    }
+    document.querySelectorAll('[data-bilingual-mode]').forEach((btn) => {
+      const on = btn.dataset.bilingualMode === biMode;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+    const modeHint = document.getElementById('rsModeHint');
+    if (modeHint) {
+      const msg = biHints[biMode] || '';
+      modeHint.textContent = msg;
+      modeHint.hidden = !msg;
     }
   };
   syncLabels();
   window.addEventListener('turjuman:prefs', syncLabels);
+
+  document.querySelectorAll('[data-bilingual-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!window.PF) return;
+      PF.setPrefs({ bilingualLayout: btn.dataset.bilingualMode || 'stacked' });
+    });
+  });
 
   if (down && window.PF) {
     down.addEventListener('click', () => {
@@ -2102,8 +2225,9 @@ function boot() {
   if (window.PF) { PF.markVisit(UNIT.id); PF.touchDay(); }
 
   stage.innerHTML = [
+    `<div class="rs-layout">`,
+    `<div class="rs-folio">`,
     hero(book),
-    planHtml(),
     methodStrip(),
     phase(0, hookSection()),
     phase(1, ideaSection() + rulesSection() + deepSection()),
@@ -2115,7 +2239,10 @@ function boot() {
     `<footer class="foot">
       ${(UNIT.footnote || []).map((f) => `<p>${f}</p>`).join('')}
       ${UNIT.next ? `<p>${UNIT.next}</p>` : ''}
-    </footer>`
+    </footer>`,
+    `</div>`,
+    planHtml(),
+    `</div>`
   ].join('');
 
   wireExamples();
@@ -2129,6 +2256,24 @@ function boot() {
   wireProgress();
   wireReadingAndFocusControls();
   wireManuscriptReadingRoom();
+
+  const railMarginBtn = document.getElementById('rsRailMarginBtn');
+  const railMarginCount = document.getElementById('rsRailMarginCount');
+  const topMarginBtn = document.getElementById('unitMarginBtn');
+  const syncRailMarginCount = () => {
+    if (!railMarginCount || !window.PF || !UNIT) return;
+    const total = PF.bookmarks(UNIT.id).length + PF.annotations(UNIT.id).length;
+    railMarginCount.textContent = arNum(total);
+  };
+  syncRailMarginCount();
+  if (railMarginBtn && topMarginBtn) {
+    railMarginBtn.addEventListener('click', () => topMarginBtn.click());
+  }
+  stage.addEventListener('click', () => setTimeout(syncRailMarginCount, 40));
+  const mDrawer = document.getElementById('marginDrawer');
+  if (mDrawer) {
+    mDrawer.addEventListener('click', () => setTimeout(syncRailMarginCount, 40));
+  }
 
   if (window.TURJUMAN_MOTION && typeof window.TURJUMAN_MOTION.revealElements === 'function') {
     window.TURJUMAN_MOTION.revealElements(stage.querySelectorAll('.phase'), {

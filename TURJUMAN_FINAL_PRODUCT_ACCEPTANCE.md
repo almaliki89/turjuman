@@ -54,3 +54,25 @@
 
 ## 5. Required Next Step Outside Sandbox
 Commit and push the V4 redesign to `main`, execute **`Turjuman CI (Windows)`** on `windows-latest`, review the generated Windows visual QA artifacts (`turjuman-qa-artifacts-windows`), and perform a manual screen-reader check (NVDA/Narrator) before promoting any new visual baseline.
+
+---
+
+## 6. V4 Book Detail & Reading Studio Reconstruction (Final Core Experience)
+
+### Modified Files
+- **`book.js`, `library.css`**: Rebuilt Book Detail as a scholarly Monograph Home with scaled cover identity spread, RTL-aligned English counterpoint (`.bd-en-title.book-en-hero`), bibliographic line, inline overview metrics with `is-unmeasured` / `'لم تُنهِ وحدة بعد'` clarity prose, progress bar, primary Resume/Start CTA, collapsible methodology disclosure, expandable `<details>` chapter accordions (auto-expanding all for short books `<= 4` chapters; active + chapter 0 for long books), instant unit/chapter search, 4-state filter tabs (`الكل`/`قيد الدراسة`/`مكتملة`/`لم تبدأ`), Expand All / Collapse All buttons, sticky synced chapter rail, and `.unit-row.is-next` highlight.
+- **`render-unit.js`, `styles.css`**: Rebuilt Reading Studio with a 2-column desktop layout (dominant `.rs-folio` + sticky `.rs-rail` study rail housing `.lesson-plan`, live progress meter, quick-jump stations, and synced `#rsRailMarginBtn`), cohesive lesson opening (`Book · Chapter · Unit` breadcrumb, learning objective, metadata, primary start CTA, inline reading progress bar, and **4-mode bilingual switcher** `متتابع`/`متوازي`/`المصدر`/`الترجمة` synced with `#unitBilingualBtn` & `turjuman:prefs`), distinct phase openers with completion states and smooth next-phase / back-to-source links, framed `Source Serif 4` English plate (Phase 1), ruled editorial ledger (Phase 2), unified bilingual comparison spread with true 2-column parallel divider and hover/focus source/target focus modes (Phase 3), tonal drafting shift (Phase 4), and dedicated mobile Reading Studio (`<= 600px`: collapsed `#unitToolsDisclosure` with 2-column `44px` grid when expanded, unclipped 5-column equal phase stepper grid fitting `360×800`, full-width stacked bilingual cards, zero horizontal overflow). Preserved all V3.2 `#marginDrawer` modal accessibility logic and all `mutarjim.*` `localStorage` keys untouched.
+- **`tests/journey.test.js`**: Narrowly mirrored `tests/browser.test.js` benign `net::ERR_ABORTED` handling for local bundled `/fonts/files/*.woff2` requests aborted mid-navigation (root cause of Windows CI #30 `ibm-plex-mono-latin-700-normal.woff2` abort; asset verified present on disk at 14,884 bytes). All real network errors, non-abort failures, and HTTP 4xx/5xx responses still fail strictly.
+
+### Matched Verification Screenshots (`redesign-v4-review/after/`)
+- **`viewport/` (14 PNGs):** `book-1440x900.png`, `book-390x844.png`, `book-360x800.png`, `book-expanded-1440x900.png`, `unit-1440x900.png`, `unit-390x844.png`, `unit-360x800.png`, `unit-parallel-1440x900.png`, `unit-source-1440x900.png`, `unit-phase-p3-1440x900.png`, `unit-drawer-1440x900.png`, `unit-quiz-1440x900.png`, `unit-reading-theme-1440x900.png`, `unit-dark-1440x900.png`.
+- **`full-page/` (4 PNGs):** `book-1440.png`, `book-390.png`, `unit-1440.png`, `unit-390.png`.
+- **WCAG Fix Applied During Reconstruction:** Changed `.rs-crumb-sep` and `.rs-meta li + li::before` from `var(--line-control)` (`3.99` in dark mode) to `var(--muted)` (`>= 4.5:1`), restored `.book-en-hero` class on Book Detail subtitle, removed duplicate `::after` separator on `.rs-meta`, and aligned `.bd-en-title` right under the Arabic title.
+
+### Latest Post-Reconstruction Automated Verification (Local Linux Sandbox)
+- **`rm -f bun.lock && npm test`:** **25 / 25 PASS**
+- **`npm run test:browser`:** **19 / 19 PASS** (zero axe-core / WCAG 2.2 AA violations in Light & Dark)
+- **`npm run test:journey`:** **9 / 9 PASS**
+- **Protected Hashes:** `tests/visual-baseline.json` (`7b53cd06...8bbdb1373`) and `redesign-v3-review/manifest.json` (`d7169b62...6c8e296`) verified unchanged.
+- **Sandbox Limitation:** This environment has no `.git` directory, no `gh` CLI credentials, and no Windows runner; therefore remote Windows CI #31 (`53272221098`) and checkout of baseline commit `35aa98e5260dd538045d5d402139750597e8a7a3` for fresh V3.2 viewport before-captures cannot be performed from here. Existing V3.2 baseline images remain untouched in `redesign-v4-review/before/`.
+
